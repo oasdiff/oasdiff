@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -16,4 +18,37 @@ type paramInfo struct {
 func (p paramInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.opInfo.NewApiChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").
 		WithAllOfDisclaimers(false, p.paramDiff.SchemaDiff)
+}
+
+// walkProperties invokes processor for every modified property under the
+// parameter's schema that schemawalk.Walker reaches.
+func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
+	if p.paramDiff.SchemaDiff == nil {
+		return
+	}
+	schemawalk.Walker{Enter: func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
+		processor(paramPropertyInfo{
+			paramInfo:    p,
+			propertyPath: propertyPath,
+			propertyName: propertyName,
+			underAllOf:   underAllOf,
+			propertyDiff: propertyDiff,
+			parent:       parent,
+		})
+	}}.Walk(p.paramDiff.SchemaDiff)
+}
+
+// walkAddedProperties invokes processor for every property added under the
+// parameter's schema.
+func (p paramInfo) walkAddedProperties(processor func(prop paramAddedPropertyInfo)) {
+	schemawalk.AddedProperties(p.paramDiff.SchemaDiff, func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
+		processor(paramAddedPropertyInfo{
+			paramInfo:    p,
+			propertyPath: propertyPath,
+			propertyName: propertyName,
+			underAllOf:   underAllOf,
+			property:     property,
+			parent:       parent,
+		})
+	})
 }

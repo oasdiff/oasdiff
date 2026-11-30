@@ -7,31 +7,6 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// walkProperties invokes processor for every modified property under
-// info.schemaDiff that schemawalk.Walker reaches.
-func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
-	if info.schemaDiff == nil {
-		return
-	}
-	schemawalk.Walker{Enter: func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
-		// A single-valued sub-schema present on one side only (items removed,
-		// say) has a nil Base or Revision. Every property check reads both and
-		// has nothing to say about a side that does not exist, so guard here
-		// rather than in each of them.
-		if propertyDiff == nil || propertyDiff.Base == nil || propertyDiff.Revision == nil {
-			return
-		}
-		processor(propertyInfo{
-			mediaTypeInfo: info,
-			underAllOf:    underAllOf,
-			propertyPath:  propertyPath,
-			propertyName:  propertyName,
-			propertyDiff:  propertyDiff,
-			parent:        parent,
-		})
-	}}.Walk(info.schemaDiff)
-}
-
 // propertyInfo is what walkProperties hands its processor. It embeds
 // mediaTypeInfo so the body-level helpers are promoted onto it.
 type propertyInfo struct {
@@ -50,31 +25,6 @@ func (p propertyInfo) newChange(id string, args []any, comment string) ApiChange
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.propertyDiff, schemawalk.PropertyFullName(p.propertyPath, p.propertyName)).
 		WithAllOfDisclaimers(p.underAllOf, p.propertyDiff).
 		WithGuards(propertyGuards(p.propertyDiff))
-}
-
-// walkAddedProperties invokes processor for every property added under
-// info.schemaDiff.
-func (info mediaTypeInfo) walkAddedProperties(processor func(p addedOrRemovedPropertyInfo)) {
-	schemawalk.AddedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
-}
-
-// walkRemovedProperties invokes processor for every property removed under
-// info.schemaDiff.
-func (info mediaTypeInfo) walkRemovedProperties(processor func(p addedOrRemovedPropertyInfo)) {
-	schemawalk.DeletedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
-}
-
-func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p addedOrRemovedPropertyInfo)) func(string, string, *openapi3.Schema, *diff.SchemaDiff, bool) {
-	return func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-		processor(addedOrRemovedPropertyInfo{
-			mediaTypeInfo: info,
-			propertyPath:  propertyPath,
-			propertyName:  propertyName,
-			underAllOf:    underAllOf,
-			property:      property,
-			parent:        parent,
-		})
-	}
 }
 
 // addedOrRemovedPropertyInfo is what walkAddedProperties and

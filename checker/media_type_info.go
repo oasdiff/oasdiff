@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -39,4 +41,54 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 		info.path,
 	).WithSchema(info.schemaDiff, info.schemaDiff, "").WithDetails(info.mediaTypeDetails).
 		WithAllOfDisclaimers(false, info.schemaDiff)
+}
+
+// walkProperties invokes processor for every modified property under
+// info.schemaDiff that schemawalk.Walker reaches.
+func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
+	if info.schemaDiff == nil {
+		return
+	}
+	schemawalk.Walker{Enter: func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
+		// A single-valued sub-schema present on one side only (items removed,
+		// say) has a nil Base or Revision. Every property check reads both and
+		// has nothing to say about a side that does not exist, so guard here
+		// rather than in each of them.
+		if propertyDiff == nil || propertyDiff.Base == nil || propertyDiff.Revision == nil {
+			return
+		}
+		processor(propertyInfo{
+			mediaTypeInfo: info,
+			underAllOf:    underAllOf,
+			propertyPath:  propertyPath,
+			propertyName:  propertyName,
+			propertyDiff:  propertyDiff,
+			parent:        parent,
+		})
+	}}.Walk(info.schemaDiff)
+}
+
+// walkAddedProperties invokes processor for every property added under
+// info.schemaDiff.
+func (info mediaTypeInfo) walkAddedProperties(processor func(p addedOrRemovedPropertyInfo)) {
+	schemawalk.AddedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
+}
+
+// walkRemovedProperties invokes processor for every property removed under
+// info.schemaDiff.
+func (info mediaTypeInfo) walkRemovedProperties(processor func(p addedOrRemovedPropertyInfo)) {
+	schemawalk.DeletedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
+}
+
+func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p addedOrRemovedPropertyInfo)) func(string, string, *openapi3.Schema, *diff.SchemaDiff, bool) {
+	return func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
+		processor(addedOrRemovedPropertyInfo{
+			mediaTypeInfo: info,
+			propertyPath:  propertyPath,
+			propertyName:  propertyName,
+			underAllOf:    underAllOf,
+			property:      property,
+			parent:        parent,
+		})
+	}
 }
