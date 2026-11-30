@@ -56,11 +56,14 @@ func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsS
 					continue
 				}
 				propBaseSource, propRevisionSource := location.SchemaAddedItemSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "required", changedRequiredPropertyName)
+				// The walk is at the schema that lists the property as required,
+				// and the change is about the property, so it is recorded there.
+				changedPropertyPath := schemawalk.PropertyFullName(prop.fullName(), changedRequiredPropertyName)
 				result = append(result, prop.newChange(
 					RequestHeaderPropertyBecameRequiredId,
-					[]any{p.name, schemawalk.PropertyFullName(prop.fullName(), changedRequiredPropertyName)},
+					[]any{p.name, changedPropertyPath},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).WithSchema(p.paramDiff.SchemaDiff, prop.propertyDiff, changedPropertyPath).WithSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})
