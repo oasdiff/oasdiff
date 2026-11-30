@@ -38,14 +38,14 @@ type ApiChange struct {
 	sharedSchema *SharedSchema
 
 	// guards holds the document states observed at the change's location
-	// (a readOnly or writeOnly property). levelByGuards derives the level
+	// (a readOnly or writeOnly property). capByGuard derives the level
 	// from them and keeps only the ones that changed it, which GetComment
 	// then explains.
 	guards []Guard
 
 	// negated is set for a change in a schema under an odd number of `not`
 	// keywords, where it has the opposite effect on the values accepted.
-	// levelByGuards derives the level from the reversed effect and keeps the
+	// reverseByNegation derives the level from the reversed effect and keeps the
 	// flag only if that changed the level, which GetComment then explains.
 	negated bool
 }

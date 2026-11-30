@@ -43,7 +43,7 @@ func findChangeByText(t *testing.T, changes checker.Changes, id, substr string) 
 // A pattern added to a read-only request property is reported at info with a
 // comment naming the reason, while the same edit on an ordinary sibling
 // property keeps the rule's level. The check has no read-only logic of its
-// own; levelByGuards derives the verdict.
+// own; capByGuard derives the verdict.
 func TestGuard_ReadOnlyRequestProperty(t *testing.T) {
 	changes := guardChanges(t, allChecksConfig())
 
