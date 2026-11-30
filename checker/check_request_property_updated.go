@@ -54,8 +54,6 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
 		}
 
-		// info.walkProperties reports modified properties only, so the added
-		// and removed ones are walked here.
 		info.walkRemovedProperties(func(prop addedOrRemovedPropertyInfo) {
 			if prop.property.ReadOnly {
 				return

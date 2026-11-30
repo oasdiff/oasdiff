@@ -42,8 +42,6 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
 		}
 
-		// info.walkProperties reports modified properties only, so the added
-		// and removed ones are walked here.
 		info.walkRemovedProperties(func(prop addedOrRemovedPropertyInfo) {
 			id := ResponseRequiredPropertyRemovedId
 			if prop.property.WriteOnly {
