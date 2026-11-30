@@ -44,8 +44,8 @@ const (
 	// GuardNegated: the changed schema is under an odd number of `not`
 	// keywords. A value is valid against `not` when it is invalid against
 	// the schema inside, so narrowing that schema widens what the payload
-	// accepts and widening it narrows. No rule declares this guard: it is
-	// observed at the location of a change.
+	// accepts and widening it narrows. No rule declares this guard: the
+	// schema walk observes it at the location of a change.
 	GuardNegated Guard = "negated"
 )
 

@@ -29,7 +29,7 @@ func RequestParameterMinSetCheck(diffReport *diff.Diff, operationsSources diff.O
 				continue
 			}
 			_, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, entry.field)
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.newChange(
 				entry.id,
 				[]any{p.location, p.name, value},
 				boundSetComment,

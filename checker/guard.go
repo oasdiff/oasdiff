@@ -3,7 +3,6 @@ package checker
 import (
 	"slices"
 
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -83,25 +82,4 @@ func levelByGuard(config *Config, apiChange ApiChange) ApiChange {
 		apiChange.Comment = ""
 	}
 	return apiChange
-}
-
-// attachNegations adds GuardNegated to each change in a schema under an odd
-// number of `not` keywords.
-func attachNegations(changes Changes) Changes {
-	negations := map[*diff.SchemaDiff]schemawalk.Negations{}
-	for i, change := range changes {
-		apiChange, ok := change.(ApiChange)
-		if !ok || apiChange.root == nil || apiChange.propertyPath == "" {
-			continue
-		}
-		negationsOfRoot, ok := negations[apiChange.root]
-		if !ok {
-			negationsOfRoot = schemawalk.NewNegations(apiChange.root)
-			negations[apiChange.root] = negationsOfRoot
-		}
-		if negationsOfRoot.At(apiChange.propertyPath) {
-			changes[i] = apiChange.WithGuards([]Guard{GuardNegated})
-		}
-	}
-	return changes
 }

@@ -5,15 +5,15 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 // Core logic functions for ListOfTypes checking that can be reused by both full checkers and suppression functions
 
 // checkPropertyListOfTypesChange checks if a property change involves list-of-types patterns and returns breaking changes
-func checkPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDiff, propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff,
-	mediaType string, responseStatus string, isRequest bool) Changes {
+func checkPropertyListOfTypesChange(opInfo opInfo, p propertyInfo, responseStatus string, isRequest bool) Changes {
+
+	propertyDiff, mediaType := p.propertyDiff, p.mediaType
 
 	result := make(Changes, 0)
 
@@ -31,19 +31,19 @@ func checkPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDiff, proper
 		// Request properties are contravariant: adding types = non-breaking, removing types = breaking
 		if len(listDiff.Deleted) > 0 {
 			messageId = RequestPropertyListOfTypesNarrowedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Deleted), mediaType}
+			args = []any{p.fullName(), joinTypes(listDiff.Deleted), mediaType}
 		} else {
 			messageId = RequestPropertyListOfTypesWidenedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Added), mediaType}
+			args = []any{p.fullName(), joinTypes(listDiff.Added), mediaType}
 		}
 	} else {
 		// Response properties are covariant: adding types = breaking, removing types = non-breaking
 		if len(listDiff.Added) > 0 {
 			messageId = ResponsePropertyListOfTypesWidenedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Added), mediaType, responseStatus}
+			args = []any{p.fullName(), joinTypes(listDiff.Added), mediaType, responseStatus}
 		} else {
 			messageId = ResponsePropertyListOfTypesNarrowedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Deleted), mediaType, responseStatus}
+			args = []any{p.fullName(), joinTypes(listDiff.Deleted), mediaType, responseStatus}
 		}
 	}
 
@@ -52,7 +52,7 @@ func checkPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDiff, proper
 		messageId,
 		args,
 		"",
-	).WithSchema(root, propertyDiff, schemawalk.PropertyFullName(propertyPath, propertyName)).WithSources(baseSource, revisionSource))
+	).WithSchema(p.schemaDiff, propertyDiff, p.fullName()).WithGuards(p.guards()).WithSources(baseSource, revisionSource))
 
 	return result
 }
@@ -104,7 +104,9 @@ func checkBodyListOfTypesChange(opInfo opInfo, schemaDiff *diff.SchemaDiff, medi
 }
 
 // checkParameterListOfTypesChange checks if a parameter change involves list-of-types patterns and returns breaking changes
-func checkParameterListOfTypesChange(opInfo opInfo, paramDiff *diff.ParameterDiff, param *openapi3.Parameter) Changes {
+func checkParameterListOfTypesChange(p paramInfo, param *openapi3.Parameter) Changes {
+
+	paramDiff := p.paramDiff
 
 	result := make(Changes, 0)
 
@@ -126,19 +128,20 @@ func checkParameterListOfTypesChange(opInfo opInfo, paramDiff *diff.ParameterDif
 		args = []any{param.In, param.Name, joinTypes(listDiff.Added)}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(opInfo.operationsSources, opInfo.operations, paramDiff.SchemaDiff, "type")
-	result = append(result, opInfo.NewApiChange(
+	baseSource, revisionSource := location.SchemaFieldSources(p.opInfo.operationsSources, p.opInfo.operations, paramDiff.SchemaDiff, "type")
+	result = append(result, p.newChange(
 		messageId,
 		args,
 		"",
-	).WithSchema(paramDiff.SchemaDiff, paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+	).WithSources(baseSource, revisionSource))
 
 	return result
 }
 
 // checkParameterPropertyListOfTypesChange checks if a parameter property change involves list-of-types patterns and returns breaking changes
-func checkParameterPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDiff, propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff,
-	param *openapi3.Parameter) Changes {
+func checkParameterPropertyListOfTypesChange(prop paramPropertyInfo, param *openapi3.Parameter) Changes {
+
+	propertyDiff := prop.propertyDiff
 
 	result := make(Changes, 0)
 
@@ -154,18 +157,18 @@ func checkParameterPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDif
 
 	if len(listDiff.Deleted) > 0 {
 		messageId = RequestParameterPropertyListOfTypesNarrowedId
-		args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), param.In, param.Name, joinTypes(listDiff.Deleted)}
+		args = []any{prop.fullName(), param.In, param.Name, joinTypes(listDiff.Deleted)}
 	} else {
 		messageId = RequestParameterPropertyListOfTypesWidenedId
-		args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), param.In, param.Name, joinTypes(listDiff.Added)}
+		args = []any{prop.fullName(), param.In, param.Name, joinTypes(listDiff.Added)}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(opInfo.operationsSources, opInfo.operations, propertyDiff, "type")
-	result = append(result, opInfo.NewApiChange(
+	baseSource, revisionSource := location.SchemaFieldSources(prop.opInfo.operationsSources, prop.opInfo.operations, propertyDiff, "type")
+	result = append(result, prop.newChange(
 		messageId,
 		args,
 		"",
-	).WithSchema(root, propertyDiff, schemawalk.PropertyFullName(propertyPath, propertyName)).WithSources(baseSource, revisionSource))
+	).WithSources(baseSource, revisionSource))
 
 	return result
 }

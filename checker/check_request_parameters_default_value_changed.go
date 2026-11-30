@@ -36,7 +36,7 @@ func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "default")
 		appendResultItem := func(messageId string, a ...any) {
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.newChange(
 				messageId,
 				a,
 				"",

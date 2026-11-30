@@ -10,15 +10,15 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// Walker recurses over a schema diff's sub-schemas once, so that a walk
+// walker recurses over a schema diff's sub-schemas once, so that a walk
 // using it supplies only the part that differs: what it emits, and where.
-type Walker struct {
-	// Enter is called for the node itself, before its name is appended to the
+type walker struct {
+	// enter is called for the node itself, before its name is appended to the
 	// path, so a caller receives the two separately.
-	Enter func(propertyPath string, propertyName string, schemaDiff *diff.SchemaDiff, parentDiff *diff.SchemaDiff, underAllOf bool)
-	// Properties is called for a node's own properties, after its name is
+	enter func(property Property, schemaDiff *diff.SchemaDiff)
+	// properties is called for a node's own properties, after its name is
 	// appended, so the path already names the node they belong to.
-	Properties func(propertyPath string, schemaDiff *diff.SchemaDiff, underAllOf bool)
+	properties func(propertyPath string, schemaDiff *diff.SchemaDiff, underAllOf bool, negated bool)
 	// A schema that several references reach is walked once, through the
 	// first: walking it once per reference would multiply at every level of a
 	// nested spec. NewReferences records the others.
@@ -38,12 +38,33 @@ type walkVisit struct {
 	negated bool
 }
 
-// Walk visits the sub-schemas of schemaDiff, starting from the schema itself.
-func (w Walker) Walk(schemaDiff *diff.SchemaDiff) {
+// Property is a property the walk found: where it is, and what is above it.
+type Property struct {
+	// Path is the path of the schema the property is in, and Name the
+	// property's own name. Name is empty for a sub-schema that is not a
+	// property, such as items, whose Path already names it.
+	Path string
+	Name string
+	// Parent is the schema the property is in.
+	Parent *diff.SchemaDiff
+	// UnderAllOf is set under an allOf branch.
+	UnderAllOf bool
+	// Negated is set under an odd number of `not` keywords.
+	Negated bool
+}
+
+// FullName returns the path of the property from the schema the walk started
+// from.
+func (p Property) FullName() string {
+	return PropertyFullName(p.Path, p.Name)
+}
+
+// run visits the sub-schemas of schemaDiff, starting from the schema itself.
+func (w walker) run(schemaDiff *diff.SchemaDiff) {
 	w.walk("", "", schemaDiff, nil, false, false)
 }
 
-func (w Walker) walk(propertyPath string, propertyName string, schemaDiff *diff.SchemaDiff, parentDiff *diff.SchemaDiff, underAllOf bool, negated bool) {
+func (w walker) walk(propertyPath string, propertyName string, schemaDiff *diff.SchemaDiff, parentDiff *diff.SchemaDiff, underAllOf bool, negated bool) {
 	if w.seen == nil {
 		w.seen = make(map[walkVisit]struct{})
 	}
@@ -61,8 +82,8 @@ func (w Walker) walk(propertyPath string, propertyName string, schemaDiff *diff.
 	}
 	w.seen[visit] = struct{}{}
 
-	if w.Enter != nil && (propertyName != "" || propertyPath != "") {
-		w.Enter(propertyPath, propertyName, schemaDiff, parentDiff, underAllOf)
+	if w.enter != nil && (propertyName != "" || propertyPath != "") {
+		w.enter(Property{Path: propertyPath, Name: propertyName, Parent: parentDiff, UnderAllOf: underAllOf, Negated: negated}, schemaDiff)
 	}
 
 	propertyPath = nodePath
@@ -90,8 +111,8 @@ func (w Walker) walk(propertyPath string, propertyName string, schemaDiff *diff.
 	}
 
 	if schemaDiff.PropertiesDiff != nil {
-		if w.Properties != nil {
-			w.Properties(propertyPath, schemaDiff, underAllOf)
+		if w.properties != nil {
+			w.properties(propertyPath, schemaDiff, underAllOf, negated)
 		}
 		for _, name := range slices.Sorted(maps.Keys(schemaDiff.PropertiesDiff.Modified)) {
 			v := schemaDiff.PropertiesDiff.Modified[name]
@@ -161,38 +182,41 @@ func (w Walker) walk(propertyPath string, propertyName string, schemaDiff *diff.
 	}
 }
 
-func ModifiedProperties(schemaDiff *diff.SchemaDiff, processor func(propertyPath string, propertyName string, propertyItem *diff.SchemaDiff, propertyParentItem *diff.SchemaDiff)) {
+// ModifiedProperties invokes processor for every modified sub-schema under
+// schemaDiff.
+func ModifiedProperties(schemaDiff *diff.SchemaDiff, processor func(property Property, propertyDiff *diff.SchemaDiff)) {
 	if schemaDiff == nil {
 		return
 	}
 
-	Walker{Enter: func(propertyPath string, propertyName string, propertyItem *diff.SchemaDiff, propertyParentItem *diff.SchemaDiff, _ bool) {
-		processor(propertyPath, propertyName, propertyItem, propertyParentItem)
-	}}.Walk(schemaDiff)
+	walker{enter: processor}.run(schemaDiff)
 }
 
-func AddedProperties(schemaDiff *diff.SchemaDiff, processor func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, propertyParentDiff *diff.SchemaDiff, underAllOf bool)) {
+// AddedProperties invokes processor for every property added under schemaDiff.
+func AddedProperties(schemaDiff *diff.SchemaDiff, processor func(property Property, added *openapi3.Schema)) {
 	if schemaDiff == nil {
 		return
 	}
 
-	Walker{Properties: func(propertyPath string, sd *diff.SchemaDiff, underAllOf bool) {
+	walker{properties: func(propertyPath string, sd *diff.SchemaDiff, underAllOf bool, negated bool) {
 		for _, name := range sd.PropertiesDiff.Added {
-			processor(propertyPath, name, sd.Revision.Properties[name].Value, sd, underAllOf)
+			processor(Property{Path: propertyPath, Name: name, Parent: sd, UnderAllOf: underAllOf, Negated: negated}, sd.Revision.Properties[name].Value)
 		}
-	}}.Walk(schemaDiff)
+	}}.run(schemaDiff)
 }
 
-func DeletedProperties(schemaDiff *diff.SchemaDiff, processor func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, propertyParentDiff *diff.SchemaDiff, underAllOf bool)) {
+// DeletedProperties invokes processor for every property removed under
+// schemaDiff.
+func DeletedProperties(schemaDiff *diff.SchemaDiff, processor func(property Property, deleted *openapi3.Schema)) {
 	if schemaDiff == nil {
 		return
 	}
 
-	Walker{Properties: func(propertyPath string, sd *diff.SchemaDiff, underAllOf bool) {
+	walker{properties: func(propertyPath string, sd *diff.SchemaDiff, underAllOf bool, negated bool) {
 		for _, name := range sd.PropertiesDiff.Deleted {
-			processor(propertyPath, name, sd.Base.Properties[name].Value, sd, underAllOf)
+			processor(Property{Path: propertyPath, Name: name, Parent: sd, UnderAllOf: underAllOf, Negated: negated}, sd.Base.Properties[name].Value)
 		}
-	}}.Walk(schemaDiff)
+	}}.run(schemaDiff)
 }
 
 // PropertyFullName appends property names to a path, separated by "/". It is

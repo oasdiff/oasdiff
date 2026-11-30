@@ -16,12 +16,9 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		processRequiredDiff := func(schemaDiff *diff.SchemaDiff, propertyPath string, propertyName string) {
+		processRequiredDiff := func(schemaDiff *diff.SchemaDiff, propertyPath string, propertyName string, newChange func(id string, args []any, comment string) ApiChange) {
 			if schemaDiff.RequiredDiff == nil {
 				return
-			}
-			newChange := func(id string, args []any, comment string) ApiChange {
-				return info.newChange(id, args, comment).WithSchema(info.schemaDiff, schemaDiff, schemawalk.PropertyFullName(propertyPath, propertyName))
 			}
 			for _, changedRequiredPropertyName := range schemaDiff.RequiredDiff.Added {
 				if !changedRequiredPropertyRelevant(schemaDiff, changedRequiredPropertyName) {
@@ -53,10 +50,10 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 			}
 		}
 
-		processRequiredDiff(info.schemaDiff, "", "")
+		processRequiredDiff(info.schemaDiff, "", "", info.newChange)
 
 		info.walkProperties(func(p propertyInfo) {
-			processRequiredDiff(p.propertyDiff, p.propertyPath, p.propertyName)
+			processRequiredDiff(p.propertyDiff, p.propertyPath, p.propertyName, p.newChange)
 		})
 	})
 
