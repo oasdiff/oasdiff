@@ -17,6 +17,12 @@ paths:
                   status:
                     type: string
                     enum: [available]
+        - name: limit
+          in: query
+          schema:
+            allOf:
+              - type: integer
+            maximum: 50
         - name: X-Options
           in: header
           schema:
@@ -45,3 +51,9 @@ paths:
       responses:
         "200":
           description: OK
+          headers:
+            Retry-After:
+              schema:
+                allOf:
+                  - description: when to retry
+                type: integer

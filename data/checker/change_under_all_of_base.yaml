@@ -17,6 +17,12 @@ paths:
                   status:
                     type: string
                     enum: [available, sold]
+        - name: limit
+          in: query
+          schema:
+            allOf:
+              - type: integer
+            maximum: 100
         - name: X-Options
           in: header
           schema:
@@ -45,3 +51,10 @@ paths:
       responses:
         "200":
           description: OK
+          headers:
+            Retry-After:
+              schema:
+                allOf:
+                  - description: when to retry
+                type: string
+                format: date-time

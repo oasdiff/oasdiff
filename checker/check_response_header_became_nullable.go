@@ -20,7 +20,7 @@ func ResponseHeaderBecameNullableCheck(diffReport *diff.Diff, operationsSources 
 	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
 		if id, comment := nullabilityChangeId(nil, h.headerDiff.SchemaDiff, ResponseHeaderBecameNullableId, ResponseHeaderBecameNotNullableId); id != "" {
 			baseSource, revisionSource := location.HeaderSources(operationsSources, h.opInfo.operations, h.responseDiff, h.headerDiff)
-			result = append(result, h.opInfo.NewApiChange(
+			result = append(result, h.newChange(
 				id,
 				[]any{h.name, h.responseStatus},
 				comment,

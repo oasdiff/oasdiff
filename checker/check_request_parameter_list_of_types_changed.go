@@ -21,8 +21,7 @@ func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, operationsSo
 
 		// Check parameter schema
 		changes := checkParameterListOfTypesChange(
-			p.opInfo,
-			p.paramDiff,
+			p,
 			param,
 		)
 		result = append(result, changes...)

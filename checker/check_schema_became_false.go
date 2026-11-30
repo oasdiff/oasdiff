@@ -200,11 +200,11 @@ func ResponseHeaderSchemaBecameFalseCheck(diffReport *diff.Diff, operationsSourc
 		}
 		if id := falseSchemaChangeId(h.headerDiff.SchemaDiff, ResponseHeaderSchemaBecameFalseId, ResponseHeaderSchemaBecameNotFalseId); id != "" {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, h.opInfo.operations, h.headerDiff.SchemaDiff, "type")
-			result = append(result, h.opInfo.NewApiChange(
+			result = append(result, h.newChange(
 				id,
 				[]any{h.name, h.responseStatus},
 				"",
-			).WithSchema(h.headerDiff.SchemaDiff, h.headerDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+			).WithSources(baseSource, revisionSource))
 		}
 	})
 

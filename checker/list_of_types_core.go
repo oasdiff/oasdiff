@@ -104,7 +104,9 @@ func checkBodyListOfTypesChange(opInfo opInfo, schemaDiff *diff.SchemaDiff, medi
 }
 
 // checkParameterListOfTypesChange checks if a parameter change involves list-of-types patterns and returns breaking changes
-func checkParameterListOfTypesChange(opInfo opInfo, paramDiff *diff.ParameterDiff, param *openapi3.Parameter) Changes {
+func checkParameterListOfTypesChange(p paramInfo, param *openapi3.Parameter) Changes {
+
+	paramDiff := p.paramDiff
 
 	result := make(Changes, 0)
 
@@ -126,12 +128,12 @@ func checkParameterListOfTypesChange(opInfo opInfo, paramDiff *diff.ParameterDif
 		args = []any{param.In, param.Name, joinTypes(listDiff.Added)}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(opInfo.operationsSources, opInfo.operations, paramDiff.SchemaDiff, "type")
-	result = append(result, opInfo.NewApiChange(
+	baseSource, revisionSource := location.SchemaFieldSources(p.opInfo.operationsSources, p.opInfo.operations, paramDiff.SchemaDiff, "type")
+	result = append(result, p.newChange(
 		messageId,
 		args,
 		"",
-	).WithSchema(paramDiff.SchemaDiff, paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+	).WithSources(baseSource, revisionSource))
 
 	return result
 }

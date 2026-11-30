@@ -31,7 +31,7 @@ func RequestParameterMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 			id = RequestParameterMinLengthDecreasedId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			id,
 			[]any{p.location, p.name, minLengthDiff.From, minLengthDiff.To},
 			"",
