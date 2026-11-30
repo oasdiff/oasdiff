@@ -23,16 +23,11 @@ func (p paramInfo) newChange(id string, args []any, comment string) ApiChange {
 // walkProperties invokes processor for every modified property under the
 // parameter's schema that the schema walk reaches.
 func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
-	schemawalk.ModifiedProperties(p.paramDiff.SchemaDiff, func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
+	schemawalk.ModifiedProperties(p.paramDiff.SchemaDiff, func(property schemawalk.Property, propertyDiff *diff.SchemaDiff) {
 		processor(paramPropertyInfo{
-			paramInfo: p,
-			propertyLocation: propertyLocation{
-				propertyPath: propertyPath,
-				propertyName: propertyName,
-				underAllOf:   underAllOf,
-				parent:       parent,
-			},
-			propertyDiff: propertyDiff,
+			paramInfo:        p,
+			propertyLocation: newPropertyLocation(property),
+			propertyDiff:     propertyDiff,
 		})
 	})
 }
@@ -40,16 +35,11 @@ func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 // walkAddedProperties invokes processor for every property added under the
 // parameter's schema.
 func (p paramInfo) walkAddedProperties(processor func(prop paramAddedPropertyInfo)) {
-	schemawalk.AddedProperties(p.paramDiff.SchemaDiff, func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
+	schemawalk.AddedProperties(p.paramDiff.SchemaDiff, func(property schemawalk.Property, added *openapi3.Schema) {
 		processor(paramAddedPropertyInfo{
-			paramInfo: p,
-			propertyLocation: propertyLocation{
-				propertyPath: propertyPath,
-				propertyName: propertyName,
-				underAllOf:   underAllOf,
-				parent:       parent,
-			},
-			property: property,
+			paramInfo:        p,
+			propertyLocation: newPropertyLocation(property),
+			property:         added,
 		})
 	})
 }

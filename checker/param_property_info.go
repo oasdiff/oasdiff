@@ -19,7 +19,8 @@ type paramPropertyInfo struct {
 // place it was found at.
 func (p paramPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.propertyDiff, p.fullName()).
-		WithAllOfDisclaimers(p.underAllOf, p.propertyDiff)
+		WithAllOfDisclaimers(p.underAllOf, p.propertyDiff).
+		WithNegated(p.negated)
 }
 
 // paramAddedPropertyInfo is what paramInfo.walkAddedProperties hands its
@@ -33,5 +34,6 @@ type paramAddedPropertyInfo struct {
 
 func (p paramAddedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.parent, p.fullName()).
-		WithAllOfDisclaimers(p.underAllOf, nil)
+		WithAllOfDisclaimers(p.underAllOf, nil).
+		WithNegated(p.negated)
 }

@@ -46,7 +46,7 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 // walkProperties invokes processor for every modified property under
 // info.schemaDiff that the schema walk reaches.
 func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
-	schemawalk.ModifiedProperties(info.schemaDiff, func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
+	schemawalk.ModifiedProperties(info.schemaDiff, func(property schemawalk.Property, propertyDiff *diff.SchemaDiff) {
 		// A single-valued sub-schema present on one side only (items removed,
 		// say) has a nil Base or Revision. Every property check reads both and
 		// has nothing to say about a side that does not exist, so guard here
@@ -55,14 +55,9 @@ func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
 			return
 		}
 		processor(propertyInfo{
-			mediaTypeInfo: info,
-			propertyLocation: propertyLocation{
-				propertyPath: propertyPath,
-				propertyName: propertyName,
-				underAllOf:   underAllOf,
-				parent:       parent,
-			},
-			propertyDiff: propertyDiff,
+			mediaTypeInfo:    info,
+			propertyLocation: newPropertyLocation(property),
+			propertyDiff:     propertyDiff,
 		})
 	})
 }
@@ -79,17 +74,12 @@ func (info mediaTypeInfo) walkRemovedProperties(processor func(p addedOrRemovedP
 	schemawalk.DeletedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
 }
 
-func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p addedOrRemovedPropertyInfo)) func(string, string, *openapi3.Schema, *diff.SchemaDiff, bool) {
-	return func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
+func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p addedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
+	return func(property schemawalk.Property, schema *openapi3.Schema) {
 		processor(addedOrRemovedPropertyInfo{
-			mediaTypeInfo: info,
-			propertyLocation: propertyLocation{
-				propertyPath: propertyPath,
-				propertyName: propertyName,
-				underAllOf:   underAllOf,
-				parent:       parent,
-			},
-			property: property,
+			mediaTypeInfo:    info,
+			propertyLocation: newPropertyLocation(property),
+			property:         schema,
 		})
 	}
 }

@@ -12,7 +12,20 @@ type propertyLocation struct {
 	propertyPath string
 	propertyName string
 	underAllOf   bool
-	parent       *diff.SchemaDiff
+	// negated is set under an odd number of `not` keywords, where a change
+	// has the opposite effect on the values the schema accepts.
+	negated bool
+	parent  *diff.SchemaDiff
+}
+
+func newPropertyLocation(property schemawalk.Property) propertyLocation {
+	return propertyLocation{
+		propertyPath: property.Path,
+		propertyName: property.Name,
+		underAllOf:   property.UnderAllOf,
+		negated:      property.Negated,
+		parent:       property.Parent,
+	}
 }
 
 // fullName returns the path of the property from the schema the walk started

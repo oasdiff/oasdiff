@@ -20,7 +20,8 @@ type propertyInfo struct {
 func (p propertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.propertyDiff, p.fullName()).
 		WithAllOfDisclaimers(p.underAllOf, p.propertyDiff).
-		WithGuards(propertyGuards(p.propertyDiff))
+		WithGuards(propertyGuards(p.propertyDiff)).
+		WithNegated(p.negated)
 }
 
 // addedOrRemovedPropertyInfo is what walkAddedProperties and
@@ -37,5 +38,6 @@ type addedOrRemovedPropertyInfo struct {
 // where the property was added or removed.
 func (p addedOrRemovedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.parent, p.fullName()).
-		WithAllOfDisclaimers(p.underAllOf, nil)
+		WithAllOfDisclaimers(p.underAllOf, nil).
+		WithNegated(p.negated)
 }

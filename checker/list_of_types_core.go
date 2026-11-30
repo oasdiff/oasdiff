@@ -5,15 +5,15 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 // Core logic functions for ListOfTypes checking that can be reused by both full checkers and suppression functions
 
 // checkPropertyListOfTypesChange checks if a property change involves list-of-types patterns and returns breaking changes
-func checkPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDiff, propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff,
-	mediaType string, responseStatus string, isRequest bool) Changes {
+func checkPropertyListOfTypesChange(opInfo opInfo, p propertyInfo, responseStatus string, isRequest bool) Changes {
+
+	propertyDiff, mediaType := p.propertyDiff, p.mediaType
 
 	result := make(Changes, 0)
 
@@ -31,19 +31,19 @@ func checkPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDiff, proper
 		// Request properties are contravariant: adding types = non-breaking, removing types = breaking
 		if len(listDiff.Deleted) > 0 {
 			messageId = RequestPropertyListOfTypesNarrowedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Deleted), mediaType}
+			args = []any{p.fullName(), joinTypes(listDiff.Deleted), mediaType}
 		} else {
 			messageId = RequestPropertyListOfTypesWidenedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Added), mediaType}
+			args = []any{p.fullName(), joinTypes(listDiff.Added), mediaType}
 		}
 	} else {
 		// Response properties are covariant: adding types = breaking, removing types = non-breaking
 		if len(listDiff.Added) > 0 {
 			messageId = ResponsePropertyListOfTypesWidenedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Added), mediaType, responseStatus}
+			args = []any{p.fullName(), joinTypes(listDiff.Added), mediaType, responseStatus}
 		} else {
 			messageId = ResponsePropertyListOfTypesNarrowedId
-			args = []any{schemawalk.PropertyFullName(propertyPath, propertyName), joinTypes(listDiff.Deleted), mediaType, responseStatus}
+			args = []any{p.fullName(), joinTypes(listDiff.Deleted), mediaType, responseStatus}
 		}
 	}
 
@@ -52,7 +52,7 @@ func checkPropertyListOfTypesChange(opInfo opInfo, root *diff.SchemaDiff, proper
 		messageId,
 		args,
 		"",
-	).WithSchema(root, propertyDiff, schemawalk.PropertyFullName(propertyPath, propertyName)).WithSources(baseSource, revisionSource))
+	).WithSchema(p.schemaDiff, propertyDiff, p.fullName()).WithNegated(p.negated).WithSources(baseSource, revisionSource))
 
 	return result
 }

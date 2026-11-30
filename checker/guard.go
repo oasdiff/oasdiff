@@ -21,36 +21,18 @@ func propertyGuards(d *diff.SchemaDiff) []Guard {
 	return guards
 }
 
-// capByGuards lowers each change's level to what the severity law derives
-// with the guards observed at the change's location added to its rule's own.
-// The guards that lowered the level stay on the change and GetComment
-// renders one explanatory sentence per guard; guards that changed nothing
-// are removed so no comment claims an effect it did not have.
-func capByGuards(config *Config, changes Changes) Changes {
-	for i, change := range changes {
-		if apiChange, ok := change.(ApiChange); ok && len(apiChange.guards) > 0 {
-			changes[i] = capByGuard(config, apiChange)
-		}
-	}
-	return changes
-}
-
-// capByGuard applies each observed guard on its own and takes the lowest
-// level any of them derives; a guard is a fact about the document that is
-// sufficient by itself to nullify the effect, so guards combine as a
-// minimum. A level the caller set with --severity-levels is not touched.
-func capByGuard(config *Config, apiChange ApiChange) ApiChange {
-	rule, ok := ruleById()[apiChange.Id]
-	if !ok || config.overriddenLevels[apiChange.Id] {
-		apiChange.guards = nil
-		return apiChange
-	}
-
-	base := rule.DerivedLevel()
+// capByGuard applies each guard observed at the change's location on its own
+// and takes the lowest level any of them derives; a guard is a fact about the
+// document that is sufficient by itself to nullify the effect, so guards
+// combine as a minimum. The guards that lowered the level stay on the change
+// and GetComment renders one explanatory sentence per guard; guards that
+// changed nothing are removed so no comment claims an effect it did not have.
+func capByGuard(rule BackwardCompatibilityRule, effect Effect, apiChange ApiChange) ApiChange {
+	base := rules.DeriveLevel(effect, rule.Direction, rule.Guards...)
 	level := base
 	var applied []Guard
 	for _, g := range apiChange.guards {
-		if derived := rules.DeriveLevel(rule.Effect, rule.Direction, append(slices.Clone(rule.Guards), g)...); derived < base {
+		if derived := rules.DeriveLevel(effect, rule.Direction, append(slices.Clone(rule.Guards), g)...); derived < base {
 			applied = append(applied, g)
 			level = min(level, derived)
 		}
