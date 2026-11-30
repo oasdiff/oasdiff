@@ -92,7 +92,7 @@ const negatedComment = "under `not`"
 // breaking in a response, the reverse of its rule's level. A schema used both
 // plainly and under `not` is reported once for each, and under two `not`s the
 // change keeps its rule's level.
-func TestGuard_Negated(t *testing.T) {
+func TestNegated(t *testing.T) {
 	changes := changesBetween(t, allChecksConfig(), "../data/checker/negated_base.yaml", "../data/checker/negated_revision.yaml")
 	l := checker.NewDefaultLocalizer()
 
@@ -115,7 +115,7 @@ func TestGuard_Negated(t *testing.T) {
 
 // The opposite edit: lowering minLength under `not` accepts fewer values, so
 // a change whose rule is info in a request is reported as an error.
-func TestGuard_NegatedRaisesLevel(t *testing.T) {
+func TestNegatedRaisesLevel(t *testing.T) {
 	changes := changesBetween(t, allChecksConfig(), "../data/checker/negated_revision.yaml", "../data/checker/negated_base.yaml")
 	l := checker.NewDefaultLocalizer()
 
@@ -128,7 +128,7 @@ func TestGuard_NegatedRaisesLevel(t *testing.T) {
 }
 
 // A level set with --severity-levels is kept under `not` too.
-func TestGuard_NegatedOverriddenLevelWins(t *testing.T) {
+func TestNegatedOverriddenLevelWins(t *testing.T) {
 	changes := changesBetween(t, allChecksConfig(checker.WithSeverityLevels(map[string]checker.Level{
 		checker.RequestPropertyMinLengthIncreasedId: checker.WARN,
 	})), "../data/checker/negated_base.yaml", "../data/checker/negated_revision.yaml")

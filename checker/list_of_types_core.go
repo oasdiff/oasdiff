@@ -52,7 +52,7 @@ func checkPropertyListOfTypesChange(opInfo opInfo, p propertyInfo, responseStatu
 		messageId,
 		args,
 		"",
-	).WithSchema(p.schemaDiff, propertyDiff, p.fullName()).WithGuards(p.guards()).WithSources(baseSource, revisionSource))
+	).WithSchema(p.schemaDiff, propertyDiff, p.fullName()).WithNegated(p.negated).WithSources(baseSource, revisionSource))
 
 	return result
 }

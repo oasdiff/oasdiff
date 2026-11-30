@@ -33,11 +33,3 @@ func newPropertyLocation(property schemawalk.Property) propertyLocation {
 func (l propertyLocation) fullName() string {
 	return schemawalk.PropertyFullName(l.propertyPath, l.propertyName)
 }
-
-// guards returns the guards the walk observed at the property.
-func (l propertyLocation) guards() []Guard {
-	if l.negated {
-		return []Guard{GuardNegated}
-	}
-	return nil
-}

@@ -21,54 +21,57 @@ func propertyGuards(d *diff.SchemaDiff) []Guard {
 	return guards
 }
 
-// levelByGuards sets each change's level to what the severity law derives
-// with the guards observed at the change's location added to its rule's own.
-// The guards that changed the level stay on the change and GetComment
-// renders one explanatory sentence per guard; guards that changed nothing
-// are removed so no comment claims an effect it did not have.
+// NegatedCommentId explains a level that was reversed because the change is
+// under `not`.
+const NegatedCommentId = "negated-comment"
+
+// levelByGuards sets each change's level to what the severity law derives at
+// the change's location: from the reversed effect if the change is under
+// `not`, and with the guards observed there added to its rule's own. The
+// negation and the guards that changed the level stay on the change and
+// GetComment renders one explanatory sentence for each; those that changed
+// nothing are removed so no comment claims an effect it did not have.
 func levelByGuards(config *Config, changes Changes) Changes {
 	for i, change := range changes {
-		if apiChange, ok := change.(ApiChange); ok && len(apiChange.guards) > 0 {
+		if apiChange, ok := change.(ApiChange); ok && (apiChange.negated || len(apiChange.guards) > 0) {
 			changes[i] = levelByGuard(config, apiChange)
 		}
 	}
 	return changes
 }
 
-// levelByGuard applies GuardNegated first: it reverses the effect, so it can
-// raise the level as well as lower it, and the other guards are judged on
-// the reversed effect. Each of the others is then applied on its own and the
-// lowest level any of them derives is taken; such a guard is a fact about the
-// document that is sufficient by itself to nullify the effect, so they
-// combine as a minimum. A level the caller set with --severity-levels is not
-// touched.
+// levelByGuard reverses the rule's effect if the change is under `not`, which
+// can raise the level as well as lower it. Each observed guard is then
+// applied on its own to that effect and the lowest level any of them derives
+// is taken; a guard is a fact about the document that is sufficient by itself
+// to nullify the effect, so guards combine as a minimum. A level the caller
+// set with --severity-levels is not touched.
 func levelByGuard(config *Config, apiChange ApiChange) ApiChange {
 	rule, ok := ruleById()[apiChange.Id]
 	if !ok || config.overriddenLevels[apiChange.Id] {
+		apiChange.negated = false
 		apiChange.guards = nil
 		return apiChange
 	}
 
-	ruleGuards := rule.Guards
+	effect := rule.Effect
 	base := rule.DerivedLevel()
-	var applied []Guard
-	if slices.Contains(apiChange.guards, GuardNegated) {
-		ruleGuards = append(slices.Clone(ruleGuards), GuardNegated)
-		if negated := rules.DeriveLevel(rule.Effect, rule.Direction, ruleGuards...); negated != base {
-			base = negated
-			applied = append(applied, GuardNegated)
-			apiChange.Level = negated
-			// the check's own comment explains the verdict the guard replaced
+	if apiChange.negated {
+		effect = effect.Reversed()
+		reversed := rules.DeriveLevel(effect, rule.Direction, rule.Guards...)
+		apiChange.negated = reversed != base
+		if apiChange.negated {
+			base = reversed
+			apiChange.Level = reversed
+			// the check's own comment explains the verdict that was reversed
 			apiChange.Comment = ""
 		}
 	}
 
 	level := base
+	var applied []Guard
 	for _, g := range apiChange.guards {
-		if g == GuardNegated {
-			continue
-		}
-		if derived := rules.DeriveLevel(rule.Effect, rule.Direction, append(slices.Clone(ruleGuards), g)...); derived < base {
+		if derived := rules.DeriveLevel(effect, rule.Direction, append(slices.Clone(rule.Guards), g)...); derived < base {
 			applied = append(applied, g)
 			level = min(level, derived)
 		}
