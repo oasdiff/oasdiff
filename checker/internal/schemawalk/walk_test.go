@@ -31,11 +31,11 @@ func TestSubschemaTraversalIsComplete(t *testing.T) {
 			putSubschema(t, root, name, target)
 
 			reached := false
-			schemawalk.Walker{Enter: func(_ string, _ string, schemaDiff *diff.SchemaDiff, _ *diff.SchemaDiff, _ bool) {
+			schemawalk.ModifiedProperties(root, func(_ string, _ string, schemaDiff *diff.SchemaDiff, _ *diff.SchemaDiff, _ bool) {
 				if schemaDiff == target {
 					reached = true
 				}
-			}}.Walk(root)
+			})
 
 			if reason, ok := notTraversed[name]; ok {
 				require.Falsef(t, reached,
@@ -67,9 +67,9 @@ func TestSubschemaWalkSharedDiamondVisitsEachContextOnce(t *testing.T) {
 	}
 
 	visits := 0
-	schemawalk.Walker{Enter: func(_ string, _ string, _ *diff.SchemaDiff, _ *diff.SchemaDiff, _ bool) {
+	schemawalk.ModifiedProperties(child, func(_ string, _ string, _ *diff.SchemaDiff, _ *diff.SchemaDiff, _ bool) {
 		visits++
-	}}.Walk(child)
+	})
 	require.Equal(t, depth, visits)
 }
 

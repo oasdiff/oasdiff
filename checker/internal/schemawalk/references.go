@@ -33,12 +33,12 @@ type sharedSchema struct {
 func NewReferences(root *diff.SchemaDiff) References {
 	reaches := map[walkVisit][]string{}
 	var order []walkVisit
-	Walker{arrive: func(path string, visit walkVisit) {
+	walker{arrive: func(path string, visit walkVisit) {
 		if _, ok := reaches[visit]; !ok {
 			order = append(order, visit)
 		}
 		reaches[visit] = append(reaches[visit], path)
-	}}.Walk(root)
+	}}.run(root)
 
 	// A name for each schema that has one, at the path the walk took to it.
 	names := map[string]string{}

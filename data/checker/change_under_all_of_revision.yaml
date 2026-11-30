@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info:
+  title: Properties under allOf
+  version: 1.0.0
+paths:
+  /pets:
+    post:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  name:
+                    type: integer
+                  status:
+                    type: string
+                    enum: [available]
+        - name: limit
+          in: query
+          schema:
+            allOf:
+              - type: integer
+            maximum: 50
+        - name: X-Options
+          in: header
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  mode:
+                    type: object
+                    properties:
+                      level:
+                        type: string
+                    required: [level]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  properties:
+                    owner:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                      required: [id]
+      responses:
+        "200":
+          description: OK
+          headers:
+            Retry-After:
+              schema:
+                allOf:
+                  - description: when to retry
+                type: integer

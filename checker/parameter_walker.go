@@ -4,14 +4,6 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// paramInfo is what walkModifiedParameters hands its processor.
-type paramInfo struct {
-	opInfo    opInfo
-	location  string
-	name      string
-	paramDiff *diff.ParameterDiff
-}
-
 // operationParams is what walkOperationsParameters hands its processor.
 type operationParams struct {
 	opInfo opInfo

@@ -4,15 +4,6 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// headerInfo is what walkModifiedResponseHeaders hands its processor.
-type headerInfo struct {
-	opInfo         opInfo
-	responseStatus string
-	responseDiff   *diff.ResponseDiff
-	name           string
-	headerDiff     *diff.HeaderDiff
-}
-
 // walkModifiedResponseHeaders invokes processor for every modified header of
 // every modified response of every modified operation.
 func walkModifiedResponseHeaders(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config, processor func(h headerInfo)) {

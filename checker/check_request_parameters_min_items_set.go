@@ -24,7 +24,7 @@ func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, operationsSources d
 		}
 
 		_, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "minItems")
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			RequestParameterMinItemsSetId,
 			[]any{p.location, p.name, minItemsDiff.To},
 			boundSetComment,
