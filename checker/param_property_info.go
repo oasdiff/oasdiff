@@ -25,16 +25,17 @@ func (p paramPropertyInfo) newChange(id string, args []any, comment string) ApiC
 		WithNegated(p.Negated)
 }
 
-// paramAddedPropertyInfo is what paramInfo.walkAddedProperties hands its
-// processor. An added property has a schema but no diff, so the change is
-// recorded at the schema it was added to.
-type paramAddedPropertyInfo struct {
+// paramAddedOrRemovedPropertyInfo is what paramInfo.walkAddedProperties and
+// walkRemovedProperties hand their processor. Such a property is on one side
+// only, so it has a schema but no diff, and the change is recorded at the
+// schema it was added to or removed from.
+type paramAddedOrRemovedPropertyInfo struct {
 	paramInfo
 	schemawalk.Property
 	property *openapi3.Schema
 }
 
-func (p paramAddedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
+func (p paramAddedOrRemovedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
 		WithNegated(p.Negated)
