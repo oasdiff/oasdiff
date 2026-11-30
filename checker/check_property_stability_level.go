@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -94,7 +93,7 @@ func checkPropertyStabilityChange(p propertyInfo, decreasedId string, increasedI
 
 	*result = append(*result, p.newChange(
 		changeId,
-		[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), baseLabel, revisionLabel},
+		[]any{p.fullName(), baseLabel, revisionLabel},
 		"",
 	).WithSources(baseSource, revisionSource))
 }

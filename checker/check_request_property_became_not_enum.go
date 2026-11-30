@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -22,7 +21,7 @@ func RequestPropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources 
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "enum")
 			result = append(result, p.newChange(
 				RequestPropertyBecameNotEnumId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)},
+				[]any{p.fullName()},
 				"",
 			).WithSources(baseSource, revisionSource))
 		})

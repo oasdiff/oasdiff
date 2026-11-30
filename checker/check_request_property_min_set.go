@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -35,7 +34,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 		}
 
 		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.fullName()
 
 			if value, ok := minimumBound.WasSet(p.propertyDiff); ok {
 				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minimum")

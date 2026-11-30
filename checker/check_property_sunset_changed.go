@@ -3,7 +3,6 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -73,7 +72,7 @@ func propertySunsetChangedCheck(
 			if !ok {
 				return
 			}
-			args := append([]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)}, extra...)
+			args := append([]any{p.fullName()}, extra...)
 
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, diff.SunsetExtension)
 			if id == ids.SunsetParse {

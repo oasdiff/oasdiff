@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -33,7 +32,7 @@ func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources
 			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minItems")
 			result = append(result, p.newChange(
 				ResponsePropertyMinItemsUnsetId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), minItemsDiff.From, info.responseStatus},
+				[]any{p.fullName(), minItemsDiff.From, info.responseStatus},
 				"",
 			).WithSources(propBaseSource, nil))
 		})

@@ -60,7 +60,7 @@ func ResponsePropertyBecameOptionalCheck(diffReport *diff.Diff, operationsSource
 				propBaseSource, propRevisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, "required", changedRequiredPropertyName)
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, schemawalk.PropertyFullName(p.propertyName, changedRequiredPropertyName)), info.responseStatus},
+					[]any{schemawalk.PropertyFullName(p.fullName(), changedRequiredPropertyName), info.responseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

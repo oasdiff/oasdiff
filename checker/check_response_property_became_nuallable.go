@@ -1,7 +1,6 @@
 package checker
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -27,7 +26,7 @@ func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSource
 				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.operationItem, p.propertyDiff)
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+					[]any{p.fullName(), info.responseStatus},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}

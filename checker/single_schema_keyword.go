@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -53,7 +52,7 @@ func bodySingleSchemaKeywordChanges(info mediaTypeInfo, direction Direction, key
 }
 
 func propertySingleSchemaKeywordChanges(p propertyInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
-	args := []any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)}
+	args := []any{p.fullName()}
 	if direction == DirectionResponse {
 		args = append(args, p.responseStatus)
 	}

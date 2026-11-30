@@ -4,7 +4,6 @@ import (
 	"strings"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -52,7 +51,7 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 				return
 			}
 			depReqDiff := p.propertyDiff.DependentRequiredDiff
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.fullName()
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, p.newChange(

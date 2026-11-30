@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -34,7 +33,7 @@ func RequestPropertyMaxLengthSetCheck(diffReport *diff.Diff, operationsSources d
 			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxLength")
 			result = append(result, p.newChange(
 				RequestPropertyMaxLengthSetId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), maxLengthDiff.To},
+				[]any{p.fullName(), maxLengthDiff.To},
 				boundSetComment,
 			).WithSources(nil, propRevisionSource))
 		})

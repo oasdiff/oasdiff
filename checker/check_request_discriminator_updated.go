@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -44,7 +43,7 @@ func RequestDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources d
 			}
 			processDiscriminatorDiffForRequest(
 				p.propertyDiff.DiscriminatorDiff,
-				schemawalk.PropertyFullName(p.propertyPath, p.propertyName),
+				p.fullName(),
 				appendPropResultItem)
 		})
 	})
