@@ -28,9 +28,6 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 		}
 
 		p.walkProperties(func(prop paramPropertyInfo) {
-			if prop.propertyDiff == nil || prop.propertyDiff.Base == nil || prop.propertyDiff.Revision == nil {
-				return
-			}
 			if id, comment := nullabilityChangeId(prop.Parent, prop.propertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
 				baseSource, revisionSource := nullabilitySources(operationsSources, p.opInfo.operations, prop.propertyDiff)
 				result = append(result, prop.newChange(

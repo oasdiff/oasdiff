@@ -137,3 +137,28 @@ func TestNegatedOverriddenLevelWins(t *testing.T) {
 	require.Equal(t, checker.WARN, negated.GetLevel())
 	require.NotContains(t, negated.GetComment(checker.NewDefaultLocalizer()), negatedComment)
 }
+
+// A read-only property of a parameter never appears in a request, like a
+// read-only property of a request body.
+func TestGuard_ReadOnlyParameterProperty(t *testing.T) {
+	changes := sharedSchemaChanges(t, "request_parameter_read_only_property", checker.RequestParameterEnumValueUpdatedCheck)
+
+	levels := map[string]checker.Level{}
+	for _, change := range changes {
+		require.Equal(t, checker.RequestParameterPropertyEnumValueRemovedId, change.GetId())
+		levels[change.(checker.ApiChange).Args[1].(string)] = change.GetLevel()
+		if change.GetLevel() == checker.INFO {
+			require.Contains(t, change.GetComment(checker.NewLocalizer("en")), "read-only")
+		}
+	}
+	require.Equal(t, map[string]checker.Level{"id": checker.INFO, "status": checker.ERR}, levels)
+}
+
+func TestGuard_ReadOnlyRequestHeaderProperty(t *testing.T) {
+	changes := sharedSchemaChanges(t, "request_parameter_read_only_property", checker.RequestHeaderPropertyBecameRequiredCheck)
+
+	require.Len(t, changes, 1)
+	require.Equal(t, checker.RequestHeaderPropertyBecameRequiredId, changes[0].GetId())
+	require.Equal(t, checker.INFO, changes[0].GetLevel())
+	require.Contains(t, changes[0].GetComment(checker.NewLocalizer("en")), "read-only")
+}

@@ -24,6 +24,11 @@ func (p paramInfo) newChange(id string, args []any, comment string) ApiChange {
 // parameter's schema that the schema walk reaches.
 func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 	schemawalk.ModifiedProperties(p.paramDiff.SchemaDiff, func(property schemawalk.Property, propertyDiff *diff.SchemaDiff) {
+		// A sub-schema present on one side only has a nil Base or Revision,
+		// and no property check has anything to say about it.
+		if propertyDiff == nil || propertyDiff.Base == nil || propertyDiff.Revision == nil {
+			return
+		}
 		processor(paramPropertyInfo{
 			paramInfo:    p,
 			Property:     property,
