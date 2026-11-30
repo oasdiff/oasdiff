@@ -21,7 +21,7 @@ func (p paramInfo) newChange(id string, args []any, comment string) ApiChange {
 }
 
 // walkProperties invokes processor for every modified property under the
-// parameter's schema that schemawalk.Walker reaches.
+// parameter's schema that the schema walk reaches.
 func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 	schemawalk.ModifiedProperties(p.paramDiff.SchemaDiff, func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
 		processor(paramPropertyInfo{

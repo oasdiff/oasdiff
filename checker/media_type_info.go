@@ -44,7 +44,7 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 }
 
 // walkProperties invokes processor for every modified property under
-// info.schemaDiff that schemawalk.Walker reaches.
+// info.schemaDiff that the schema walk reaches.
 func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
 	schemawalk.ModifiedProperties(info.schemaDiff, func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
 		// A single-valued sub-schema present on one side only (items removed,
