@@ -85,7 +85,7 @@ func propertyDeprecationCheck(
 			}
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, field)
 
-			propName := p.fullName()
+			propName := p.FullName()
 			change := p.newChange(stage.Id, append([]any{propName}, stage.Args...), "").
 				WithSources(baseSource, revisionSource)
 

@@ -31,19 +31,19 @@ func checkPropertyListOfTypesChange(opInfo opInfo, p mediaTypePropertyInfo, resp
 		// Request properties are contravariant: adding types = non-breaking, removing types = breaking
 		if len(listDiff.Deleted) > 0 {
 			messageId = RequestPropertyListOfTypesNarrowedId
-			args = []any{p.fullName(), joinTypes(listDiff.Deleted), mediaType}
+			args = []any{p.FullName(), joinTypes(listDiff.Deleted), mediaType}
 		} else {
 			messageId = RequestPropertyListOfTypesWidenedId
-			args = []any{p.fullName(), joinTypes(listDiff.Added), mediaType}
+			args = []any{p.FullName(), joinTypes(listDiff.Added), mediaType}
 		}
 	} else {
 		// Response properties are covariant: adding types = breaking, removing types = non-breaking
 		if len(listDiff.Added) > 0 {
 			messageId = ResponsePropertyListOfTypesWidenedId
-			args = []any{p.fullName(), joinTypes(listDiff.Added), mediaType, responseStatus}
+			args = []any{p.FullName(), joinTypes(listDiff.Added), mediaType, responseStatus}
 		} else {
 			messageId = ResponsePropertyListOfTypesNarrowedId
-			args = []any{p.fullName(), joinTypes(listDiff.Deleted), mediaType, responseStatus}
+			args = []any{p.FullName(), joinTypes(listDiff.Deleted), mediaType, responseStatus}
 		}
 	}
 
@@ -52,7 +52,7 @@ func checkPropertyListOfTypesChange(opInfo opInfo, p mediaTypePropertyInfo, resp
 		messageId,
 		args,
 		"",
-	).WithSchema(p.schemaDiff, propertyDiff, p.fullName()).WithNegated(p.negated).WithSources(baseSource, revisionSource))
+	).WithSchema(p.schemaDiff, propertyDiff, p.FullName()).WithNegated(p.Negated).WithSources(baseSource, revisionSource))
 
 	return result
 }
@@ -157,10 +157,10 @@ func checkParameterPropertyListOfTypesChange(prop paramPropertyInfo, param *open
 
 	if len(listDiff.Deleted) > 0 {
 		messageId = RequestParameterPropertyListOfTypesNarrowedId
-		args = []any{prop.fullName(), param.In, param.Name, joinTypes(listDiff.Deleted)}
+		args = []any{prop.FullName(), param.In, param.Name, joinTypes(listDiff.Deleted)}
 	} else {
 		messageId = RequestParameterPropertyListOfTypesWidenedId
-		args = []any{prop.fullName(), param.In, param.Name, joinTypes(listDiff.Added)}
+		args = []any{prop.FullName(), param.In, param.Name, joinTypes(listDiff.Added)}
 	}
 
 	baseSource, revisionSource := location.SchemaFieldSources(prop.opInfo.operationsSources, prop.opInfo.operations, propertyDiff, "type")

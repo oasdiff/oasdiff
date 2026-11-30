@@ -34,7 +34,7 @@ func ResponsePropertyOneOfUpdated(diffReport *diff.Diff, operationsSources diff.
 			if p.propertyDiff.OneOfDiff == nil {
 				return
 			}
-			propName := p.fullName()
+			propName := p.FullName()
 
 			if added := p.propertyDiff.OneOfDiff.Added; len(added) > 0 {
 				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.operationItem, p.propertyDiff, "oneOf", -1, added[0].Index)

@@ -33,7 +33,7 @@ func RequestPropertyMaxPropertiesSetCheck(diffReport *diff.Diff, operationsSourc
 			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxProperties")
 			result = append(result, p.newChange(
 				RequestPropertyMaxPropertiesSetId,
-				[]any{p.fullName(), maxPropertiesDiff.To},
+				[]any{p.FullName(), maxPropertiesDiff.To},
 				boundSetComment,
 			).WithSources(nil, propRevisionSource))
 		})

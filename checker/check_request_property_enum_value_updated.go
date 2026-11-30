@@ -18,7 +18,7 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSourc
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		info.walkProperties(func(p mediaTypePropertyInfo) {
-			propName := p.fullName()
+			propName := p.FullName()
 
 			for _, enumVal := range deletedEnumValues(p.propertyDiff) {
 				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))

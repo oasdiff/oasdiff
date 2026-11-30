@@ -277,7 +277,7 @@ func boundChanges(info mediaTypeInfo, direction Direction, operationsSources dif
 	info.walkProperties(func(p mediaTypePropertyInfo) {
 		result = append(result, boundSchemaChanges(p.propertyDiff, direction, "property", operationsSources, info.operationItem,
 			func(values []any) []any {
-				args := append([]any{p.fullName()}, values...)
+				args := append([]any{p.FullName()}, values...)
 				if direction == DirectionResponse {
 					args = append(args, info.responseStatus)
 				}

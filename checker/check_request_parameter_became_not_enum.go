@@ -33,7 +33,7 @@ func RequestParameterBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "enum")
 			result = append(result, prop.newChange(
 				RequestParameterPropertyBecameNotEnumId,
-				[]any{prop.fullName(), p.location, p.name},
+				[]any{prop.FullName(), p.location, p.name},
 				"",
 			).WithSources(baseSource, revisionSource))
 		})

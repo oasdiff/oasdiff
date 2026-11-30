@@ -55,9 +55,9 @@ func (info mediaTypeInfo) walkProperties(processor func(p mediaTypePropertyInfo)
 			return
 		}
 		processor(mediaTypePropertyInfo{
-			mediaTypeInfo:    info,
-			propertyLocation: newPropertyLocation(property),
-			propertyDiff:     propertyDiff,
+			mediaTypeInfo: info,
+			Property:      property,
+			propertyDiff:  propertyDiff,
 		})
 	})
 }
@@ -77,9 +77,9 @@ func (info mediaTypeInfo) walkRemovedProperties(processor func(p mediaTypeAddedO
 func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p mediaTypeAddedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
 	return func(property schemawalk.Property, schema *openapi3.Schema) {
 		processor(mediaTypeAddedOrRemovedPropertyInfo{
-			mediaTypeInfo:    info,
-			propertyLocation: newPropertyLocation(property),
-			property:         schema,
+			mediaTypeInfo: info,
+			Property:      property,
+			property:      schema,
 		})
 	}
 }

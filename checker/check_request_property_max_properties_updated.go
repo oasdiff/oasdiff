@@ -46,7 +46,7 @@ func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsS
 				return
 			}
 
-			propName := p.fullName()
+			propName := p.FullName()
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxProperties")
 
 			if isDecreasedValue(maxPropertiesDiff) {

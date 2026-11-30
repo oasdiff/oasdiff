@@ -42,7 +42,7 @@ func ResponsePropertyMaxItemsIncreasedCheck(diffReport *diff.Diff, operationsSou
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxItems")
 			result = append(result, p.newChange(
 				ResponsePropertyMaxItemsIncreasedId,
-				[]any{p.fullName(), maxItemsDiff.From, maxItemsDiff.To, info.responseStatus},
+				[]any{p.FullName(), maxItemsDiff.From, maxItemsDiff.To, info.responseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

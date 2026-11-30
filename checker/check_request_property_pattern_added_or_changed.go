@@ -22,7 +22,7 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, operationsSources
 				return
 			}
 
-			propName := p.fullName()
+			propName := p.FullName()
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "pattern")
 
 			if patternDiff.To == "" {

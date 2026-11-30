@@ -54,19 +54,19 @@ func RequestPropertyConstChangedCheck(diffReport *diff.Diff, operationsSources d
 			if constDiff.From == nil {
 				result = append(result, p.newChange(
 					RequestPropertyConstAddedId,
-					[]any{p.propertyName, constDiff.To},
+					[]any{p.Name, constDiff.To},
 					"",
 				).WithSources(nil, propRevisionSource))
 			} else if constDiff.To == nil {
 				result = append(result, p.newChange(
 					RequestPropertyConstRemovedId,
-					[]any{p.propertyName, constDiff.From},
+					[]any{p.Name, constDiff.From},
 					"",
 				).WithSources(propBaseSource, nil))
 			} else {
 				result = append(result, p.newChange(
 					RequestPropertyConstChangedId,
-					[]any{p.propertyName, constDiff.From, constDiff.To},
+					[]any{p.Name, constDiff.From, constDiff.To},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

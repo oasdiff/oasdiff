@@ -32,7 +32,7 @@ func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, operationsSources di
 			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minItems")
 			result = append(result, p.newChange(
 				RequestPropertyMinItemsSetId,
-				[]any{p.fullName(), minItemsDiff.To},
+				[]any{p.FullName(), minItemsDiff.To},
 				boundSetComment,
 			).WithSources(nil, propRevisionSource))
 		})

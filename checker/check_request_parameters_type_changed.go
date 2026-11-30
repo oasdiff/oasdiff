@@ -145,7 +145,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 
 				result = append(result, prop.newChange(
 					id,
-					[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), prop.fullName(), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
+					[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), prop.FullName(), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}

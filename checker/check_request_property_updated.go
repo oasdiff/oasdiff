@@ -63,7 +63,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			// removed from the contract, so the raw "property removed" finding
 			// is a false positive. Suppress it; the breaking nature of the
 			// wrapping is reported once per body as request-body-wrapped-in-one-of.
-			if w := prop.parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.propertyName) {
+			if w := prop.Parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.Name) {
 				return
 			}
 
@@ -75,7 +75,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			if !ok {
 				return
 			}
-			args := append([]any{prop.fullName()}, extra...)
+			args := append([]any{prop.FullName()}, extra...)
 
 			baseSource := location.PropertySource(operationsSources, info.operationItem.Base, prop.property)
 			result = append(result, prop.newChange(
@@ -90,10 +90,10 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				return
 			}
 
-			propName := prop.fullName()
+			propName := prop.FullName()
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
 
-			if slices.Contains(prop.parent.Revision.Required, prop.propertyName) {
+			if slices.Contains(prop.Parent.Revision.Required, prop.Name) {
 				if prop.property.Default == nil {
 					result = append(result, prop.newChange(
 						NewRequiredRequestPropertyId,

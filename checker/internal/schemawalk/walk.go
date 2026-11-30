@@ -48,7 +48,7 @@ func (w walker) walk(propertyPath string, propertyName string, schemaDiff *diff.
 	}
 	nodePath := propertyPath
 	if propertyName != "" {
-		nodePath = PropertyFullName(propertyPath, propertyName)
+		nodePath = propertyFullName(propertyPath, propertyName)
 	}
 
 	visit := walkVisit{schemaDiff: schemaDiff, underAllOf: underAllOf, negated: negated}
@@ -68,24 +68,24 @@ func (w walker) walk(propertyPath string, propertyName string, schemaDiff *diff.
 
 	if schemaDiff.AllOfDiff != nil {
 		for _, v := range schemaDiff.AllOfDiff.Modified {
-			w.walk(PropertyFullName(propertyPath, fmt.Sprintf("allOf[%s]", v)), "", v.Diff, schemaDiff, true, negated)
+			w.walk(propertyFullName(propertyPath, fmt.Sprintf("allOf[%s]", v)), "", v.Diff, schemaDiff, true, negated)
 		}
 	}
 
 	if schemaDiff.AnyOfDiff != nil {
 		for _, v := range schemaDiff.AnyOfDiff.Modified {
-			w.walk(PropertyFullName(propertyPath, fmt.Sprintf("anyOf[%s]", v)), "", v.Diff, schemaDiff, underAllOf, negated)
+			w.walk(propertyFullName(propertyPath, fmt.Sprintf("anyOf[%s]", v)), "", v.Diff, schemaDiff, underAllOf, negated)
 		}
 	}
 
 	if schemaDiff.OneOfDiff != nil {
 		for _, v := range schemaDiff.OneOfDiff.Modified {
-			w.walk(PropertyFullName(propertyPath, fmt.Sprintf("oneOf[%s]", v)), "", v.Diff, schemaDiff, underAllOf, negated)
+			w.walk(propertyFullName(propertyPath, fmt.Sprintf("oneOf[%s]", v)), "", v.Diff, schemaDiff, underAllOf, negated)
 		}
 	}
 
 	if schemaDiff.ItemsDiff != nil {
-		w.walk(PropertyFullName(propertyPath, "items"), "", schemaDiff.ItemsDiff, schemaDiff, underAllOf, negated)
+		w.walk(propertyFullName(propertyPath, "items"), "", schemaDiff.ItemsDiff, schemaDiff, underAllOf, negated)
 	}
 
 	if schemaDiff.PropertiesDiff != nil {
@@ -99,7 +99,7 @@ func (w walker) walk(propertyPath string, propertyName string, schemaDiff *diff.
 	}
 
 	if schemaDiff.AdditionalPropertiesDiff != nil {
-		w.walk(PropertyFullName(propertyPath, "additionalProperties"), "", schemaDiff.AdditionalPropertiesDiff, schemaDiff, underAllOf, negated)
+		w.walk(propertyFullName(propertyPath, "additionalProperties"), "", schemaDiff.AdditionalPropertiesDiff, schemaDiff, underAllOf, negated)
 	}
 
 	// OpenAPI 3.1 / JSON Schema 2020-12 sub-schema fields

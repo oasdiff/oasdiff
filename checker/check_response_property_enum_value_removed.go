@@ -20,7 +20,7 @@ func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, operationsSou
 				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.newChange(
 					ResponsePropertyEnumValueRemovedId,
-					[]any{enumVal, p.fullName(), info.responseStatus},
+					[]any{enumVal, p.FullName(), info.responseStatus},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}

@@ -19,7 +19,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
-			if slices.Contains(prop.parent.Base.Required, prop.propertyName) {
+			if slices.Contains(prop.Parent.Base.Required, prop.Name) {
 				// covered by response-required-property-removed
 				return
 			}
@@ -29,7 +29,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			// finding is a false positive. Suppress it; the breaking nature
 			// of the wrapping is reported once per body as
 			// response-body-wrapped-in-one-of.
-			if w := prop.parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.propertyName) {
+			if w := prop.Parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.Name) {
 				return
 			}
 			id := ResponseOptionalPropertyRemovedId
@@ -39,13 +39,13 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			baseSource := location.PropertySource(operationsSources, info.operationItem.Base, prop.property)
 			result = append(result, prop.newChange(
 				id,
-				[]any{prop.fullName(), info.responseStatus},
+				[]any{prop.FullName(), info.responseStatus},
 				"",
 			).WithSources(baseSource, nil))
 		})
 
 		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
-			if slices.Contains(prop.parent.Revision.Required, prop.propertyName) {
+			if slices.Contains(prop.Parent.Revision.Required, prop.Name) {
 				// covered by response-required-property-added
 				return
 			}
@@ -56,7 +56,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
 			result = append(result, prop.newChange(
 				id,
-				[]any{prop.fullName(), info.responseStatus},
+				[]any{prop.FullName(), info.responseStatus},
 				"",
 			).WithSources(nil, revisionSource))
 		})

@@ -40,7 +40,7 @@ func RequestParameterEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSour
 				RequestParameterPropertyEnumValueAddedId,
 				false, // no became-enum rule covers query, path or cookie parameter properties
 				func(enumVal any) []any {
-					return []any{enumVal, prop.fullName(), p.location, p.name}
+					return []any{enumVal, prop.FullName(), p.location, p.name}
 				},
 			)...)
 		})

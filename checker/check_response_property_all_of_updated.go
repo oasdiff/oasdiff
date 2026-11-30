@@ -50,7 +50,7 @@ func ResponsePropertyAllOfUpdatedCheck(diffReport *diff.Diff, operationsSources 
 			if p.propertyDiff.AllOfDiff == nil {
 				return
 			}
-			propName := p.fullName()
+			propName := p.FullName()
 
 			added, annotationOnlyAdded := splitSubschemasByAnnotationOnly(p.propertyDiff.AllOfDiff.Added, p.propertyDiff.Revision.AllOf)
 			if len(added) > 0 {

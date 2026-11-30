@@ -36,7 +36,7 @@ func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operation
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minProperties")
 			result = append(result, p.newChange(
 				RequestPropertyMinPropertiesIncreasedId,
-				[]any{p.fullName(), minPropertiesDiff.To},
+				[]any{p.FullName(), minPropertiesDiff.To},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

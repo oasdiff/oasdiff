@@ -30,7 +30,7 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.operationItem, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.newChange(
 					id,
-					[]any{enumVal, p.fullName(), info.responseStatus},
+					[]any{enumVal, p.FullName(), info.responseStatus},
 					comment,
 				).WithSources(baseSource, revisionSource))
 			}

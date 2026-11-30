@@ -43,7 +43,7 @@ func RequestDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources d
 			}
 			processDiscriminatorDiffForRequest(
 				p.propertyDiff.DiscriminatorDiff,
-				p.fullName(),
+				p.FullName(),
 				appendPropResultItem)
 		})
 	})

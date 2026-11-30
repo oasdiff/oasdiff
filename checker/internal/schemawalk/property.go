@@ -21,10 +21,10 @@ type Property struct {
 	Negated bool
 }
 
-// PropertyFullName appends property names to a path, separated by "/". It is
+// propertyFullName appends property names to a path, separated by "/". It is
 // how the walk names a sub-schema, so a check that names one in a message
 // uses it too.
-func PropertyFullName(propertyPath string, propertyNames ...string) string {
+func propertyFullName(propertyPath string, propertyNames ...string) string {
 	parts := make([]string, 0, len(propertyNames)+1)
 	if propertyPath != "" {
 		parts = append(parts, propertyPath)
@@ -36,4 +36,15 @@ func PropertyFullName(propertyPath string, propertyNames ...string) string {
 		}
 	}
 	return strings.Join(parts, "/")
+}
+
+// FullName returns the path of the property from the schema the walk started
+// from.
+func (p Property) FullName() string {
+	return propertyFullName(p.Path, p.Name)
+}
+
+// ChildName returns the path of a property or sub-schema of the property.
+func (p Property) ChildName(name string) string {
+	return propertyFullName(p.FullName(), name)
 }
