@@ -19,6 +19,6 @@ Checks can be customized with the following levels:
 | none  | Disabled  |
 
 ## When oasdiff reports a change at another level than its check's
-The level that `oasdiff checks changelog` lists for a check is its default. Oasdiff may report a specific change at another level, and the comment on the change says why.
+The level that `oasdiff checks changelog` lists for a check is its default. Oasdiff may report a specific change at another level, and the comment on the change says why. The conditions a check recognizes are its [guards](CHECKS.md#categorization).
 
 A level you set with `--severity-levels` is always reported as is.
