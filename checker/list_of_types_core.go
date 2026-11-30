@@ -11,7 +11,7 @@ import (
 // Core logic functions for ListOfTypes checking that can be reused by both full checkers and suppression functions
 
 // checkPropertyListOfTypesChange checks if a property change involves list-of-types patterns and returns breaking changes
-func checkPropertyListOfTypesChange(opInfo opInfo, p propertyInfo, responseStatus string, isRequest bool) Changes {
+func checkPropertyListOfTypesChange(opInfo opInfo, p mediaTypePropertyInfo, responseStatus string, isRequest bool) Changes {
 
 	propertyDiff, mediaType := p.propertyDiff, p.mediaType
 

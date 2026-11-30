@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -25,7 +24,7 @@ func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSour
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			uniqueItemsDiff := p.propertyDiff.UniqueItemsDiff
 			if uniqueItemsDiff == nil || uniqueItemsDiff.To != false {
 				return
@@ -34,7 +33,7 @@ func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSour
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "uniqueItems")
 			result = append(result, p.newChange(
 				ResponsePropertyUniqueItemsUnsetId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+				[]any{p.fullName(), info.responseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

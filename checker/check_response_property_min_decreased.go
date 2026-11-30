@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -36,8 +35,8 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 			).WithSources(exBaseSource, exRevisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+		info.walkProperties(func(p mediaTypePropertyInfo) {
+			propName := p.fullName()
 
 			if minDiff := p.propertyDiff.MinDiff; minDiff != nil &&
 				minDiff.To != nil && minDiff.From != nil && isDecreasedValue(minDiff) {

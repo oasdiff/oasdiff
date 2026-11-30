@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -29,11 +28,11 @@ func ResponsePropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSo
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if !prefixItemsChangedContract(p.propertyDiff) {
 				return
 			}
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.fullName()
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "prefixItems")
 
 			if len(p.propertyDiff.PrefixItemsDiff.Added) > 0 {

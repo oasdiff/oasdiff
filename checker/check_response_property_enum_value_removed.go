@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -16,12 +15,12 @@ func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, operationsSou
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			for _, enumVal := range deletedEnumValues(p.propertyDiff) {
 				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.newChange(
 					ResponsePropertyEnumValueRemovedId,
-					[]any{enumVal, schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+					[]any{enumVal, p.fullName(), info.responseStatus},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}

@@ -4,7 +4,6 @@ import (
 	"sync"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -275,10 +274,10 @@ func boundChanges(info mediaTypeInfo, direction Direction, operationsSources dif
 		func(values []any) []any { return values },
 		info.newChange)
 
-	info.walkProperties(func(p propertyInfo) {
+	info.walkProperties(func(p mediaTypePropertyInfo) {
 		result = append(result, boundSchemaChanges(p.propertyDiff, direction, "property", operationsSources, info.operationItem,
 			func(values []any) []any {
-				args := append([]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)}, values...)
+				args := append([]any{p.fullName()}, values...)
 				if direction == DirectionResponse {
 					args = append(args, info.responseStatus)
 				}

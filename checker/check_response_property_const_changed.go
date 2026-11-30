@@ -43,7 +43,7 @@ func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, operationsSources 
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff == nil || p.propertyDiff.Revision == nil || p.propertyDiff.ConstDiff == nil {
 				return
 			}
