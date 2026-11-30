@@ -246,3 +246,53 @@ func walkModifiedResponseSchemas(
 		}
 	}
 }
+
+// walkAddedProperties invokes processor for every property added under
+// info.schemaDiff.
+func (info mediaTypeInfo) walkAddedProperties(processor func(p addedOrRemovedPropertyInfo)) {
+	schemawalk.AddedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
+}
+
+// walkRemovedProperties invokes processor for every property removed under
+// info.schemaDiff.
+func (info mediaTypeInfo) walkRemovedProperties(processor func(p addedOrRemovedPropertyInfo)) {
+	schemawalk.DeletedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
+}
+
+func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p addedOrRemovedPropertyInfo)) func(string, string, *openapi3.Schema, *diff.SchemaDiff, bool) {
+	return func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
+		processor(addedOrRemovedPropertyInfo{
+			mediaTypeInfo: info,
+			propertyPath:  propertyPath,
+			propertyName:  propertyName,
+			underAllOf:    underAllOf,
+			property:      property,
+			parent:        parent,
+		})
+	}
+}
+
+// addedOrRemovedPropertyInfo is what walkAddedProperties and
+// walkRemovedProperties hand their processor. Such a property is on one side
+// only, so it has a schema but no diff, and the change is recorded at the
+// schema it was added to or removed from.
+type addedOrRemovedPropertyInfo struct {
+	mediaTypeInfo
+	propertyPath string
+	propertyName string
+	underAllOf   bool
+	property     *openapi3.Schema
+	parent       *diff.SchemaDiff
+}
+
+// fullName returns the path of the property from the body's schema.
+func (p addedOrRemovedPropertyInfo) fullName() string {
+	return schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+}
+
+// newChange shadows the promoted body-level helper so the change records
+// where the property was added or removed.
+func (p addedOrRemovedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
+	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.parent, p.fullName()).
+		WithAllOfDisclaimers(p.underAllOf, nil)
+}

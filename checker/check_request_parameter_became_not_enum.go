@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -20,26 +19,24 @@ func RequestParameterBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 
 		if becameNotEnum(p.paramDiff.SchemaDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "enum")
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.newChange(
 				RequestParameterBecameNotEnumId,
 				[]any{p.location, p.name},
 				"",
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+			).WithSources(baseSource, revisionSource))
 		}
 
-		schemawalk.ModifiedProperties(
-			p.paramDiff.SchemaDiff,
-			func(propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff, parent *diff.SchemaDiff) {
-				if !becameNotEnum(propertyDiff) {
-					return
-				}
-				baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, propertyDiff, "enum")
-				result = append(result, p.opInfo.NewApiChange(
-					RequestParameterPropertyBecameNotEnumId,
-					[]any{schemawalk.PropertyFullName(propertyPath, propertyName), p.location, p.name},
-					"",
-				).WithSchema(p.paramDiff.SchemaDiff, propertyDiff, schemawalk.PropertyFullName(propertyPath, propertyName)).WithSources(baseSource, revisionSource))
-			})
+		p.walkProperties(func(prop paramPropertyInfo) {
+			if !becameNotEnum(prop.propertyDiff) {
+				return
+			}
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "enum")
+			result = append(result, prop.newChange(
+				RequestParameterPropertyBecameNotEnumId,
+				[]any{prop.fullName(), p.location, p.name},
+				"",
+			).WithSources(baseSource, revisionSource))
+		})
 	})
 	return result
 }

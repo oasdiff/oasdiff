@@ -157,16 +157,6 @@ func (w Walker) walk(propertyPath string, propertyName string, schemaDiff *diff.
 	}
 }
 
-func ModifiedProperties(schemaDiff *diff.SchemaDiff, processor func(propertyPath string, propertyName string, propertyItem *diff.SchemaDiff, propertyParentItem *diff.SchemaDiff)) {
-	if schemaDiff == nil {
-		return
-	}
-
-	Walker{Enter: func(propertyPath string, propertyName string, propertyItem *diff.SchemaDiff, propertyParentItem *diff.SchemaDiff, _ bool) {
-		processor(propertyPath, propertyName, propertyItem, propertyParentItem)
-	}}.Walk(schemaDiff)
-}
-
 func AddedProperties(schemaDiff *diff.SchemaDiff, processor func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, propertyParentDiff *diff.SchemaDiff, underAllOf bool)) {
 	if schemaDiff == nil {
 		return

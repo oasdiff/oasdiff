@@ -35,36 +35,34 @@ func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsS
 				}
 
 				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "required", changedRequiredPropertyName)
-				result = append(result, p.opInfo.NewApiChange(
+				result = append(result, p.newChange(
 					RequestHeaderPropertyBecameRequiredId,
 					[]any{p.name, changedRequiredPropertyName},
 					"",
-				).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+				).WithSources(baseSource, revisionSource))
 			}
 		}
 
-		schemawalk.ModifiedProperties(
-			p.paramDiff.SchemaDiff,
-			func(propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff, parent *diff.SchemaDiff) {
-				requiredDiff := propertyDiff.RequiredDiff
-				if requiredDiff == nil {
-					return
+		p.walkProperties(func(prop paramPropertyInfo) {
+			requiredDiff := prop.propertyDiff.RequiredDiff
+			if requiredDiff == nil {
+				return
+			}
+			for _, changedRequiredPropertyName := range requiredDiff.Added {
+				if prop.propertyDiff.Revision.Properties[changedRequiredPropertyName] == nil {
+					continue
 				}
-				for _, changedRequiredPropertyName := range requiredDiff.Added {
-					if propertyDiff.Revision.Properties[changedRequiredPropertyName] == nil {
-						continue
-					}
-					if propertyDiff.Revision.Properties[changedRequiredPropertyName].Value.ReadOnly {
-						continue
-					}
-					propBaseSource, propRevisionSource := location.SchemaAddedItemSources(operationsSources, p.opInfo.operations, propertyDiff, "required", changedRequiredPropertyName)
-					result = append(result, p.opInfo.NewApiChange(
-						RequestHeaderPropertyBecameRequiredId,
-						[]any{p.name, schemawalk.PropertyFullName(propertyPath, schemawalk.PropertyFullName(propertyName, changedRequiredPropertyName))},
-						"",
-					).WithSchema(p.paramDiff.SchemaDiff, propertyDiff, schemawalk.PropertyFullName(propertyPath, schemawalk.PropertyFullName(propertyName, changedRequiredPropertyName))).WithSources(propBaseSource, propRevisionSource))
+				if prop.propertyDiff.Revision.Properties[changedRequiredPropertyName].Value.ReadOnly {
+					continue
 				}
-			})
+				propBaseSource, propRevisionSource := location.SchemaAddedItemSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "required", changedRequiredPropertyName)
+				result = append(result, prop.newChange(
+					RequestHeaderPropertyBecameRequiredId,
+					[]any{p.name, schemawalk.PropertyFullName(prop.fullName(), changedRequiredPropertyName)},
+					"",
+				).WithSources(propBaseSource, propRevisionSource))
+			}
+		})
 	})
 	return result
 }
