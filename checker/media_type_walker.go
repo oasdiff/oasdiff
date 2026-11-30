@@ -44,51 +44,6 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 		WithAllOfDisclaimers(false, info.schemaDiff)
 }
 
-// allOfDisclaimers determines whether a change is under an allOf branch or has an allOf itself, and returns the appropriate disclaimers.
-// Two ways underAllOf is true:
-//  1. The walk is under an allOf branch, so the change is in a sub-schema that is not flattened.
-//  2. The schema itself has an allOf
-//
-// Changes whose ID is in allOfDisclaimerSkipIds never get a disclaimer. The
-// four removed allOf ids are not in the map, so they keep it through the
-// schemaHasAllOf test.
-func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID string) []Disclaimer {
-	if allOfDisclaimerSkipIds[changeID] {
-		return nil
-	}
-	if schemaDiff != nil && (schemaHasAllOf(schemaDiff.Base) || schemaHasAllOf(schemaDiff.Revision)) {
-		underAllOf = true
-	}
-	if !underAllOf {
-		return nil
-	}
-	return []Disclaimer{DisclaimerAllOfNotFlattened}
-}
-
-// allOfDisclaimerSkipIds are the allOf branch changes that never carry
-// DisclaimerAllOfNotFlattened. The disclaimer says a sibling branch may still
-// guarantee what this branch dropped, which only holds when a constraining
-// branch is removed: an added branch drops nothing, and an annotation-only
-// branch never constrained anything.
-var allOfDisclaimerSkipIds = map[string]bool{
-	RequestBodyAllOfAddedId:                      true,
-	RequestPropertyAllOfAddedId:                  true,
-	ResponseBodyAllOfAddedId:                     true,
-	ResponsePropertyAllOfAddedId:                 true,
-	RequestBodyAllOfAddedAnnotationOnlyId:        true,
-	RequestBodyAllOfRemovedAnnotationOnlyId:      true,
-	RequestPropertyAllOfAddedAnnotationOnlyId:    true,
-	RequestPropertyAllOfRemovedAnnotationOnlyId:  true,
-	ResponseBodyAllOfAddedAnnotationOnlyId:       true,
-	ResponseBodyAllOfRemovedAnnotationOnlyId:     true,
-	ResponsePropertyAllOfAddedAnnotationOnlyId:   true,
-	ResponsePropertyAllOfRemovedAnnotationOnlyId: true,
-}
-
-func schemaHasAllOf(schema *openapi3.Schema) bool {
-	return schema != nil && len(schema.AllOf) > 0
-}
-
 // walkProperties invokes processor for every modified property under
 // info.schemaDiff that schemawalk.Walker reaches.
 func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
