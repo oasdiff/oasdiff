@@ -28,12 +28,14 @@ func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 	}
 	schemawalk.Walker{Enter: func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
 		processor(paramPropertyInfo{
-			paramInfo:    p,
-			propertyPath: propertyPath,
-			propertyName: propertyName,
-			underAllOf:   underAllOf,
+			paramInfo: p,
+			propertyLocation: propertyLocation{
+				propertyPath: propertyPath,
+				propertyName: propertyName,
+				underAllOf:   underAllOf,
+				parent:       parent,
+			},
 			propertyDiff: propertyDiff,
-			parent:       parent,
 		})
 	}}.Walk(p.paramDiff.SchemaDiff)
 }
@@ -43,12 +45,14 @@ func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 func (p paramInfo) walkAddedProperties(processor func(prop paramAddedPropertyInfo)) {
 	schemawalk.AddedProperties(p.paramDiff.SchemaDiff, func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
 		processor(paramAddedPropertyInfo{
-			paramInfo:    p,
-			propertyPath: propertyPath,
-			propertyName: propertyName,
-			underAllOf:   underAllOf,
-			property:     property,
-			parent:       parent,
+			paramInfo: p,
+			propertyLocation: propertyLocation{
+				propertyPath: propertyPath,
+				propertyName: propertyName,
+				underAllOf:   underAllOf,
+				parent:       parent,
+			},
+			property: property,
 		})
 	})
 }

@@ -59,11 +59,13 @@ func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
 		}
 		processor(propertyInfo{
 			mediaTypeInfo: info,
-			underAllOf:    underAllOf,
-			propertyPath:  propertyPath,
-			propertyName:  propertyName,
-			propertyDiff:  propertyDiff,
-			parent:        parent,
+			propertyLocation: propertyLocation{
+				propertyPath: propertyPath,
+				propertyName: propertyName,
+				underAllOf:   underAllOf,
+				parent:       parent,
+			},
+			propertyDiff: propertyDiff,
 		})
 	}}.Walk(info.schemaDiff)
 }
@@ -84,11 +86,13 @@ func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p addedOrRemoved
 	return func(propertyPath string, propertyName string, property *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
 		processor(addedOrRemovedPropertyInfo{
 			mediaTypeInfo: info,
-			propertyPath:  propertyPath,
-			propertyName:  propertyName,
-			underAllOf:    underAllOf,
-			property:      property,
-			parent:        parent,
+			propertyLocation: propertyLocation{
+				propertyPath: propertyPath,
+				propertyName: propertyName,
+				underAllOf:   underAllOf,
+				parent:       parent,
+			},
+			property: property,
 		})
 	}
 }

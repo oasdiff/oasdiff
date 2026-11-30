@@ -3,7 +3,6 @@ package checker
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,16 +10,8 @@ import (
 // embeds paramInfo so the parameter-level fields are promoted onto it.
 type paramPropertyInfo struct {
 	paramInfo
-	propertyPath string
-	propertyName string
-	underAllOf   bool
+	propertyLocation
 	propertyDiff *diff.SchemaDiff
-	parent       *diff.SchemaDiff
-}
-
-// fullName returns the path of the property from the parameter's schema.
-func (p paramPropertyInfo) fullName() string {
-	return schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
 }
 
 // newChange shadows the promoted parameter-level helper so the change records
@@ -36,16 +27,8 @@ func (p paramPropertyInfo) newChange(id string, args []any, comment string) ApiC
 // recorded at the schema it was added to.
 type paramAddedPropertyInfo struct {
 	paramInfo
-	propertyPath string
-	propertyName string
-	underAllOf   bool
-	property     *openapi3.Schema
-	parent       *diff.SchemaDiff
-}
-
-// fullName returns the path of the property from the parameter's schema.
-func (p paramAddedPropertyInfo) fullName() string {
-	return schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+	propertyLocation
+	property *openapi3.Schema
 }
 
 func (p paramAddedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
