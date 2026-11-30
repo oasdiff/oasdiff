@@ -17,6 +17,7 @@ paths:
                   status:
                     type: string
                     enum: [available]
+            maxProperties: 5
         - name: limit
           in: query
           schema:
@@ -52,6 +53,11 @@ paths:
         "200":
           description: OK
           headers:
+            X-Token:
+              schema:
+                allOf:
+                  - type: string
+                maxLength: 100
             Retry-After:
               schema:
                 allOf:

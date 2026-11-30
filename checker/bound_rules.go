@@ -240,8 +240,9 @@ func classifyBound(spec boundSpec, d *diff.SchemaDiff) (boundAction, []any, bool
 
 // BoundCheck reports the set, unset, increased, and decreased changes for
 // every keyword in boundSpecs, at body, property, parameter, and
-// response-header level. Parameter and header root schemas attach no guards:
-// readOnly and writeOnly are property-scoped, so there they declare nothing.
+// response-header level. Parameter and header root schemas go through
+// p.newChange and h.newChange, which attach no guards: readOnly and writeOnly
+// are property-scoped, so there they declare nothing.
 func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
@@ -254,12 +255,12 @@ func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesM
 	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
 		result = append(result, boundSchemaChanges(p.paramDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.opInfo.operations,
 			func(values []any) []any { return append([]any{p.location, p.name}, values...) },
-			p.opInfo.NewApiChange)...)
+			p.newChange)...)
 	})
 	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
 		result = append(result, boundSchemaChanges(h.headerDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.opInfo.operations,
 			func(values []any) []any { return append(append([]any{h.name}, values...), h.responseStatus) },
-			h.opInfo.NewApiChange)...)
+			h.newChange)...)
 	})
 
 	return result
