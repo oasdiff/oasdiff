@@ -46,10 +46,7 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 // walkProperties invokes processor for every modified property under
 // info.schemaDiff that schemawalk.Walker reaches.
 func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
-	if info.schemaDiff == nil {
-		return
-	}
-	schemawalk.Walker{Enter: func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
+	schemawalk.ModifiedProperties(info.schemaDiff, func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
 		// A single-valued sub-schema present on one side only (items removed,
 		// say) has a nil Base or Revision. Every property check reads both and
 		// has nothing to say about a side that does not exist, so guard here
@@ -67,7 +64,7 @@ func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
 			},
 			propertyDiff: propertyDiff,
 		})
-	}}.Walk(info.schemaDiff)
+	})
 }
 
 // walkAddedProperties invokes processor for every property added under

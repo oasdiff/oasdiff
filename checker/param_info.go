@@ -23,10 +23,7 @@ func (p paramInfo) newChange(id string, args []any, comment string) ApiChange {
 // walkProperties invokes processor for every modified property under the
 // parameter's schema that schemawalk.Walker reaches.
 func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
-	if p.paramDiff.SchemaDiff == nil {
-		return
-	}
-	schemawalk.Walker{Enter: func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
+	schemawalk.ModifiedProperties(p.paramDiff.SchemaDiff, func(propertyPath, propertyName string, propertyDiff, parent *diff.SchemaDiff, underAllOf bool) {
 		processor(paramPropertyInfo{
 			paramInfo: p,
 			propertyLocation: propertyLocation{
@@ -37,7 +34,7 @@ func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 			},
 			propertyDiff: propertyDiff,
 		})
-	}}.Walk(p.paramDiff.SchemaDiff)
+	})
 }
 
 // walkAddedProperties invokes processor for every property added under the
