@@ -151,7 +151,7 @@ func TestNegated(t *testing.T) {
 
 	negated := map[string]bool{}
 	schemawalk.ModifiedProperties(root, func(property schemawalk.Property, _ *diff.SchemaDiff) {
-		negated[property.FullName()] = property.Negated
+		negated[schemawalk.PropertyFullName(property.Path, property.Name)] = property.Negated
 	})
 	require.Equal(t, map[string]bool{
 		"a":           false,
@@ -178,7 +178,7 @@ func TestNegated_PropertyNamedNot(t *testing.T) {
 	negated := map[*diff.SchemaDiff]bool{}
 	schemawalk.ModifiedProperties(root, func(p schemawalk.Property, schemaDiff *diff.SchemaDiff) {
 		if schemaDiff == keyword || schemaDiff == property {
-			require.Equal(t, "a/not", p.FullName())
+			require.Equal(t, "a/not", schemawalk.PropertyFullName(p.Path, p.Name))
 		}
 		negated[schemaDiff] = p.Negated
 	})

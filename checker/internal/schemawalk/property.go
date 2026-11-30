@@ -21,12 +21,6 @@ type Property struct {
 	Negated bool
 }
 
-// FullName returns the path of the property from the schema the walk started
-// from.
-func (p Property) FullName() string {
-	return PropertyFullName(p.Path, p.Name)
-}
-
 // PropertyFullName appends property names to a path, separated by "/". It is
 // how the walk names a sub-schema, so a check that names one in a message
 // uses it too.
