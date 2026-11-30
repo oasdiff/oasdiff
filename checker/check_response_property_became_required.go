@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -33,7 +32,7 @@ func ResponsePropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSource
 				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.operationItem, info.schemaDiff, "required", changedRequiredPropertyName)
 				result = append(result, info.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName("", changedRequiredPropertyName), info.responseStatus},
+					[]any{changedRequiredPropertyName, info.responseStatus},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}
@@ -61,7 +60,7 @@ func ResponsePropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSource
 				propBaseSource, propRevisionSource := location.SchemaAddedItemSources(operationsSources, info.operationItem, p.propertyDiff, "required", changedRequiredPropertyName)
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.fullName(), changedRequiredPropertyName), info.responseStatus},
+					[]any{p.childName(changedRequiredPropertyName), info.responseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

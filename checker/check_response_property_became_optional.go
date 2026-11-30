@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -60,7 +59,7 @@ func ResponsePropertyBecameOptionalCheck(diffReport *diff.Diff, operationsSource
 				propBaseSource, propRevisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, "required", changedRequiredPropertyName)
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.fullName(), changedRequiredPropertyName), info.responseStatus},
+					[]any{p.childName(changedRequiredPropertyName), info.responseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

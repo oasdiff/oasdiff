@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -16,7 +15,7 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		processRequiredDiff := func(schemaDiff *diff.SchemaDiff, propertyPath string, propertyName string, newChange func(id string, args []any, comment string) ApiChange) {
+		processRequiredDiff := func(schemaDiff *diff.SchemaDiff, property propertyLocation, newChange func(id string, args []any, comment string) ApiChange) {
 			if schemaDiff.RequiredDiff == nil {
 				return
 			}
@@ -25,7 +24,7 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 					continue
 				}
 				srcBase, srcRevision := location.SchemaAddedItemSources(operationsSources, info.operationItem, schemaDiff, "required", changedRequiredPropertyName)
-				args := []any{schemawalk.PropertyFullName(propertyPath, schemawalk.PropertyFullName(propertyName, changedRequiredPropertyName))}
+				args := []any{property.childName(changedRequiredPropertyName)}
 				if schemaDiff.Revision.Properties[changedRequiredPropertyName].Value.Default == nil {
 					result = append(result, newChange(RequestPropertyBecameRequiredId, args, "").
 						WithSources(srcBase, srcRevision))
@@ -44,16 +43,17 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 					continue
 				}
 				srcBase, srcRevision := location.SchemaDeletedItemSources(operationsSources, info.operationItem, schemaDiff, "required", changedRequiredPropertyName)
-				args := []any{schemawalk.PropertyFullName(propertyPath, schemawalk.PropertyFullName(propertyName, changedRequiredPropertyName))}
+				args := []any{property.childName(changedRequiredPropertyName)}
 				result = append(result, newChange(RequestPropertyBecameOptionalId, args, "").
 					WithSources(srcBase, srcRevision))
 			}
 		}
 
-		processRequiredDiff(info.schemaDiff, "", "", info.newChange)
+		// the body schema itself: its properties are named without a path
+		processRequiredDiff(info.schemaDiff, propertyLocation{}, info.newChange)
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
-			processRequiredDiff(p.propertyDiff, p.propertyPath, p.propertyName, p.newChange)
+			processRequiredDiff(p.propertyDiff, p.propertyLocation, p.newChange)
 		})
 	})
 

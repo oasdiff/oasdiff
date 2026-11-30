@@ -33,3 +33,8 @@ func newPropertyLocation(property schemawalk.Property) propertyLocation {
 func (l propertyLocation) fullName() string {
 	return schemawalk.PropertyFullName(l.propertyPath, l.propertyName)
 }
+
+// childName returns the path of a property or sub-schema of the property.
+func (l propertyLocation) childName(name string) string {
+	return schemawalk.PropertyFullName(l.fullName(), name)
+}

@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -58,7 +57,7 @@ func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsS
 				propBaseSource, propRevisionSource := location.SchemaAddedItemSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "required", changedRequiredPropertyName)
 				// The walk is at the schema that lists the property as required,
 				// and the change is about the property, so it is recorded there.
-				changedPropertyPath := schemawalk.PropertyFullName(prop.fullName(), changedRequiredPropertyName)
+				changedPropertyPath := prop.childName(changedRequiredPropertyName)
 				result = append(result, prop.newChange(
 					RequestHeaderPropertyBecameRequiredId,
 					[]any{p.name, changedPropertyPath},
