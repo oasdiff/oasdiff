@@ -24,7 +24,7 @@ func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSour
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			uniqueItemsDiff := p.propertyDiff.UniqueItemsDiff
 			if uniqueItemsDiff == nil || uniqueItemsDiff.To != false {
 				return

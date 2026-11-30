@@ -30,7 +30,7 @@ func RequestPropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operatio
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.DependentSchemasDiff == nil {
 				return
 			}

@@ -59,7 +59,7 @@ func ResponsePropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff == nil || p.propertyDiff.Revision == nil {
 				return
 			}

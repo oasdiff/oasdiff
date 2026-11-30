@@ -54,7 +54,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
 		}
 
-		info.walkRemovedProperties(func(prop addedOrRemovedPropertyInfo) {
+		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
 			if prop.property.ReadOnly {
 				return
 			}
@@ -85,7 +85,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			).WithSources(baseSource, nil))
 		})
 
-		info.walkAddedProperties(func(prop addedOrRemovedPropertyInfo) {
+		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
 			if prop.property.ReadOnly {
 				return
 			}

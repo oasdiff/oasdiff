@@ -50,7 +50,7 @@ func RequestPropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSource
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			propName := p.fullName()
 
 			result = append(result, propertySingleSchemaKeywordChanges(p, DirectionRequest, containsKeyword)...)

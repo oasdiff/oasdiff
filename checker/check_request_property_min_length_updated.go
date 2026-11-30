@@ -30,7 +30,7 @@ func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			minLengthDiff := p.propertyDiff.MinLengthDiff
 			if minLengthDiff == nil || uintBoundSet(minLengthDiff) || uintBoundUnset(minLengthDiff) {
 				return

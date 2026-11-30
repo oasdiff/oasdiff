@@ -30,7 +30,7 @@ func ResponsePropertyOneOfUpdated(diffReport *diff.Diff, operationsSources diff.
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.OneOfDiff == nil {
 				return
 			}

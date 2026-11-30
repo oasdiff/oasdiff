@@ -36,7 +36,7 @@ func RequestPropertyMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			maxLengthDiff := p.propertyDiff.MaxLengthDiff
 			if maxLengthDiff == nil {
 				return

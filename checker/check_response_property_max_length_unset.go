@@ -24,7 +24,7 @@ func ResponsePropertyMaxLengthUnsetCheck(diffReport *diff.Diff, operationsSource
 			).WithSources(baseSource, nil))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			maxLengthDiff := p.propertyDiff.MaxLengthDiff
 			if maxLengthDiff == nil || maxLengthDiff.To != nil || maxLengthDiff.From == nil {
 				return

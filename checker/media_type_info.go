@@ -45,7 +45,7 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 
 // walkProperties invokes processor for every modified property under
 // info.schemaDiff that the schema walk reaches.
-func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
+func (info mediaTypeInfo) walkProperties(processor func(p mediaTypePropertyInfo)) {
 	schemawalk.ModifiedProperties(info.schemaDiff, func(property schemawalk.Property, propertyDiff *diff.SchemaDiff) {
 		// A single-valued sub-schema present on one side only (items removed,
 		// say) has a nil Base or Revision. Every property check reads both and
@@ -54,7 +54,7 @@ func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
 		if propertyDiff == nil || propertyDiff.Base == nil || propertyDiff.Revision == nil {
 			return
 		}
-		processor(propertyInfo{
+		processor(mediaTypePropertyInfo{
 			mediaTypeInfo:    info,
 			propertyLocation: newPropertyLocation(property),
 			propertyDiff:     propertyDiff,
@@ -64,19 +64,19 @@ func (info mediaTypeInfo) walkProperties(processor func(p propertyInfo)) {
 
 // walkAddedProperties invokes processor for every property added under
 // info.schemaDiff.
-func (info mediaTypeInfo) walkAddedProperties(processor func(p addedOrRemovedPropertyInfo)) {
+func (info mediaTypeInfo) walkAddedProperties(processor func(p mediaTypeAddedOrRemovedPropertyInfo)) {
 	schemawalk.AddedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
 }
 
 // walkRemovedProperties invokes processor for every property removed under
 // info.schemaDiff.
-func (info mediaTypeInfo) walkRemovedProperties(processor func(p addedOrRemovedPropertyInfo)) {
+func (info mediaTypeInfo) walkRemovedProperties(processor func(p mediaTypeAddedOrRemovedPropertyInfo)) {
 	schemawalk.DeletedProperties(info.schemaDiff, info.addedOrRemovedProperty(processor))
 }
 
-func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p addedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
+func (info mediaTypeInfo) addedOrRemovedProperty(processor func(p mediaTypeAddedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
 	return func(property schemawalk.Property, schema *openapi3.Schema) {
-		processor(addedOrRemovedPropertyInfo{
+		processor(mediaTypeAddedOrRemovedPropertyInfo{
 			mediaTypeInfo:    info,
 			propertyLocation: newPropertyLocation(property),
 			property:         schema,

@@ -58,7 +58,7 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			propName := p.fullName()
 
 			if maxDiff := p.propertyDiff.MaxDiff; maxDiff != nil &&

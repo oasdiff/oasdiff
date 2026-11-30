@@ -70,7 +70,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			multipleOfDiff := p.propertyDiff.MultipleOfDiff
 			if multipleOfDiff == nil {
 				return

@@ -27,7 +27,7 @@ func ResponsePropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSo
 		)...)
 
 		// Property-level
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff == nil || p.propertyDiff.Revision == nil {
 				return
 			}

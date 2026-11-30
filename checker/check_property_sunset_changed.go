@@ -60,7 +60,7 @@ func propertySunsetChangedCheck(
 		// and only the grace period depends on it
 		days, daysKnown := deprecationDays(config, info.operationItem.Revision.Extensions)
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			// a property deprecated or reactivated in this change is reported by
 			// propertyDeprecationCheck
 			stillDeprecated := p.propertyDiff.Revision.Deprecated && p.propertyDiff.DeprecatedDiff == nil

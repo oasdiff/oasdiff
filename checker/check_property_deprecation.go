@@ -71,7 +71,7 @@ func propertyDeprecationCheck(
 			return
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.DeprecatedDiff == nil {
 				return
 			}

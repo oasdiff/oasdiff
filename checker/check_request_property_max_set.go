@@ -33,7 +33,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 			).WithSources(nil, exRevisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			propName := p.fullName()
 
 			if value, ok := maximumBound.WasSet(p.propertyDiff); ok {

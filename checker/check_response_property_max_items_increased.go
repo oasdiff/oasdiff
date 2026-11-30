@@ -26,7 +26,7 @@ func ResponsePropertyMaxItemsIncreasedCheck(diffReport *diff.Diff, operationsSou
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			maxItemsDiff := p.propertyDiff.MaxItemsDiff
 			if maxItemsDiff == nil {
 				return

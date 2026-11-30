@@ -23,7 +23,7 @@ func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources
 			).WithSources(baseSource, nil))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			minItemsDiff := p.propertyDiff.MinItemsDiff
 			if !uintBoundUnset(minItemsDiff) {
 				return

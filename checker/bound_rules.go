@@ -273,7 +273,7 @@ func boundChanges(info mediaTypeInfo, direction Direction, operationsSources dif
 		func(values []any) []any { return values },
 		info.newChange)
 
-	info.walkProperties(func(p propertyInfo) {
+	info.walkProperties(func(p mediaTypePropertyInfo) {
 		result = append(result, boundSchemaChanges(p.propertyDiff, direction, "property", operationsSources, info.operationItem,
 			func(values []any) []any {
 				args := append([]any{p.fullName()}, values...)

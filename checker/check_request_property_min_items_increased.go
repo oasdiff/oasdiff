@@ -24,7 +24,7 @@ func RequestPropertyMinItemsIncreasedCheck(diffReport *diff.Diff, operationsSour
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			minItemsDiff := p.propertyDiff.MinItemsDiff
 			if minItemsDiff == nil || uintBoundSet(minItemsDiff) {
 				return

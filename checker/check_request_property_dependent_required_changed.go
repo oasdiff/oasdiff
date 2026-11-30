@@ -46,7 +46,7 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.DependentRequiredDiff == nil {
 				return
 			}

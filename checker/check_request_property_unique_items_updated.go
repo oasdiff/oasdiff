@@ -33,7 +33,7 @@ func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			uniqueItemsDiff := p.propertyDiff.UniqueItemsDiff
 			if uniqueItemsDiff == nil {
 				return

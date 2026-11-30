@@ -18,7 +18,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkRemovedProperties(func(prop addedOrRemovedPropertyInfo) {
+		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
 			if slices.Contains(prop.parent.Base.Required, prop.propertyName) {
 				// covered by response-required-property-removed
 				return
@@ -44,7 +44,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			).WithSources(baseSource, nil))
 		})
 
-		info.walkAddedProperties(func(prop addedOrRemovedPropertyInfo) {
+		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
 			if slices.Contains(prop.parent.Revision.Required, prop.propertyName) {
 				// covered by response-required-property-added
 				return

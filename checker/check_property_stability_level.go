@@ -20,7 +20,7 @@ func RequestPropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		return result
 	}
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			checkPropertyStabilityChange(p,
 				RequestPropertyStabilityDecreasedId, RequestPropertyStabilityIncreasedId, &result)
 		})
@@ -36,7 +36,7 @@ func ResponsePropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSour
 		return result
 	}
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			checkPropertyStabilityChange(p,
 				ResponsePropertyStabilityDecreasedId, ResponsePropertyStabilityIncreasedId, &result)
 		})
@@ -44,7 +44,7 @@ func ResponsePropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSour
 	return result
 }
 
-func checkPropertyStabilityChange(p propertyInfo, decreasedId string, increasedId string, result *Changes) {
+func checkPropertyStabilityChange(p mediaTypePropertyInfo, decreasedId string, increasedId string, result *Changes) {
 	if p.propertyDiff.ExtensionsDiff == nil {
 		return
 	}

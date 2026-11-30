@@ -52,7 +52,7 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 
 		processRequiredDiff(info.schemaDiff, "", "", info.newChange)
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			processRequiredDiff(p.propertyDiff, p.propertyPath, p.propertyName, p.newChange)
 		})
 	})

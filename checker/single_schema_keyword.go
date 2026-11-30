@@ -36,7 +36,7 @@ var (
 func singleSchemaKeywordChanges(info mediaTypeInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
 	result := bodySingleSchemaKeywordChanges(info, direction, keywords...)
 
-	info.walkProperties(func(p propertyInfo) {
+	info.walkProperties(func(p mediaTypePropertyInfo) {
 		result = append(result, propertySingleSchemaKeywordChanges(p, direction, keywords...)...)
 	})
 
@@ -51,7 +51,7 @@ func bodySingleSchemaKeywordChanges(info mediaTypeInfo, direction Direction, key
 	return nodeSingleSchemaKeywordChanges(info, info.schemaDiff, direction, "body", args, info.newChange, keywords)
 }
 
-func propertySingleSchemaKeywordChanges(p propertyInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
+func propertySingleSchemaKeywordChanges(p mediaTypePropertyInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
 	args := []any{p.fullName()}
 	if direction == DirectionResponse {
 		args = append(args, p.responseStatus)

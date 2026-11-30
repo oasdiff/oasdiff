@@ -24,7 +24,7 @@ func ResponsePropertyMinLengthDecreasedCheck(diffReport *diff.Diff, operationsSo
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			minLengthDiff := p.propertyDiff.MinLengthDiff
 			if minLengthDiff == nil || uintBoundUnset(minLengthDiff) {
 				return

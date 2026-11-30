@@ -35,7 +35,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 			).WithSources(exBaseSource, exRevisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			propName := p.fullName()
 
 			if maxDiff := p.propertyDiff.MaxDiff; maxDiff != nil &&
