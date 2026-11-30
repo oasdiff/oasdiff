@@ -28,6 +28,8 @@ func TestChangeUnderAllOf(t *testing.T) {
 		checker.RequestPropertyBecameRequiredId,
 		checker.RequestParameterMaxDecreasedId,
 		checker.ResponseHeaderTypeChangedId,
+		"request-parameter-max-properties-decreased",
+		"response-header-max-length-increased",
 	} {
 		change := findChange(changes, id)
 		require.NotNil(t, change, id)
