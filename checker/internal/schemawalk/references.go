@@ -159,7 +159,7 @@ func joinPath(path, below string) string {
 	if below == "" {
 		return path
 	}
-	return PropertyFullName(path, below)
+	return propertyFullName(path, below)
 }
 
 type counted struct {

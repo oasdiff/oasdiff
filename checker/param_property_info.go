@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -10,7 +11,7 @@ import (
 // embeds paramInfo so the parameter-level fields are promoted onto it.
 type paramPropertyInfo struct {
 	paramInfo
-	propertyLocation
+	schemawalk.Property
 	propertyDiff *diff.SchemaDiff
 }
 
@@ -18,9 +19,9 @@ type paramPropertyInfo struct {
 // the property's own schema diff, and adds what the walk knows about the
 // place it was found at.
 func (p paramPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
-	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.propertyDiff, p.fullName()).
-		WithAllOfDisclaimers(p.underAllOf, p.propertyDiff).
-		WithNegated(p.negated)
+	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.propertyDiff, p.FullName()).
+		WithAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
+		WithNegated(p.Negated)
 }
 
 // paramAddedPropertyInfo is what paramInfo.walkAddedProperties hands its
@@ -28,12 +29,12 @@ func (p paramPropertyInfo) newChange(id string, args []any, comment string) ApiC
 // recorded at the schema it was added to.
 type paramAddedPropertyInfo struct {
 	paramInfo
-	propertyLocation
+	schemawalk.Property
 	property *openapi3.Schema
 }
 
 func (p paramAddedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
-	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.parent, p.fullName()).
-		WithAllOfDisclaimers(p.underAllOf, nil).
-		WithNegated(p.negated)
+	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.Parent, p.FullName()).
+		WithAllOfDisclaimers(p.UnderAllOf, nil).
+		WithNegated(p.Negated)
 }

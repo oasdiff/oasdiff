@@ -22,13 +22,13 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 			if prop.property.ReadOnly {
 				return
 			}
-			if !slices.Contains(prop.parent.Revision.Required, prop.propertyName) {
+			if !slices.Contains(prop.Parent.Revision.Required, prop.Name) {
 				return
 			}
 
 			result = append(result, prop.newChange(
 				NewRequiredRequestHeaderPropertyId,
-				[]any{p.name, prop.fullName()},
+				[]any{p.name, prop.FullName()},
 				"",
 			).WithSources(baseSource, revisionSource))
 		})

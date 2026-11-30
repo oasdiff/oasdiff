@@ -22,9 +22,9 @@ func RequestPropertyBecameNotNullableCheck(diffReport *diff.Diff, operationsSour
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if id, comment := nullabilityChangeId(p.parent, p.propertyDiff, RequestPropertyBecomeNullableId, RequestPropertyBecomeNotNullableId); id != "" {
+			if id, comment := nullabilityChangeId(p.Parent, p.propertyDiff, RequestPropertyBecomeNullableId, RequestPropertyBecomeNotNullableId); id != "" {
 				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.operationItem, p.propertyDiff)
-				result = append(result, p.newChange(id, []any{p.fullName()}, comment).
+				result = append(result, p.newChange(id, []any{p.FullName()}, comment).
 					WithSources(propBaseSource, propRevisionSource))
 			}
 		})

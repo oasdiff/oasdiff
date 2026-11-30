@@ -21,7 +21,7 @@ func ResponsePropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "enum")
 			result = append(result, p.newChange(
 				ResponsePropertyBecameEnumId,
-				[]any{p.fullName(), info.responseStatus},
+				[]any{p.FullName(), info.responseStatus},
 				"",
 			).WithSources(baseSource, revisionSource))
 		})

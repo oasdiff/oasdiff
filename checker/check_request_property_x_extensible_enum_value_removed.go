@@ -56,7 +56,7 @@ func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, oper
 				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, diff.XExtensibleEnumExtension, enumVal)
 				result = append(result, p.newChange(
 					RequestPropertyXExtensibleEnumValueRemovedId,
-					[]any{enumVal, p.fullName()},
+					[]any{enumVal, p.FullName()},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}

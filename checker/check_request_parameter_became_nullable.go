@@ -31,11 +31,11 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 			if prop.propertyDiff == nil || prop.propertyDiff.Base == nil || prop.propertyDiff.Revision == nil {
 				return
 			}
-			if id, comment := nullabilityChangeId(prop.parent, prop.propertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
+			if id, comment := nullabilityChangeId(prop.Parent, prop.propertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
 				baseSource, revisionSource := nullabilitySources(operationsSources, p.opInfo.operations, prop.propertyDiff)
 				result = append(result, prop.newChange(
 					id,
-					[]any{prop.fullName(), p.location, p.name},
+					[]any{prop.FullName(), p.location, p.name},
 					comment,
 				).WithSources(baseSource, revisionSource))
 			}

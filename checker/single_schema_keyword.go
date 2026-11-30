@@ -52,7 +52,7 @@ func bodySingleSchemaKeywordChanges(info mediaTypeInfo, direction Direction, key
 }
 
 func propertySingleSchemaKeywordChanges(p mediaTypePropertyInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
-	args := []any{p.fullName()}
+	args := []any{p.FullName()}
 	if direction == DirectionResponse {
 		args = append(args, p.responseStatus)
 	}

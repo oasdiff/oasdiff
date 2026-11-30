@@ -34,7 +34,7 @@ func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operati
 			if p.propertyDiff.DependentSchemasDiff == nil {
 				return
 			}
-			propName := p.fullName()
+			propName := p.FullName()
 			depSchemasDiff := p.propertyDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
 				revisionSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Revision, depSchemasDiff.Revision, name)

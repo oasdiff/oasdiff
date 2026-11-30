@@ -33,7 +33,7 @@ func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSour
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "uniqueItems")
 			result = append(result, p.newChange(
 				ResponsePropertyUniqueItemsUnsetId,
-				[]any{p.fullName(), info.responseStatus},
+				[]any{p.FullName(), info.responseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

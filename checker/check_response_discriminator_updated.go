@@ -45,7 +45,7 @@ func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources 
 			processDiscriminatorDiff(
 				p.propertyDiff.DiscriminatorDiff,
 				info.responseStatus,
-				p.fullName(),
+				p.FullName(),
 				propAppendResultItem)
 		})
 	})

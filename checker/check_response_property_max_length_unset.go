@@ -33,7 +33,7 @@ func ResponsePropertyMaxLengthUnsetCheck(diffReport *diff.Diff, operationsSource
 			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxLength")
 			result = append(result, p.newChange(
 				ResponsePropertyMaxLengthUnsetId,
-				[]any{p.fullName(), maxLengthDiff.From, info.responseStatus},
+				[]any{p.FullName(), maxLengthDiff.From, info.responseStatus},
 				"",
 			).WithSources(propBaseSource, nil))
 		})

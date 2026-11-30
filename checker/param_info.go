@@ -25,9 +25,9 @@ func (p paramInfo) newChange(id string, args []any, comment string) ApiChange {
 func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 	schemawalk.ModifiedProperties(p.paramDiff.SchemaDiff, func(property schemawalk.Property, propertyDiff *diff.SchemaDiff) {
 		processor(paramPropertyInfo{
-			paramInfo:        p,
-			propertyLocation: newPropertyLocation(property),
-			propertyDiff:     propertyDiff,
+			paramInfo:    p,
+			Property:     property,
+			propertyDiff: propertyDiff,
 		})
 	})
 }
@@ -37,9 +37,9 @@ func (p paramInfo) walkProperties(processor func(prop paramPropertyInfo)) {
 func (p paramInfo) walkAddedProperties(processor func(prop paramAddedPropertyInfo)) {
 	schemawalk.AddedProperties(p.paramDiff.SchemaDiff, func(property schemawalk.Property, added *openapi3.Schema) {
 		processor(paramAddedPropertyInfo{
-			paramInfo:        p,
-			propertyLocation: newPropertyLocation(property),
-			property:         added,
+			paramInfo: p,
+			Property:  property,
+			property:  added,
 		})
 	})
 }

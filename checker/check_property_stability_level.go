@@ -93,7 +93,7 @@ func checkPropertyStabilityChange(p mediaTypePropertyInfo, decreasedId string, i
 
 	*result = append(*result, p.newChange(
 		changeId,
-		[]any{p.fullName(), baseLabel, revisionLabel},
+		[]any{p.FullName(), baseLabel, revisionLabel},
 		"",
 	).WithSources(baseSource, revisionSource))
 }

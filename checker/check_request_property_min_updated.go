@@ -59,7 +59,7 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
-			propName := p.fullName()
+			propName := p.FullName()
 
 			if minDiff := p.propertyDiff.MinDiff; minDiff != nil &&
 				minDiff.From != nil && minDiff.To != nil {

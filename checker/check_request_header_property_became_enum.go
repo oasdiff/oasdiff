@@ -37,7 +37,7 @@ func RequestHeaderPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSourc
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "enum")
 			result = append(result, prop.newChange(
 				RequestHeaderPropertyBecameEnumId,
-				[]any{p.name, prop.fullName()},
+				[]any{p.name, prop.FullName()},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

@@ -32,7 +32,7 @@ func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources
 			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minItems")
 			result = append(result, p.newChange(
 				ResponsePropertyMinItemsUnsetId,
-				[]any{p.fullName(), minItemsDiff.From, info.responseStatus},
+				[]any{p.FullName(), minItemsDiff.From, info.responseStatus},
 				"",
 			).WithSources(propBaseSource, nil))
 		})

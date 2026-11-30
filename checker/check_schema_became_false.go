@@ -101,7 +101,7 @@ func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSour
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "type")
 				result = append(result, p.newChange(
 					id,
-					[]any{p.fullName()},
+					[]any{p.FullName()},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -109,7 +109,7 @@ func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSour
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "items")
 				result = append(result, p.newChange(
 					id,
-					[]any{p.childName("items")},
+					[]any{p.ChildName("items")},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -140,7 +140,7 @@ func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "type")
 				result = append(result, p.newChange(
 					id,
-					[]any{p.fullName(), info.responseStatus},
+					[]any{p.FullName(), info.responseStatus},
 					falseSchemaComment(id),
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -148,7 +148,7 @@ func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "items")
 				result = append(result, p.newChange(
 					id,
-					[]any{p.childName("items"), info.responseStatus},
+					[]any{p.ChildName("items"), info.responseStatus},
 					falseSchemaComment(id),
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -180,7 +180,7 @@ func RequestParameterSchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 				baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "type")
 				result = append(result, prop.newChange(
 					id,
-					[]any{prop.fullName(), p.location, p.name},
+					[]any{prop.FullName(), p.location, p.name},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}

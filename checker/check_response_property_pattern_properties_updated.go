@@ -34,7 +34,7 @@ func ResponsePropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operat
 			if p.propertyDiff.PatternPropertiesDiff == nil {
 				return
 			}
-			propName := p.fullName()
+			propName := p.FullName()
 			patPropsDiff := p.propertyDiff.PatternPropertiesDiff
 			for _, pattern := range patPropsDiff.Added {
 				revisionSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Revision, patPropsDiff.Revision, pattern)

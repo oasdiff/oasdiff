@@ -27,15 +27,15 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.parent.Revision.Properties[p.propertyName] == nil {
+			if p.Parent.Revision.Properties[p.Name] == nil {
 				// removed properties processed by the RequestOptionalPropertyUpdatedCheck check
 				return
 			}
 			// a property added to or removed from required is reported by
 			// RequestPropertyRequiredUpdatedCheck
-			requiredOnBothSides := slices.Contains(p.parent.Base.Required, p.propertyName) &&
-				slices.Contains(p.parent.Revision.Required, p.propertyName)
-			propName := p.fullName()
+			requiredOnBothSides := slices.Contains(p.Parent.Base.Required, p.Name) &&
+				slices.Contains(p.Parent.Revision.Required, p.Name)
+			propName := p.FullName()
 
 			if writeOnlyDiff := p.propertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "writeOnly")

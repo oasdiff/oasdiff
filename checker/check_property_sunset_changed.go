@@ -72,7 +72,7 @@ func propertySunsetChangedCheck(
 			if !ok {
 				return
 			}
-			args := append([]any{p.fullName()}, extra...)
+			args := append([]any{p.FullName()}, extra...)
 
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, diff.SunsetExtension)
 			if id == ids.SunsetParse {

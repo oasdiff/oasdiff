@@ -47,7 +47,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.property.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyRemovedId
 			}
-			if !slices.Contains(prop.parent.Base.Required, prop.propertyName) {
+			if !slices.Contains(prop.Parent.Base.Required, prop.Name) {
 				// Covered by response-optional-property-removed
 				return
 			}
@@ -57,11 +57,11 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			// finding is a false positive. Suppress it; the breaking nature
 			// of the wrapping is reported once per body as
 			// response-body-wrapped-in-one-of.
-			if w := prop.parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.propertyName) {
+			if w := prop.Parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.Name) {
 				return
 			}
 
-			args := []any{prop.fullName(), info.responseStatus}
+			args := []any{prop.FullName(), info.responseStatus}
 			// A writeOnly property is not in responses, so its deprecation doesn't matter here.
 			if !prop.property.WriteOnly {
 				stageId, extra, ok := deprecation.Removal(prop.property.Deprecated, prop.property.Extensions, deprecation.RemovalIds{
@@ -87,7 +87,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.property.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyAddedId
 			}
-			if !slices.Contains(prop.parent.Revision.Required, prop.propertyName) {
+			if !slices.Contains(prop.Parent.Revision.Required, prop.Name) {
 				// Covered by response-optional-property-added
 				return
 			}
@@ -95,7 +95,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
 			result = append(result, prop.newChange(
 				id,
-				[]any{prop.fullName(), info.responseStatus},
+				[]any{prop.FullName(), info.responseStatus},
 				"",
 			).WithSources(nil, revisionSource))
 		})
