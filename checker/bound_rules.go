@@ -311,7 +311,7 @@ func boundSchemaChanges(
 	operationsSources diff.OperationsSourcesMap,
 	operations location.Operations,
 	args func(values []any) []any,
-	newChange func(id string, args []any, comment string) ApiChange,
+	newChange newChangeFunc,
 ) Changes {
 	result := make(Changes, 0)
 	if schemaDiff == nil {

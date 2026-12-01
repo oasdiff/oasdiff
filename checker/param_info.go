@@ -64,24 +64,17 @@ func (p paramInfo) addedOrRemovedProperty(processor func(prop paramAddedOrRemove
 // schema or of a schema under it that became required or optional.
 func (p paramInfo) walkRequiredChanges(operationsSources diff.OperationsSourcesMap, processor func(change requiredChange)) {
 	root := p.paramDiff.SchemaDiff
-	if root == nil {
-		return
-	}
-	walkRequiredChanges(operationsSources, p.opInfo.operations, root, p.newChange,
-		func(visit func(*diff.SchemaDiff, schemawalk.Property, func(id string, args []any, comment string) ApiChange)) {
-			p.walkProperties(func(prop paramPropertyInfo) {
-				visit(prop.propertyDiff, prop.Property, prop.newChange)
-			})
-		},
-		func(change requiredChange) {
-			if change.schemaDiff != root {
-				// The walk is at the schema that lists the property as required,
-				// and the change is about the property, so it is recorded there.
-				newChange := change.newChange
-				change.newChange = func(id string, args []any, comment string) ApiChange {
-					return newChange(id, args, comment).WithSchema(root, change.schemaDiff, change.path)
-				}
+	// the parameter's schema itself: its properties are named without a path
+	reportRequiredChanges(operationsSources, p.opInfo.operations, root, schemawalk.Property{}, p.newChange, processor)
+	p.walkProperties(func(prop paramPropertyInfo) {
+		reportRequiredChanges(operationsSources, p.opInfo.operations, prop.propertyDiff, prop.Property, prop.newChange, func(change requiredChange) {
+			// The walk is at the schema that lists the property as required,
+			// and the change is about the property, so it is recorded there.
+			newChange := change.newChange
+			change.newChange = func(id string, args []any, comment string) ApiChange {
+				return newChange(id, args, comment).WithSchema(root, change.schemaDiff, change.path)
 			}
 			processor(change)
 		})
+	})
 }

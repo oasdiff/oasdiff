@@ -65,7 +65,7 @@ func nodeSingleSchemaKeywordChanges(
 	direction Direction,
 	scope string,
 	args []any,
-	newChange func(id string, args []any, comment string) ApiChange,
+	newChange newChangeFunc,
 	keywords []singleSchemaKeyword,
 ) Changes {
 	result := make(Changes, 0)

@@ -23,52 +23,47 @@ type requiredChange struct {
 	// schemaDiff is the schema whose required list changed.
 	schemaDiff *diff.SchemaDiff
 	// newChange returns a change at that schema, with its sources.
-	newChange func(id string, args []any, comment string) ApiChange
+	newChange newChangeFunc
 }
 
-// walkRequiredChanges invokes processor for every requiredChange in root and
-// in the schemas that walkProperties visits under it.
-func walkRequiredChanges(
+// reportRequiredChanges invokes processor for every requiredChange in
+// schemaDiff, which the walk found at property. newChange returns a change at
+// schemaDiff.
+func reportRequiredChanges(
 	operationsSources diff.OperationsSourcesMap,
 	operations location.Operations,
-	root *diff.SchemaDiff,
-	rootNewChange func(id string, args []any, comment string) ApiChange,
-	walkProperties func(func(schemaDiff *diff.SchemaDiff, property schemawalk.Property, newChange func(id string, args []any, comment string) ApiChange)),
+	schemaDiff *diff.SchemaDiff,
+	property schemawalk.Property,
+	newChange newChangeFunc,
 	processor func(change requiredChange),
 ) {
-	visit := func(schemaDiff *diff.SchemaDiff, property schemawalk.Property, newChange func(id string, args []any, comment string) ApiChange) {
-		if schemaDiff == nil || schemaDiff.RequiredDiff == nil {
-			return
-		}
-		report := func(names []string, added bool) {
-			for _, name := range names {
-				base, revision, relevant := requiredChangeAt(schemaDiff, name, added)
-				if !relevant {
-					continue
-				}
-				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, operations, schemaDiff, "required", name)
-				if !added {
-					baseSource, revisionSource = location.SchemaDeletedItemSources(operationsSources, operations, schemaDiff, "required", name)
-				}
-				processor(requiredChange{
-					added:      added,
-					path:       property.ChildName(name),
-					base:       base,
-					property:   revision,
-					schemaDiff: schemaDiff,
-					newChange: func(id string, args []any, comment string) ApiChange {
-						return newChange(id, args, comment).WithSources(baseSource, revisionSource)
-					},
-				})
-			}
-		}
-		report(schemaDiff.RequiredDiff.Added, true)
-		report(schemaDiff.RequiredDiff.Deleted, false)
+	if schemaDiff == nil || schemaDiff.RequiredDiff == nil {
+		return
 	}
-
-	// the root schema itself: its properties are named without a path
-	visit(root, schemawalk.Property{}, rootNewChange)
-	walkProperties(visit)
+	report := func(names []string, added bool) {
+		for _, name := range names {
+			base, revision, relevant := requiredChangeAt(schemaDiff, name, added)
+			if !relevant {
+				continue
+			}
+			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, operations, schemaDiff, "required", name)
+			if !added {
+				baseSource, revisionSource = location.SchemaDeletedItemSources(operationsSources, operations, schemaDiff, "required", name)
+			}
+			processor(requiredChange{
+				added:      added,
+				path:       property.ChildName(name),
+				base:       base,
+				property:   revision,
+				schemaDiff: schemaDiff,
+				newChange: func(id string, args []any, comment string) ApiChange {
+					return newChange(id, args, comment).WithSources(baseSource, revisionSource)
+				},
+			})
+		}
+	}
+	report(schemaDiff.RequiredDiff.Added, true)
+	report(schemaDiff.RequiredDiff.Deleted, false)
 }
 
 // requiredChangeAt returns the property named by a change to schemaDiff's

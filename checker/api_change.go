@@ -50,6 +50,11 @@ type ApiChange struct {
 	negated bool
 }
 
+// newChangeFunc builds a change from what a check supplies: its id, the
+// arguments of its message, and its comment. The info types' newChange
+// methods are of this type, each recording the place it stands for.
+type newChangeFunc func(id string, args []any, comment string) ApiChange
+
 // NewApiChange creates a new ApiChange
 func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
 	return ApiChange{
