@@ -102,10 +102,12 @@ func (rule BackwardCompatibilityRule) reporting(transitions ...string) BackwardC
 	return rule
 }
 
-// withoutAllOfDisclaimer marks the rule as one whose changes never carry
-// DisclaimerAllOfNotFlattened.
-func (rule BackwardCompatibilityRule) withoutAllOfDisclaimer() BackwardCompatibilityRule {
-	rule.NoAllOfDisclaimer = true
+// exemptFrom marks the rule as one whose changes never carry the given
+// disclaimers. An added allOf branch drops nothing a sibling branch could
+// still guarantee, and an annotation-only branch never constrained anything,
+// so those rules are exempt from DisclaimerAllOfNotFlattened.
+func (rule BackwardCompatibilityRule) exemptFrom(disclaimers ...Disclaimer) BackwardCompatibilityRule {
+	rule.ExemptFrom = disclaimers
 	return rule
 }
 
@@ -349,14 +351,14 @@ func handWrittenRules() BackwardCompatibilityRules {
 		// RequestParameterXExtensibleEnumValueRemovedCheck
 		newBackwardCompatibilityRule(RequestParameterXExtensibleEnumValueRemovedId, ERR, RequestParameterXExtensibleEnumValueRemovedCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.x-*:change"),
 		// RequestPropertyAllOfUpdatedCheck
-		newBackwardCompatibilityRule(RequestBodyAllOfAddedId, ERR, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
+		newBackwardCompatibilityRule(RequestBodyAllOfAddedId, ERR, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
 		newBackwardCompatibilityRule(RequestBodyAllOfRemovedId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:remove"),
-		newBackwardCompatibilityRule(RequestPropertyAllOfAddedId, ERR, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
+		newBackwardCompatibilityRule(RequestPropertyAllOfAddedId, ERR, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
 		newBackwardCompatibilityRule(RequestPropertyAllOfRemovedId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:remove"),
-		newBackwardCompatibilityRule(RequestBodyAllOfAddedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
-		newBackwardCompatibilityRule(RequestBodyAllOfRemovedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:remove").withoutAllOfDisclaimer(),
-		newBackwardCompatibilityRule(RequestPropertyAllOfAddedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
-		newBackwardCompatibilityRule(RequestPropertyAllOfRemovedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:remove").withoutAllOfDisclaimer(),
+		newBackwardCompatibilityRule(RequestBodyAllOfAddedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
+		newBackwardCompatibilityRule(RequestBodyAllOfRemovedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:remove").exemptFrom(DisclaimerAllOfNotFlattened),
+		newBackwardCompatibilityRule(RequestPropertyAllOfAddedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
+		newBackwardCompatibilityRule(RequestPropertyAllOfRemovedAnnotationOnlyId, INFO, RequestPropertyAllOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.allOf.*:remove").exemptFrom(DisclaimerAllOfNotFlattened),
 		// RequestPropertyAnyOfUpdatedCheck
 		newBackwardCompatibilityRule(RequestBodyAnyOfAddedId, INFO, RequestPropertyAnyOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.anyOf.*:add"),
 		newBackwardCompatibilityRule(RequestBodyAnyOfRemovedId, ERR, RequestPropertyAnyOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.anyOf.*:remove"),
@@ -544,14 +546,14 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(ResponsePropertyPatternChangedId, WARN, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectUnknown, nil, "paths.*.*.responses.*.content.*.schema.pattern:change"),
 		newBackwardCompatibilityRule(ResponsePropertyPatternRemovedId, ERR, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.pattern:unset"),
 		// ResponsePropertyAllOfUpdatedCheck
-		newBackwardCompatibilityRule(ResponseBodyAllOfAddedId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
+		newBackwardCompatibilityRule(ResponseBodyAllOfAddedId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
 		newBackwardCompatibilityRule(ResponseBodyAllOfRemovedId, ERR, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:remove"),
-		newBackwardCompatibilityRule(ResponsePropertyAllOfAddedId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
+		newBackwardCompatibilityRule(ResponsePropertyAllOfAddedId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
 		newBackwardCompatibilityRule(ResponsePropertyAllOfRemovedId, ERR, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:remove"),
-		newBackwardCompatibilityRule(ResponseBodyAllOfAddedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
-		newBackwardCompatibilityRule(ResponseBodyAllOfRemovedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:remove").withoutAllOfDisclaimer(),
-		newBackwardCompatibilityRule(ResponsePropertyAllOfAddedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").withoutAllOfDisclaimer(),
-		newBackwardCompatibilityRule(ResponsePropertyAllOfRemovedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:remove").withoutAllOfDisclaimer(),
+		newBackwardCompatibilityRule(ResponseBodyAllOfAddedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
+		newBackwardCompatibilityRule(ResponseBodyAllOfRemovedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:remove").exemptFrom(DisclaimerAllOfNotFlattened),
+		newBackwardCompatibilityRule(ResponsePropertyAllOfAddedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add").exemptFrom(DisclaimerAllOfNotFlattened),
+		newBackwardCompatibilityRule(ResponsePropertyAllOfRemovedAnnotationOnlyId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:remove").exemptFrom(DisclaimerAllOfNotFlattened),
 		// ResponsePropertyAnyOfUpdatedCheck
 		newBackwardCompatibilityRule(ResponseBodyAnyOfAddedId, ERR, ResponsePropertyAnyOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.anyOf.*:add"),
 		newBackwardCompatibilityRule(ResponseBodyAnyOfRemovedId, INFO, ResponsePropertyAnyOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.anyOf.*:remove"),
