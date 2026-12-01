@@ -33,7 +33,7 @@ func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff == nil || p.propertyDiff.Revision == nil || p.propertyDiff.DefaultDiff == nil {
 				return
 			}
@@ -44,11 +44,11 @@ func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 				result = append(result, p.newChange(messageId, a, "").WithSources(propBaseSource, propRevisionSource))
 			}
 			if defaultValueDiff.From == nil {
-				appendProp(ResponsePropertyDefaultValueAddedId, p.propertyName, defaultValueDiff.To, info.responseStatus)
+				appendProp(ResponsePropertyDefaultValueAddedId, p.Name, defaultValueDiff.To, info.responseStatus)
 			} else if defaultValueDiff.To == nil {
-				appendProp(ResponsePropertyDefaultValueRemovedId, p.propertyName, defaultValueDiff.From, info.responseStatus)
+				appendProp(ResponsePropertyDefaultValueRemovedId, p.Name, defaultValueDiff.From, info.responseStatus)
 			} else {
-				appendProp(ResponsePropertyDefaultValueChangedId, p.propertyName, defaultValueDiff.From, defaultValueDiff.To, info.responseStatus)
+				appendProp(ResponsePropertyDefaultValueChangedId, p.Name, defaultValueDiff.From, defaultValueDiff.To, info.responseStatus)
 			}
 		})
 	})

@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -37,7 +36,7 @@ func RequestPropertyMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			maxLengthDiff := p.propertyDiff.MaxLengthDiff
 			if maxLengthDiff == nil {
 				return
@@ -47,7 +46,7 @@ func RequestPropertyMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.FullName()
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxLength")
 
 			if isDecreasedValue(maxLengthDiff) {

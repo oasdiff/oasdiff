@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -14,7 +13,7 @@ func ResponsePropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if !becameEnum(p.propertyDiff) {
 				return
 			}
@@ -22,7 +21,7 @@ func ResponsePropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "enum")
 			result = append(result, p.newChange(
 				ResponsePropertyBecameEnumId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+				[]any{p.FullName(), info.responseStatus},
 				"",
 			).WithSources(baseSource, revisionSource))
 		})

@@ -1,7 +1,6 @@
 package checker
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -22,12 +21,12 @@ func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSource
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			if id, comment := nullabilityChangeId(p.parent, p.propertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
+			if id, comment := nullabilityChangeId(p.Parent, p.propertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
 				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.operationItem, p.propertyDiff)
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+					[]any{p.FullName(), info.responseStatus},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}

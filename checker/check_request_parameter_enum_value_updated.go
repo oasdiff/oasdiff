@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -24,59 +23,52 @@ func RequestParameterEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSour
 
 		result = append(result, checkParameterEnumDiff(
 			p.opInfo,
-			p.paramDiff.SchemaDiff.EnumDiff,
+			p.newChange,
 			p.paramDiff.SchemaDiff,
-			p.paramDiff.SchemaDiff,
-			"",
 			RequestParameterEnumValueRemovedId,
 			RequestParameterEnumValueAddedId,
 			true,
 			func(enumVal any) []any { return []any{enumVal, p.location, p.name} },
 		)...)
 
-		schemawalk.ModifiedProperties(
-			p.paramDiff.SchemaDiff,
-			func(propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff, parent *diff.SchemaDiff) {
-				result = append(result, checkParameterEnumDiff(
-					p.opInfo,
-					propertyDiff.EnumDiff,
-					p.paramDiff.SchemaDiff,
-					propertyDiff,
-					schemawalk.PropertyFullName(propertyPath, propertyName),
-					RequestParameterPropertyEnumValueRemovedId,
-					RequestParameterPropertyEnumValueAddedId,
-					false, // no became-enum rule covers query, path or cookie parameter properties
-					func(enumVal any) []any {
-						return []any{enumVal, schemawalk.PropertyFullName(propertyPath, propertyName), p.location, p.name}
-					},
-				)...)
-			})
+		p.walkProperties(func(prop paramPropertyInfo) {
+			result = append(result, checkParameterEnumDiff(
+				p.opInfo,
+				prop.newChange,
+				prop.propertyDiff,
+				RequestParameterPropertyEnumValueRemovedId,
+				RequestParameterPropertyEnumValueAddedId,
+				false, // no became-enum rule covers query, path or cookie parameter properties
+				func(enumVal any) []any {
+					return []any{enumVal, prop.FullName(), p.location, p.name}
+				},
+			)...)
+		})
 	})
 	return result
 }
 
 func checkParameterEnumDiff(
 	opInfo opInfo,
-	enumDiff *diff.EnumDiff,
-	root *diff.SchemaDiff,
+	newChange func(id string, args []any, comment string) ApiChange,
 	schemaDiff *diff.SchemaDiff,
-	propertyPath string,
 	removedId, addedId string,
 	becameEnumReported bool,
 	makeArgs func(enumVal any) []any,
 ) Changes {
 	result := make(Changes, 0)
+	enumDiff := schemaDiff.EnumDiff
 	if enumDiff == nil {
 		return result
 	}
 
 	for _, enumVal := range deletedEnumValues(schemaDiff) {
 		baseSource, revisionSource := location.SchemaDeletedItemSources(opInfo.operationsSources, opInfo.operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, newChange(
 			removedId,
 			makeArgs(enumVal),
 			"",
-		).WithSchema(root, schemaDiff, propertyPath).WithSources(baseSource, revisionSource))
+		).WithSources(baseSource, revisionSource))
 	}
 
 	added := enumDiff.Added
@@ -85,11 +77,11 @@ func checkParameterEnumDiff(
 	}
 	for _, enumVal := range added {
 		baseSource, revisionSource := location.SchemaAddedItemSources(opInfo.operationsSources, opInfo.operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, newChange(
 			addedId,
 			makeArgs(enumVal),
 			"",
-		).WithSchema(root, schemaDiff, propertyPath).WithSources(baseSource, revisionSource))
+		).WithSources(baseSource, revisionSource))
 	}
 
 	return result
