@@ -153,6 +153,18 @@ func boundLocation(direction Direction, scope, keyword string) string {
 	return ""
 }
 
+// boundArea returns the area of a generated rule, the same one a hand-written
+// rule at that scope has.
+func boundArea(scope string) Area {
+	switch scope {
+	case "parameter":
+		return AreaParameters
+	case "header":
+		return AreaHeaders
+	}
+	return AreaSchema
+}
+
 func boundClaim(direction Direction, scope, keyword, action string) string {
 	return boundLocation(direction, scope, keyword) + ":" + action
 }
@@ -189,7 +201,7 @@ func boundRules() BackwardCompatibilityRules {
 							rules.DeriveLevel(effect, direction),
 							BoundCheck,
 							direction,
-							AreaSchema,
+							boundArea(scope),
 							KindConstraints,
 							effect,
 							nil,
