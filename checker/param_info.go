@@ -70,10 +70,7 @@ func (p paramInfo) walkRequiredChanges(operationsSources diff.OperationsSourcesM
 		reportRequiredChanges(operationsSources, p.opInfo.operations, prop.propertyDiff, prop.Property, prop.newChange, func(change requiredChange) {
 			// The walk is at the schema that lists the property as required,
 			// and the change is about the property, so it is recorded there.
-			newChange := change.newChange
-			change.newChange = func(id string, args []any, comment string) ApiChange {
-				return newChange(id, args, comment).WithSchema(root, change.schemaDiff, change.path)
-			}
+			change.newChange = change.newChange.withSchema(root, change.schemaDiff, change.path)
 			processor(change)
 		})
 	})

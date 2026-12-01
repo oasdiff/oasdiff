@@ -56,9 +56,7 @@ func reportRequiredChanges(
 				base:       base,
 				property:   revision,
 				schemaDiff: schemaDiff,
-				newChange: func(id string, args []any, comment string) ApiChange {
-					return newChange(id, args, comment).WithSources(baseSource, revisionSource)
-				},
+				newChange:  newChange.withSources(baseSource, revisionSource),
 			})
 		}
 	}
