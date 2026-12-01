@@ -36,7 +36,7 @@ Without the flag, oasdiff compares the branches of an `allOf` one at a time. Tha
 - A change found in a branch may have no effect on the merged schema, because another branch already describes it. Such a change is reported as a warning at most, with a comment that says so.
 - A change that depends on two branches can be missed or reported at the wrong level. For example, a property declared in one branch and made required by the parent is not reported as a property that became required.
 
-When a schema with `allOf` changed and no reported change carries that comment, `breaking` and `changelog` print a note to stderr:
+When a schema with `allOf` changed, `breaking` and `changelog` print a note to stderr:
 
 ```
 note: a schema with allOf changed and its branches were compared one at a time, so a change may be missing or reported at the wrong level. Run with --flatten-allof to merge the branches before comparing.

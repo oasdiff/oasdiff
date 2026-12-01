@@ -33,13 +33,13 @@ func Test_AllOfNoticeNotShownWhenFlattened(t *testing.T) {
 	require.Contains(t, stdout.String(), "response-property-became-required")
 }
 
-// A change found under an allOf says so in its comment, so the notice would
-// repeat it.
-func Test_AllOfNoticeNotShownWhenAChangeHasTheComment(t *testing.T) {
+// The note does not depend on what was reported: it is printed next to a
+// change that carries the allOf comment too.
+func Test_AllOfNoticeShownNextToTheAllOfComment(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	require.Zero(t, internal.Run(cmdToArgs("oasdiff changelog ../data/checker/change_under_all_of_base.yaml ../data/checker/change_under_all_of_revision.yaml"), &stdout, &stderr))
 	require.Contains(t, stdout.String(), "--flatten-allof")
-	require.Empty(t, stderr.String())
+	require.Contains(t, stderr.String(), allOfNoticePrefix)
 }
 
 func Test_AllOfNoticeNotShownWithoutAllOf(t *testing.T) {
