@@ -128,3 +128,7 @@ Shape and enrich the report.
 ## Known Limitations
 - no checks for request parameters that use `content` instead of `schema`
 - no checks for `callback`s
+- for a property of a parameter's schema:
+  - removing it is reported as `request-parameter-property-removed` whether or not it was [deprecated](DEPRECATION.md)
+  - a new required property is reported with the same id whether or not it has a default value
+  - in a header, a new required property and a property that became required keep the ids `new-required-request-header-property` and `request-header-property-became-required`; in a query, path or cookie parameter they are `new-required-request-parameter-property` and `request-parameter-property-became-required`

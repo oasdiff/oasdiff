@@ -263,6 +263,12 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(RequestPropertyDiscriminatorMappingChangedId, INFO, RequestDiscriminatorUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.discriminator.mapping.*:change"),
 		// RequestHeaderPropertyBecameEnumCheck
 		newBackwardCompatibilityRule(RequestHeaderPropertyBecameEnumId, ERR, RequestHeaderPropertyBecameEnumCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.enum:add"),
+		// RequestParameterPropertyUpdatedCheck
+		newBackwardCompatibilityRule(RequestParameterPropertyRemovedId, WARN, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectUnknown, nil, "paths.*.*.parameters.*.schema.properties.*:remove"),
+		newBackwardCompatibilityRule(NewRequiredRequestParameterPropertyId, ERR, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, nil, "paths.*.*.parameters.*.schema.properties.*:add"),
+		newBackwardCompatibilityRule(NewOptionalRequestParameterPropertyId, INFO, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNone, nil, "paths.*.*.parameters.*.schema.properties.*:add"),
+		// RequestParameterPropertyBecameRequiredCheck
+		newBackwardCompatibilityRule(RequestParameterPropertyBecameRequiredId, ERR, RequestParameterPropertyBecameRequiredCheck, DirectionRequest, AreaParameters, KindRequiredness, EffectNarrows, nil, "paths.*.*.parameters.*.schema.required:add"),
 		// RequestHeaderPropertyBecameRequiredCheck
 		newBackwardCompatibilityRule(RequestHeaderPropertyBecameRequiredId, ERR, RequestHeaderPropertyBecameRequiredCheck, DirectionRequest, AreaParameters, KindRequiredness, EffectNarrows, nil, "paths.*.*.parameters.*.schema.required:add"),
 		// RequestParameterBecameEnumCheck

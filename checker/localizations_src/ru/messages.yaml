@@ -73,6 +73,10 @@ request-parameter-became-nullable: параметр запроса %s %s ста�
 request-parameter-became-not-nullable: параметр запроса %s %s стал необнуляемым
 request-parameter-property-became-nullable: свойство %s параметра запроса %s %s стало обнуляемым
 request-parameter-property-became-not-nullable: свойство %s параметра запроса %s %s стало необнуляемым
+request-parameter-property-removed: удалено свойство %s параметра запроса %s %s
+new-required-request-parameter-property: добавлено новое обязательное свойство %s параметра запроса %s %s
+new-optional-request-parameter-property: добавлено новое необязательное свойство %s параметра запроса %s %s
+request-parameter-property-became-required: свойство %s параметра запроса %s %s стало обязательным
 request-parameter-enum-value-removed: удалено значение enum %s у %s параметра запроса %s
 request-parameter-enum-value-added: добавлено значение enum %s у %s параметра запроса %s
 request-parameter-became-not-enum: удалено ограничение enum у %s параметра запроса %s
@@ -519,6 +523,10 @@ request-parameter-became-nullable-description: параметр запроса �
 request-parameter-became-not-nullable-description: параметр запроса стал необнуляемым
 request-parameter-property-became-nullable-description: свойство параметра запроса стало обнуляемым
 request-parameter-property-became-not-nullable-description: свойство параметра запроса стало необнуляемым
+request-parameter-property-removed-description: удалено свойство параметра запроса
+new-required-request-parameter-property-description: обязательное свойство добавлено к параметру запроса
+new-optional-request-parameter-property-description: необязательное свойство добавлено к параметру запроса
+request-parameter-property-became-required-description: свойство параметра запроса стало обязательным
 request-parameter-became-optional-description: параметр запроса стал необязательным
 request-parameter-became-required-description: параметр запроса стал обязательным
 request-parameter-default-value-added-description: установлено значение по умолчанию параметра запроса

@@ -74,6 +74,10 @@ request-parameter-became-nullable: el parámetro de solicitud %s %s se volvió n
 request-parameter-became-not-nullable: el parámetro de solicitud %s %s se volvió no nulable
 request-parameter-property-became-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió nulable
 request-parameter-property-became-not-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió no nulable
+request-parameter-property-removed: removida la propiedad %s del parámetro de solicitud %s %s
+new-required-request-parameter-property: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s
+new-optional-request-parameter-property: agregada la nueva propiedad opcional %s al parámetro de solicitud %s %s
+request-parameter-property-became-required: la propiedad %s del parámetro de solicitud %s %s se volvió requerida
 request-parameter-enum-value-removed: removido el valor enum %s del parámetro %s de solicitud %s
 request-parameter-enum-value-added: agregado el nuevo valor enum %s al parámetro %s de solicitud %s
 request-parameter-became-not-enum: removida la restricción enum del parámetro %s de solicitud %s
@@ -524,6 +528,10 @@ request-parameter-became-nullable-description: el parámetro de solicitud se vol
 request-parameter-became-not-nullable-description: el parámetro de solicitud se volvió no nulable
 request-parameter-property-became-nullable-description: la propiedad del parámetro de solicitud se volvió nulable
 request-parameter-property-became-not-nullable-description: la propiedad del parámetro de solicitud se volvió no nulable
+request-parameter-property-removed-description: propiedad del parámetro de solicitud removida
+new-required-request-parameter-property-description: propiedad requerida agregada al parámetro de solicitud
+new-optional-request-parameter-property-description: propiedad opcional agregada al parámetro de solicitud
+request-parameter-property-became-required-description: la propiedad del parámetro de solicitud se volvió requerida
 request-parameter-became-optional-description: parámetro de solicitud se volvió opcional
 request-parameter-became-required-description: parámetro de solicitud se volvió requerido
 request-parameter-default-value-added-description: valor por defecto del parámetro de solicitud establecido

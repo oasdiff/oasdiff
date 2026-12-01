@@ -74,6 +74,10 @@ request-parameter-became-nullable: o parâmetro de requisição %s %s tornou-se 
 request-parameter-became-not-nullable: o parâmetro de requisição %s %s tornou-se não anulável
 request-parameter-property-became-nullable: a propriedade %s do parâmetro de requisição %s %s tornou-se anulável
 request-parameter-property-became-not-nullable: a propriedade %s do parâmetro de requisição %s %s tornou-se não anulável
+request-parameter-property-removed: a propriedade %s do parâmetro de requisição %s %s foi removida
+new-required-request-parameter-property: adicionada a nova propriedade obrigatória %s ao parâmetro de requisição %s %s
+new-optional-request-parameter-property: adicionada a nova propriedade opcional %s ao parâmetro de requisição %s %s
+request-parameter-property-became-required: a propriedade %s do parâmetro de requisição %s %s tornou-se obrigatória
 request-parameter-enum-value-removed: valor %s do enum removido do parâmetro de requisição do tipo %s e nome %s
 request-parameter-enum-value-added: valor %s do enum adicionado ao parâmetro de requisição do tipo %s e nome %s
 request-parameter-became-not-enum: restrição enum removida do parâmetro de requisição do tipo %s e nome %s
@@ -512,6 +516,10 @@ request-parameter-became-nullable-description: o parâmetro de requisição torn
 request-parameter-became-not-nullable-description: o parâmetro de requisição tornou-se não anulável
 request-parameter-property-became-nullable-description: a propriedade do parâmetro de requisição tornou-se anulável
 request-parameter-property-became-not-nullable-description: a propriedade do parâmetro de requisição tornou-se não anulável
+request-parameter-property-removed-description: propriedade do parâmetro de requisição removida
+new-required-request-parameter-property-description: propriedade obrigatória adicionada ao parâmetro de requisição
+new-optional-request-parameter-property-description: propriedade opcional adicionada ao parâmetro de requisição
+request-parameter-property-became-required-description: a propriedade do parâmetro de requisição tornou-se obrigatória
 request-parameter-became-optional-description: parâmetro da requisição tornou-se opcional
 request-parameter-became-required-description: parâmetro da requisição tornou-se obrigatório
 request-parameter-default-value-added-description: valor padrão do parâmetro da requisição definido

@@ -18,7 +18,7 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 			return
 		}
 		baseSource, revisionSource := location.ParameterSources(operationsSources, p.opInfo.operations, p.paramDiff)
-		p.walkAddedProperties(func(prop paramAddedPropertyInfo) {
+		p.walkAddedProperties(func(prop paramAddedOrRemovedPropertyInfo) {
 			if prop.property.ReadOnly {
 				return
 			}
