@@ -57,11 +57,11 @@ func capByDisclaimers(config *Config, changes Changes) Changes {
 //  1. The walk is under an allOf branch, so the change is in a sub-schema that is not flattened.
 //  2. The schema itself has an allOf
 //
-// Changes whose ID is in allOfDisclaimerSkipIds never get a disclaimer. The
-// four removed allOf ids are not in the map, so they keep it through the
+// A change of a rule with NoAllOfDisclaimer never gets a disclaimer. The four
+// removed allOf rules are not marked, so they keep it through the
 // schemaHasAllOf test.
 func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID string) []Disclaimer {
-	if allOfDisclaimerSkipIds[changeID] {
+	if ruleById()[changeID].NoAllOfDisclaimer {
 		return nil
 	}
 	if schemaDiff != nil && (schemaHasAllOf(schemaDiff.Base) || schemaHasAllOf(schemaDiff.Revision)) {
@@ -71,26 +71,6 @@ func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID str
 		return nil
 	}
 	return []Disclaimer{DisclaimerAllOfNotFlattened}
-}
-
-// allOfDisclaimerSkipIds are the allOf branch changes that never carry
-// DisclaimerAllOfNotFlattened. The disclaimer says a sibling branch may still
-// guarantee what this branch dropped, which only holds when a constraining
-// branch is removed: an added branch drops nothing, and an annotation-only
-// branch never constrained anything.
-var allOfDisclaimerSkipIds = map[string]bool{
-	RequestBodyAllOfAddedId:                      true,
-	RequestPropertyAllOfAddedId:                  true,
-	ResponseBodyAllOfAddedId:                     true,
-	ResponsePropertyAllOfAddedId:                 true,
-	RequestBodyAllOfAddedAnnotationOnlyId:        true,
-	RequestBodyAllOfRemovedAnnotationOnlyId:      true,
-	RequestPropertyAllOfAddedAnnotationOnlyId:    true,
-	RequestPropertyAllOfRemovedAnnotationOnlyId:  true,
-	ResponseBodyAllOfAddedAnnotationOnlyId:       true,
-	ResponseBodyAllOfRemovedAnnotationOnlyId:     true,
-	ResponsePropertyAllOfAddedAnnotationOnlyId:   true,
-	ResponsePropertyAllOfRemovedAnnotationOnlyId: true,
 }
 
 func schemaHasAllOf(schema *openapi3.Schema) bool {

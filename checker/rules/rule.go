@@ -23,6 +23,15 @@ type Rule struct {
 	// "pattern:action[,action...]" claims (see metaschema.ParseClaim).
 	Locations []string
 	Generated bool
+	// Transitions names the schema transitions the rule reports. A
+	// transition drops the raw changes it explains, and never the changes of
+	// a rule that reports it.
+	Transitions []string
+	// NoAllOfDisclaimer is set for a rule whose changes are exact under an
+	// allOf that was not flattened: an added branch drops nothing a sibling
+	// branch could still guarantee, and an annotation-only branch never
+	// constrained anything.
+	NoAllOfDisclaimer bool
 }
 
 // Actions returns the syntactic edits the rule covers, derived from its
