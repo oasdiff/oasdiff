@@ -10,8 +10,8 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// requiredChange is a property that was in an object schema before and after,
-// and that the schema's required list started or stopped naming.
+// requiredChange is a property of an object schema that the schema's required
+// list started or stopped naming.
 type requiredChange struct {
 	// added is set when the property became required, and unset when it
 	// became optional.
@@ -112,11 +112,16 @@ func branchReportsRequiredChange(schemaDiff *diff.SchemaDiff, name string, added
 func effectiveRequiredChange(schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision objectProperty, relevant bool) {
 	base = lookupObjectProperty(schemaDiff.Base, name)
 	revision = lookupObjectProperty(schemaDiff.Revision, name)
-	// Property additions and removals have their own checks. A change to an
-	// outer required list can also repeat a requirement from an allOf branch.
-	if !base.declared || !revision.declared {
+	// A property that is not declared in the revision was removed, and a
+	// property that became required without being declared in the base was
+	// added. Both have their own checks. A property that became optional needs
+	// no declaration in the base: a required list can name a property the
+	// schema does not declare, and the object must still have it.
+	if !revision.declared || (added && !base.declared) {
 		return base, revision, false
 	}
+	// A change to an outer required list can repeat a requirement from an
+	// allOf branch.
 	if added {
 		return base, revision, !base.requiredByAllOf
 	}
