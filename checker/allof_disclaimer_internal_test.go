@@ -29,3 +29,17 @@ func TestAllOfDisclaimerOnRemovedBranchesOnly(t *testing.T) {
 		}
 	}
 }
+
+// The exemption is derived from each rule's location claims and effect. No
+// rule outside the allOf ids may be exempt: a mistaken claim would otherwise
+// drop the disclaimer from that rule's changes.
+func TestExemptFromAllOfDisclaimerOnAllOfRulesOnly(t *testing.T) {
+	exempt := 0
+	for _, rule := range GetAllRules() {
+		if exemptFromAllOfDisclaimer(rule) {
+			require.Contains(t, rule.Id, "-all-of-")
+			exempt++
+		}
+	}
+	require.Equal(t, 12, exempt)
+}

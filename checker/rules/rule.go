@@ -27,9 +27,6 @@ type Rule struct {
 	// transition drops the raw changes it explains, and never the changes of
 	// a rule that reports it.
 	Transitions []string
-	// ExemptFrom lists the disclaimers the rule's changes never carry,
-	// because the rule is exact where the disclaimer says oasdiff is not.
-	ExemptFrom []Disclaimer
 }
 
 // Actions returns the syntactic edits the rule covers, derived from its
