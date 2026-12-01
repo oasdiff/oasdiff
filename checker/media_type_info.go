@@ -62,6 +62,17 @@ func (info mediaTypeInfo) walkProperties(processor func(p mediaTypePropertyInfo)
 	})
 }
 
+// walkRequiredChanges invokes processor for every property of info.schemaDiff
+// or of a schema under it that became required or optional.
+func (info mediaTypeInfo) walkRequiredChanges(operationsSources diff.OperationsSourcesMap, processor func(change requiredChange)) {
+	walkRequiredChanges(operationsSources, info.operationItem, info.schemaDiff, info.newChange,
+		func(visit func(*diff.SchemaDiff, schemawalk.Property, func(id string, args []any, comment string) ApiChange)) {
+			info.walkProperties(func(p mediaTypePropertyInfo) {
+				visit(p.propertyDiff, p.Property, p.newChange)
+			})
+		}, processor)
+}
+
 // walkAddedProperties invokes processor for every property added under
 // info.schemaDiff.
 func (info mediaTypeInfo) walkAddedProperties(processor func(p mediaTypeAddedOrRemovedPropertyInfo)) {
