@@ -1,7 +1,6 @@
 package checker
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -22,27 +21,20 @@ func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, operationsSo
 
 		// Check parameter schema
 		changes := checkParameterListOfTypesChange(
-			p.opInfo,
-			p.paramDiff,
+			p,
 			param,
 		)
 		result = append(result, changes...)
 
 		// Check parameter properties
 		if p.paramDiff.SchemaDiff != nil {
-			schemawalk.ModifiedProperties(
-				p.paramDiff.SchemaDiff,
-				func(propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff, parent *diff.SchemaDiff) {
-					changes := checkParameterPropertyListOfTypesChange(
-						p.opInfo,
-						p.paramDiff.SchemaDiff,
-						propertyPath,
-						propertyName,
-						propertyDiff,
-						param,
-					)
-					result = append(result, changes...)
-				})
+			p.walkProperties(func(prop paramPropertyInfo) {
+				changes := checkParameterPropertyListOfTypesChange(
+					prop,
+					param,
+				)
+				result = append(result, changes...)
+			})
 		}
 	})
 	return result

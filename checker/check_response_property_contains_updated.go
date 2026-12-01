@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -25,17 +24,7 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if containsDiff := info.schemaDiff.ContainsDiff; containsDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contains")
-			if containsDiff.SchemaAdded {
-				result = append(result, info.newChange(ResponseBodyContainsAddedId, []any{info.responseStatus}, "").
-					WithSources(nil, revisionSource))
-			}
-			if containsDiff.SchemaDeleted {
-				result = append(result, info.newChange(ResponseBodyContainsRemovedId, []any{info.responseStatus}, "").
-					WithSources(baseSource, nil))
-			}
-		}
+		result = append(result, bodySingleSchemaKeywordChanges(info, DirectionResponse, containsKeyword)...)
 
 		if d := info.schemaDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minContains")
@@ -61,20 +50,10 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+		info.walkProperties(func(p mediaTypePropertyInfo) {
+			propName := p.FullName()
 
-			if containsDiff := p.propertyDiff.ContainsDiff; containsDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contains")
-				if containsDiff.SchemaAdded {
-					result = append(result, p.newChange(ResponsePropertyContainsAddedId, []any{propName, info.responseStatus}, "").
-						WithSources(nil, propRevisionSource))
-				}
-				if containsDiff.SchemaDeleted {
-					result = append(result, p.newChange(ResponsePropertyContainsRemovedId, []any{propName, info.responseStatus}, "").
-						WithSources(propBaseSource, nil))
-				}
-			}
+			result = append(result, propertySingleSchemaKeywordChanges(p, DirectionResponse, containsKeyword)...)
 
 			if d := p.propertyDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minContains")

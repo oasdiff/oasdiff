@@ -3,10 +3,8 @@ package checker
 import (
 	"slices"
 
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -44,69 +42,63 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
 		}
 
-		// info.walkProperties reports modified properties only, so the added
-		// and removed ones are walked here.
-		schemawalk.DeletedProperties(
-			info.schemaDiff,
-			func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-				id := ResponseRequiredPropertyRemovedId
-				if propertyItem.WriteOnly {
-					id = ResponseRequiredWriteOnlyPropertyRemovedId
-				}
-				if !slices.Contains(parent.Base.Required, propertyName) {
-					// Covered by response-optional-property-removed
+		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+			id := ResponseRequiredPropertyRemovedId
+			if prop.property.WriteOnly {
+				id = ResponseRequiredWriteOnlyPropertyRemovedId
+			}
+			if !slices.Contains(prop.Parent.Base.Required, prop.Name) {
+				// Covered by response-optional-property-removed
+				return
+			}
+
+			// A property that moved into a oneOf wrapping (#702) was not
+			// removed from the contract, so the raw "property removed"
+			// finding is a false positive. Suppress it; the breaking nature
+			// of the wrapping is reported once per body as
+			// response-body-wrapped-in-one-of.
+			if w := prop.Parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.Name) {
+				return
+			}
+
+			args := []any{prop.FullName(), info.responseStatus}
+			// A writeOnly property is not in responses, so its deprecation doesn't matter here.
+			if !prop.property.WriteOnly {
+				stageId, extra, ok := deprecation.Removal(prop.property.Deprecated, prop.property.Extensions, deprecation.RemovalIds{
+					Removed:         ResponseRequiredPropertyRemovedId,
+					WithDeprecation: ResponseRequiredPropertyRemovedWithDeprecationId,
+					BeforeSunset:    ResponseRequiredPropertyRemovedBeforeSunsetId,
+				})
+				if !ok {
 					return
 				}
+				id, args = stageId, append(args, extra...)
+			}
 
-				// A property that moved into a oneOf wrapping (#702) was not
-				// removed from the contract, so the raw "property removed"
-				// finding is a false positive. Suppress it; the breaking nature
-				// of the wrapping is reported once per body as
-				// response-body-wrapped-in-one-of.
-				if w := parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, propertyName) {
-					return
-				}
+			baseSource := location.PropertySource(operationsSources, info.operationItem.Base, prop.property)
+			result = append(result, prop.newChange(
+				id,
+				args,
+				"",
+			).WithSources(baseSource, nil))
+		})
+		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+			id := ResponseRequiredPropertyAddedId
+			if prop.property.WriteOnly {
+				id = ResponseRequiredWriteOnlyPropertyAddedId
+			}
+			if !slices.Contains(prop.Parent.Revision.Required, prop.Name) {
+				// Covered by response-optional-property-added
+				return
+			}
 
-				args := []any{schemawalk.PropertyFullName(propertyPath, propertyName), info.responseStatus}
-				// A writeOnly property is not in responses, so its deprecation doesn't matter here.
-				if !propertyItem.WriteOnly {
-					stageId, extra, ok := deprecation.Removal(propertyItem.Deprecated, propertyItem.Extensions, deprecation.RemovalIds{
-						Removed:         ResponseRequiredPropertyRemovedId,
-						WithDeprecation: ResponseRequiredPropertyRemovedWithDeprecationId,
-						BeforeSunset:    ResponseRequiredPropertyRemovedBeforeSunsetId,
-					})
-					if !ok {
-						return
-					}
-					id, args = stageId, append(args, extra...)
-				}
-
-				baseSource := location.PropertySource(operationsSources, info.operationItem.Base, propertyItem)
-				result = append(result, info.newChange(
-					id,
-					args,
-					"",
-				).WithSchema(info.schemaDiff, parent, schemawalk.PropertyFullName(propertyPath, propertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(baseSource, nil))
-			})
-		schemawalk.AddedProperties(
-			info.schemaDiff,
-			func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-				id := ResponseRequiredPropertyAddedId
-				if propertyItem.WriteOnly {
-					id = ResponseRequiredWriteOnlyPropertyAddedId
-				}
-				if !slices.Contains(parent.Revision.Required, propertyName) {
-					// Covered by response-optional-property-added
-					return
-				}
-
-				revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, propertyItem)
-				result = append(result, info.newChange(
-					id,
-					[]any{schemawalk.PropertyFullName(propertyPath, propertyName), info.responseStatus},
-					"",
-				).WithSchema(info.schemaDiff, parent, schemawalk.PropertyFullName(propertyPath, propertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(nil, revisionSource))
-			})
+			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
+			result = append(result, prop.newChange(
+				id,
+				[]any{prop.FullName(), info.responseStatus},
+				"",
+			).WithSources(nil, revisionSource))
+		})
 	})
 
 	return result

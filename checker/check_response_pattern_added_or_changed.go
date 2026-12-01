@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -16,14 +15,14 @@ func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, operationsSources
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			patternDiff := p.propertyDiff.PatternDiff
 			if patternDiff == nil {
 				return
 			}
 
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "pattern")
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.FullName()
 
 			id := ResponsePropertyPatternChangedId
 			args := []any{propName, patternDiff.From, patternDiff.To, info.responseStatus}

@@ -3,8 +3,10 @@ package checker
 import (
 	"testing"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/metaschema"
 	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 )
 
@@ -72,5 +74,35 @@ func TestHandWrittenBoundIdsMatchTheGrammar(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// A generated bound change to a parameter's or response header's own schema
+// is lowered to a warning with the all-of-not-flattened disclaimer when that
+// schema has an allOf, as the hand-written checks on the same schema are.
+func TestBoundChangeOnSchemaWithAllOf(t *testing.T) {
+	base, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/change_under_all_of_base.yaml"))
+	require.NoError(t, err)
+	revision, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/change_under_all_of_revision.yaml"))
+	require.NoError(t, err)
+	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	require.NoError(t, err)
+	changes := CheckBackwardCompatibilityUntilLevel(NewConfig(GetAllChecks()), d, sources, INFO)
+
+	for _, id := range []string{
+		boundRuleId(DirectionRequest, "parameter", "max-properties", "decreased"),
+		boundRuleId(DirectionResponse, "header", "max-length", "increased"),
+	} {
+		require.False(t, handWrittenIds()[id], id)
+		found := false
+		for _, change := range changes {
+			if change.GetId() != id {
+				continue
+			}
+			found = true
+			require.Equal(t, WARN, change.GetLevel(), id)
+			require.Contains(t, change.GetDisclaimers(), DisclaimerAllOfNotFlattened, id)
+		}
+		require.True(t, found, id)
 	}
 }

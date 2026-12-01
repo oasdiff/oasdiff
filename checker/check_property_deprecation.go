@@ -3,7 +3,6 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -72,7 +71,7 @@ func propertyDeprecationCheck(
 			return
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.DeprecatedDiff == nil {
 				return
 			}
@@ -86,7 +85,7 @@ func propertyDeprecationCheck(
 			}
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, field)
 
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.FullName()
 			change := p.newChange(stage.Id, append([]any{propName}, stage.Args...), "").
 				WithSources(baseSource, revisionSource)
 

@@ -22,9 +22,10 @@ import (
 //     are dropped. Findings of other kinds are real changes and are still
 //     reported: a single edit can widen a type into a oneOf and also drop
 //     an enum value, and only the first is the transition.
-//   - reportedBy: the checks that report the transition itself. A
-//     transition never drops its own reporters, so its finding always
-//     survives.
+//
+// The rules that report a transition itself name it in Rule.Transitions. A
+// transition never drops the changes of its own reporters, so its finding
+// always survives.
 //
 // Each change records the schema node it was computed from
 // (ApiChange.WithSchema), and claimedByTransition decides from that node, so
@@ -55,14 +56,17 @@ type transition struct {
 	// doesn't account for keeps reporting, while a stale survivor list would
 	// silently swallow findings.
 	claims map[Kind]bool
-	// reportedBy names the rules that report the transition itself: in
-	// effect, the findings that supersede the claimed raw findings. Note the
-	// mechanism, though: suppression is driven entirely by claims;
-	// reportedBy only exempts the listed rules from their own transition's
-	// claims, so the superseding finding cannot suppress itself.
-	// TestTransitionReportersRegistered asserts each is a registered rule.
-	reportedBy []string
 }
+
+// The names of the recognized transitions. A rule that reports one names it
+// in Rule.Transitions.
+const (
+	TransitionNullableWrapping   = "nullable-wrapping"
+	TransitionBooleanFalseSchema = "boolean-false-schema"
+	TransitionOneOfWrapping      = "oneof-wrapping"
+	TransitionListOfTypes        = "list-of-types"
+	TransitionNullOnlyTypeChange = "null-only-type-change"
+)
 
 var transitions = []transition{
 	// Nullable wrapping: base X became oneOf: [{type: "null"}, X], the
@@ -76,20 +80,12 @@ var transitions = []transition{
 	// became-(not-)nullable at every level: body, property, parameter, and
 	// parameter property.
 	{
-		name:        "nullable-wrapping",
+		name:        TransitionNullableWrapping,
 		description: "a schema X became oneOf: [{type: \"null\"}, X], the OpenAPI 3.1 idiom for making a referenced schema nullable, or the wrapper was removed",
 		present:     func(d *diff.SchemaDiff) bool { return !d.NullableWrappingDiff.Empty() },
 		claims: map[Kind]bool{
 			KindType: true, KindValues: true, KindConstraints: true,
 			KindStructure: true, KindExistence: true, KindRequiredness: true,
-		},
-		reportedBy: []string{
-			RequestBodyBecomeNullableId, RequestPropertyBecomeNullableId,
-			RequestBodyBecomeNotNullableId, RequestPropertyBecomeNotNullableId,
-			ResponseBodyBecameNullableId, ResponsePropertyBecameNullableId,
-			ResponseBodyBecameNotNullableId, ResponsePropertyBecameNotNullableId,
-			RequestParameterBecameNullableId, RequestParameterBecameNotNullableId,
-			RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId,
 		},
 	},
 	// Boolean false schema: the schema at this node was replaced by the
@@ -104,7 +100,7 @@ var transitions = []transition{
 	// claims nothing: `true` accepts what the empty schema accepts, so the
 	// keyword-level findings describe it correctly.
 	{
-		name:        "boolean-false-schema",
+		name:        TransitionBooleanFalseSchema,
 		description: "the schema at a node was replaced by the JSON Schema boolean false, which accepts no instance, or the reverse",
 		present: func(d *diff.SchemaDiff) bool {
 			return d.AlwaysDiff != nil && (d.AlwaysDiff.From == false || d.AlwaysDiff.To == false)
@@ -113,15 +109,6 @@ var transitions = []transition{
 			KindType: true, KindValues: true, KindConstraints: true,
 			KindStructure: true, KindExistence: true, KindRequiredness: true,
 		},
-		reportedBy: []string{
-			RequestBodySchemaBecameFalseId, RequestBodySchemaBecameNotFalseId,
-			RequestPropertySchemaBecameFalseId, RequestPropertySchemaBecameNotFalseId,
-			ResponseBodySchemaBecameFalseId, ResponseBodySchemaBecameNotFalseId,
-			ResponsePropertySchemaBecameFalseId, ResponsePropertySchemaBecameNotFalseId,
-			RequestParameterSchemaBecameFalseId, RequestParameterSchemaBecameNotFalseId,
-			RequestParameterPropertySchemaBecameFalseId, RequestParameterPropertySchemaBecameNotFalseId,
-			ResponseHeaderSchemaBecameFalseId, ResponseHeaderSchemaBecameNotFalseId,
-		},
 	},
 	// oneOf wrapping: a concrete object schema became a oneOf of object
 	// alternatives (see diff.OneOfWrappingDiff), a breaking restructuring.
@@ -129,53 +116,32 @@ var transitions = []transition{
 	// raw oneOf membership changes. Reported as body-wrapped-in-one-of at
 	// body level; at property level no dedicated finding exists, so the
 	// property one-of-added finding is the reporter (upgrading it to a
-	// dedicated finding is a reportedBy swap here).
+	// dedicated finding means moving the transition to that rule).
 	{
-		name:        "oneof-wrapping",
+		name:        TransitionOneOfWrapping,
 		description: "a concrete object schema became a oneOf of object alternatives",
 		present:     func(d *diff.SchemaDiff) bool { return !d.OneOfWrappingDiff.Empty() },
 		claims:      map[Kind]bool{KindType: true, KindStructure: true},
-		reportedBy: []string{
-			RequestBodyWrappedInOneOfId, ResponseBodyWrappedInOneOfId,
-			RequestBodyWrappedInOneOfOriginalPreservedId, ResponseBodyWrappedInOneOfOriginalPreservedId,
-			RequestPropertyOneOfAddedId, ResponsePropertyOneOfAddedId,
-		},
 	},
 	// List-of-types: a single type became a oneOf/anyOf of scalar types, or
 	// back (see diff.ListOfTypesDiff). Claims the raw type change and the raw
 	// oneOf/anyOf membership changes. Reported as list-of-types
 	// widened/narrowed at every level.
 	{
-		name:        "list-of-types",
+		name:        TransitionListOfTypes,
 		description: "a single type became a oneOf or anyOf of scalar types, or the reverse",
 		present:     func(d *diff.SchemaDiff) bool { return !d.ListOfTypesDiff.Empty() },
 		claims:      map[Kind]bool{KindType: true, KindStructure: true},
-		reportedBy: []string{
-			RequestBodyListOfTypesWidenedId, RequestBodyListOfTypesNarrowedId,
-			RequestPropertyListOfTypesWidenedId, RequestPropertyListOfTypesNarrowedId,
-			ResponseBodyListOfTypesWidenedId, ResponseBodyListOfTypesNarrowedId,
-			ResponsePropertyListOfTypesWidenedId, ResponsePropertyListOfTypesNarrowedId,
-			RequestParameterListOfTypesWidenedId, RequestParameterListOfTypesNarrowedId,
-			RequestParameterPropertyListOfTypesWidenedId, RequestParameterPropertyListOfTypesNarrowedId,
-		},
 	},
 	// Null-only type change: "null" was added to or removed from the type
 	// set, with no other type or format change (the OpenAPI 3.1
 	// type: [string, "null"] form). Claims the raw type change. Reported as
 	// became-(not-)nullable.
 	{
-		name:        "null-only-type-change",
+		name:        TransitionNullOnlyTypeChange,
 		description: "null was added to or removed from the type set with no other type or format change, the OpenAPI 3.1 type: [string, \"null\"] form",
 		present:     func(d *diff.SchemaDiff) bool { return isNullTypeChange(d.TypeDiff) && d.FormatDiff.Empty() },
 		claims:      map[Kind]bool{KindType: true},
-		reportedBy: []string{
-			RequestBodyBecomeNullableId, RequestBodyBecomeNotNullableId,
-			RequestPropertyBecomeNullableId, RequestPropertyBecomeNotNullableId,
-			ResponseBodyBecameNullableId, ResponsePropertyBecameNullableId,
-			ResponseBodyBecameNotNullableId, ResponsePropertyBecameNotNullableId,
-			RequestParameterBecameNullableId, RequestParameterBecameNotNullableId,
-			RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId,
-		},
 	},
 }
 
@@ -196,8 +162,7 @@ func dropClaimed(changes Changes) Changes {
 // from the rule's registry entry (rules.go), so the pairing between a
 // transition and the checks it suppresses cannot drift from the rule
 // definitions. A change is claimed when some transition present at the node
-// claims the change's kind, unless the rule is one of that transition's own
-// reporters. A nil node or an unregistered id never claims, so the failure
+// claims the change's kind, unless the rule reports that transition. A nil node or an unregistered id never claims, so the failure
 // mode of missing plumbing is over-reporting, never a lost finding.
 func claimedByTransition(schemaDiff *diff.SchemaDiff, ruleId string) bool {
 	if schemaDiff == nil {
@@ -208,7 +173,7 @@ func claimedByTransition(schemaDiff *diff.SchemaDiff, ruleId string) bool {
 		return false
 	}
 	for _, t := range transitions {
-		if t.claims[rule.Kind] && t.present(schemaDiff) && !slices.Contains(t.reportedBy, ruleId) {
+		if t.claims[rule.Kind] && t.present(schemaDiff) && !slices.Contains(rule.Transitions, t.name) {
 			return true
 		}
 	}
@@ -239,8 +204,19 @@ func GetTransitions() []Transition {
 			Name:        t.name,
 			Description: t.description,
 			Claims:      claims,
-			ReportedBy:  slices.Clone(t.reportedBy),
+			ReportedBy:  reportedBy(t.name),
 		})
+	}
+	return result
+}
+
+// reportedBy returns the ids of the rules that report the transition.
+func reportedBy(transition string) []string {
+	var result []string
+	for _, rule := range GetAllRules() {
+		if slices.Contains(rule.Transitions, transition) {
+			result = append(result, rule.Id)
+		}
 	}
 	return result
 }

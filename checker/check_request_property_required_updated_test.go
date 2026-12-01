@@ -73,6 +73,17 @@ func TestRequestPropertyWithDefaultMarkedRequired(t *testing.T) {
 	}, errs)
 }
 
+// A property that became required inside a read-only property never appears
+// in a request, so the change cannot invalidate one.
+func TestRequestPropertyBecameRequiredInAReadOnlyProperty(t *testing.T) {
+	changes := sharedSchemaChanges(t, "request_property_became_required_in_read_only", checker.RequestPropertyRequiredUpdatedCheck)
+
+	require.Len(t, changes, 1)
+	require.Equal(t, checker.RequestPropertyBecameRequiredId, changes[0].GetId())
+	require.Equal(t, checker.INFO, changes[0].GetLevel())
+	require.Contains(t, changes[0].GetComment(checker.NewLocalizer("en")), "read-only")
+}
+
 func TestRequestPropertyRequiredAcrossAllOf(t *testing.T) {
 	inherited := openapi3.NewObjectSchema().
 		WithProperty("parts", openapi3.NewStringSchema()).
