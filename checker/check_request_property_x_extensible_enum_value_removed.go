@@ -5,7 +5,6 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/extension"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -17,7 +16,7 @@ func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, oper
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.ExtensionsDiff == nil {
 				return
 			}
@@ -57,7 +56,7 @@ func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, oper
 				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, diff.XExtensibleEnumExtension, enumVal)
 				result = append(result, p.newChange(
 					RequestPropertyXExtensibleEnumValueRemovedId,
-					[]any{enumVal, schemawalk.PropertyFullName(p.propertyPath, p.propertyName)},
+					[]any{enumVal, p.FullName()},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}

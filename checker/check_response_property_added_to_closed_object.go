@@ -26,24 +26,21 @@ func ResponsePropertyAddedToClosedObjectCheck(diffReport *diff.Diff, operationsS
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		enclosing := unevaluatedClosures(info.schemaDiff)
-		schemawalk.AddedProperties(
-			info.schemaDiff,
-			func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-				closedBy := closingKeyword(parent, propertyName, enclosing)
-				if closedBy == "" {
-					return
-				}
-				if propertyItem.WriteOnly {
-					return
-				}
-				propName := schemawalk.PropertyFullName(propertyPath, propertyName)
-				revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, propertyItem)
-				result = append(result, info.newChange(
-					ResponsePropertyAddedToClosedObjectId,
-					[]any{propName, info.responseStatus, closedBy},
-					"",
-				).WithSchema(info.schemaDiff, parent, propName).WithAllOfDisclaimers(underAllOf, nil).WithSources(nil, revisionSource))
-			})
+		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+			closedBy := closingKeyword(prop.Parent, prop.Name, enclosing)
+			if closedBy == "" {
+				return
+			}
+			if prop.property.WriteOnly {
+				return
+			}
+			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
+			result = append(result, prop.newChange(
+				ResponsePropertyAddedToClosedObjectId,
+				[]any{prop.FullName(), info.responseStatus, closedBy},
+				"",
+			).WithSources(nil, revisionSource))
+		})
 	})
 
 	return result
@@ -115,9 +112,9 @@ func unevaluatedClosures(root *diff.SchemaDiff) map[*diff.SchemaDiff][]*openapi3
 		visit(sd)
 	}
 	mark(root)
-	schemawalk.Walker{Enter: func(_ string, _ string, sd *diff.SchemaDiff, _ *diff.SchemaDiff, _ bool) {
+	schemawalk.ModifiedProperties(root, func(_ schemawalk.Property, sd *diff.SchemaDiff) {
 		mark(sd)
-	}}.Walk(root)
+	})
 	return result
 }
 

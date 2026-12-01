@@ -39,7 +39,7 @@ func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			id = RequestParameterMaxItemsIncreasedId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			id,
 			[]any{p.location, p.name, maxItemsDiff.From, maxItemsDiff.To},
 			"",

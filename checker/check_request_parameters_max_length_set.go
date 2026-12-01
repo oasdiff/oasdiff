@@ -25,7 +25,7 @@ func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, operationsSources 
 		}
 
 		_, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "maxLength")
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			RequestParameterMaxLengthSetId,
 			[]any{p.location, p.name, maxLengthDiff.To},
 			boundSetComment,

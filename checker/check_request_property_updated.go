@@ -3,10 +3,8 @@ package checker
 import (
 	"slices"
 
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -56,73 +54,67 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
 		}
 
-		// info.walkProperties reports modified properties only, so the added
-		// and removed ones are walked here.
-		schemawalk.DeletedProperties(
-			info.schemaDiff,
-			func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-				if propertyItem.ReadOnly {
-					return
-				}
+		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+			if prop.property.ReadOnly {
+				return
+			}
 
-				// A property that moved into a oneOf wrapping (#702) was not
-				// removed from the contract, so the raw "property removed" finding
-				// is a false positive. Suppress it; the breaking nature of the
-				// wrapping is reported once per body as request-body-wrapped-in-one-of.
-				if w := parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, propertyName) {
-					return
-				}
+			// A property that moved into a oneOf wrapping (#702) was not
+			// removed from the contract, so the raw "property removed" finding
+			// is a false positive. Suppress it; the breaking nature of the
+			// wrapping is reported once per body as request-body-wrapped-in-one-of.
+			if w := prop.Parent.OneOfWrappingDiff; w != nil && slices.Contains(w.MovedProperties, prop.Name) {
+				return
+			}
 
-				id, extra, ok := deprecation.Removal(propertyItem.Deprecated, propertyItem.Extensions, deprecation.RemovalIds{
-					Removed:         RequestPropertyRemovedId,
-					WithDeprecation: RequestPropertyRemovedWithDeprecationId,
-					BeforeSunset:    RequestPropertyRemovedBeforeSunsetId,
-				})
-				if !ok {
-					return
-				}
-				args := append([]any{schemawalk.PropertyFullName(propertyPath, propertyName)}, extra...)
-
-				baseSource := location.PropertySource(operationsSources, info.operationItem.Base, propertyItem)
-				result = append(result, info.newChange(
-					id,
-					args,
-					"",
-				).WithSchema(info.schemaDiff, parent, schemawalk.PropertyFullName(propertyPath, propertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(baseSource, nil))
+			id, extra, ok := deprecation.Removal(prop.property.Deprecated, prop.property.Extensions, deprecation.RemovalIds{
+				Removed:         RequestPropertyRemovedId,
+				WithDeprecation: RequestPropertyRemovedWithDeprecationId,
+				BeforeSunset:    RequestPropertyRemovedBeforeSunsetId,
 			})
+			if !ok {
+				return
+			}
+			args := append([]any{prop.FullName()}, extra...)
 
-		schemawalk.AddedProperties(
-			info.schemaDiff,
-			func(propertyPath string, propertyName string, propertyItem *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-				if propertyItem.ReadOnly {
-					return
-				}
+			baseSource := location.PropertySource(operationsSources, info.operationItem.Base, prop.property)
+			result = append(result, prop.newChange(
+				id,
+				args,
+				"",
+			).WithSources(baseSource, nil))
+		})
 
-				propName := schemawalk.PropertyFullName(propertyPath, propertyName)
-				revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, propertyItem)
+		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+			if prop.property.ReadOnly {
+				return
+			}
 
-				if slices.Contains(parent.Revision.Required, propertyName) {
-					if propertyItem.Default == nil {
-						result = append(result, info.newChange(
-							NewRequiredRequestPropertyId,
-							[]any{propName},
-							"",
-						).WithSchema(info.schemaDiff, parent, schemawalk.PropertyFullName(propertyPath, propertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(nil, revisionSource))
-					} else {
-						result = append(result, info.newChange(
-							NewRequiredRequestPropertyWithDefaultId,
-							[]any{propName},
-							RequiredRequestPropertyWithDefaultCommentId,
-						).WithSchema(info.schemaDiff, parent, schemawalk.PropertyFullName(propertyPath, propertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(nil, revisionSource))
-					}
-				} else {
-					result = append(result, info.newChange(
-						NewOptionalRequestPropertyId,
+			propName := prop.FullName()
+			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
+
+			if slices.Contains(prop.Parent.Revision.Required, prop.Name) {
+				if prop.property.Default == nil {
+					result = append(result, prop.newChange(
+						NewRequiredRequestPropertyId,
 						[]any{propName},
 						"",
-					).WithSchema(info.schemaDiff, parent, schemawalk.PropertyFullName(propertyPath, propertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(nil, revisionSource))
+					).WithSources(nil, revisionSource))
+				} else {
+					result = append(result, prop.newChange(
+						NewRequiredRequestPropertyWithDefaultId,
+						[]any{propName},
+						RequiredRequestPropertyWithDefaultCommentId,
+					).WithSources(nil, revisionSource))
 				}
-			})
+			} else {
+				result = append(result, prop.newChange(
+					NewOptionalRequestPropertyId,
+					[]any{propName},
+					"",
+				).WithSources(nil, revisionSource))
+			}
+		})
 	})
 
 	return result

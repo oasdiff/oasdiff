@@ -1,5 +1,14 @@
 package checker
 
+import (
+	"slices"
+	"strings"
+
+	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/metaschema"
+	"github.com/oasdiff/oasdiff/diff"
+)
+
 // A Disclaimer says why oasdiff could not compare something exactly. When one
 // applies, the rule's severity may be too strong for the change it describes.
 //
@@ -45,4 +54,49 @@ func capByDisclaimers(config *Config, changes Changes) Changes {
 		changes[i] = apiChange
 	}
 	return changes
+}
+
+// allOfDisclaimers determines whether a change is under an allOf branch or has an allOf itself, and returns the appropriate disclaimers.
+// Two ways underAllOf is true:
+//  1. The walk is under an allOf branch, so the change is in a sub-schema that is not flattened.
+//  2. The schema itself has an allOf
+//
+// A change of a rule that is exempt never gets a disclaimer (see
+// exemptFromAllOfDisclaimer).
+func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID string) []Disclaimer {
+	if exemptFromAllOfDisclaimer(ruleById()[changeID]) {
+		return nil
+	}
+	if schemaDiff != nil && (schemaHasAllOf(schemaDiff.Base) || schemaHasAllOf(schemaDiff.Revision)) {
+		underAllOf = true
+	}
+	if !underAllOf {
+		return nil
+	}
+	return []Disclaimer{DisclaimerAllOfNotFlattened}
+}
+
+// exemptFromAllOfDisclaimer reports whether the rule's changes never carry
+// DisclaimerAllOfNotFlattened. The disclaimer says a sibling branch may still
+// guarantee what this branch dropped, which only holds when a constraining
+// branch is removed. So a rule on the allOf list itself is exempt unless it
+// does that: an added branch drops nothing, and an annotation-only branch
+// never constrained anything. The rule's location claims and effect say
+// which it is.
+func exemptFromAllOfDisclaimer(rule BackwardCompatibilityRule) bool {
+	if !slices.ContainsFunc(rule.Locations, onAllOfList) {
+		return false
+	}
+	removesConstraint := slices.Contains(rule.Actions(), metaschema.ActionRemove) && rule.Effect != EffectNone
+	return !removesConstraint
+}
+
+// onAllOfList reports whether a location claim is on the branches of an allOf.
+func onAllOfList(location string) bool {
+	claim, err := metaschema.ParseClaim(location)
+	return err == nil && strings.HasSuffix(claim.Pattern, ".allOf.*")
+}
+
+func schemaHasAllOf(schema *openapi3.Schema) bool {
+	return schema != nil && len(schema.AllOf) > 0
 }

@@ -90,6 +90,10 @@ request-parameter-became-nullable: the %s request parameter %s became nullable
 request-parameter-became-not-nullable: the %s request parameter %s became not nullable
 request-parameter-property-became-nullable: the %s property of the %s request parameter %s became nullable
 request-parameter-property-became-not-nullable: the %s property of the %s request parameter %s became not nullable
+request-parameter-property-removed: removed the property %s from the %s request parameter %s
+new-required-request-parameter-property: added the new required property %s to the %s request parameter %s
+new-optional-request-parameter-property: added the new optional property %s to the %s request parameter %s
+request-parameter-property-became-required: the property %s of the %s request parameter %s became required
 request-parameter-enum-value-removed: removed the enum value %s from the %s request parameter %s
 request-parameter-enum-value-added: added the new enum value %s to the %s request parameter %s
 request-parameter-became-not-enum: removed the enum constraint from the %s request parameter %s
@@ -372,6 +376,7 @@ response-body-all-of-removed: removed %s from the response body `allOf` list for
 all-of-not-flattened-comment: "This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same. Run with --flatten-allof to merge the branches and compare what they describe together."
 read-only-comment: "The property is read-only, so it never appears in requests and this change cannot invalidate one."
 write-only-comment: "The property is write-only, so it never appears in responses and this change cannot invalidate one."
+negated-comment: "The schema is under `not`, which reverses the effect of the change."
 required-in-requests-comment: "In OpenAPI 3.1 and later, required applies to a read-only property in requests too, so clients already send it and this change cannot invalidate a request."
 response-property-all-of-added: added %s to the %s response property `allOf` list for the response status %s
 response-property-all-of-removed: removed %s from the %s response property `allOf` list for the response status %s
@@ -526,6 +531,10 @@ request-parameter-became-nullable-description: request parameter became nullable
 request-parameter-became-not-nullable-description: request parameter became not nullable
 request-parameter-property-became-nullable-description: request parameter property became nullable
 request-parameter-property-became-not-nullable-description: request parameter property became not nullable
+request-parameter-property-removed-description: request parameter property removed
+new-required-request-parameter-property-description: required property added to request parameter
+new-optional-request-parameter-property-description: optional property added to request parameter
+request-parameter-property-became-required-description: request parameter property became required
 request-parameter-became-optional-description: request parameter became optional
 request-parameter-became-required-description: request parameter became required
 request-parameter-default-value-added-description: request parameter default value set
@@ -855,22 +864,30 @@ response-property-pattern-property-added: "added the pattern property %s to the 
 response-property-pattern-property-removed: "removed the pattern property %s from the %s response property for the status %s"
 # PropertyNames
 request-body-property-names-added: "added 'propertyNames' constraint to the request body"
+request-body-not-added: "added 'not' constraint to the request body"
 request-body-property-names-removed: "removed 'propertyNames' constraint from the request body"
 request-body-additional-properties-narrowed: "narrowed 'additionalProperties' of the request body from %s to %s"
 request-body-additional-properties-widened: "widened 'additionalProperties' of the request body from %s to %s"
+request-body-not-removed: "removed 'not' constraint from the request body"
 request-property-property-names-added: "added 'propertyNames' constraint to the request property %s"
+request-property-not-added: "added 'not' constraint to the request property %s"
 request-property-property-names-removed: "removed 'propertyNames' constraint from the request property %s"
 request-property-additional-properties-narrowed: "narrowed 'additionalProperties' of the request property %s from %s to %s"
 request-property-additional-properties-widened: "widened 'additionalProperties' of the request property %s from %s to %s"
+request-property-not-removed: "removed 'not' constraint from the request property %s"
 response-body-property-names-added: "added 'propertyNames' constraint to the response body for the status %s"
+response-body-not-added: "added 'not' constraint to the response body for the status %s"
 response-body-property-names-removed: "removed 'propertyNames' constraint from the response body for the status %s"
 response-body-additional-properties-narrowed: "narrowed 'additionalProperties' of the response body from %s to %s for the status %s"
 response-body-additional-properties-widened: "widened 'additionalProperties' of the response body from %s to %s for the status %s"
+response-body-not-removed: "removed 'not' constraint from the response body for the status %s"
 response-property-property-names-added: "added 'propertyNames' constraint to the %s response property for the status %s"
+response-property-not-added: "added 'not' constraint to the %s response property for the status %s"
 response-property-property-names-removed: "removed 'propertyNames' constraint from the %s response property for the status %s"
 response-property-additional-properties-narrowed: "narrowed 'additionalProperties' of the %s response property from %s to %s for the status %s"
 response-property-additional-properties-widened: "widened 'additionalProperties' of the %s response property from %s to %s for the status %s"
 response-property-added-to-closed-object: "added the property %s to the response with the %s status, which has '%s'"
+response-property-not-removed: "removed 'not' constraint from the %s response property for the status %s"
 # Unevaluated
 request-body-unevaluated-items-added: "added 'unevaluatedItems' constraint to the request body"
 request-body-unevaluated-items-removed: "removed 'unevaluatedItems' constraint from the request body"
@@ -992,22 +1009,30 @@ response-body-pattern-property-removed-description: pattern property removed fro
 response-property-pattern-property-added-description: pattern property added to response property
 response-property-pattern-property-removed-description: pattern property removed from response property
 request-body-property-names-added-description: propertyNames constraint added to request body
+request-body-not-added-description: not constraint added to request body
 request-body-property-names-removed-description: propertyNames constraint removed from request body
 request-body-additional-properties-narrowed-description: "additionalProperties narrowed in request body"
 request-body-additional-properties-widened-description: "additionalProperties widened in request body"
+request-body-not-removed-description: not constraint removed from request body
 request-property-property-names-added-description: propertyNames constraint added to request property
+request-property-not-added-description: not constraint added to request property
 request-property-property-names-removed-description: propertyNames constraint removed from request property
 request-property-additional-properties-narrowed-description: "additionalProperties narrowed in request property"
 request-property-additional-properties-widened-description: "additionalProperties widened in request property"
+request-property-not-removed-description: not constraint removed from request property
 response-body-property-names-added-description: propertyNames constraint added to response body
+response-body-not-added-description: not constraint added to response body
 response-body-property-names-removed-description: propertyNames constraint removed from response body
 response-body-additional-properties-narrowed-description: "additionalProperties narrowed in response body"
 response-body-additional-properties-widened-description: "additionalProperties widened in response body"
+response-body-not-removed-description: not constraint removed from response body
 response-property-property-names-added-description: propertyNames constraint added to response property
+response-property-not-added-description: not constraint added to response property
 response-property-property-names-removed-description: propertyNames constraint removed from response property
 response-property-additional-properties-narrowed-description: "additionalProperties narrowed in response property"
 response-property-additional-properties-widened-description: "additionalProperties widened in response property"
 response-property-added-to-closed-object-description: "property added to closed response object"
+response-property-not-removed-description: not constraint removed from response property
 request-body-unevaluated-items-added-description: unevaluatedItems constraint added to request body
 request-body-unevaluated-items-removed-description: unevaluatedItems constraint removed from request body
 request-body-unevaluated-properties-added-description: unevaluatedProperties constraint added to request body

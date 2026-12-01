@@ -43,7 +43,7 @@ func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, operationsSources 
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff == nil || p.propertyDiff.Revision == nil || p.propertyDiff.ConstDiff == nil {
 				return
 			}
@@ -54,19 +54,19 @@ func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, operationsSources 
 			if constDiff.From == nil {
 				result = append(result, p.newChange(
 					ResponsePropertyConstAddedId,
-					[]any{p.propertyName, constDiff.To, info.responseStatus},
+					[]any{p.Name, constDiff.To, info.responseStatus},
 					"",
 				).WithSources(nil, propRevisionSource))
 			} else if constDiff.To == nil {
 				result = append(result, p.newChange(
 					ResponsePropertyConstRemovedId,
-					[]any{p.propertyName, constDiff.From, info.responseStatus},
+					[]any{p.Name, constDiff.From, info.responseStatus},
 					"",
 				).WithSources(propBaseSource, nil))
 			} else {
 				result = append(result, p.newChange(
 					ResponsePropertyConstChangedId,
-					[]any{p.propertyName, constDiff.From, constDiff.To, info.responseStatus},
+					[]any{p.Name, constDiff.From, constDiff.To, info.responseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

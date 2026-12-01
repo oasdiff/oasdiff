@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -27,12 +26,12 @@ func ResponsePropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, ope
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			from, to, narrowed, widened := additionalPropertiesChange(p.propertyDiff)
 			if !narrowed && !widened {
 				return
 			}
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.FullName()
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "additionalProperties")
 			id := ResponsePropertyAdditionalPropertiesWidenedId
 			if narrowed {

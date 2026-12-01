@@ -21,11 +21,11 @@ func RequestParameterBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 			return
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			RequestParameterBecameEnumId,
 			[]any{p.location, p.name},
 			"",
-		).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+		).WithSources(baseSource, revisionSource))
 	})
 	return result
 }

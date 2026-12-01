@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	numOfChecks = 158
-	numOfIds    = 793
+	numOfChecks = 162
+	numOfIds    = 805
 )
 
 func TestNewConfig(t *testing.T) {
