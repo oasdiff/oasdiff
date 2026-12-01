@@ -23,6 +23,10 @@ type Rule struct {
 	// "pattern:action[,action...]" claims (see metaschema.ParseClaim).
 	Locations []string
 	Generated bool
+	// Transitions names the schema transitions the rule reports. A
+	// transition drops the raw changes it explains, and never the changes of
+	// a rule that reports it.
+	Transitions []string
 }
 
 // Actions returns the syntactic edits the rule covers, derived from its

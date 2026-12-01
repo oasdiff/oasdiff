@@ -1,7 +1,11 @@
 package checker
 
 import (
+	"slices"
+	"strings"
+
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/metaschema"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -57,11 +61,10 @@ func capByDisclaimers(config *Config, changes Changes) Changes {
 //  1. The walk is under an allOf branch, so the change is in a sub-schema that is not flattened.
 //  2. The schema itself has an allOf
 //
-// Changes whose ID is in allOfDisclaimerSkipIds never get a disclaimer. The
-// four removed allOf ids are not in the map, so they keep it through the
-// schemaHasAllOf test.
+// A change of a rule that is exempt never gets a disclaimer (see
+// exemptFromAllOfDisclaimer).
 func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID string) []Disclaimer {
-	if allOfDisclaimerSkipIds[changeID] {
+	if exemptFromAllOfDisclaimer(ruleById()[changeID]) {
 		return nil
 	}
 	if schemaDiff != nil && (schemaHasAllOf(schemaDiff.Base) || schemaHasAllOf(schemaDiff.Revision)) {
@@ -73,24 +76,25 @@ func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID str
 	return []Disclaimer{DisclaimerAllOfNotFlattened}
 }
 
-// allOfDisclaimerSkipIds are the allOf branch changes that never carry
+// exemptFromAllOfDisclaimer reports whether the rule's changes never carry
 // DisclaimerAllOfNotFlattened. The disclaimer says a sibling branch may still
 // guarantee what this branch dropped, which only holds when a constraining
-// branch is removed: an added branch drops nothing, and an annotation-only
-// branch never constrained anything.
-var allOfDisclaimerSkipIds = map[string]bool{
-	RequestBodyAllOfAddedId:                      true,
-	RequestPropertyAllOfAddedId:                  true,
-	ResponseBodyAllOfAddedId:                     true,
-	ResponsePropertyAllOfAddedId:                 true,
-	RequestBodyAllOfAddedAnnotationOnlyId:        true,
-	RequestBodyAllOfRemovedAnnotationOnlyId:      true,
-	RequestPropertyAllOfAddedAnnotationOnlyId:    true,
-	RequestPropertyAllOfRemovedAnnotationOnlyId:  true,
-	ResponseBodyAllOfAddedAnnotationOnlyId:       true,
-	ResponseBodyAllOfRemovedAnnotationOnlyId:     true,
-	ResponsePropertyAllOfAddedAnnotationOnlyId:   true,
-	ResponsePropertyAllOfRemovedAnnotationOnlyId: true,
+// branch is removed. So a rule on the allOf list itself is exempt unless it
+// does that: an added branch drops nothing, and an annotation-only branch
+// never constrained anything. The rule's location claims and effect say
+// which it is.
+func exemptFromAllOfDisclaimer(rule BackwardCompatibilityRule) bool {
+	if !slices.ContainsFunc(rule.Locations, onAllOfList) {
+		return false
+	}
+	removesConstraint := slices.Contains(rule.Actions(), metaschema.ActionRemove) && rule.Effect != EffectNone
+	return !removesConstraint
+}
+
+// onAllOfList reports whether a location claim is on the branches of an allOf.
+func onAllOfList(location string) bool {
+	claim, err := metaschema.ParseClaim(location)
+	return err == nil && strings.HasSuffix(claim.Pattern, ".allOf.*")
 }
 
 func schemaHasAllOf(schema *openapi3.Schema) bool {
