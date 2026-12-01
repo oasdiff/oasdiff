@@ -52,12 +52,12 @@ func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources dif
 		id, comment := responseTypeChangeId(typeDiff, formatDiff, false, ResponseHeaderTypeCompatibleCommentId, schemaDiff,
 			ResponseHeaderTypeSpecializedId, ResponseHeaderTypeCompatibleId, ResponseHeaderTypeGeneralizedId, ResponseHeaderTypeChangedId)
 
-		baseSource, revisionSource := location.HeaderSources(operationsSources, h.opInfo.methodDiff, h.responseDiff, h.name)
-		result = append(result, h.opInfo.NewApiChange(
+		baseSource, revisionSource := location.HeaderSources(operationsSources, h.opInfo.operations, h.responseDiff, h.headerDiff)
+		result = append(result, h.newChange(
 			id,
 			[]any{h.name, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff), h.responseStatus},
 			comment,
-		).WithSchema(schemaDiff, schemaDiff, "").WithSources(baseSource, revisionSource))
+		).WithSources(baseSource, revisionSource))
 	})
 	return result
 }

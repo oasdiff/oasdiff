@@ -25,14 +25,14 @@ func RequestParameterMinItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "minItems")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "minItems")
 
 		id := RequestParameterMinItemsIncreasedId
 		if !isIncreasedValue(minItemsDiff) {
 			id = RequestParameterMinItemsDecreasedId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			id,
 			[]any{p.location, p.name, minItemsDiff.From, minItemsDiff.To},
 			"",

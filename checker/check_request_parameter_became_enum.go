@@ -15,17 +15,17 @@ func RequestParameterBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 		if p.paramDiff.SchemaDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "enum")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "enum")
 
 		if enumDiff := p.paramDiff.SchemaDiff.EnumDiff; enumDiff == nil || !enumDiff.EnumAdded {
 			return
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			RequestParameterBecameEnumId,
 			[]any{p.location, p.name},
 			"",
-		).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+		).WithSources(baseSource, revisionSource))
 	})
 	return result
 }

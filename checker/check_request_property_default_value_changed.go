@@ -33,7 +33,7 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsSo
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff == nil || p.propertyDiff.DefaultDiff == nil {
 				return
 			}
@@ -45,11 +45,11 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsSo
 			}
 
 			if defaultValueDiff.From == nil {
-				appendProp(RequestPropertyDefaultValueAddedId, p.propertyName, defaultValueDiff.To)
+				appendProp(RequestPropertyDefaultValueAddedId, p.Name, defaultValueDiff.To)
 			} else if defaultValueDiff.To == nil {
-				appendProp(RequestPropertyDefaultValueRemovedId, p.propertyName, defaultValueDiff.From)
+				appendProp(RequestPropertyDefaultValueRemovedId, p.Name, defaultValueDiff.From)
 			} else {
-				appendProp(RequestPropertyDefaultValueChangedId, p.propertyName, defaultValueDiff.From, defaultValueDiff.To)
+				appendProp(RequestPropertyDefaultValueChangedId, p.Name, defaultValueDiff.From, defaultValueDiff.To)
 			}
 		})
 	})

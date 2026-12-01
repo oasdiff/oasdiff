@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -31,11 +30,11 @@ func RequestPropertyOneOfUpdatedCheck(diffReport *diff.Diff, operationsSources d
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.OneOfDiff == nil {
 				return
 			}
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.FullName()
 
 			if added := p.propertyDiff.OneOfDiff.Added; len(added) > 0 {
 				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.operationItem, p.propertyDiff, "oneOf", -1, added[0].Index)

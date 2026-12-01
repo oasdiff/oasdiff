@@ -73,6 +73,10 @@ request-parameter-became-nullable: параметр запроса %s %s ста�
 request-parameter-became-not-nullable: параметр запроса %s %s стал необнуляемым
 request-parameter-property-became-nullable: свойство %s параметра запроса %s %s стало обнуляемым
 request-parameter-property-became-not-nullable: свойство %s параметра запроса %s %s стало необнуляемым
+request-parameter-property-removed: удалено свойство %s параметра запроса %s %s
+new-required-request-parameter-property: добавлено новое обязательное свойство %s параметра запроса %s %s
+new-optional-request-parameter-property: добавлено новое необязательное свойство %s параметра запроса %s %s
+request-parameter-property-became-required: свойство %s параметра запроса %s %s стало обязательным
 request-parameter-enum-value-removed: удалено значение enum %s у %s параметра запроса %s
 request-parameter-enum-value-added: добавлено значение enum %s у %s параметра запроса %s
 request-parameter-became-not-enum: удалено ограничение enum у %s параметра запроса %s
@@ -346,6 +350,7 @@ response-body-all-of-removed: удалён %s из списка `allOf` тела
 all-of-not-flattened-comment: "Ветви `allOf` сравнивались по отдельности, поэтому другая ветвь может уже описывать то, что здесь изменилось, и объединённая схема останется той же. Запустите с --flatten-allof, чтобы объединить ветви и сравнить то, что они описывают вместе."
 read-only-comment: "Свойство доступно только для чтения, поэтому оно не встречается в запросах, и это изменение не может сделать запрос недействительным."
 write-only-comment: "Свойство доступно только для записи, поэтому оно не встречается в ответах, и это изменение не может сделать ответ недействительным."
+negated-comment: "Схема находится под `not`, что меняет эффект изменения на противоположный."
 required-in-requests-comment: "В OpenAPI 3.1 и более поздних версиях required применяется к свойству только для чтения и в запросах, поэтому клиенты уже его отправляют, и это изменение не может сделать запрос недействительным."
 response-property-all-of-added: добавлено %s в список `allOf` свойства ответа %s для статуса ответа %s
 response-property-all-of-removed: удалён %s из списка `allOf` свойства ответа %s для статуса ответа %s
@@ -518,6 +523,10 @@ request-parameter-became-nullable-description: параметр запроса �
 request-parameter-became-not-nullable-description: параметр запроса стал необнуляемым
 request-parameter-property-became-nullable-description: свойство параметра запроса стало обнуляемым
 request-parameter-property-became-not-nullable-description: свойство параметра запроса стало необнуляемым
+request-parameter-property-removed-description: удалено свойство параметра запроса
+new-required-request-parameter-property-description: обязательное свойство добавлено к параметру запроса
+new-optional-request-parameter-property-description: необязательное свойство добавлено к параметру запроса
+request-parameter-property-became-required-description: свойство параметра запроса стало обязательным
 request-parameter-became-optional-description: параметр запроса стал необязательным
 request-parameter-became-required-description: параметр запроса стал обязательным
 request-parameter-default-value-added-description: установлено значение по умолчанию параметра запроса
@@ -937,21 +946,37 @@ response-body-pattern-property-removed-description: шаблонное свой�
 response-property-pattern-property-added-description: шаблонное свойство добавлено в поле ответа
 response-property-pattern-property-removed-description: шаблонное свойство удалено из поля ответа
 request-body-property-names-added: добавлено ограничение 'propertyNames' в тело запроса
+request-body-not-added: добавлено ограничение 'not' в тело запроса
 request-body-property-names-removed: удалено ограничение 'propertyNames' из тела запроса
+request-body-not-removed: удалено ограничение 'not' из тела запроса
 request-property-property-names-added: добавлено ограничение 'propertyNames' в поле запроса %s
+request-property-not-added: добавлено ограничение 'not' в поле запроса %s
 request-property-property-names-removed: удалено ограничение 'propertyNames' из поля запроса %s
+request-property-not-removed: удалено ограничение 'not' из поля запроса %s
 response-body-property-names-added: добавлено ограничение 'propertyNames' в тело ответа для статуса %s
+response-body-not-added: добавлено ограничение 'not' в тело ответа для статуса %s
 response-body-property-names-removed: удалено ограничение 'propertyNames' из тела ответа для статуса %s
+response-body-not-removed: удалено ограничение 'not' из тела ответа для статуса %s
 response-property-property-names-added: добавлено ограничение 'propertyNames' в поле ответа %s для статуса %s
+response-property-not-added: добавлено ограничение 'not' в поле ответа %s для статуса %s
 response-property-property-names-removed: удалено ограничение 'propertyNames' из поля ответа %s для статуса %s
+response-property-not-removed: удалено ограничение 'not' из поля ответа %s для статуса %s
 request-body-property-names-added-description: ограничение 'propertyNames' добавлено в тело запроса
+request-body-not-added-description: ограничение 'not' добавлено в тело запроса
 request-body-property-names-removed-description: ограничение 'propertyNames' удалено из тела запроса
+request-body-not-removed-description: ограничение 'not' удалено из тела запроса
 request-property-property-names-added-description: ограничение 'propertyNames' добавлено в поле запроса
+request-property-not-added-description: ограничение 'not' добавлено в поле запроса
 request-property-property-names-removed-description: ограничение 'propertyNames' удалено из поля запроса
+request-property-not-removed-description: ограничение 'not' удалено из поля запроса
 response-body-property-names-added-description: ограничение 'propertyNames' добавлено в тело ответа
+response-body-not-added-description: ограничение 'not' добавлено в тело ответа
 response-body-property-names-removed-description: ограничение 'propertyNames' удалено из тела ответа
+response-body-not-removed-description: ограничение 'not' удалено из тела ответа
 response-property-property-names-added-description: ограничение 'propertyNames' добавлено в поле ответа
+response-property-not-added-description: ограничение 'not' добавлено в поле ответа
 response-property-property-names-removed-description: ограничение 'propertyNames' удалено из поля ответа
+response-property-not-removed-description: ограничение 'not' удалено из поля ответа
 request-body-unevaluated-items-added: добавлено ограничение 'unevaluatedItems' в тело запроса
 request-body-unevaluated-items-removed: удалено ограничение 'unevaluatedItems' из тела запроса
 request-body-unevaluated-properties-added: добавлено ограничение 'unevaluatedProperties' в тело запроса

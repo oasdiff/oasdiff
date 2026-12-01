@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -22,17 +21,7 @@ func RequestPropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSources
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.ContentSchemaDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentSchema")
-			if info.schemaDiff.ContentSchemaDiff.SchemaAdded {
-				result = append(result, info.newChange(RequestBodyContentSchemaAddedId, nil, "").
-					WithSources(nil, revisionSource))
-			}
-			if info.schemaDiff.ContentSchemaDiff.SchemaDeleted {
-				result = append(result, info.newChange(RequestBodyContentSchemaRemovedId, nil, "").
-					WithSources(baseSource, nil))
-			}
-		}
+		result = append(result, bodySingleSchemaKeywordChanges(info, DirectionRequest, contentSchemaKeyword)...)
 
 		if info.schemaDiff.ContentMediaTypeDiff != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentMediaType")
@@ -48,20 +37,10 @@ func RequestPropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSources
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+		info.walkProperties(func(p mediaTypePropertyInfo) {
+			propName := p.FullName()
 
-			if p.propertyDiff.ContentSchemaDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentSchema")
-				if p.propertyDiff.ContentSchemaDiff.SchemaAdded {
-					result = append(result, p.newChange(RequestPropertyContentSchemaAddedId, []any{propName}, "").
-						WithSources(nil, propRevisionSource))
-				}
-				if p.propertyDiff.ContentSchemaDiff.SchemaDeleted {
-					result = append(result, p.newChange(RequestPropertyContentSchemaRemovedId, []any{propName}, "").
-						WithSources(propBaseSource, nil))
-				}
-			}
+			result = append(result, propertySingleSchemaKeywordChanges(p, DirectionRequest, contentSchemaKeyword)...)
 
 			if p.propertyDiff.ContentMediaTypeDiff != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentMediaType")

@@ -38,10 +38,16 @@ type ApiChange struct {
 	sharedSchema *SharedSchema
 
 	// guards holds the document states observed at the change's location
-	// (a readOnly or writeOnly property). capByGuards derives the level
+	// (a readOnly or writeOnly property). capByGuard derives the level
 	// from them and keeps only the ones that changed it, which GetComment
 	// then explains.
 	guards []Guard
+
+	// negated is set for a change in a schema under an odd number of `not`
+	// keywords, where it has the opposite effect on the values accepted.
+	// reverseByNegation derives the level from the reversed effect and keeps the
+	// flag only if that changed the level, which GetComment then explains.
+	negated bool
 }
 
 // NewApiChange creates a new ApiChange
@@ -96,6 +102,13 @@ func (c ApiChange) withoutGuard(guard Guard) ApiChange {
 		}
 	}
 	c.guards = guards
+	return c
+}
+
+// WithNegated records whether the change is in a schema under an odd number
+// of `not` keywords.
+func (c ApiChange) WithNegated(negated bool) ApiChange {
+	c.negated = negated
 	return c
 }
 
@@ -192,6 +205,9 @@ func (c ApiChange) GetComment(l Localizer) string {
 	}
 	for _, d := range c.Disclaimers {
 		parts = append(parts, l(commentId(d.String())))
+	}
+	if c.negated {
+		parts = append(parts, l(NegatedCommentId))
 	}
 	for _, g := range c.guards {
 		parts = append(parts, l(commentId(string(g))))

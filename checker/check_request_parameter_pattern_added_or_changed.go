@@ -20,24 +20,24 @@ func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, operation
 		if p.paramDiff.SchemaDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "pattern")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "pattern")
 		patternDiff := p.paramDiff.SchemaDiff.PatternDiff
 		if patternDiff == nil {
 			return
 		}
 
 		if patternDiff.From == "" {
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.newChange(
 				RequestParameterPatternAddedId,
 				[]any{patternDiff.To, p.location, p.name},
 				PatternAddedCommentId,
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(nil, revisionSource))
+			).WithSources(nil, revisionSource))
 		} else if patternDiff.To == "" {
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.newChange(
 				RequestParameterPatternRemovedId,
 				[]any{patternDiff.From, p.location, p.name},
 				"",
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, nil))
+			).WithSources(baseSource, nil))
 		} else {
 			id := RequestParameterPatternChangedId
 			comment := PatternChangedCommentId
@@ -47,11 +47,11 @@ func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, operation
 				comment = ""
 			}
 
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.newChange(
 				id,
 				[]any{p.location, p.name, patternDiff.From, patternDiff.To},
 				comment,
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+			).WithSources(baseSource, revisionSource))
 		}
 	})
 	return result

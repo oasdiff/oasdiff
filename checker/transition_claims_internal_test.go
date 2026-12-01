@@ -7,17 +7,18 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Every reporter named in the transitions table must be a registered rule: a
-// claim whose reporter doesn't exist would silence changes with no finding.
+// Every transition must have a rule that reports it, since a transition with
+// no reporter would silence changes with no finding, and every transition a
+// rule names must be a recognized one.
 func TestTransitionReportersRegistered(t *testing.T) {
-	registered := map[string]bool{}
-	for _, rule := range GetAllRules() {
-		registered[rule.Id] = true
-	}
+	recognized := map[string]bool{}
 	for _, tr := range transitions {
-		require.NotEmpty(t, tr.reportedBy, "every transition must name its reporters")
-		for _, id := range tr.reportedBy {
-			require.True(t, registered[id], "transition reporter %q is not a registered rule", id)
+		recognized[tr.name] = true
+		require.NotEmpty(t, reportedBy(tr.name), "no rule reports the transition %q", tr.name)
+	}
+	for _, rule := range GetAllRules() {
+		for _, name := range rule.Transitions {
+			require.True(t, recognized[name], "rule %q reports the unrecognized transition %q", rule.Id, name)
 		}
 	}
 }
@@ -50,7 +51,7 @@ func TestClaimedByTransition(t *testing.T) {
 	require.True(t, claimedByTransition(nullTypeOnly, RequestPropertyTypeChangedId))
 	require.False(t, claimedByTransition(nullTypeOnly, RequestPropertyOneOfAddedId))
 
-	// The reportedBy exemption: a transition never claims its own reporters,
+	// The reporter exemption: a transition never claims its own reporters,
 	// regardless of the kind they are registered under.
 	require.False(t, claimedByTransition(listOfTypes, RequestPropertyListOfTypesWidenedId),
 		"a KindType reporter at its own KindType-claiming transition still reports")

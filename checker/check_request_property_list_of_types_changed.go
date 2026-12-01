@@ -27,17 +27,13 @@ func RequestPropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSou
 		)...)
 
 		// Property-level
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if p.propertyDiff.Revision == nil {
 				return
 			}
 			result = append(result, checkPropertyListOfTypesChange(
 				opInfo,
-				p.schemaDiff,
-				p.propertyPath,
-				p.propertyName,
-				p.propertyDiff,
-				info.mediaType,
+				p,
 				"",   // responseStatus not applicable for requests
 				true, // isRequest
 			)...)

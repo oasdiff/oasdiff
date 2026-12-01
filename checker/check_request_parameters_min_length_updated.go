@@ -24,14 +24,14 @@ func RequestParameterMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "minLength")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "minLength")
 
 		id := RequestParameterMinLengthIncreasedId
 		if isDecreasedValue(minLengthDiff) {
 			id = RequestParameterMinLengthDecreasedId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			id,
 			[]any{p.location, p.name, minLengthDiff.From, minLengthDiff.To},
 			"",

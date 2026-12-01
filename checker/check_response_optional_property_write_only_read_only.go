@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -19,17 +18,17 @@ func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
-			if p.parent.Revision.Properties[p.propertyName] == nil {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
+			if p.Parent.Revision.Properties[p.Name] == nil {
 				// removed properties processed by the ResponseOptionalPropertyUpdatedCheck check
 				return
 			}
-			if slices.Contains(p.parent.Base.Required, p.propertyName) {
+			if slices.Contains(p.Parent.Base.Required, p.Name) {
 				// skip required properties — checked at ResponseRequiredPropertyWriteOnlyReadOnlyCheck
 				return
 			}
 
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.FullName()
 
 			if writeOnlyDiff := p.propertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "writeOnly")

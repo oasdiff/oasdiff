@@ -4,7 +4,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -97,12 +96,12 @@ func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSour
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if id := falseSchemaChangeId(p.propertyDiff, RequestPropertySchemaBecameFalseId, RequestPropertySchemaBecameNotFalseId); id != "" {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "type")
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)},
+					[]any{p.FullName()},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -110,7 +109,7 @@ func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSour
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "items")
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName, "items")},
+					[]any{p.ChildName("items")},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -136,12 +135,12 @@ func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if id := falseSchemaChangeId(p.propertyDiff, ResponsePropertySchemaBecameFalseId, ResponsePropertySchemaBecameNotFalseId); id != "" {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "type")
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+					[]any{p.FullName(), info.responseStatus},
 					falseSchemaComment(id),
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -149,7 +148,7 @@ func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "items")
 				result = append(result, p.newChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName, "items"), info.responseStatus},
+					[]any{p.ChildName("items"), info.responseStatus},
 					falseSchemaComment(id),
 				).WithSources(propBaseSource, propRevisionSource))
 			}
@@ -168,26 +167,24 @@ func RequestParameterSchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 		}
 
 		if id := falseSchemaChangeId(p.paramDiff.SchemaDiff, RequestParameterSchemaBecameFalseId, RequestParameterSchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "type")
-			result = append(result, p.opInfo.NewApiChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "type")
+			result = append(result, p.newChange(
 				id,
 				[]any{p.location, p.name},
 				"",
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+			).WithSources(baseSource, revisionSource))
 		}
 
-		schemawalk.ModifiedProperties(
-			p.paramDiff.SchemaDiff,
-			func(propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff, parent *diff.SchemaDiff) {
-				if id := falseSchemaChangeId(propertyDiff, RequestParameterPropertySchemaBecameFalseId, RequestParameterPropertySchemaBecameNotFalseId); id != "" {
-					baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, propertyDiff, "type")
-					result = append(result, p.opInfo.NewApiChange(
-						id,
-						[]any{schemawalk.PropertyFullName(propertyPath, propertyName), p.location, p.name},
-						"",
-					).WithSchema(p.paramDiff.SchemaDiff, propertyDiff, schemawalk.PropertyFullName(propertyPath, propertyName)).WithSources(baseSource, revisionSource))
-				}
-			})
+		p.walkProperties(func(prop paramPropertyInfo) {
+			if id := falseSchemaChangeId(prop.propertyDiff, RequestParameterPropertySchemaBecameFalseId, RequestParameterPropertySchemaBecameNotFalseId); id != "" {
+				baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "type")
+				result = append(result, prop.newChange(
+					id,
+					[]any{prop.FullName(), p.location, p.name},
+					"",
+				).WithSources(baseSource, revisionSource))
+			}
+		})
 	})
 
 	return result
@@ -201,12 +198,12 @@ func ResponseHeaderSchemaBecameFalseCheck(diffReport *diff.Diff, operationsSourc
 			return
 		}
 		if id := falseSchemaChangeId(h.headerDiff.SchemaDiff, ResponseHeaderSchemaBecameFalseId, ResponseHeaderSchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, h.opInfo.methodDiff, h.headerDiff.SchemaDiff, "type")
-			result = append(result, h.opInfo.NewApiChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, h.opInfo.operations, h.headerDiff.SchemaDiff, "type")
+			result = append(result, h.newChange(
 				id,
 				[]any{h.name, h.responseStatus},
 				"",
-			).WithSchema(h.headerDiff.SchemaDiff, h.headerDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+			).WithSources(baseSource, revisionSource))
 		}
 	})
 

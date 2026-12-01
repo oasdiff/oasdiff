@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -25,7 +24,7 @@ func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, operationsSources di
 			).WithSources(nil, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			maxItemsDiff := p.propertyDiff.MaxItemsDiff
 			if maxItemsDiff == nil || maxItemsDiff.From != nil || maxItemsDiff.To == nil {
 				return
@@ -34,7 +33,7 @@ func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, operationsSources di
 			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxItems")
 			result = append(result, p.newChange(
 				RequestPropertyMaxItemsSetId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), maxItemsDiff.To},
+				[]any{p.FullName(), maxItemsDiff.To},
 				boundSetComment,
 			).WithSources(nil, propRevisionSource))
 		})
