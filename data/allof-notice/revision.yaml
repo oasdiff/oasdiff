@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info:
+  title: required at the parent of an allOf
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      name:
+                        type: string
+                required: [name]

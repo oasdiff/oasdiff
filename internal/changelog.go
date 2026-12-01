@@ -3,6 +3,7 @@ package internal
 import (
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
@@ -85,6 +86,12 @@ func getChangelog(flags *Flags, stdout, stderr io.Writer, level checker.Level, i
 		return false, returnErr
 	}
 
+	if allOfNoticeNeeded(flags, bcConfig, diffResult, errs) {
+		// stderr, not stdout: the notice is not a change, and stdout carries
+		// the report, which may be a json or yaml document.
+		_, _ = fmt.Fprintln(stderr, allOfNotice)
+	}
+
 	if flags.getOpen() {
 		if err := uploadAndOpen(flags, stderr, isBreaking, errs, diffResult.baseSpecs, diffResult.revSpecs, diffResult.diffReport.Empty()); err != nil {
 			// --open is additive: an upload error, unsupported source, or
@@ -115,6 +122,24 @@ func getChangelog(flags *Flags, stdout, stderr io.Writer, level checker.Level, i
 	}
 
 	return errs.HasLevelOrHigher(failOn), nil
+}
+
+const allOfNotice = "note: a schema with allOf changed and its branches were compared one at a time, so a change may be missing or reported at the wrong level. Run with --flatten-allof to merge the branches before comparing."
+
+// allOfNoticeNeeded reports whether to tell the user that an allOf was
+// compared without flattening. A change that was found under an allOf already
+// says so in its comment, so the notice is for the runs that report no such
+// change.
+func allOfNoticeNeeded(flags *Flags, config *checker.Config, diffResult *diffResult, changes checker.Changes) bool {
+	if flags.getFlattenAllOf() {
+		return false
+	}
+	for _, change := range changes {
+		if slices.Contains(change.GetDisclaimers(), checker.DisclaimerAllOfNotFlattened) {
+			return false
+		}
+	}
+	return checker.AllOfSchemaChanged(diffResult.diffReport, diffResult.operationsSources, config)
 }
 
 func filterIgnored(errs checker.Changes, warnIgnoreFile string, errIgnoreFile string, l checker.Localizer) (checker.Changes, *ReturnError) {

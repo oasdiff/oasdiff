@@ -30,6 +30,20 @@ In order to see how oasdiff merges allOf, you can use the dedicated `flatten` co
 oasdiff flatten data/allof/simple.yaml
 ```
 
+## Without `--flatten-allof`
+Without the flag, oasdiff compares the branches of an `allOf` one at a time. That has two effects:
+
+- A change found in a branch may have no effect on the merged schema, because another branch already describes it. Such a change is reported as a warning at most, with a comment that says so.
+- A change that depends on two branches can be missed or reported at the wrong level. For example, a property declared in one branch and made required by the parent is not reported as a property that became required.
+
+When a schema with `allOf` changed and no reported change carries that comment, `breaking` and `changelog` print a note to stderr:
+
+```
+note: a schema with allOf changed and its branches were compared one at a time, so a change may be missing or reported at the wrong level. Run with --flatten-allof to merge the branches before comparing.
+```
+
+The note does not change the output or the exit code.
+
 ## Source location limitations
 When using `--flatten-allof`, source locations (file, line, column) are not available for changes detected in flattened schemas. This is because the merged schema is a new construct that doesn't correspond to a single location in the original file.
 
