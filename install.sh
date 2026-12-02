@@ -33,6 +33,15 @@ get_checksum_url() {
   echo "https://github.com/oasdiff/oasdiff/releases/download/v$1/checksums.txt"
 }
 
+# Downloads fail on HTTP errors (-f) and retry transient failures (timeouts, 5xx).
+download_to_stdout() {
+  curl -fsSL --retry 3 "$1"
+}
+
+download_to_file() {
+  curl -fsSL --retry 3 -O "$1"
+}
+
 command_exists() {
   command -v "$@" >/dev/null 2>&1
 }
@@ -64,7 +73,15 @@ get_tmp_dir() {
 do_checksum() {
   echo "Validating checksum"
   checksum_url=$(get_checksum_url "$version")
-  expected_checksum=$(curl -sL "$checksum_url" | grep "$asset_name" | awk '{print $1}')
+  checksums=$(download_to_stdout "$checksum_url") || {
+    echo "Failed to download $checksum_url"
+    exit 1
+  }
+  expected_checksum=$(echo "$checksums" | grep "$asset_name" | awk '{print $1}')
+  if [ -z "$expected_checksum" ]; then
+    echo "No checksum for $asset_name in $checksum_url"
+    exit 1
+  fi
 
   if command_exists sha256sum; then
     checksum=$(sha256sum "$asset_name" | awk '{print $1}')
@@ -100,7 +117,12 @@ do_install() {
   echo "Temporary directory is $tmp_dir"
 
   echo "Downloading $download_url"
-  (cd "$tmp_dir" && curl -sL -O "$download_url")
+  # -f makes curl fail on an HTTP error instead of saving the error page as the tarball,
+  # which would then be reported as a checksum mismatch.
+  (cd "$tmp_dir" && download_to_file "$download_url") || {
+    echo "Failed to download $download_url"
+    exit 1
+  }
 
   (cd "$tmp_dir" && do_checksum)
 
