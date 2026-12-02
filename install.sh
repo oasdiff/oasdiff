@@ -33,12 +33,20 @@ get_checksum_url() {
   echo "https://github.com/oasdiff/oasdiff/releases/download/v$1/checksums.txt"
 }
 
-# Writes the URL's body to stdout. -f fails on an HTTP error instead of returning the
-# error page, which would otherwise be hashed and reported as a checksum mismatch.
-# --retry covers transient failures (timeouts, 429, 5xx).
+# Prints an error message to stderr.
+error() {
+  echo "$@" >&2
+}
+
+# Writes the URL's body to the file given as the second argument, or to stdout
+# when there is none. -f fails on an HTTP error instead of returning the error
+# page, which would otherwise be hashed and reported as a checksum mismatch.
+# --retry covers transient failures (timeouts, 429, 5xx). A retry starts the
+# output over only when curl writes the file itself, so anything that is
+# verified or parsed line by line is downloaded to a file.
 download() {
-  curl -fsSL --retry 3 "$1" || {
-    echo "Failed to download $1" >&2
+  curl -fsSL --retry 3 -o "${2:--}" "$1" || {
+    error "Failed to download $1"
     return 1
   }
 }
@@ -74,10 +82,10 @@ get_tmp_dir() {
 do_checksum() {
   echo "Validating checksum"
   checksum_url=$(get_checksum_url "$version")
-  checksums=$(download "$checksum_url") || exit 1
-  expected_checksum=$(echo "$checksums" | awk -v asset="$asset_name" '$2 == asset {print $1}')
+  download "$checksum_url" checksums.txt || exit 1
+  expected_checksum=$(awk -v asset="$asset_name" '$2 == asset {print $1}' checksums.txt)
   if [ -z "$expected_checksum" ]; then
-    echo "No checksum for $asset_name in $checksum_url"
+    error "No checksum for $asset_name in $checksum_url"
     exit 1
   fi
 
@@ -86,12 +94,12 @@ do_checksum() {
   elif command_exists shasum; then
     checksum=$(shasum -a 256 "$asset_name" | awk '{print $1}')
   else
-    echo "Could not find a checksum program. Install shasum or sha256sum to validate checksum."
+    error "Could not find a checksum program. Install shasum or sha256sum to validate checksum."
     return 0
   fi
 
   if [ "$checksum" != "$expected_checksum" ]; then
-    echo "Checksums do not match"
+    error "Checksums do not match"
     exit 1
   fi
 }
@@ -101,12 +109,12 @@ do_install() {
   download_url=$(get_download_url "$version" "$os" "$machine")
 
   command_exists curl || {
-    echo "curl is not installed"
+    error "curl is not installed"
     exit 1
   }
 
   command_exists tar || {
-    echo "tar is not installed"
+    error "tar is not installed"
     exit 1
   }
 
@@ -115,7 +123,7 @@ do_install() {
   echo "Temporary directory is $tmp_dir"
 
   echo "Downloading $download_url"
-  download "$download_url" > "$tmp_dir/$asset_name" || exit 1
+  download "$download_url" "$tmp_dir/$asset_name" || exit 1
 
   (cd "$tmp_dir" && do_checksum)
 
@@ -139,21 +147,21 @@ main() {
   fi
 
   if test -z "$version"; then
-    echo "Error: Failed to get oasdiff version."
-    echo "This could be due to GitHub API rate limiting or network issues."
-    echo ""
-    echo "You can specify a version manually by setting the 'version' environment variable:"
-    echo "  curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.11.7 sh"
-    echo ""
-    echo "Or install directly from a release:"
-    echo "  https://github.com/oasdiff/oasdiff/releases"
+    error "Error: Failed to get oasdiff version."
+    error "This could be due to GitHub API rate limiting or network issues."
+    error ""
+    error "You can specify a version manually by setting the 'version' environment variable:"
+    error "  curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.11.7 sh"
+    error ""
+    error "Or install directly from a release:"
+    error "  https://github.com/oasdiff/oasdiff/releases"
     exit 1
   fi
 
   os=$(get_os)
   if test -z "$os"; then
-    echo "$(uname -s) os type is not supported"
-    echo "Please create an issue so we can add support. $ISSUE_URL"
+    error "$(uname -s) os type is not supported"
+    error "Please create an issue so we can add support. $ISSUE_URL"
     exit 1
   fi
 
@@ -164,8 +172,8 @@ main() {
   fi
 
   if test -z "$machine"; then
-    echo "$(uname -m) machine type is not supported"
-    echo "Please create an issue so we can add support. $ISSUE_URL"
+    error "$(uname -m) machine type is not supported"
+    error "Please create an issue so we can add support. $ISSUE_URL"
     exit 1
   fi
 
