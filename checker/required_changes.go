@@ -38,9 +38,15 @@ func reportRequiredChanges(
 	if schemaDiff == nil || schemaDiff.RequiredDiff == nil {
 		return
 	}
+	// An allOf branch describes the same object as the schema that lists it,
+	// which can declare the property or require it as well.
+	object := property.AllOfRoot
+	if object == nil {
+		object = schemaDiff
+	}
 	report := func(names []string, added bool) {
 		for _, name := range names {
-			base, revision, relevant := requiredChangeAt(schemaDiff, name, added)
+			base, revision, relevant := requiredChangeAt(object, schemaDiff, name, added)
 			if !relevant {
 				continue
 			}
@@ -62,20 +68,20 @@ func reportRequiredChanges(
 	report(schemaDiff.RequiredDiff.Deleted, false)
 }
 
-// requiredChangeAt returns the property named by a change to schemaDiff's
-// required list, and whether the change is one to report here.
-func requiredChangeAt(schemaDiff *diff.SchemaDiff, name string, added bool) (objectProperty, objectProperty, bool) {
-	base, revision, relevant := effectiveRequiredChange(schemaDiff, name, added)
+// requiredChangeAt returns the property of object named by a change to
+// schemaDiff's required list, and whether the change is one to report here.
+// schemaDiff is object or one of its allOf branches.
+func requiredChangeAt(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (objectProperty, objectProperty, bool) {
+	base, revision, relevant := effectiveRequiredChange(object, schemaDiff, name, added)
 	if !relevant || schemaDiff.AllOfDiff == nil {
 		return base, revision, relevant
 	}
-	// Prefer the branch's more specific location when it will report the
-	// same edit. A sibling branch may own the declaration instead, in which
-	// case only the outer schema has enough information to report it.
-	return base, revision, !branchReportsRequiredChange(schemaDiff, name, added, map[*diff.SchemaDiff]bool{})
+	// A branch that makes the same edit reports it, at its more specific
+	// location.
+	return base, revision, !branchReportsRequiredChange(object, schemaDiff, name, added, map[*diff.SchemaDiff]bool{})
 }
 
-func branchReportsRequiredChange(schemaDiff *diff.SchemaDiff, name string, added bool, seen map[*diff.SchemaDiff]bool) bool {
+func branchReportsRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool, seen map[*diff.SchemaDiff]bool) bool {
 	if schemaDiff.AllOfDiff == nil || seen[schemaDiff] {
 		return false
 	}
@@ -88,21 +94,21 @@ func branchReportsRequiredChange(schemaDiff *diff.SchemaDiff, name string, added
 				names = d.RequiredDiff.Deleted
 			}
 			if slices.Contains(names, name) {
-				if _, _, relevant := effectiveRequiredChange(d, name, added); relevant {
+				if _, _, relevant := effectiveRequiredChange(object, d, name, added); relevant {
 					return true
 				}
 			}
 		}
-		if branchReportsRequiredChange(d, name, added, seen) {
+		if branchReportsRequiredChange(object, d, name, added, seen) {
 			return true
 		}
 	}
 	return false
 }
 
-func effectiveRequiredChange(schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision objectProperty, relevant bool) {
-	base = lookupObjectProperty(schemaDiff.Base, name)
-	revision = lookupObjectProperty(schemaDiff.Revision, name)
+func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision objectProperty, relevant bool) {
+	base = lookupObjectProperty(object.Base, schemaDiff.Base, name)
+	revision = lookupObjectProperty(object.Revision, schemaDiff.Revision, name)
 	// A property that is not declared in the revision was removed, and a
 	// property that became required without being declared in the base was
 	// added. Both have their own checks. A property that became optional needs
@@ -111,10 +117,10 @@ func effectiveRequiredChange(schemaDiff *diff.SchemaDiff, name string, added boo
 	if !revision.declared || (added && !base.declared) {
 		return base, revision, false
 	}
-	// A change to an outer required list can repeat a requirement from an
-	// allOf branch.
+	// The change has no effect on a property that another required list of
+	// the object names.
 	if added {
-		return base, revision, !base.requiredByAllOf
+		return base, revision, !base.requiredElsewhere
 	}
-	return base, revision, !revision.requiredByAllOf
+	return base, revision, !revision.requiredElsewhere
 }
