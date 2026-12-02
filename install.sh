@@ -14,7 +14,7 @@ REPO_NAME="oasdiff/oasdiff"
 ISSUE_URL="https://github.com/oasdiff/oasdiff/issues/new"
 
 get_latest_release() {
-  curl --silent -L "https://api.github.com/repos/$1/releases/latest" | # Get latest release from GitHub api
+  download "https://api.github.com/repos/$1/releases/latest" | # Get latest release from GitHub api
     grep '"tag_name":' |                                            # Get tag line
     sed -E 's/.*"([^"]+)".*/\1/'                                    # Pluck JSON value
 }
@@ -31,6 +31,16 @@ get_download_url() {
 
 get_checksum_url() {
   echo "https://github.com/oasdiff/oasdiff/releases/download/v$1/checksums.txt"
+}
+
+# Writes the URL's body to stdout. -f fails on an HTTP error instead of returning the
+# error page, which would otherwise be hashed and reported as a checksum mismatch.
+# --retry covers transient failures (timeouts, 429, 5xx).
+download() {
+  curl -fsSL --retry 3 "$1" || {
+    echo "Failed to download $1" >&2
+    return 1
+  }
 }
 
 command_exists() {
@@ -64,7 +74,12 @@ get_tmp_dir() {
 do_checksum() {
   echo "Validating checksum"
   checksum_url=$(get_checksum_url "$version")
-  expected_checksum=$(curl -sL "$checksum_url" | grep "$asset_name" | awk '{print $1}')
+  checksums=$(download "$checksum_url") || exit 1
+  expected_checksum=$(echo "$checksums" | awk -v asset="$asset_name" '$2 == asset {print $1}')
+  if [ -z "$expected_checksum" ]; then
+    echo "No checksum for $asset_name in $checksum_url"
+    exit 1
+  fi
 
   if command_exists sha256sum; then
     checksum=$(sha256sum "$asset_name" | awk '{print $1}')
@@ -100,7 +115,7 @@ do_install() {
   echo "Temporary directory is $tmp_dir"
 
   echo "Downloading $download_url"
-  (cd "$tmp_dir" && curl -sL -O "$download_url")
+  download "$download_url" > "$tmp_dir/$asset_name" || exit 1
 
   (cd "$tmp_dir" && do_checksum)
 
