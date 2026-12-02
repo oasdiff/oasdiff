@@ -14,7 +14,7 @@ REPO_NAME="oasdiff/oasdiff"
 ISSUE_URL="https://github.com/oasdiff/oasdiff/issues/new"
 
 get_latest_release() {
-  curl --silent -L "https://api.github.com/repos/$1/releases/latest" | # Get latest release from GitHub api
+  download "https://api.github.com/repos/$1/releases/latest" | # Get latest release from GitHub api
     grep '"tag_name":' |                                            # Get tag line
     sed -E 's/.*"([^"]+)".*/\1/'                                    # Pluck JSON value
 }
@@ -33,13 +33,14 @@ get_checksum_url() {
   echo "https://github.com/oasdiff/oasdiff/releases/download/v$1/checksums.txt"
 }
 
-# Downloads fail on HTTP errors (-f) and retry transient failures (timeouts, 5xx).
-download_to_stdout() {
-  curl -fsSL --retry 3 "$1"
-}
-
-download_to_file() {
-  curl -fsSL --retry 3 -O "$1"
+# Writes the URL's body to stdout. -f fails on an HTTP error instead of returning the
+# error page, which would otherwise be hashed and reported as a checksum mismatch.
+# --retry covers transient failures (timeouts, 429, 5xx).
+download() {
+  curl -fsSL --retry 3 "$1" || {
+    echo "Failed to download $1" >&2
+    return 1
+  }
 }
 
 command_exists() {
@@ -73,11 +74,8 @@ get_tmp_dir() {
 do_checksum() {
   echo "Validating checksum"
   checksum_url=$(get_checksum_url "$version")
-  checksums=$(download_to_stdout "$checksum_url") || {
-    echo "Failed to download $checksum_url"
-    exit 1
-  }
-  expected_checksum=$(echo "$checksums" | grep "$asset_name" | awk '{print $1}')
+  checksums=$(download "$checksum_url") || exit 1
+  expected_checksum=$(echo "$checksums" | awk -v asset="$asset_name" '$2 == asset {print $1}')
   if [ -z "$expected_checksum" ]; then
     echo "No checksum for $asset_name in $checksum_url"
     exit 1
@@ -117,12 +115,7 @@ do_install() {
   echo "Temporary directory is $tmp_dir"
 
   echo "Downloading $download_url"
-  # -f makes curl fail on an HTTP error instead of saving the error page as the tarball,
-  # which would then be reported as a checksum mismatch.
-  (cd "$tmp_dir" && download_to_file "$download_url") || {
-    echo "Failed to download $download_url"
-    exit 1
-  }
+  download "$download_url" > "$tmp_dir/$asset_name" || exit 1
 
   (cd "$tmp_dir" && do_checksum)
 
