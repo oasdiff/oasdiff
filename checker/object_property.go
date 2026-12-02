@@ -9,11 +9,28 @@ import (
 // objectProperty is what an object schema says about one of its properties,
 // gathered from the schema and its allOf branches.
 type objectProperty struct {
-	declared, requiredByAllOf, readOnly, writeOnly, hasDefault bool
+	// declared is set when the schema or one of its allOf branches lists the
+	// property under properties.
+	declared bool
+	// requiredByAllOf is set when an allOf branch lists the property as
+	// required. The schema's own required list is not counted: a change to
+	// that list has no effect while a branch still requires the property.
+	requiredByAllOf bool
+	// readOnly, writeOnly and hasDefault are set when any declaration of the
+	// property sets them.
+	readOnly, writeOnly, hasDefault bool
 }
 
-// Every allOf branch applies to the same object. A property's declaration,
-// annotations and required list can therefore live in different branches.
+// lookupObjectProperty returns what schema says about its property name.
+//
+// Every allOf branch applies to the same object, so the property's
+// declaration, its annotations and the required list that names it can each
+// be in a different branch. A branch can have an allOf of its own, as a chain
+// of schemas that extend one another does, so the branches are followed to
+// any depth.
+//
+// The other composition keywords are not followed: a oneOf or anyOf branch
+// does not have to apply to the object.
 func lookupObjectProperty(schema *openapi3.Schema, name string) (property objectProperty) {
 	seen := map[*openapi3.Schema]bool{}
 	pending := []*openapi3.Schema{schema}
@@ -21,6 +38,7 @@ func lookupObjectProperty(schema *openapi3.Schema, name string) (property object
 		last := len(pending) - 1
 		current := pending[last]
 		pending = pending[:last]
+		// seen also ends the walk when an allOf refers back to its own schema
 		if current == nil || seen[current] {
 			continue
 		}
