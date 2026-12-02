@@ -17,11 +17,7 @@ func RequestParameterPropertyBecameRequiredCheck(diffReport *diff.Diff, operatio
 		if p.location == "header" {
 			return
 		}
-		p.walkRequiredChanges(operationsSources, func(change requiredChange) {
-			// a read-only property is not sent in a request
-			if !change.added || change.property.readOnly {
-				return
-			}
+		p.walkPropertiesBecameRequired(operationsSources, func(change requiredChange) {
 			result = append(result, change.newChange(RequestParameterPropertyBecameRequiredId, []any{change.path, p.location, p.name}, ""))
 		})
 	})
