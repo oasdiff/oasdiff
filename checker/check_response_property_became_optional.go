@@ -18,7 +18,7 @@ func ResponsePropertyBecameOptionalCheck(diffReport *diff.Diff, operationsSource
 				return
 			}
 			id := ResponsePropertyBecameOptionalId
-			if change.base.writeOnly || change.property.writeOnly {
+			if change.base.writeOnly || change.revision.writeOnly {
 				id = ResponseWriteOnlyPropertyBecameOptionalId
 			}
 			result = append(result, change.newChange(id, []any{change.path, info.responseStatus}, ""))

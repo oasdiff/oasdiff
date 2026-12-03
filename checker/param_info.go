@@ -66,7 +66,7 @@ func (p paramInfo) addedOrRemovedProperty(processor func(prop paramAddedOrRemove
 // read-only property is not.
 func (p paramInfo) walkPropertiesBecameRequired(operationsSources diff.OperationsSourcesMap, processor func(change requiredChange)) {
 	becameRequired := func(change requiredChange) {
-		if !change.added || change.property.readOnly {
+		if !change.added || change.revision.readOnly {
 			return
 		}
 		processor(change)
