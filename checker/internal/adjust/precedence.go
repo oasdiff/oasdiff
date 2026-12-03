@@ -5,8 +5,10 @@ package adjust
 // change does to it, then the facts that can nullify it.
 //
 // Each alters another part of the judgment, so the level comes out the same
-// in any order. The order decides which adjustments changed the level on the
-// way, and so which comments the change gets.
+// in any order, except that a webhook also settles the effect of a removal
+// from its request, which a negation then reverses. The order decides which
+// adjustments changed the level on the way, and so which comments the change
+// gets.
 type precedence int
 
 const (

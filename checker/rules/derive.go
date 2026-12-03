@@ -44,6 +44,11 @@ func applyGuards(effect Effect, direction Direction, guards []Guard) (Effect, Di
 			if direction == DirectionRequest {
 				effect = EffectNone
 			}
+		case GuardOptional:
+			// a consumer could not rely on an optional element
+			if direction == DirectionResponse {
+				effect = EffectNone
+			}
 		case GuardNegotiated:
 			// the client chooses or relies on the variant
 			direction = DirectionRequest

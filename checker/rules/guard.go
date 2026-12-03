@@ -41,7 +41,14 @@ const (
 	// requests, so the request-side effect of a change that requires it
 	// there is nullified.
 	GuardRequiredInRequests Guard = "required-in-requests"
+	// GuardOptional: the removed property or parameter was optional, so a
+	// consumer of the message could not rely on it; the response-side
+	// effect is nullified. On the request side it says nothing, since a
+	// producer may still have been sending it.
+	GuardOptional Guard = "optional"
 )
 
-// Guards lists every guard, in declaration order.
+// Guards lists every guard a rule can declare, in declaration order; these
+// are also the tag values that select rules. GuardOptional is only observed
+// at a change's location, so it is not one.
 var Guards = []Guard{GuardReadOnly, GuardWriteOnly, GuardSanctioned, GuardNonSuccess, GuardHasDefault, GuardNegotiated, GuardRequiredInRequests}

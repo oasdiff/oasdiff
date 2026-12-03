@@ -56,6 +56,8 @@ func TestDeriveLevelGuards(t *testing.T) {
 		{"sanctioned is info even for a violation", rules.EffectViolation, rules.DirectionRequest, rules.GuardSanctioned, rules.INFO},
 		{"negotiated gives a response narrowing request polarity", rules.EffectNarrows, rules.DirectionResponse, rules.GuardNegotiated, rules.ERR},
 		{"negotiated makes a response widening safe", rules.EffectWidens, rules.DirectionResponse, rules.GuardNegotiated, rules.INFO},
+		{"optional nullifies a response widening", rules.EffectWidens, rules.DirectionResponse, rules.GuardOptional, rules.INFO},
+		{"optional leaves a request verdict alone", rules.EffectUnknown, rules.DirectionRequest, rules.GuardOptional, rules.WARN},
 	} {
 		require.Equal(t, tc.level, rules.DeriveLevel(tc.effect, tc.direction, tc.guard), tc.name)
 	}

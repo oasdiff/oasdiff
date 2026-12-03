@@ -38,3 +38,12 @@ func additionalPropertiesFalse(direction Direction, property schemawalk.Property
 	}
 	return nil
 }
+
+// optional returns the guard for a removed element that was optional in the
+// base, which no consumer could rely on.
+func optional(wasOptional bool) adjust.List {
+	if wasOptional {
+		return adjust.List{adjust.Guard(GuardOptional)}
+	}
+	return nil
+}

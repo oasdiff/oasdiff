@@ -46,15 +46,19 @@ func TestWebhookPolarity(t *testing.T) {
 	}{
 		// sending a new required property breaks no subscriber
 		{checker.NewRequiredRequestPropertyId, "`environment`", checker.ERR, checker.INFO},
-		// removals have an unknown effect on the request side, so swapping
-		// the sides alone keeps them a warning (decided in a follow-up)
-		{checker.RequestPropertyRemovedId, "`orderId`", checker.WARN, checker.WARN},
-		{checker.RequestPropertyRemovedId, "`note`", checker.WARN, checker.WARN},
+		// a subscriber may rely on a required property, not an optional one
+		{checker.RequestPropertyRemovedId, "`orderId`", checker.WARN, checker.ERR},
+		{checker.RequestPropertyRemovedId, "`note`", checker.WARN, checker.INFO},
 		// a subscriber may not handle the new value
 		{checker.RequestPropertyEnumValueAddedId, "`refunded`", checker.INFO, checker.ERR},
 		// readOnly and writeOnly transitions keep the endpoint's level until
 		// they are judged by who owns the data
 		{checker.RequestRequiredPropertyBecameReadOnlyCheckId, "`createdAt`", checker.WARN, checker.WARN},
+		// parameters and their properties follow the same rule as body properties
+		{checker.RequestParameterRemovedId, "`X-Signature`", checker.WARN, checker.ERR},
+		{checker.RequestParameterRemovedId, "`X-Trace`", checker.WARN, checker.INFO},
+		{checker.RequestParameterPropertyRemovedId, "`region`", checker.WARN, checker.ERR},
+		{checker.RequestParameterPropertyRemovedId, "`zone`", checker.WARN, checker.INFO},
 		// the subscriber produces the response, so requiring more of it breaks
 		// subscribers
 		{checker.ResponseRequiredPropertyAddedId, "`ackId`", checker.INFO, checker.ERR},
@@ -67,17 +71,20 @@ func TestWebhookPolarity(t *testing.T) {
 	}
 }
 
-// The comment explains the reversed level.
+// The comment explains the reversed level; an optional removal also names
+// the guard that lowered it.
 func TestWebhookPolarityComment(t *testing.T) {
 	changes := webhookPolarityChanges(t)
 	l := checker.NewDefaultLocalizer()
 	webhookComment := "The operation is a webhook: the API sends its request and the subscriber receives it, so the request is judged as a response and the responses as a request."
 
 	require.Equal(t, webhookComment, changeAt(t, changes, checker.NewRequiredRequestPropertyId, "webhook:orderUpdated", "`environment`").GetComment(l))
-	require.Equal(t, webhookComment, changeAt(t, changes, checker.RequestPropertyEnumValueAddedId, "webhook:orderUpdated", "`refunded`").GetComment(l))
+	require.Equal(t, webhookComment+" The element was optional, so a consumer could not rely on it and its removal cannot break one.",
+		changeAt(t, changes, checker.RequestPropertyRemovedId, "webhook:orderUpdated", "`note`").GetComment(l))
 
-	// the endpoint is unchanged
+	// the endpoint is unchanged, the optional guard included
 	require.Empty(t, changeAt(t, changes, checker.NewRequiredRequestPropertyId, "/orders", "`environment`").GetComment(l))
+	require.Empty(t, changeAt(t, changes, checker.RequestPropertyRemovedId, "/orders", "`note`").GetComment(l))
 }
 
 // A level set with --severity-levels is the caller's, so a webhook keeps it.
@@ -86,4 +93,66 @@ func TestWebhookPolarityOverriddenLevel(t *testing.T) {
 	change := changeAt(t, changes, checker.NewRequiredRequestPropertyId, "webhook:orderUpdated", "`environment`")
 	require.Equal(t, checker.WARN, change.GetLevel())
 	require.Empty(t, change.GetComment(checker.NewDefaultLocalizer()))
+}
+
+// webhookGuardsChanges runs every check over webhook_guards_{base,revision},
+// which declare each operation as an endpoint and as a webhook.
+func webhookGuardsChanges(t *testing.T, opts ...checker.Option) checker.Changes {
+	t.Helper()
+	s1, err := open("../data/checker/webhook_guards_base.yaml")
+	require.NoError(t, err)
+	s2, err := open("../data/checker/webhook_guards_revision.yaml")
+	require.NoError(t, err)
+	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
+	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(opts...), d, osm, checker.INFO)
+}
+
+// A property is required if any schema that applies to its object requires
+// it, a sibling allOf branch included, so its removal from a webhook is not
+// judged optional. The allOf disclaimer caps it at a warning, as it does on
+// the endpoint.
+func TestWebhookPolarityAllOfRequired(t *testing.T) {
+	changes := webhookGuardsChanges(t)
+	l := checker.NewDefaultLocalizer()
+	for _, tc := range []struct {
+		id, text string
+		level    checker.Level
+	}{
+		{checker.RequestPropertyRemovedId, "`allOf[#/components/schemas/Order]/orderId`", checker.WARN},
+		{checker.RequestPropertyRemovedId, "`allOf[#/components/schemas/Order]/note`", checker.INFO},
+		{checker.RequestParameterPropertyRemovedId, "`allOf[#/components/schemas/Meta]/region`", checker.WARN},
+		{checker.RequestParameterPropertyRemovedId, "`allOf[#/components/schemas/Meta]/zone`", checker.INFO},
+	} {
+		change := changeAt(t, changes, tc.id, "webhook:orderUpdated", tc.text)
+		require.Equal(t, tc.level, change.GetLevel(), tc.text)
+		require.Equal(t, tc.level == checker.INFO, strings.Contains(change.GetComment(l), "The element was optional"), tc.text)
+	}
+}
+
+// A property is required if the object it belongs to requires it, through
+// any of its allOf branches (requiredInBase). A oneOf variant's own
+// requirement says nothing about another variant: Post requires its value,
+// which Courier's removed value does not make required.
+//
+// Two removals are judged optional although a subscriber may rely on the
+// property, and are recorded here until requiredness follows them:
+//   - a shared schema is reported once, through the reference the walk
+//     reaches first: Address is reported at billing, which leaves line2
+//     optional, while shipping requires it;
+//   - the oneOf and anyOf variants of the object are not read: one of
+//     Parcel's variants requires weight.
+func TestWebhookPolarityRequiredAcrossCompositions(t *testing.T) {
+	changes := webhookGuardsChanges(t)
+	for _, tc := range []struct {
+		text  string
+		level checker.Level
+	}{
+		{"`carrier/oneOf[#/components/schemas/Courier]/value`", checker.INFO},
+		// known gaps: a subscriber may rely on these
+		{"`billing/allOf[#/components/schemas/Address]/line2`", checker.INFO},
+		{"`parcel/weight`", checker.INFO},
+	} {
+		require.Equal(t, tc.level, changeAt(t, changes, checker.RequestPropertyRemovedId, "webhook:shipmentSent", tc.text).GetLevel(), tc.text)
+	}
 }
