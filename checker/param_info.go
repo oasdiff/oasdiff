@@ -3,7 +3,6 @@ package checker
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 
-	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -61,55 +60,27 @@ func (p paramInfo) addedOrRemovedProperty(processor func(prop paramAddedOrRemove
 	}
 }
 
-// walkPropertiesBecameRequired invokes processor for every property that was
-// in the parameter's schema and became required in it. newChange returns a
-// change recorded at that property.
-func (p paramInfo) walkPropertiesBecameRequired(operationsSources diff.OperationsSourcesMap, processor func(propertyPath string, newChange func(id string, args []any) ApiChange)) {
-	if p.paramDiff.SchemaDiff == nil {
-		return
-	}
-
-	if p.paramDiff.SchemaDiff.RequiredDiff != nil {
-		for _, changedRequiredPropertyName := range p.paramDiff.SchemaDiff.RequiredDiff.Added {
-			if p.paramDiff.SchemaDiff.Revision.Properties[changedRequiredPropertyName] == nil {
-				continue
-			}
-			if p.paramDiff.SchemaDiff.Revision.Properties[changedRequiredPropertyName].Value.ReadOnly {
-				continue
-			}
-
-			if p.paramDiff.SchemaDiff.Base.Properties[changedRequiredPropertyName] == nil {
-				// A new required property is reported as added, not as became required.
-				continue
-			}
-
-			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "required", changedRequiredPropertyName)
-			processor(changedRequiredPropertyName, func(id string, args []any) ApiChange {
-				return p.newChange(id, args, "").WithSources(baseSource, revisionSource)
-			})
-		}
-	}
-
-	p.walkProperties(func(prop paramPropertyInfo) {
-		requiredDiff := prop.propertyDiff.RequiredDiff
-		if requiredDiff == nil {
+// walkPropertiesBecameRequired invokes processor for every property of the
+// parameter's schema or of a schema under it that became required. A
+// read-only property is skipped: a parameter is sent in a request, and a
+// read-only property is not.
+func (p paramInfo) walkPropertiesBecameRequired(operationsSources diff.OperationsSourcesMap, processor func(change requiredChange)) {
+	becameRequired := func(change requiredChange) {
+		if !change.added || change.property.readOnly {
 			return
 		}
-		for _, changedRequiredPropertyName := range requiredDiff.Added {
-			if prop.propertyDiff.Revision.Properties[changedRequiredPropertyName] == nil {
-				continue
-			}
-			if prop.propertyDiff.Revision.Properties[changedRequiredPropertyName].Value.ReadOnly {
-				continue
-			}
-			propBaseSource, propRevisionSource := location.SchemaAddedItemSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "required", changedRequiredPropertyName)
+		processor(change)
+	}
+
+	root := p.paramDiff.SchemaDiff
+	// the parameter's schema itself: its properties are named without a path
+	reportRequiredChanges(operationsSources, p.opInfo.operations, root, schemawalk.Property{}, p.newChange, becameRequired)
+	p.walkProperties(func(prop paramPropertyInfo) {
+		reportRequiredChanges(operationsSources, p.opInfo.operations, prop.propertyDiff, prop.Property, prop.newChange, func(change requiredChange) {
 			// The walk is at the schema that lists the property as required,
 			// and the change is about the property, so it is recorded there.
-			changedPropertyPath := prop.ChildName(changedRequiredPropertyName)
-			processor(changedPropertyPath, func(id string, args []any) ApiChange {
-				return prop.newChange(id, args, "").
-					WithSchema(p.paramDiff.SchemaDiff, prop.propertyDiff, changedPropertyPath).WithSources(propBaseSource, propRevisionSource)
-			})
-		}
+			change.newChange = change.newChange.withSchema(root, change.schemaDiff, change.path)
+			becameRequired(change)
+		})
 	})
 }

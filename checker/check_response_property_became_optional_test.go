@@ -87,3 +87,14 @@ func TestResponseWriteOnlyPropertyBecameOptionalCheck(t *testing.T) {
 		OperationId: "createOneGroup",
 	}, errs)
 }
+
+// A required list can name a property the schema does not declare, and the
+// object must still have it. Declaring it while dropping the requirement
+// makes it optional.
+func TestResponseUndeclaredPropertyBecameOptional(t *testing.T) {
+	changes := sharedSchemaChanges(t, "response_undeclared_property_became_optional", checker.ResponsePropertyBecameOptionalCheck)
+
+	require.Len(t, changes, 1)
+	require.Equal(t, checker.ResponsePropertyBecameOptionalId, changes[0].GetId())
+	require.Equal(t, checker.ERR, changes[0].GetLevel())
+}

@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info:
+  title: a required property that the schema does not declare
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [name]
+                properties:
+                  id:
+                    type: string
