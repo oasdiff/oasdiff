@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: Webhook polarity
+  version: 1.0.0
+# The same operation as an endpoint and as a webhook, so each change shows
+# both polarities: the API receives the endpoint's request but sends the
+# webhook's.
+paths:
+  /orders:
+    post:
+      parameters:
+        - name: X-Meta
+          in: header
+          schema:
+            type: object
+            properties: {}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, createdAt, environment]
+              properties:
+                status:
+                  type: string
+                  enum: [open, closed, refunded]
+                createdAt:
+                  type: string
+                  readOnly: true
+                environment:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received, ackId]
+                properties:
+                  received:
+                    type: boolean
+                  ackId:
+                    type: string
+webhooks:
+  orderUpdated:
+    post:
+      parameters:
+        - name: X-Meta
+          in: header
+          schema:
+            type: object
+            properties: {}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, createdAt, environment]
+              properties:
+                status:
+                  type: string
+                  enum: [open, closed, refunded]
+                createdAt:
+                  type: string
+                  readOnly: true
+                environment:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received, ackId]
+                properties:
+                  received:
+                    type: boolean
+                  ackId:
+                    type: string

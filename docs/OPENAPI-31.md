@@ -34,7 +34,7 @@ Changes are detected for all 3.1-specific fields:
 ### Breaking changes and changelog
 162 new rule IDs covering:
 - **Nullable type arrays**: `type: ["string", "null"]` correctly detected as nullable changes (not false-positive type changes)
-- **Webhooks**: added/removed detection + all existing operation-level checks automatically applied to modified webhook operations
+- **Webhooks**: added/removed detection + all existing operation-level checks automatically applied to modified webhook operations, with the request and response roles swapped (see [SEVERITY-LEVELS.md](SEVERITY-LEVELS.md#when-oasdiff-reports-a-change-at-another-level-than-its-checks))
 - **const**: added/removed/changed for request and response body/properties
 - **exclusiveMinimum/exclusiveMaximum**: increased/decreased/set for request body/properties/parameters and response body/properties
 - **prefixItems**: added/removed for request and response

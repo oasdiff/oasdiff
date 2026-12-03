@@ -48,6 +48,10 @@ allowing all path/operation rules to apply without duplication. Added/deleted we
 handled separately by WebhookUpdatedCheck since PathsDiff.Added/Deleted require lookup in
 openapi3.Paths objects that don't contain webhooks.
 
+A webhook reverses the roles of an operation: the API sends the request and the subscriber
+receives it. levelByLocation therefore derives the level of a change in a webhook with the
+request and response sides swapped (see webhook.go).
+
 # Localization
 
 Change messages support localization via the localizations package (generated from
