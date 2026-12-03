@@ -11,17 +11,11 @@ import (
 // requiredChange is a property of an object schema that the schema's required
 // list started or stopped naming.
 type requiredChange struct {
-	// added is set when the property became required, and unset when it
-	// became optional.
-	added bool
-	// path is the path of the property from the schema the walk started from.
-	path string
-	// base and property are the property before and after.
-	base, property objectProperty
-	// schemaDiff is the schema whose required list changed.
-	schemaDiff *diff.SchemaDiff
-	// newChange returns a change at that schema, with its sources.
-	newChange newChangeFunc
+	added          bool             // true if the property became required; false if it became optional
+	path           string           // the property path, from the schema the walk started from
+	base, revision objectProperty   // the property in the base and revision schemas, respectively
+	schemaDiff     *diff.SchemaDiff // the schema whose required list changed
+	newChange      newChangeFunc    // returns a change at schemaDiff
 }
 
 // reportRequiredChanges invokes processor for every requiredChange in
@@ -58,7 +52,7 @@ func reportRequiredChanges(
 				added:      added,
 				path:       property.ChildName(name),
 				base:       base,
-				property:   revision,
+				revision:   revision,
 				schemaDiff: schemaDiff,
 				newChange:  newChange.withSources(baseSource, revisionSource),
 			})
