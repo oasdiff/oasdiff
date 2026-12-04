@@ -52,3 +52,38 @@ func (p Property) FullName() string {
 func (p Property) ChildName(name string) string {
 	return propertyFullName(p.FullName(), name)
 }
+
+// subSchema returns a sub-schema at path of schemaDiff, the schema the walk
+// reached as p. What is above p is above the sub-schema too.
+func (p Property) subSchema(schemaDiff *diff.SchemaDiff, path string) Property {
+	return Property{Path: path, Parent: schemaDiff, UnderAllOf: p.UnderAllOf, Negated: p.Negated}
+}
+
+// member returns the property called name of schemaDiff, the schema the walk
+// reached as p.
+func (p Property) member(schemaDiff *diff.SchemaDiff, name string) Property {
+	member := p.subSchema(schemaDiff, p.FullName())
+	member.Name = name
+	return member
+}
+
+// allOfBranch returns the allOf branch at path of schemaDiff, the schema the
+// walk reached as p. A branch of a branch belongs to the same schema as the
+// branch does.
+func (p Property) allOfBranch(schemaDiff *diff.SchemaDiff, path string) Property {
+	branch := p.subSchema(schemaDiff, path)
+	branch.UnderAllOf = true
+	branch.AllOfRoot = p.AllOfRoot
+	if branch.AllOfRoot == nil {
+		branch.AllOfRoot = schemaDiff
+	}
+	return branch
+}
+
+// negation returns the `not` schema at path of schemaDiff, the schema the
+// walk reached as p.
+func (p Property) negation(schemaDiff *diff.SchemaDiff, path string) Property {
+	negation := p.subSchema(schemaDiff, path)
+	negation.Negated = !p.Negated
+	return negation
+}
