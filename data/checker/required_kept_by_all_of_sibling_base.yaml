@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: a requirement dropped by one allOf branch and kept by another
+  version: 1.0.0
+paths:
+  /pets:
+    post:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/A'
+              - $ref: '#/components/schemas/B'
+        - name: X-Options
+          in: header
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/A'
+              - $ref: '#/components/schemas/B'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/A'
+                - $ref: '#/components/schemas/B'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/A'
+                  - $ref: '#/components/schemas/B'
+components:
+  schemas:
+    A:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    B:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string

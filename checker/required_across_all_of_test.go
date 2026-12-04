@@ -9,13 +9,13 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// requiredAcrossAllOf returns the level of each change between the two
+// requiredChangeLevels returns the level of each change between the two
 // fixtures, by id, and checks that each carries the allOf comment.
-func requiredAcrossAllOf(t *testing.T, baseFile, revisionFile string) map[string]checker.Level {
+func requiredChangeLevels(t *testing.T, baseFile, revisionFile string) map[string]checker.Level {
 	t.Helper()
-	base, err := open("../data/checker/required_across_all_of_" + baseFile + ".yaml")
+	base, err := open("../data/checker/" + baseFile + ".yaml")
 	require.NoError(t, err)
-	revision, err := open("../data/checker/required_across_all_of_" + revisionFile + ".yaml")
+	revision, err := open("../data/checker/" + revisionFile + ".yaml")
 	require.NoError(t, err)
 	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
@@ -29,22 +29,49 @@ func requiredAcrossAllOf(t *testing.T, baseFile, revisionFile string) map[string
 	return result
 }
 
-// The property is declared in an allOf branch and the parent's required list
-// names it, in a request body, a query parameter, a request header and a
-// response. The levels are capped at warning by the allOf disclaimer.
-func TestPropertyBecameRequiredAcrossAllOf(t *testing.T) {
-	require.Equal(t, map[string]checker.Level{
-		checker.RequestPropertyBecameRequiredId:          checker.WARN,
-		checker.RequestParameterPropertyBecameRequiredId: checker.WARN,
-		checker.RequestHeaderPropertyBecameRequiredId:    checker.WARN,
-		checker.ResponsePropertyBecameRequiredId:         checker.INFO,
-	}, requiredAcrossAllOf(t, "base", "revision"))
+// In a request body, a query parameter, a request header and a response. The
+// levels are capped at warning by the allOf disclaimer.
+var becameRequiredUnderAllOf = map[string]checker.Level{
+	checker.RequestPropertyBecameRequiredId:          checker.WARN,
+	checker.RequestParameterPropertyBecameRequiredId: checker.WARN,
+	checker.RequestHeaderPropertyBecameRequiredId:    checker.WARN,
+	checker.ResponsePropertyBecameRequiredId:         checker.INFO,
 }
 
 // There is no check for a parameter or header property that became optional.
+var becameOptionalUnderAllOf = map[string]checker.Level{
+	checker.RequestPropertyBecameOptionalId:  checker.INFO,
+	checker.ResponsePropertyBecameOptionalId: checker.WARN,
+}
+
+// The places a required list and the property it names can be in one object.
+var requiredAndDeclaredApart = map[string]string{
+	"the schema requires what its allOf branch declares":   "required_across_all_of",
+	"an allOf branch requires what another one declares":   "required_in_all_of_branch",
+	"an allOf branch requires what its schema declares":    "required_in_all_of_branch_of_declaring_schema",
+	"a required list beside a $ref, which OpenAPI 3.1 has": "required_beside_ref",
+}
+
+func TestPropertyBecameRequiredAcrossAllOf(t *testing.T) {
+	for name, fixture := range requiredAndDeclaredApart {
+		t.Run(name, func(t *testing.T) {
+			require.Equal(t, becameRequiredUnderAllOf, requiredChangeLevels(t, fixture+"_base", fixture+"_revision"))
+		})
+	}
+}
+
 func TestPropertyBecameOptionalAcrossAllOf(t *testing.T) {
-	require.Equal(t, map[string]checker.Level{
-		checker.RequestPropertyBecameOptionalId:  checker.INFO,
-		checker.ResponsePropertyBecameOptionalId: checker.WARN,
-	}, requiredAcrossAllOf(t, "revision", "base"))
+	for name, fixture := range requiredAndDeclaredApart {
+		t.Run(name, func(t *testing.T) {
+			require.Equal(t, becameOptionalUnderAllOf, requiredChangeLevels(t, fixture+"_revision", fixture+"_base"))
+		})
+	}
+}
+
+// One allOf branch stops requiring a property that another branch still
+// requires, or starts requiring it as well, so the object requires it on
+// both sides.
+func TestRequirementKeptByAllOfSibling(t *testing.T) {
+	require.Empty(t, requiredChangeLevels(t, "required_kept_by_all_of_sibling_base", "required_kept_by_all_of_sibling_revision"))
+	require.Empty(t, requiredChangeLevels(t, "required_kept_by_all_of_sibling_revision", "required_kept_by_all_of_sibling_base"))
 }

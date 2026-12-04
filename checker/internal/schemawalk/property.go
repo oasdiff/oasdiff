@@ -15,6 +15,10 @@ type Property struct {
 	Name string
 	// Parent is the schema the property is in.
 	Parent *diff.SchemaDiff
+	// AllOfRoot is set for an allOf branch: it is the schema whose allOf lists
+	// the branch, directly or through the allOf of another branch. All of
+	// them describe the same value.
+	AllOfRoot *diff.SchemaDiff
 	// UnderAllOf is set under an allOf branch.
 	UnderAllOf bool
 	// Negated is set under an odd number of `not` keywords.
