@@ -93,7 +93,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			propName := prop.FullName()
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
 
-			if slices.Contains(prop.Parent.Revision.Required, prop.Name) {
+			if requiredInRevision(prop.Property) {
 				if prop.property.Default == nil {
 					result = append(result, prop.newChange(
 						NewRequiredRequestPropertyId,
