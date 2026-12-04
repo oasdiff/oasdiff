@@ -15,9 +15,10 @@ type Property struct {
 	Name string
 	// Parent is the schema the property is in.
 	Parent *diff.SchemaDiff
-	// Object is set for a property with a Name: it is the schema that
-	// describes the whole object the property belongs to. That is Parent,
-	// unless Parent is an allOf branch, and then it is the branch's AllOfRoot.
+	// Object is set for a property with a Name: it is the diff of the schema
+	// that describes the whole object the property belongs to. That is
+	// Parent, unless Parent is an allOf branch, and then it is the branch's
+	// AllOfRoot.
 	Object *diff.SchemaDiff
 	// AllOfRoot is set for an allOf branch: it is the schema whose allOf lists
 	// the branch, directly or through the allOf of another branch. All of
