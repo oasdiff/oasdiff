@@ -58,6 +58,9 @@ func TestWebhookPolarity(t *testing.T) {
 		// the subscriber produces the response, so requiring more of it breaks
 		// subscribers
 		{checker.ResponseRequiredPropertyAddedId, "`ackId`", checker.INFO, checker.ERR},
+		// parameters are swapped too: a new required header is one more value
+		// the API sends, which breaks no subscriber
+		{checker.NewRequiredRequestParameterId, "`X-Request-Id`", checker.ERR, checker.INFO},
 	} {
 		require.Equal(t, tc.endpoint, changeAt(t, changes, tc.id, "/orders", tc.text).GetLevel(), "endpoint %s %s", tc.id, tc.text)
 		require.Equal(t, tc.webhook, changeAt(t, changes, tc.id, "webhook:orderUpdated", tc.text).GetLevel(), "webhook %s %s", tc.id, tc.text)

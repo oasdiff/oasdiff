@@ -9,6 +9,11 @@ paths:
   /orders:
     post:
       parameters:
+        - name: X-Request-Id
+          in: header
+          required: true
+          schema:
+            type: string
         - name: X-Meta
           in: header
           schema:
@@ -46,6 +51,11 @@ webhooks:
   orderUpdated:
     post:
       parameters:
+        - name: X-Request-Id
+          in: header
+          required: true
+          schema:
+            type: string
         - name: X-Meta
           in: header
           schema:
