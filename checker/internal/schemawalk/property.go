@@ -13,11 +13,16 @@ type Property struct {
 	// property, such as items, whose Path already names it.
 	Path string
 	Name string
-	// Parent is the schema the property is in.
+	// Parent is the diff of the schema the property is in.
 	Parent *diff.SchemaDiff
-	// AllOfRoot is set for an allOf branch: it is the schema whose allOf lists
-	// the branch, directly or through the allOf of another branch. All of
-	// them describe the same value.
+	// Object is set for a property with a Name, where AllOfRoot is not: it is
+	// the diff of the schema that describes the whole object the property
+	// belongs to. That is Parent, unless Parent is an allOf branch, and then
+	// it is the schema whose allOf lists that branch.
+	Object *diff.SchemaDiff
+	// AllOfRoot is set for an allOf branch: it is the diff of the schema whose
+	// allOf lists the branch, directly or through the allOf of another
+	// branch. All of them describe the same value.
 	AllOfRoot *diff.SchemaDiff
 	// UnderAllOf is set under an allOf branch.
 	UnderAllOf bool
@@ -64,6 +69,10 @@ func (p Property) subSchema(schemaDiff *diff.SchemaDiff, path string) Property {
 func (p Property) member(schemaDiff *diff.SchemaDiff, name string) Property {
 	member := p.subSchema(schemaDiff, p.FullName())
 	member.Name = name
+	member.Object = schemaDiff
+	if p.AllOfRoot != nil {
+		member.Object = p.AllOfRoot
+	}
 	return member
 }
 

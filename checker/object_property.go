@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 )
 
 // objectProperty is what an object schema says about one of its properties,
@@ -61,4 +62,21 @@ func lookupObjectProperty(schema *openapi3.Schema, changed *openapi3.Schema, nam
 		}
 	}
 	return property
+}
+
+// requiredInBase reports whether the base object requires property. The
+// required list that names it can be in any allOf branch of the object, not
+// only in the schema that declares the property.
+func requiredInBase(property schemawalk.Property) bool {
+	return requiredBy(property.Object.Base, property.Name)
+}
+
+// requiredInRevision is requiredInBase for the revision.
+func requiredInRevision(property schemawalk.Property) bool {
+	return requiredBy(property.Object.Revision, property.Name)
+}
+
+func requiredBy(object *openapi3.Schema, name string) bool {
+	// no required list changed here, so every list of the object counts
+	return lookupObjectProperty(object, nil, name).requiredElsewhere
 }
