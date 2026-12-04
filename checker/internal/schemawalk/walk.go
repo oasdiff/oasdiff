@@ -64,10 +64,12 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 		w.enter(property, schemaDiff)
 	}
 
-	// subSchema is a sub-schema of schemaDiff that is not one of its
-	// properties.
-	subSchema := func(path string) Property {
-		return property.subSchema(schemaDiff, path)
+	// walkSubSchema walks a sub-schema of schemaDiff that is not one of its
+	// properties, if it changed.
+	walkSubSchema := func(path string, subSchemaDiff *diff.SchemaDiff) {
+		if subSchemaDiff != nil {
+			w.walk(property.subSchema(schemaDiff, path), subSchemaDiff)
+		}
 	}
 
 	if schemaDiff.AllOfDiff != nil {
@@ -78,19 +80,17 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 
 	if schemaDiff.AnyOfDiff != nil {
 		for _, v := range schemaDiff.AnyOfDiff.Modified {
-			w.walk(subSchema(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v))), v.Diff)
+			walkSubSchema(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v)), v.Diff)
 		}
 	}
 
 	if schemaDiff.OneOfDiff != nil {
 		for _, v := range schemaDiff.OneOfDiff.Modified {
-			w.walk(subSchema(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v))), v.Diff)
+			walkSubSchema(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v)), v.Diff)
 		}
 	}
 
-	if schemaDiff.ItemsDiff != nil {
-		w.walk(subSchema(propertyFullName(path, "items")), schemaDiff.ItemsDiff)
-	}
+	walkSubSchema(propertyFullName(path, "items"), schemaDiff.ItemsDiff)
 
 	if schemaDiff.PropertiesDiff != nil {
 		if w.added != nil {
@@ -108,62 +108,38 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 		}
 	}
 
-	if schemaDiff.AdditionalPropertiesDiff != nil {
-		w.walk(subSchema(propertyFullName(path, "additionalProperties")), schemaDiff.AdditionalPropertiesDiff)
-	}
+	walkSubSchema(propertyFullName(path, "additionalProperties"), schemaDiff.AdditionalPropertiesDiff)
 
 	// OpenAPI 3.1 / JSON Schema 2020-12 sub-schema fields
 	if schemaDiff.PrefixItemsDiff != nil {
 		for _, v := range schemaDiff.PrefixItemsDiff.Modified {
-			w.walk(subSchema(fmt.Sprintf("%s/prefixItems[%s]", path, v)), v.Diff)
+			walkSubSchema(fmt.Sprintf("%s/prefixItems[%s]", path, v), v.Diff)
 		}
 	}
 
-	if schemaDiff.ContainsDiff != nil {
-		w.walk(subSchema(path+"/contains"), schemaDiff.ContainsDiff)
-	}
-
-	if schemaDiff.PropertyNamesDiff != nil {
-		w.walk(subSchema(path+"/propertyNames"), schemaDiff.PropertyNamesDiff)
-	}
-
-	if schemaDiff.UnevaluatedItemsDiff != nil {
-		w.walk(subSchema(path+"/unevaluatedItems"), schemaDiff.UnevaluatedItemsDiff)
-	}
-
-	if schemaDiff.UnevaluatedPropertiesDiff != nil {
-		w.walk(subSchema(path+"/unevaluatedProperties"), schemaDiff.UnevaluatedPropertiesDiff)
-	}
-
-	if schemaDiff.IfDiff != nil {
-		w.walk(subSchema(path+"/if"), schemaDiff.IfDiff)
-	}
-
-	if schemaDiff.ThenDiff != nil {
-		w.walk(subSchema(path+"/then"), schemaDiff.ThenDiff)
-	}
-
-	if schemaDiff.ElseDiff != nil {
-		w.walk(subSchema(path+"/else"), schemaDiff.ElseDiff)
-	}
+	walkSubSchema(path+"/contains", schemaDiff.ContainsDiff)
+	walkSubSchema(path+"/propertyNames", schemaDiff.PropertyNamesDiff)
+	walkSubSchema(path+"/unevaluatedItems", schemaDiff.UnevaluatedItemsDiff)
+	walkSubSchema(path+"/unevaluatedProperties", schemaDiff.UnevaluatedPropertiesDiff)
+	walkSubSchema(path+"/if", schemaDiff.IfDiff)
+	walkSubSchema(path+"/then", schemaDiff.ThenDiff)
+	walkSubSchema(path+"/else", schemaDiff.ElseDiff)
 
 	if schemaDiff.NotDiff != nil {
 		w.walk(property.negation(schemaDiff, path+"/not"), schemaDiff.NotDiff)
 	}
 
-	if schemaDiff.ContentSchemaDiff != nil {
-		w.walk(subSchema(path+"/contentSchema"), schemaDiff.ContentSchemaDiff)
-	}
+	walkSubSchema(path+"/contentSchema", schemaDiff.ContentSchemaDiff)
 
 	if schemaDiff.PatternPropertiesDiff != nil {
 		for _, i := range slices.Sorted(maps.Keys(schemaDiff.PatternPropertiesDiff.Modified)) {
-			w.walk(subSchema(fmt.Sprintf("%s/patternProperties[%s]", path, i)), schemaDiff.PatternPropertiesDiff.Modified[i])
+			walkSubSchema(fmt.Sprintf("%s/patternProperties[%s]", path, i), schemaDiff.PatternPropertiesDiff.Modified[i])
 		}
 	}
 
 	if schemaDiff.DependentSchemasDiff != nil {
 		for _, i := range slices.Sorted(maps.Keys(schemaDiff.DependentSchemasDiff.Modified)) {
-			w.walk(subSchema(fmt.Sprintf("%s/dependentSchemas[%s]", path, i)), schemaDiff.DependentSchemasDiff.Modified[i])
+			walkSubSchema(fmt.Sprintf("%s/dependentSchemas[%s]", path, i), schemaDiff.DependentSchemasDiff.Modified[i])
 		}
 	}
 }
