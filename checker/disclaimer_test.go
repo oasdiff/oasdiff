@@ -21,7 +21,7 @@ func TestDisclaimer_AllOfCapsSeverity(t *testing.T) {
 
 	require.Equal(t, checker.ERR, declaredLevel(t, change.GetId()), "the rule still declares the level it means when the whole schema is visible")
 	require.Equal(t, checker.WARN, change.GetLevel(), "the disclaimer caps the change")
-	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "--flatten-allof")
+	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 }
 
 // Flattening removes the reason for the disclaimer, so the rule's own level

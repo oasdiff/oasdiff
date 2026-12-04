@@ -682,13 +682,13 @@ func TestBreaking_RequestPropertyAllOfAdded(t *testing.T) {
 	change := requireChange(t, errs, checker.RequestBodyAllOfAddedId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.NotContains(t, change.GetDisclaimers(), checker.DisclaimerAllOfNotFlattened)
-	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "--flatten-allof")
+	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 	require.Equal(t, "added `#/components/schemas/Rabbit` to the request body `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
 
 	change = requireChange(t, errs, checker.RequestPropertyAllOfAddedId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.NotContains(t, change.GetDisclaimers(), checker.DisclaimerAllOfNotFlattened)
-	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "--flatten-allof")
+	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 	require.Equal(t, "added `#/components/schemas/Breed3` to the `allOf[#/components/schemas/Dog]/breed` request property `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
