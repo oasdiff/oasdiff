@@ -1,8 +1,6 @@
 package checker
 
 import (
-	"slices"
-
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -22,7 +20,7 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 			if prop.property.ReadOnly {
 				return
 			}
-			if !slices.Contains(prop.Parent.Revision.Required, prop.Name) {
+			if !requiredInRevision(prop.Property) {
 				return
 			}
 

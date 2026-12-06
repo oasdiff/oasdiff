@@ -14,14 +14,14 @@ import (
 
 // A change compared branch by branch cannot be reported at error, whatever the
 // rule declares, because a sibling branch may already describe what changed
-// here. Here both branches require id and one drops it, so the merged
-// schema is unchanged and the error would be a false positive.
+// here. Here both branches limit id to 10 characters and one raises its limit,
+// so the merged schema is unchanged and the error would be a false positive.
 func TestDisclaimer_AllOfCapsSeverity(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_allof_base.yaml", "../data/checker/disclaimer_allof_revision.yaml", checker.ResponsePropertyBecameOptionalId)
+	change := singleChange(t, "../data/checker/disclaimer_allof_base.yaml", "../data/checker/disclaimer_allof_revision.yaml", checker.ResponsePropertyMaxLengthIncreasedId)
 
 	require.Equal(t, checker.ERR, declaredLevel(t, change.GetId()), "the rule still declares the level it means when the whole schema is visible")
 	require.Equal(t, checker.WARN, change.GetLevel(), "the disclaimer caps the change")
-	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "--flatten-allof")
+	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 }
 
 // Flattening removes the reason for the disclaimer, so the rule's own level
@@ -54,17 +54,17 @@ func TestDisclaimer_ExplicitLevelWins(t *testing.T) {
 	require.NoError(t, err)
 
 	config := checker.NewConfig(checker.GetAllChecks(),
-		checker.WithSeverityLevels(map[string]checker.Level{checker.ResponsePropertyBecameOptionalId: checker.ERR}))
+		checker.WithSeverityLevels(map[string]checker.Level{checker.ResponsePropertyMaxLengthIncreasedId: checker.ERR}))
 	changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, osm, checker.INFO)
 
-	change := requireChange(t, changes, checker.ResponsePropertyBecameOptionalId)
+	change := requireChange(t, changes, checker.ResponsePropertyMaxLengthIncreasedId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 }
 
 // Disclaimers reach a machine consumer as their names, so a script can tell a
 // softened verdict from a confident one without matching on comment prose.
 func TestDisclaimersSerializeAsNames(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_allof_base.yaml", "../data/checker/disclaimer_allof_revision.yaml", checker.ResponsePropertyBecameOptionalId)
+	change := singleChange(t, "../data/checker/disclaimer_allof_base.yaml", "../data/checker/disclaimer_allof_revision.yaml", checker.ResponsePropertyMaxLengthIncreasedId)
 
 	encoded, err := json.Marshal(formatters.NewChanges(checker.Changes{change}, checker.NewDefaultLocalizer()))
 	require.NoError(t, err)
@@ -92,9 +92,9 @@ func TestDisclaimersOmittedWhenNone(t *testing.T) {
 
 // The allOf can be on an ancestor of the change rather than on the body, and
 // the branches are still compared one at a time. Here only the property "p"
-// composes, and a sibling branch still requires what one branch dropped.
+// composes, and a sibling branch still has the limit that one branch raised.
 func TestDisclaimer_AllOfOnAnAncestorProperty(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_nested_allof_base.yaml", "../data/checker/disclaimer_nested_allof_revision.yaml", checker.ResponsePropertyBecameOptionalId)
+	change := singleChange(t, "../data/checker/disclaimer_nested_allof_base.yaml", "../data/checker/disclaimer_nested_allof_revision.yaml", checker.ResponsePropertyMaxLengthIncreasedId)
 
 	require.Equal(t, checker.WARN, change.GetLevel())
 }

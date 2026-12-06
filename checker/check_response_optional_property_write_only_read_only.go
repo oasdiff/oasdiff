@@ -1,8 +1,6 @@
 package checker
 
 import (
-	"slices"
-
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -23,7 +21,7 @@ func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 				// removed properties processed by the ResponseOptionalPropertyUpdatedCheck check
 				return
 			}
-			if slices.Contains(p.Parent.Base.Required, p.Name) {
+			if requiredInBase(p.Property) {
 				// skip required properties — checked at ResponseRequiredPropertyWriteOnlyReadOnlyCheck
 				return
 			}

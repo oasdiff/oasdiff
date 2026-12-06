@@ -1,0 +1,48 @@
+openapi: 3.0.3
+info:
+  title: a property declared in an allOf branch and required by the parent
+  version: 1.0.0
+paths:
+  /pets:
+    post:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  name:
+                    type: string
+            required: [name]
+        - name: X-Options
+          in: header
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  mode:
+                    type: string
+            required: [mode]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  properties:
+                    name:
+                      type: string
+              required: [name]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      name:
+                        type: string
+                required: [name]

@@ -50,7 +50,7 @@ func RequestParameterEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSour
 
 func checkParameterEnumDiff(
 	opInfo opInfo,
-	newChange func(id string, args []any, comment string) ApiChange,
+	newChange newChangeFunc,
 	schemaDiff *diff.SchemaDiff,
 	removedId, addedId string,
 	becameEnumReported bool,
