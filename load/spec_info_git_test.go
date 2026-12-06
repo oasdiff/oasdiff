@@ -85,6 +85,37 @@ func TestLoadInfo_GitRevisionNotFound(t *testing.T) {
 	require.NotContains(t, err.Error(), "git fetch origin")
 }
 
+// TestLoadInfo_GitRevisionWildcard verifies that a revision with a wildcard is
+// an error. git show takes such an argument for a path filter and prints
+// nothing, which loaded as an empty spec.
+func TestLoadInfo_GitRevisionWildcard(t *testing.T) {
+	dir := t.TempDir()
+
+	run := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command(args[0], args[1:]...)
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		require.NoError(t, err, string(out))
+	}
+
+	run("git", "init")
+	run("git", "config", "user.email", "test@test.com")
+	run("git", "config", "user.name", "Test")
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "openapi.yaml"), []byte(minimalSpec), 0644))
+	run("git", "add", "openapi.yaml")
+	run("git", "commit", "-m", "add spec")
+
+	t.Chdir(dir)
+
+	for _, ref := range []string{"origin/*:openapi.yaml", "HEAD?:openapi.yaml", "[H]EAD:openapi.yaml"} {
+		t.Run(ref, func(t *testing.T) {
+			_, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(ref))
+			require.Error(t, err)
+		})
+	}
+}
+
 // TestLoadInfo_GitRevisionMissingCommit verifies that referencing a commit that
 // is not present in the local clone yields an actionable "git fetch" hint, and
 // that oasdiff leaves the repository untouched rather than fetching the commit

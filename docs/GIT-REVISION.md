@@ -41,13 +41,13 @@ oasdiff diff HEAD~1:openapi.yaml HEAD:openapi.yaml
 
 ## How it works
 
-oasdiff detects the `<ref>:<path>` pattern and runs `git show <ref>:<path>` internally to retrieve the spec content. Relative `$ref`s in the spec are resolved against the spec's path, matching the behaviour of loading from a local file.
+oasdiff detects the `<ref>:<path>` pattern and runs `git cat-file blob <ref>:<path>` internally to retrieve the spec content. Relative `$ref`s in the spec are resolved against the spec's path, matching the behaviour of loading from a local file.
 
 The command must be run from within the git repository that contains the spec.
 
 ## Fetching missing commits (`--fetch`)
 
-oasdiff reads git revisions from your local object store only; it does not modify your repository by default. If the commit you reference is not in the local clone (a common case when reviewing someone else's PR commit, or in a shallow clone), `git show` fails and oasdiff prints the exact command to fetch it:
+oasdiff reads git revisions from your local object store only; it does not modify your repository by default. If the commit you reference is not in the local clone (a common case when reviewing someone else's PR commit, or in a shallow clone), the read fails and oasdiff prints the exact command to fetch it:
 
 ```
 git fetch origin <ref>
