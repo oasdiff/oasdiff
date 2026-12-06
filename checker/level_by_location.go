@@ -16,12 +16,10 @@ func levelByLocation(config *Config, changes Changes) Changes {
 		if strings.HasPrefix(apiChange.Path, webhookPathPrefix) {
 			apiChange.adjustments = apiChange.adjustments.with(webhookAdjustment{})
 		}
-		if config.overriddenLevels[apiChange.Id] {
-			apiChange.adjustments = nil
-			changes[i] = apiChange
-			continue
+		if !config.overriddenLevels[apiChange.Id] {
+			apiChange = apiChange.adjustLevel()
 		}
-		changes[i] = apiChange.adjustLevel()
+		changes[i] = apiChange
 	}
 	return changes
 }

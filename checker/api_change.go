@@ -38,8 +38,7 @@ type ApiChange struct {
 	sharedSchema *SharedSchema
 
 	// adjustments are the facts about the place the change was found at
-	// that alter how its rule is judged. adjustLevel applies them and
-	// empties the list.
+	// that alter how its rule is judged. adjustLevel applies them.
 	adjustments levelAdjustments
 
 	// locationComments holds the ids of the comments that explain the level,
@@ -108,10 +107,10 @@ func (c ApiChange) WithNegated(negated bool) ApiChange {
 // adjustLevel sets the level to what the severity law derives for the
 // change's rule at the place the change was found at. It applies the
 // adjustments one at a time, and each one that changes the level adds its
-// comment.
+// comment. The adjustments stay on the change, and applying them again gives
+// the same change.
 func (c ApiChange) adjustLevel() ApiChange {
-	adjustments := c.adjustments.inOrder()
-	c.adjustments = nil
+	c.locationComments = nil
 	rule, ok := ruleById()[c.Id]
 	if !ok {
 		return c
@@ -119,7 +118,7 @@ func (c ApiChange) adjustLevel() ApiChange {
 
 	j := judgmentOf(rule)
 	level := j.level()
-	for _, adjustment := range adjustments {
+	for _, adjustment := range c.adjustments.inOrder() {
 		j = adjustment.adjust(rule, j)
 		if adjusted := j.level(); adjusted != level {
 			level = adjusted
