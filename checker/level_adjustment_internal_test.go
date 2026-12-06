@@ -16,10 +16,14 @@ func localizedId(id string, _ ...any) string {
 func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}
 
-	negatedFirst := change.WithNegated(true).WithGuards([]Guard{GuardReadOnly}).withAdjustment(webhookAdjustment{}).adjustLevel()
-	negatedLast := change.withAdjustment(webhookAdjustment{}).WithGuards([]Guard{GuardReadOnly}).WithNegated(true).adjustLevel()
+	negatedFirst := change.WithNegated(true).WithGuards([]Guard{GuardReadOnly})
+	negatedFirst.adjustments = negatedFirst.adjustments.with(webhookAdjustment{})
 
-	require.Equal(t, negatedFirst, negatedLast)
+	negatedLast := change
+	negatedLast.adjustments = negatedLast.adjustments.with(webhookAdjustment{})
+	negatedLast = negatedLast.WithGuards([]Guard{GuardReadOnly}).WithNegated(true)
+
+	require.Equal(t, negatedFirst.adjustLevel(), negatedLast.adjustLevel())
 }
 
 // A change under `not` in a webhook is reversed twice, and each reversal

@@ -14,7 +14,7 @@ func levelByLocation(config *Config, changes Changes) Changes {
 		// The checks do not know that they run on a webhook: its operations
 		// reach them as paths whose name has this prefix.
 		if strings.HasPrefix(apiChange.Path, webhookPathPrefix) {
-			apiChange = apiChange.withAdjustment(webhookAdjustment{})
+			apiChange.adjustments = apiChange.adjustments.with(webhookAdjustment{})
 		}
 		if config.overriddenLevels[apiChange.Id] {
 			apiChange.adjustments = nil

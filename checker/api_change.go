@@ -40,7 +40,7 @@ type ApiChange struct {
 	// adjustments are the facts about the place the change was found at
 	// that alter how its rule is judged. adjustLevel applies them and
 	// empties the list.
-	adjustments []levelAdjustment
+	adjustments levelAdjustments
 
 	// locationComments holds the ids of the comments that explain the level,
 	// one for each adjustment that changed it, in the order they were
@@ -84,7 +84,7 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 // (a readOnly or writeOnly property).
 func (c ApiChange) WithGuards(guards []Guard) ApiChange {
 	for _, g := range guards {
-		c = c.withAdjustment(guardAdjustment{guard: g})
+		c.adjustments = c.adjustments.with(guardAdjustment{guard: g})
 	}
 	return c
 }
@@ -92,9 +92,7 @@ func (c ApiChange) WithGuards(guards []Guard) ApiChange {
 // withoutGuard removes a guard observed at the change's location, so the
 // guard neither lowers the change's level nor adds its comment.
 func (c ApiChange) withoutGuard(guard Guard) ApiChange {
-	c.adjustments = slices.DeleteFunc(slices.Clone(c.adjustments), func(a levelAdjustment) bool {
-		return a == guardAdjustment{guard: guard}
-	})
+	c.adjustments = c.adjustments.without(guardAdjustment{guard: guard})
 	return c
 }
 
@@ -102,21 +100,8 @@ func (c ApiChange) withoutGuard(guard Guard) ApiChange {
 // of `not` keywords, where it has the opposite effect on the values accepted.
 func (c ApiChange) WithNegated(negated bool) ApiChange {
 	if negated {
-		return c.withAdjustment(negationAdjustment{})
+		c.adjustments = c.adjustments.with(negationAdjustment{})
 	}
-	return c
-}
-
-// withAdjustment is additive and drops duplicates, like WithDisclaimers. The
-// adjustments are kept in the order they are applied in.
-func (c ApiChange) withAdjustment(adjustment levelAdjustment) ApiChange {
-	if slices.Contains(c.adjustments, adjustment) {
-		return c
-	}
-	c.adjustments = append(slices.Clone(c.adjustments), adjustment)
-	slices.SortStableFunc(c.adjustments, func(a, b levelAdjustment) int {
-		return int(a.precedence()) - int(b.precedence())
-	})
 	return c
 }
 
@@ -125,7 +110,7 @@ func (c ApiChange) withAdjustment(adjustment levelAdjustment) ApiChange {
 // adjustments one at a time, and each one that changes the level adds its
 // comment.
 func (c ApiChange) adjustLevel() ApiChange {
-	adjustments := c.adjustments
+	adjustments := c.adjustments.inOrder()
 	c.adjustments = nil
 	rule, ok := ruleById()[c.Id]
 	if !ok {
