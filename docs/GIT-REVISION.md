@@ -47,14 +47,16 @@ The command must be run from within the git repository that contains the spec.
 
 ## Fetching missing commits (`--fetch`)
 
-By default, oasdiff reads Git revisions from the local object store. When a revision is missing, the error shows the command to fetch it. Use `--fetch` to load a missing revision from the configured `origin` remote.
+oasdiff reads git revisions from your local object store only; it does not modify your repository by default. If the commit you reference is not in the local clone (a common case when reviewing someone else's PR commit, or in a shallow clone), the load fails with an error that says so.
+
+Pass `--fetch` to let oasdiff fetch it from the `origin` remote before reading the spec:
 
 ```bash
 oasdiff changelog --fetch <base-sha>:openapi.yaml <revision-sha>:openapi.yaml
 oasdiff changelog --fetch origin/main:openapi.yaml HEAD:openapi.yaml
 ```
 
-For a missing `origin/<branch>`, oasdiff fetches the branch tip with `--depth=1` into `refs/remotes/origin/<branch>`. It reads locally available revisions directly. A missing path in a local revision is reported as a file error.
+`--fetch` downloads the missing git objects into your local repository. For a missing `origin/<branch>` it fetches the branch's latest commit and creates the remote-tracking ref `origin/<branch>`; it does not move any other branch or ref. Because it mutates the repository, it is opt-in. Only revisions whose commit is genuinely missing trigger a fetch; commits already present are read directly.
 
 ## GitHub Actions
 
@@ -71,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: git fetch --depth=1 origin "refs/heads/$GITHUB_BASE_REF:refs/remotes/origin/$GITHUB_BASE_REF"
+      - run: git fetch --depth=1 origin ${{ github.base_ref }}
 
       - uses: oasdiff/oasdiff-action/breaking@v0
         with:

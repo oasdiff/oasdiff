@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
-	"regexp"
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -150,9 +149,10 @@ func readGitRefContent(gitRef string, fetch bool) ([]byte, error) {
 // clone. By default oasdiff resolves "<ref>:<path>" against local objects only
 // and does not fetch or otherwise mutate the repository, so a reviewer who
 // hasn't fetched the PR branch (or a shallow clone lacking the base commit)
-// would otherwise be left with git's terse error. We hand them the exact command
-// to fetch the commit themselves, and point at the --fetch flag that does it
-// automatically; the repository stays untouched unless they opt in.
+// would otherwise be left with git's terse error. We say that the commit is
+// missing and point at the --fetch flag that fetches it; the repository stays
+// untouched unless they opt in. The message does not spell out a fetch command:
+// the right one depends on the kind of ref and on how the clone was made.
 //
 // The hint fires only when the commit genuinely doesn't resolve locally. A path
 // that doesn't exist within an existing commit is returned unchanged (its message
@@ -170,20 +170,10 @@ func hintMissingObject(gitRef string, err error) error {
 		// rather than leaving a caller to ask git the same question again.
 		return pathNotInRefError{err}
 	}
-	command := "git fetch origin " + ref
-	instruction := "Fetch it yourself with:"
-	if refspec, ok := originBranchRefspec(ref); ok {
-		if !plainFetchArgument.MatchString(refspec) {
-			instruction = "In a POSIX shell, fetch it with:"
-			refspec = "'" + strings.ReplaceAll(refspec, "'", "'\\''") + "'"
-		}
-		command = "git fetch --depth=1 origin " + refspec
-	}
 	return fmt.Errorf("%w\n\n"+
 		"oasdiff reads git revisions from local objects only and does not modify your repository.\n"+
-		"Commit %q is not in this clone. %s\n\n"+
-		"    %s\n\n"+
-		"then re-run oasdiff, or re-run with --fetch to let oasdiff fetch it for you", err, ref, instruction, command)
+		"Commit %q is not in this clone.\n"+
+		"Fetch it yourself, or re-run with --fetch to let oasdiff fetch it from origin", err, ref)
 }
 
 // refBeforeColon returns the "<ref>" portion of a "<ref>:<path>" git revision,
@@ -232,9 +222,6 @@ func refBeforeColon(gitRef string) string {
 	}
 	return gitRef
 }
-
-// Common refs and refspecs can be pasted unquoted in POSIX and Windows shells.
-var plainFetchArgument = regexp.MustCompile(`^[A-Za-z0-9_./:@+=-]+$`)
 
 // originBranchRefspec maps an origin-tracking branch to an explicit fetch
 // destination. A single-branch clone's configured refspec only tracks the

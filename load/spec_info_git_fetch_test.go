@@ -150,11 +150,6 @@ func TestLoadInfo_GitRevisionFetchRemoteBranch(t *testing.T) {
 			require.Equal(t, gitRun(t, origin, "git", "rev-parse", branch),
 				gitRun(t, clone, "git", "rev-parse", "refs/remotes/"+ref))
 			require.Equal(t, "topic", gitRun(t, clone, "git", "branch", "--show-current"))
-			require.ErrorContains(t, missing, "git fetch --depth=1 origin refs/heads/"+branch+":refs/remotes/"+ref)
 		})
 	}
-
-	_, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("origin/docs/reader's-guide:openapi.yaml"))
-	require.ErrorContains(t, err, "In a POSIX shell")
-	require.ErrorContains(t, err, `git fetch --depth=1 origin 'refs/heads/docs/reader'\''s-guide:refs/remotes/origin/docs/reader'\''s-guide'`)
 }
