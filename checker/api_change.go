@@ -48,6 +48,11 @@ type ApiChange struct {
 	// reverseByNegation derives the level from the reversed effect and keeps the
 	// flag only if that changed the level, which GetComment then explains.
 	negated bool
+
+	// webhook is set for a change whose level reverseByWebhook re-derived
+	// with the request and response sides swapped, which GetComment then
+	// explains.
+	webhook bool
 }
 
 // NewApiChange creates a new ApiChange
@@ -205,6 +210,9 @@ func (c ApiChange) GetComment(l Localizer) string {
 	}
 	for _, d := range c.Disclaimers {
 		parts = append(parts, l(commentId(d.String())))
+	}
+	if c.webhook {
+		parts = append(parts, l(WebhookCommentId))
 	}
 	if c.negated {
 		parts = append(parts, l(NegatedCommentId))
