@@ -1,27 +1,24 @@
 package checker
 
-import (
-	"github.com/oasdiff/oasdiff/checker/rules"
-)
-
 // NegatedCommentId explains a level that was reversed because the change is
 // under `not`.
 const NegatedCommentId = "negated-comment"
 
-// reverseByNegation sets the level of a change under `not` to what the
-// severity law derives from the reversed effect, which can be higher than the
-// rule's level as well as lower. The flag stays on the change only if that
-// changed the level, and GetComment then explains it.
-func reverseByNegation(rule BackwardCompatibilityRule, apiChange ApiChange) ApiChange {
-	if !apiChange.negated {
-		return apiChange
-	}
-	reversed := rules.DeriveLevel(rule.Effect.Reversed(), rule.Direction, rule.Guards...)
-	apiChange.negated = reversed != rule.DerivedLevel()
-	if apiChange.negated {
-		apiChange.Level = reversed
-		// the check's own comment explains the verdict that was reversed
-		apiChange.Comment = ""
-	}
-	return apiChange
+// negationAdjustment judges a change under an odd number of `not` keywords
+// by the reversed effect: a value is valid against `not` when it is invalid
+// against the schema inside it. The level can come out higher than the
+// rule's as well as lower.
+type negationAdjustment struct{}
+
+func (negationAdjustment) adjust(_ BackwardCompatibilityRule, j judgment) judgment {
+	j.effect = j.effect.Reversed()
+	return j
+}
+
+func (negationAdjustment) commentId() string {
+	return NegatedCommentId
+}
+
+func (negationAdjustment) precedence() adjustmentPrecedence {
+	return adjustsEffect
 }

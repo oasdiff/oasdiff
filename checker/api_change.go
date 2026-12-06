@@ -37,22 +37,15 @@ type ApiChange struct {
 	// check that sets its own details does not drop it.
 	sharedSchema *SharedSchema
 
-	// guards holds the document states observed at the change's location
-	// (a readOnly or writeOnly property). capByGuard derives the level
-	// from them and keeps only the ones that changed it, which GetComment
-	// then explains.
-	guards []Guard
+	// adjustments are the facts about the place the change was found at
+	// that alter how its rule is judged. adjustLevel applies them and
+	// empties the list.
+	adjustments []levelAdjustment
 
-	// negated is set for a change in a schema under an odd number of `not`
-	// keywords, where it has the opposite effect on the values accepted.
-	// reverseByNegation derives the level from the reversed effect and keeps the
-	// flag only if that changed the level, which GetComment then explains.
-	negated bool
-
-	// webhook is set for a change whose level reverseByWebhook re-derived
-	// with the request and response sides swapped, which GetComment then
-	// explains.
-	webhook bool
+	// locationComments holds the ids of the comments that explain the level,
+	// one for each adjustment that changed it, in the order they were
+	// applied.
+	locationComments []string
 }
 
 // NewApiChange creates a new ApiChange
@@ -87,12 +80,11 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	return a
 }
 
-// WithGuards is additive and drops duplicates, like WithDisclaimers.
+// WithGuards adds the document states observed at the change's location
+// (a readOnly or writeOnly property).
 func (c ApiChange) WithGuards(guards []Guard) ApiChange {
 	for _, g := range guards {
-		if !slices.Contains(c.guards, g) {
-			c.guards = append(c.guards, g)
-		}
+		c = c.withAdjustment(guardAdjustment{guard: g})
 	}
 	return c
 }
@@ -100,20 +92,58 @@ func (c ApiChange) WithGuards(guards []Guard) ApiChange {
 // withoutGuard removes a guard observed at the change's location, so the
 // guard neither lowers the change's level nor adds its comment.
 func (c ApiChange) withoutGuard(guard Guard) ApiChange {
-	var guards []Guard
-	for _, g := range c.guards {
-		if g != guard {
-			guards = append(guards, g)
-		}
-	}
-	c.guards = guards
+	c.adjustments = slices.DeleteFunc(slices.Clone(c.adjustments), func(a levelAdjustment) bool {
+		return a == guardAdjustment{guard: guard}
+	})
 	return c
 }
 
 // WithNegated records whether the change is in a schema under an odd number
-// of `not` keywords.
+// of `not` keywords, where it has the opposite effect on the values accepted.
 func (c ApiChange) WithNegated(negated bool) ApiChange {
-	c.negated = negated
+	if negated {
+		return c.withAdjustment(negationAdjustment{})
+	}
+	return c
+}
+
+// withAdjustment is additive and drops duplicates, like WithDisclaimers. The
+// adjustments are kept in the order they are applied in.
+func (c ApiChange) withAdjustment(adjustment levelAdjustment) ApiChange {
+	if slices.Contains(c.adjustments, adjustment) {
+		return c
+	}
+	c.adjustments = append(slices.Clone(c.adjustments), adjustment)
+	slices.SortStableFunc(c.adjustments, func(a, b levelAdjustment) int {
+		return int(a.precedence()) - int(b.precedence())
+	})
+	return c
+}
+
+// adjustLevel sets the level to what the severity law derives for the
+// change's rule at the place the change was found at. It applies the
+// adjustments one at a time, and each one that changes the level adds its
+// comment.
+func (c ApiChange) adjustLevel() ApiChange {
+	adjustments := c.adjustments
+	c.adjustments = nil
+	rule, ok := ruleById()[c.Id]
+	if !ok {
+		return c
+	}
+
+	j := judgmentOf(rule)
+	level := j.level()
+	for _, adjustment := range adjustments {
+		j = adjustment.adjust(rule, j)
+		if adjusted := j.level(); adjusted != level {
+			level = adjusted
+			c.Level = level
+			// the check's own comment explains the level this replaced
+			c.Comment = ""
+			c.locationComments = append(c.locationComments, adjustment.commentId())
+		}
+	}
 	return c
 }
 
@@ -204,21 +234,15 @@ func (c ApiChange) GetUncolorizedText(l Localizer) string {
 }
 
 func (c ApiChange) GetComment(l Localizer) string {
-	parts := make([]string, 0, 1+len(c.Disclaimers))
+	parts := make([]string, 0, 1+len(c.Disclaimers)+len(c.locationComments))
 	if c.Comment != "" {
 		parts = append(parts, l(c.Comment))
 	}
 	for _, d := range c.Disclaimers {
 		parts = append(parts, l(commentId(d.String())))
 	}
-	if c.webhook {
-		parts = append(parts, l(WebhookCommentId))
-	}
-	if c.negated {
-		parts = append(parts, l(NegatedCommentId))
-	}
-	for _, g := range c.guards {
-		parts = append(parts, l(commentId(string(g))))
+	for _, id := range c.locationComments {
+		parts = append(parts, l(id))
 	}
 	return strings.Join(parts, " ")
 }

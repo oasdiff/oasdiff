@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestWebhookRuleKeepsUnsidedRules(t *testing.T) {
+func TestWebhookAdjustmentKeepsUnsidedRules(t *testing.T) {
 	rule := ruleById()[WebhookRemovedId]
-	require.Equal(t, rule.Rule, webhookRule(rule).Rule)
+	require.Equal(t, judgmentOf(rule), webhookAdjustment{}.adjust(rule, judgmentOf(rule)))
 }

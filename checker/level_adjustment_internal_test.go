@@ -1,0 +1,54 @@
+package checker
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+)
+
+// localizedId stands in for a localizer: a comment reads as its id.
+func localizedId(id string, _ ...any) string {
+	return id
+}
+
+// The adjustments are applied in one order, whatever order they were found
+// in, so the level and the comments do not depend on the walk.
+func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}
+
+	negatedFirst := change.WithNegated(true).WithGuards([]Guard{GuardReadOnly}).withAdjustment(webhookAdjustment{}).adjustLevel()
+	negatedLast := change.withAdjustment(webhookAdjustment{}).WithGuards([]Guard{GuardReadOnly}).WithNegated(true).adjustLevel()
+
+	require.Equal(t, negatedFirst, negatedLast)
+}
+
+// A change under `not` in a webhook is reversed twice, and each reversal
+// explains itself.
+func TestAdjustLevel_WebhookUnderNot(t *testing.T) {
+	change := ApiChange{Id: RequestPropertyEnumValueAddedId, Level: INFO, Comment: "check-comment", Path: webhookPathPrefix + "orderUpdated"}.WithNegated(true)
+
+	adjusted := levelByLocation(NewConfig(GetAllChecks()), Changes{change})[0].(ApiChange)
+
+	require.Equal(t, INFO, adjusted.Level)
+	require.Equal(t, WebhookCommentId+" "+NegatedCommentId, adjusted.GetComment(localizedId))
+}
+
+// An adjustment that leaves the level as it was adds no comment, and the
+// check's own comment stays.
+func TestAdjustLevel_UnchangedLevelKeepsCheckComment(t *testing.T) {
+	// writeOnly says nothing about a request
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.WithGuards([]Guard{GuardWriteOnly})
+
+	adjusted := change.adjustLevel()
+
+	require.Equal(t, ERR, adjusted.Level)
+	require.Equal(t, "check-comment", adjusted.GetComment(localizedId))
+}
+
+// A guard the check removed does not lower the level.
+func TestWithoutGuard(t *testing.T) {
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}.WithGuards([]Guard{GuardReadOnly, GuardWriteOnly})
+
+	require.Equal(t, INFO, change.adjustLevel().Level)
+	require.Equal(t, ERR, change.withoutGuard(GuardReadOnly).adjustLevel().Level)
+}

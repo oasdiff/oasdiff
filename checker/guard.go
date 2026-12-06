@@ -1,9 +1,6 @@
 package checker
 
 import (
-	"slices"
-
-	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -21,29 +18,21 @@ func propertyGuards(d *diff.SchemaDiff) []Guard {
 	return guards
 }
 
-// capByGuard applies each guard observed at the change's location on its own
-// and takes the lowest level any of them derives; a guard is a fact about the
-// document that is sufficient by itself to nullify the effect, so guards
-// combine as a minimum. The guards that lowered the level stay on the change
-// and GetComment renders one explanatory sentence per guard; guards that
-// changed nothing are removed so no comment claims an effect it did not have.
-func capByGuard(rule BackwardCompatibilityRule, effect Effect, apiChange ApiChange) ApiChange {
-	base := rules.DeriveLevel(effect, rule.Direction, rule.Guards...)
-	level := base
-	var applied []Guard
-	for _, g := range apiChange.guards {
-		if derived := rules.DeriveLevel(effect, rule.Direction, append(slices.Clone(rule.Guards), g)...); derived < base {
-			applied = append(applied, g)
-			level = min(level, derived)
-		}
-	}
+// guardAdjustment adds a document state observed at the change's location
+// to its rule's own guards: a fact about the document that is sufficient by
+// itself to nullify the effect.
+type guardAdjustment struct {
+	guard Guard
+}
 
-	apiChange.guards = applied
-	if level < apiChange.Level {
-		apiChange.Level = level
-		// the check's own comment explains the verdict the guard replaced,
-		// so the guard comment speaks alone
-		apiChange.Comment = ""
-	}
-	return apiChange
+func (a guardAdjustment) adjust(_ BackwardCompatibilityRule, j judgment) judgment {
+	return j.withGuard(a.guard)
+}
+
+func (a guardAdjustment) commentId() string {
+	return commentId(string(a.guard))
+}
+
+func (guardAdjustment) precedence() adjustmentPrecedence {
+	return adjustsGuards
 }
