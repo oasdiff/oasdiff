@@ -8,10 +8,9 @@ func (c ApiChange) WithoutSchemaDiffs() ApiChange {
 	return c
 }
 
-// WithoutAdjustments clears the facts the walk recorded about the place the
-// change was found at, for the same reason. What they did to the change is in
-// its level and its comment.
-func (c ApiChange) WithoutAdjustments() ApiChange {
-	c.adjustments = nil
-	return c
+// WithGuard adds a guard to an expected change, the way the walk records one
+// for a readOnly or writeOnly property. A test in checker_test cannot set it
+// in a literal.
+func (c ApiChange) WithGuard(guard Guard) ApiChange {
+	return c.withGuard(guard)
 }

@@ -81,7 +81,7 @@ func TestRequestReadOnlyPropertyMaxItemsDecreased(t *testing.T) {
 		Operation:   "POST",
 		OperationId: "createProduct",
 		Path:        "/products",
-	}, errs)
+	}.WithGuard(checker.GuardReadOnly), errs)
 }
 
 // increasing request property maxItems
