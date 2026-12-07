@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	ResponsePropertyAddedToClosedObjectId = "response-property-added-to-closed-object"
+	ResponsePropertyAddedWithAdditionalPropertiesFalseId = "response-property-added-with-additional-properties-false"
 
 	closedByAdditionalProperties = "additionalProperties: false"
 )
@@ -28,7 +28,7 @@ func ResponsePropertyAddedToClosedObjectCheck(diffReport *diff.Diff, operationsS
 			}
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
 			result = append(result, prop.newChange(
-				ResponsePropertyAddedToClosedObjectId,
+				ResponsePropertyAddedWithAdditionalPropertiesFalseId,
 				[]any{prop.FullName(), info.responseStatus, closedByAdditionalProperties},
 				"",
 			).WithSources(nil, revisionSource))

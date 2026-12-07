@@ -813,7 +813,7 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(ResponsePropertyAdditionalPropertiesNarrowedId, INFO, ResponsePropertyAdditionalPropertiesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.additionalProperties:set,change"),
 		newBackwardCompatibilityRule(ResponsePropertyAdditionalPropertiesWidenedId, ERR, ResponsePropertyAdditionalPropertiesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.additionalProperties:unset,change"),
 		// ResponsePropertyAddedToClosedObjectCheck
-		newBackwardCompatibilityRule(ResponsePropertyAddedToClosedObjectId, ERR, ResponsePropertyAddedToClosedObjectCheck, DirectionResponse, AreaSchema, KindExistence, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.properties.*:add"),
+		newBackwardCompatibilityRule(ResponsePropertyAddedWithAdditionalPropertiesFalseId, ERR, ResponsePropertyAddedToClosedObjectCheck, DirectionResponse, AreaSchema, KindExistence, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.properties.*:add"),
 		// RequestPropertyNotUpdatedCheck
 		newBackwardCompatibilityRule(RequestBodyNotAddedId, ERR, RequestPropertyNotUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.not:set"),
 		newBackwardCompatibilityRule(RequestBodyNotRemovedId, INFO, RequestPropertyNotUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.not:unset"),
