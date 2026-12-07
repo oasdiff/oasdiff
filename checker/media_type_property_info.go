@@ -21,8 +21,8 @@ type mediaTypePropertyInfo struct {
 func (p mediaTypePropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.propertyDiff, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
-		WithGuards(propertyGuards(p.propertyDiff)).
-		WithNegated(p.Negated)
+		withGuards(propertyGuards(p.propertyDiff)).
+		withNegated(p.Negated)
 }
 
 // mediaTypeAddedOrRemovedPropertyInfo is what walkAddedProperties and
@@ -40,5 +40,5 @@ type mediaTypeAddedOrRemovedPropertyInfo struct {
 func (p mediaTypeAddedOrRemovedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithNegated(p.Negated)
+		withNegated(p.Negated)
 }

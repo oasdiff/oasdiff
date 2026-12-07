@@ -79,9 +79,9 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	return a
 }
 
-// WithGuards adds the document states observed at the change's location
+// withGuards adds the document states observed at the change's location
 // (a readOnly or writeOnly property).
-func (c ApiChange) WithGuards(guards []Guard) ApiChange {
+func (c ApiChange) withGuards(guards []Guard) ApiChange {
 	for _, g := range guards {
 		c.adjustments = c.adjustments.with(guardAdjustment{guard: g})
 	}
@@ -95,9 +95,9 @@ func (c ApiChange) withoutGuard(guard Guard) ApiChange {
 	return c
 }
 
-// WithNegated records whether the change is in a schema under an odd number
+// withNegated records whether the change is in a schema under an odd number
 // of `not` keywords, where it has the opposite effect on the values accepted.
-func (c ApiChange) WithNegated(negated bool) ApiChange {
+func (c ApiChange) withNegated(negated bool) ApiChange {
 	if negated {
 		c.adjustments = c.adjustments.with(negationAdjustment{})
 	}
