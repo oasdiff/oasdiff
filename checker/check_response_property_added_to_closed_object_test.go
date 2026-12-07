@@ -42,7 +42,7 @@ func TestResponsePropertyAddedToClosedObject(t *testing.T) {
 			level: e.GetLevel(),
 		})
 		if e.GetId() == checker.ResponsePropertyAddedToClosedObjectId {
-			require.Contains(t, e.GetUncolorizedText(checker.NewDefaultLocalizer()), "which has `additionalProperties: false`")
+			require.Contains(t, e.GetUncolorizedText(checker.NewDefaultLocalizer()), "which had `additionalProperties: false`")
 		}
 	}
 	require.ElementsMatch(t, []summary{
