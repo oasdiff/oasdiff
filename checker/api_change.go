@@ -41,10 +41,9 @@ type ApiChange struct {
 	// that alter how its rule is judged. adjustLevel applies them.
 	adjustments levelAdjustments
 
-	// locationComments holds the ids of the comments that explain the level,
-	// one for each adjustment that changed it, in the order they were
-	// applied.
-	locationComments []string
+	// levelSetByUser is set for a change whose level the caller set with
+	// --severity-levels. The adjustments do not apply to it.
+	levelSetByUser bool
 }
 
 // NewApiChange creates a new ApiChange
@@ -60,6 +59,7 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 		CommonChange: CommonChange{
 			Attributes: getAttributes(config, operation),
 		},
+		levelSetByUser: config.overriddenLevels[id],
 	}
 	// The checks do not know that they run on a webhook: its operations
 	// reach them as paths whose name has this prefix.
@@ -111,33 +111,38 @@ func (c ApiChange) withNegated(negated bool) ApiChange {
 }
 
 // adjustLevel sets the level to what the severity law derives for the
-// change's rule at the place the change was found at. It applies the
-// adjustments one at a time, and each one that changes the level adds its
-// comment. The adjustments stay on the change, and applying them again gives
-// the same change.
+// change's rule at the place the change was found at.
 func (c ApiChange) adjustLevel() ApiChange {
-	c.locationComments = nil
-	if len(c.adjustments) == 0 {
-		return c
+	if level, comments := c.levelAtLocation(); len(comments) > 0 {
+		c.Level = level
+	}
+	return c
+}
+
+// levelAtLocation applies the adjustments to the judgment of the change's
+// rule, one at a time. It returns the level they lead to, and the id of the
+// comment of each adjustment that changed the level on the way. There are no
+// comments if the level is the rule's own, or the caller's.
+func (c ApiChange) levelAtLocation() (Level, []string) {
+	if c.levelSetByUser || len(c.adjustments) == 0 {
+		return c.Level, nil
 	}
 	rule, ok := ruleById()[c.Id]
 	if !ok {
-		return c
+		return c.Level, nil
 	}
 
+	var comments []string
 	j := judgmentOf(rule)
 	level := j.level()
 	for _, adjustment := range c.adjustments {
 		j = adjustment.adjust(rule, j)
 		if adjusted := j.level(); adjusted != level {
 			level = adjusted
-			c.Level = level
-			// the check's own comment explains the level this replaced
-			c.Comment = ""
-			c.locationComments = append(c.locationComments, adjustment.commentId())
+			comments = append(comments, adjustment.commentId())
 		}
 	}
-	return c
+	return level, comments
 }
 
 // WithDisclaimers is additive and drops duplicates: a change can gather the
@@ -226,15 +231,19 @@ func (c ApiChange) GetUncolorizedText(l Localizer) string {
 	return c.Text(l, Quoted)
 }
 
+// GetComment explains the change's level: the adjustments that changed it, or
+// else the check's own comment, which explains the level the check gave.
 func (c ApiChange) GetComment(l Localizer) string {
-	parts := make([]string, 0, 1+len(c.Disclaimers)+len(c.locationComments))
-	if c.Comment != "" {
+	_, locationComments := c.levelAtLocation()
+
+	parts := make([]string, 0, 1+len(c.Disclaimers)+len(locationComments))
+	if c.Comment != "" && len(locationComments) == 0 {
 		parts = append(parts, l(c.Comment))
 	}
 	for _, d := range c.Disclaimers {
 		parts = append(parts, l(commentId(d.String())))
 	}
-	for _, id := range c.locationComments {
+	for _, id := range locationComments {
 		parts = append(parts, l(id))
 	}
 	return strings.Join(parts, " ")

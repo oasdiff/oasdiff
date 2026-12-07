@@ -47,7 +47,7 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 	result = attachSharedSchemas(result)
 
 	// Runs before anything that reads a change's level.
-	result = levelByLocation(config, result)
+	result = levelByLocation(result)
 	result = capByDisclaimers(config, result)
 
 	filteredResult := make(Changes, 0)
