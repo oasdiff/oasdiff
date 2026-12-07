@@ -49,6 +49,10 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				// covered by response-required-property-added
 				return
 			}
+			if !prop.property.WriteOnly && isClosedResponseObject(prop.Parent) {
+				// covered by response-property-added-to-closed-object
+				return
+			}
 			id := ResponseOptionalPropertyAddedId
 			if prop.property.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyAddedId

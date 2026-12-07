@@ -91,6 +91,10 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				// Covered by response-optional-property-added
 				return
 			}
+			if !prop.property.WriteOnly && isClosedResponseObject(prop.Parent) {
+				// Covered by response-property-added-to-closed-object
+				return
+			}
 
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
 			result = append(result, prop.newChange(

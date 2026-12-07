@@ -965,6 +965,7 @@ response-property-not-added: agregada la restricción 'not' a la propiedad de re
 response-property-property-names-removed: removida la restricción 'propertyNames' de la propiedad de respuesta %s para el estado %s
 response-property-additional-properties-narrowed: "restringido 'additionalProperties' de la propiedad de respuesta %s de %s a %s para el estado %s"
 response-property-additional-properties-widened: "ampliado 'additionalProperties' de la propiedad de respuesta %s de %s a %s para el estado %s"
+response-property-added-to-closed-object: "agregada la propiedad %s a la respuesta con estado %s, que tiene %s"
 response-property-not-removed: removida la restricción 'not' de la propiedad de respuesta %s para el estado %s
 request-body-property-names-added-description: restricción 'propertyNames' agregada al cuerpo de solicitud
 request-body-not-added-description: restricción 'not' agregada al cuerpo de solicitud
@@ -989,6 +990,7 @@ response-property-not-added-description: restricción 'not' agregada a la propie
 response-property-property-names-removed-description: restricción 'propertyNames' removida de la propiedad de respuesta
 response-property-additional-properties-narrowed-description: "'additionalProperties' restringido en la propiedad de respuesta"
 response-property-additional-properties-widened-description: "'additionalProperties' ampliado en la propiedad de respuesta"
+response-property-added-to-closed-object-description: "propiedad agregada a un objeto de respuesta cerrado"
 response-property-not-removed-description: restricción 'not' removida de la propiedad de respuesta
 request-body-unevaluated-items-added: agregada la restricción 'unevaluatedItems' al cuerpo de solicitud
 request-body-unevaluated-items-removed: removida la restricción 'unevaluatedItems' del cuerpo de solicitud
