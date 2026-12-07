@@ -4,7 +4,6 @@ import (
 	"sync"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -154,6 +153,18 @@ func boundLocation(direction Direction, scope, keyword string) string {
 	return ""
 }
 
+// boundArea returns the area of a generated rule, the same one a hand-written
+// rule at that scope has.
+func boundArea(scope string) Area {
+	switch scope {
+	case "parameter":
+		return AreaParameters
+	case "header":
+		return AreaHeaders
+	}
+	return AreaSchema
+}
+
 func boundClaim(direction Direction, scope, keyword, action string) string {
 	return boundLocation(direction, scope, keyword) + ":" + action
 }
@@ -190,7 +201,7 @@ func boundRules() BackwardCompatibilityRules {
 							rules.DeriveLevel(effect, direction),
 							BoundCheck,
 							direction,
-							AreaSchema,
+							boundArea(scope),
 							KindConstraints,
 							effect,
 							nil,
@@ -241,8 +252,9 @@ func classifyBound(spec boundSpec, d *diff.SchemaDiff) (boundAction, []any, bool
 
 // BoundCheck reports the set, unset, increased, and decreased changes for
 // every keyword in boundSpecs, at body, property, parameter, and
-// response-header level. Parameter and header root schemas attach no guards:
-// readOnly and writeOnly are property-scoped, so there they declare nothing.
+// response-header level. Parameter and header root schemas go through
+// p.newChange and h.newChange, which attach no guards: readOnly and writeOnly
+// are property-scoped, so there they declare nothing.
 func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
@@ -255,12 +267,12 @@ func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesM
 	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
 		result = append(result, boundSchemaChanges(p.paramDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.opInfo.operations,
 			func(values []any) []any { return append([]any{p.location, p.name}, values...) },
-			p.opInfo.NewApiChange)...)
+			p.newChange)...)
 	})
 	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
 		result = append(result, boundSchemaChanges(h.headerDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.opInfo.operations,
 			func(values []any) []any { return append(append([]any{h.name}, values...), h.responseStatus) },
-			h.opInfo.NewApiChange)...)
+			h.newChange)...)
 	})
 
 	return result
@@ -274,10 +286,10 @@ func boundChanges(info mediaTypeInfo, direction Direction, operationsSources dif
 		func(values []any) []any { return values },
 		info.newChange)
 
-	info.walkProperties(func(p propertyInfo) {
+	info.walkProperties(func(p mediaTypePropertyInfo) {
 		result = append(result, boundSchemaChanges(p.propertyDiff, direction, "property", operationsSources, info.operationItem,
 			func(values []any) []any {
-				args := append([]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)}, values...)
+				args := append([]any{p.FullName()}, values...)
 				if direction == DirectionResponse {
 					args = append(args, info.responseStatus)
 				}
@@ -299,7 +311,7 @@ func boundSchemaChanges(
 	operationsSources diff.OperationsSourcesMap,
 	operations location.Operations,
 	args func(values []any) []any,
-	newChange func(id string, args []any, comment string) ApiChange,
+	newChange newChangeFunc,
 ) Changes {
 	result := make(Changes, 0)
 	if schemaDiff == nil {

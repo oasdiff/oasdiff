@@ -32,7 +32,7 @@ func RequestParameterMinItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			id = RequestParameterMinItemsDecreasedId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.newChange(
 			id,
 			[]any{p.location, p.name, minItemsDiff.From, minItemsDiff.To},
 			"",

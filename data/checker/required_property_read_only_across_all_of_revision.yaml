@@ -1,0 +1,46 @@
+openapi: 3.0.3
+info:
+  title: a property that one allOf branch declares and another requires becomes read-only
+  version: 1.0.0
+paths:
+  /pets:
+    post:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Pet'
+              - $ref: '#/components/schemas/Required'
+        - name: X-Options
+          in: header
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Pet'
+              - $ref: '#/components/schemas/Required'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Pet'
+                - $ref: '#/components/schemas/Required'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Pet'
+                  - $ref: '#/components/schemas/Required'
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        name:
+          type: string
+          readOnly: true
+    Required:
+      required: [name]

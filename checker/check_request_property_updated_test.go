@@ -216,7 +216,7 @@ func TestRequestProperty_AllOfBranchExistenceCarriesDisclaimer(t *testing.T) {
 	} {
 		change := requireChange(t, changes, id)
 		require.Equal(t, checker.WARN, change.GetLevel(), id)
-		require.Contains(t, change.GetComment(localizer), "--flatten-allof", id)
+		require.Contains(t, change.GetComment(localizer), "`allOf` branches one at a time", id)
 	}
 }
 
@@ -237,5 +237,5 @@ func TestRequestProperty_UnchangedAllOfSiblingCarriesDisclaimer(t *testing.T) {
 
 	change := requireChange(t, changes, checker.RequestPropertyMaxLengthDecreasedId)
 	require.Equal(t, checker.WARN, change.GetLevel())
-	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "--flatten-allof")
+	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 }

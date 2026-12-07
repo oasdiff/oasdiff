@@ -55,7 +55,7 @@ func TestRequestReadOnlyPropertyEnumValueRemovedCheck(t *testing.T) {
 		Operation:   "POST",
 		OperationId: "updatePet",
 		Path:        "/pets",
-	}, errs[0])
+	}.WithGuard(checker.GuardReadOnly), errs[0])
 	require.Equal(t, "removed the enum value `bird` of the request read-only property `category`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 

@@ -1,11 +1,7 @@
 package checker
 
 import (
-	"slices"
-
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -20,22 +16,20 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 			return
 		}
 		baseSource, revisionSource := location.ParameterSources(operationsSources, p.opInfo.operations, p.paramDiff)
-		schemawalk.AddedProperties(
-			p.paramDiff.SchemaDiff,
-			func(propertyPath string, newPropertyName string, newProperty *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-				if newProperty.ReadOnly {
-					return
-				}
-				if !slices.Contains(parent.Revision.Required, newPropertyName) {
-					return
-				}
+		p.walkAddedProperties(func(prop paramAddedOrRemovedPropertyInfo) {
+			if prop.property.ReadOnly {
+				return
+			}
+			if !requiredInRevision(prop.Property) {
+				return
+			}
 
-				result = append(result, p.opInfo.NewApiChange(
-					NewRequiredRequestHeaderPropertyId,
-					[]any{p.name, schemawalk.PropertyFullName(propertyPath, newPropertyName)},
-					"",
-				).WithSchema(p.paramDiff.SchemaDiff, parent, schemawalk.PropertyFullName(propertyPath, newPropertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(baseSource, revisionSource))
-			})
+			result = append(result, prop.newChange(
+				NewRequiredRequestHeaderPropertyId,
+				[]any{p.name, prop.FullName()},
+				"",
+			).WithSources(baseSource, revisionSource))
+		})
 	})
 	return result
 }

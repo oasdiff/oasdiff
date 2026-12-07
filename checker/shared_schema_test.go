@@ -137,6 +137,16 @@ func TestRequestPropertyBecameRequiredInASharedSchemaListsTheOtherProperty(t *te
 	}, sharedAt(t, changes))
 }
 
+// A request header's property that became required is reported at the
+// property, so the other place is the same property under right.
+func TestRequestHeaderPropertyBecameRequiredInASharedSchemaListsTheOtherProperty(t *testing.T) {
+	changes := sharedSchemaChanges(t, "shared_schema_header_required", checker.RequestHeaderPropertyBecameRequiredCheck)
+
+	require.Equal(t, map[string]*checker.SharedSchema{
+		"left/id": {Name: "Shared", Properties: []string{"left/id", "right/id"}, Count: 2},
+	}, sharedAt(t, changes))
+}
+
 // left and right reference Holder's inner property, so the schema they share
 // is named after Holder, the component it is in.
 func TestSharedSchemaReachedThroughARefIntoAComponentIsNamedAfterIt(t *testing.T) {

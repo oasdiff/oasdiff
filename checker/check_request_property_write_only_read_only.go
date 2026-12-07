@@ -1,10 +1,7 @@
 package checker
 
 import (
-	"slices"
-
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/oasversion"
 )
@@ -27,16 +24,16 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
-			if p.parent.Revision.Properties[p.propertyName] == nil {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
+			if p.Parent.Revision.Properties[p.Name] == nil {
 				// removed properties processed by the RequestOptionalPropertyUpdatedCheck check
 				return
 			}
 			// a property added to or removed from required is reported by
 			// RequestPropertyRequiredUpdatedCheck
-			requiredOnBothSides := slices.Contains(p.parent.Base.Required, p.propertyName) &&
-				slices.Contains(p.parent.Revision.Required, p.propertyName)
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			requiredOnBothSides := requiredInBase(p.Property) &&
+				requiredInRevision(p.Property)
+			propName := p.FullName()
 
 			if writeOnlyDiff := p.propertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "writeOnly")

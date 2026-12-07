@@ -18,10 +18,9 @@ Checks can be customized with the following levels:
 | info  | Enabled with level INFO |
 | none  | Disabled  |
 
-## When oasdiff reports a change below its check's level
-The level a check declares, which is what `oasdiff checks changelog` lists, is what the change means in general. For a specific change, oasdiff may report a lower level, with a comment explaining why. This happens for two reasons:
+## When oasdiff reports a change at another level than its check's
+The level that `oasdiff checks changelog` lists for a check is its default. Oasdiff may report a specific change at another level, and the comment on the change says why. The conditions a check recognizes are its [guards](CHECKS.md#categorization).
 
-- **The comparison was not exact.** A change inside an `allOf` is the common case: without [`--flatten-allof`](ALLOF.md) the branches are compared one at a time, so another branch may already describe what changed in one branch. Such a change is reported at `WARN` even where its check declares `ERR`, and the comment says why and what to run to get the exact answer.
-- **The spec shows the change cannot break anyone.** A property marked `readOnly` never appears in requests, so restricting it (adding a `pattern`, setting a `maximum`) cannot invalidate a request; the same holds for `writeOnly` properties in responses. Such a change is reported at `INFO` even where its check declares `ERR`, and the comment states the reason. The conditions a check recognizes are listed in its GUARDS column in `oasdiff checks changelog` (see [CHECKS.md](CHECKS.md#categorization)).
+A change in a webhook is judged from the subscriber's side. The API sends a webhook's request and the subscriber's endpoint receives it, so oasdiff derives the level of a change to the request as it would for a response, and of a change to the webhook's responses as it would for a request. A new required property in a webhook payload is reported as info.
 
-**Setting a level yourself turns this off for that check.** The level you set is the level you get, whether or not one of the reasons above applies. This matters in both directions: pinning a check to `err` means it will report `ERR` even where oasdiff would otherwise have lowered it, and pinning one to the level it already has is enough to opt out.
+A level you set with `--severity-levels` is always reported as is.

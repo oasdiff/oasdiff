@@ -402,7 +402,7 @@ func TestBreaking_DeletePatten(t *testing.T) {
 
 // adding a pattern to a read-only request property is not breaking: the
 // property never appears in a request, so the read-only guard derives info.
-// The same edit on an ordinary property is an error; see guard_test.go.
+// The same edit on an ordinary property is an error; see level_adjustment_test.go.
 func TestBreaking_AddPattern(t *testing.T) {
 	s1, err := open("../data/pattern-revision.yaml")
 	require.NoError(t, err)
@@ -682,13 +682,13 @@ func TestBreaking_RequestPropertyAllOfAdded(t *testing.T) {
 	change := requireChange(t, errs, checker.RequestBodyAllOfAddedId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.NotContains(t, change.GetDisclaimers(), checker.DisclaimerAllOfNotFlattened)
-	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "--flatten-allof")
+	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 	require.Equal(t, "added `#/components/schemas/Rabbit` to the request body `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
 
 	change = requireChange(t, errs, checker.RequestPropertyAllOfAddedId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.NotContains(t, change.GetDisclaimers(), checker.DisclaimerAllOfNotFlattened)
-	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "--flatten-allof")
+	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 	require.Equal(t, "added `#/components/schemas/Breed3` to the `allOf[#/components/schemas/Dog]/breed` request property `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 

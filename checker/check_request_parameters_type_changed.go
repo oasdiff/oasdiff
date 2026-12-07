@@ -3,7 +3,6 @@ package checker
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/nullability"
 )
@@ -126,33 +125,31 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 				}
 			}
 
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.newChange(
 				id,
 				[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 				comment,
-			).WithSchema(p.paramDiff.SchemaDiff, schemaDiff, "").WithSources(baseSource, revisionSource))
+			).WithSources(baseSource, revisionSource))
 		}
 
-		schemawalk.ModifiedProperties(
-			schemaDiff,
-			func(propertyPath string, propertyName string, propertyDiff *diff.SchemaDiff, parent *diff.SchemaDiff) {
+		p.walkProperties(func(prop paramPropertyInfo) {
 
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, propertyDiff, "type")
-				schemaDiff := propertyDiff
-				typeDiff := schemaDiff.TypeDiff
-				formatDiff := schemaDiff.FormatDiff
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "type")
+			schemaDiff := prop.propertyDiff
+			typeDiff := schemaDiff.TypeDiff
+			formatDiff := schemaDiff.FormatDiff
 
-				if !typeDiff.Empty() || !formatDiff.Empty() {
+			if !typeDiff.Empty() || !formatDiff.Empty() {
 
-					id, comment := checkRequestParameterPropertyTypeChanged(typeDiff, formatDiff, schemaDiff)
+				id, comment := checkRequestParameterPropertyTypeChanged(typeDiff, formatDiff, schemaDiff)
 
-					result = append(result, p.opInfo.NewApiChange(
-						id,
-						[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), schemawalk.PropertyFullName(propertyPath, propertyName), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
-						comment,
-					).WithSchema(p.paramDiff.SchemaDiff, schemaDiff, schemawalk.PropertyFullName(propertyPath, propertyName)).WithSources(propBaseSource, propRevisionSource))
-				}
-			})
+				result = append(result, prop.newChange(
+					id,
+					[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), prop.FullName(), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
+					comment,
+				).WithSources(propBaseSource, propRevisionSource))
+			}
+		})
 	})
 	return result
 }

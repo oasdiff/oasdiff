@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -25,7 +24,7 @@ func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operation
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			minPropertiesDiff := p.propertyDiff.MinPropsDiff
 			if minPropertiesDiff == nil || uintBoundSet(minPropertiesDiff) {
 				return
@@ -37,7 +36,7 @@ func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operation
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minProperties")
 			result = append(result, p.newChange(
 				RequestPropertyMinPropertiesIncreasedId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), minPropertiesDiff.To},
+				[]any{p.FullName(), minPropertiesDiff.To},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

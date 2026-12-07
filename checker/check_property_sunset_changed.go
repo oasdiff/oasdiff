@@ -3,7 +3,6 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -61,7 +60,7 @@ func propertySunsetChangedCheck(
 		// and only the grace period depends on it
 		days, daysKnown := deprecationDays(config, info.operationItem.Revision.Extensions)
 
-		info.walkProperties(func(p propertyInfo) {
+		info.walkProperties(func(p mediaTypePropertyInfo) {
 			// a property deprecated or reactivated in this change is reported by
 			// propertyDeprecationCheck
 			stillDeprecated := p.propertyDiff.Revision.Deprecated && p.propertyDiff.DeprecatedDiff == nil
@@ -73,7 +72,7 @@ func propertySunsetChangedCheck(
 			if !ok {
 				return
 			}
-			args := append([]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)}, extra...)
+			args := append([]any{p.FullName()}, extra...)
 
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, diff.SunsetExtension)
 			if id == ids.SunsetParse {
