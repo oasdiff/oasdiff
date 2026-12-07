@@ -24,7 +24,7 @@ func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources 
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "discriminator")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "discriminator")
 		appendResultItem := func(messageId string, a ...any) {
 			result = append(result, info.newChange(messageId, a, "").
 				WithSources(baseSource, revisionSource))
@@ -37,7 +37,7 @@ func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources 
 			appendResultItem)
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "discriminator")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "discriminator")
 			propAppendResultItem := func(messageId string, a ...any) {
 				result = append(result, p.newChange(messageId, a, "").
 					WithSources(propBaseSource, propRevisionSource))

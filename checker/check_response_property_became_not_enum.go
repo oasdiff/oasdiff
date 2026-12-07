@@ -18,7 +18,7 @@ func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 				return
 			}
 
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "enum")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "enum")
 			result = append(result, p.newChange(
 				ResponsePropertyBecameNotEnumId,
 				[]any{p.FullName(), info.responseStatus},

@@ -14,12 +14,12 @@ func walkModifiedResponseHeaders(diffReport *diff.Diff, operationsSources diff.O
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.ResponsesDiff == nil || operationItem.ResponsesDiff.Modified == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.ResponsesDiff == nil || methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			for responseStatus, responseDiff := range operationItem.ResponsesDiff.Modified {
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
 				if responseDiff.HeadersDiffIgnoringCase == nil {
 					continue
 				}

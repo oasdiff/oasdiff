@@ -67,7 +67,7 @@ func additionalPropertiesChanges(info mediaTypeInfo, ids additionalPropertiesIds
 		if narrowed {
 			id = ids.bodyNarrowed
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.operationItem, info.schemaDiff, "additionalProperties")
+		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.methodDiff, info.schemaDiff, "additionalProperties")
 		args := append([]any{from.String(), to.String()}, statusArgs...)
 		result = append(result, info.newChange(id, args, "").WithSources(baseSource, revisionSource))
 	}
@@ -81,7 +81,7 @@ func additionalPropertiesChanges(info mediaTypeInfo, ids additionalPropertiesIds
 		if narrowed {
 			id = ids.propertyNarrowed
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.operationItem, p.propertyDiff, "additionalProperties")
+		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.methodDiff, p.propertyDiff, "additionalProperties")
 		args := append([]any{p.FullName(), from.String(), to.String()}, statusArgs...)
 		result = append(result, p.newChange(id, args, "").WithSources(baseSource, revisionSource))
 	})

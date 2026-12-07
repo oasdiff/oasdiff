@@ -24,14 +24,14 @@ func ResponsePropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSource
 		result = append(result, bodySingleSchemaKeywordChanges(info, DirectionResponse, contentSchemaKeyword)...)
 
 		if info.schemaDiff.ContentMediaTypeDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentMediaType")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "contentMediaType")
 			d := info.schemaDiff.ContentMediaTypeDiff
 			result = append(result, info.newChange(ResponseBodyContentMediaTypeChangedId, []any{d.From, d.To, info.responseStatus}, "").
 				WithSources(baseSource, revisionSource))
 		}
 
 		if info.schemaDiff.ContentEncodingDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentEncoding")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "contentEncoding")
 			d := info.schemaDiff.ContentEncodingDiff
 			result = append(result, info.newChange(ResponseBodyContentEncodingChangedId, []any{d.From, d.To, info.responseStatus}, "").
 				WithSources(baseSource, revisionSource))
@@ -43,14 +43,14 @@ func ResponsePropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSource
 			result = append(result, propertySingleSchemaKeywordChanges(p, DirectionResponse, contentSchemaKeyword)...)
 
 			if p.propertyDiff.ContentMediaTypeDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentMediaType")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "contentMediaType")
 				d := p.propertyDiff.ContentMediaTypeDiff
 				result = append(result, p.newChange(ResponsePropertyContentMediaTypeChangedId, []any{propName, d.From, d.To, info.responseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 
 			if p.propertyDiff.ContentEncodingDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentEncoding")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "contentEncoding")
 				d := p.propertyDiff.ContentEncodingDiff
 				result = append(result, p.newChange(ResponsePropertyContentEncodingChangedId, []any{propName, d.From, d.To, info.responseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))

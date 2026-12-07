@@ -21,20 +21,20 @@ func APIOperationIdUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Op
 			continue
 		}
 
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.OperationIDDiff == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.OperationIDDiff == nil {
 				continue
 			}
 
-			baseSource, revisionSource := location.OperationFieldSources(operationsSources, operationItem, "operationId")
+			baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, "operationId")
 
 			op := pathItem.Base.GetOperation(operation)
 			id := APIOperationIdRemovedId
-			args := []any{operationItem.Base.OperationID, operationItem.Revision.OperationID}
-			if operationItem.OperationIDDiff.From == nil || operationItem.OperationIDDiff.From == "" {
+			args := []any{methodDiff.Base.OperationID, methodDiff.Revision.OperationID}
+			if methodDiff.OperationIDDiff.From == nil || methodDiff.OperationIDDiff.From == "" {
 				id = APIOperationIdAddId
 				op = pathItem.Revision.GetOperation(operation)
-				args = []any{operationItem.Revision.OperationID}
+				args = []any{methodDiff.Revision.OperationID}
 				baseSource = nil
 			} else {
 				revisionSource = nil

@@ -19,7 +19,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		if multipleOfDiff := info.schemaDiff.MultipleOfDiff; multipleOfDiff != nil && multipleOfDiff.From != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "multipleOf")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.To == nil:
 				result = append(result, info.newChange(
@@ -49,7 +49,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "multipleOf")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.To == nil:
 				result = append(result, p.newChange(

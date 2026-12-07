@@ -18,7 +18,7 @@ func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		if minLengthDiff := info.schemaDiff.MinLengthDiff; minLengthDiff != nil &&
 			!uintBoundSet(minLengthDiff) && !uintBoundUnset(minLengthDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minLength")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minLength")
 			id := RequestBodyMinLengthDecreasedId
 			if isIncreasedValue(minLengthDiff) {
 				id = RequestBodyMinLengthIncreasedId
@@ -37,7 +37,7 @@ func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minLength")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minLength")
 			id := RequestPropertyMinLengthIncreasedId
 			if isDecreasedValue(minLengthDiff) {
 				id = RequestPropertyMinLengthDecreasedId

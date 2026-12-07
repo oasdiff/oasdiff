@@ -63,27 +63,27 @@ func APIDeprecationCheck(diffReport *diff.Diff, operationsSources diff.Operation
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationDiff := range pathItem.OperationsDiff.Modified {
-			if operationDiff.DeprecatedDiff == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.DeprecatedDiff == nil {
 				continue
 			}
 
 			op := pathItem.Revision.GetOperation(operation)
 
 			days, ok := deprecationDays(config, op.Extensions)
-			if !ok && deprecation.NowDeprecated(operationDiff.DeprecatedDiff) {
+			if !ok && deprecation.NowDeprecated(methodDiff.DeprecatedDiff) {
 				// handled in CheckBackwardCompatibility
 				continue
 			}
 
-			stage := deprecation.Announce(operationDiff.DeprecatedDiff, op.Extensions, days, apiDeprecationIds)
+			stage := deprecation.Announce(methodDiff.DeprecatedDiff, op.Extensions, days, apiDeprecationIds)
 
 			field := "deprecated"
 			if stage.AtSunset {
 				// A finding about the sunset date points at x-sunset, not at deprecated.
 				field = diff.SunsetExtension
 			}
-			baseSource, revisionSource := location.OperationFieldSources(operationsSources, operationDiff, field)
+			baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, field)
 
 			// The details describe the deprecation, so they are left off a
 			// finding about the sunset date.

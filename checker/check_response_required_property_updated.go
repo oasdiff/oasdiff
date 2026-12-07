@@ -75,7 +75,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id, args = stageId, append(args, extra...)
 			}
 
-			baseSource := location.PropertySource(operationsSources, info.operationItem.Base, prop.property)
+			baseSource := location.PropertySource(operationsSources, info.methodDiff.Base, prop.property)
 			result = append(result, prop.newChange(
 				id,
 				args,
@@ -96,7 +96,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 
-			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
+			revisionSource := location.PropertySource(operationsSources, info.methodDiff.Revision, prop.property)
 			result = append(result, prop.newChange(
 				id,
 				[]any{prop.FullName(), info.responseStatus},

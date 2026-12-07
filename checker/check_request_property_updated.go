@@ -77,7 +77,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 			args := append([]any{prop.FullName()}, extra...)
 
-			baseSource := location.PropertySource(operationsSources, info.operationItem.Base, prop.property)
+			baseSource := location.PropertySource(operationsSources, info.methodDiff.Base, prop.property)
 			result = append(result, prop.newChange(
 				id,
 				args,
@@ -91,7 +91,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 
 			propName := prop.FullName()
-			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
+			revisionSource := location.PropertySource(operationsSources, info.methodDiff.Revision, prop.property)
 
 			if requiredInRevision(prop.Property) {
 				if prop.property.Default == nil {

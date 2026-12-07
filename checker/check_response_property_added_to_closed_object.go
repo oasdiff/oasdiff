@@ -25,7 +25,7 @@ func ResponsePropertyAddedToClosedObjectCheck(diffReport *diff.Diff, operationsS
 			if !prop.rejectedByBaseClients() {
 				return
 			}
-			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
+			revisionSource := location.PropertySource(operationsSources, info.methodDiff.Revision, prop.property)
 			result = append(result, prop.newChange(
 				ResponsePropertyAddedWithAdditionalPropertiesFalseId,
 				[]any{prop.FullName(), info.responseStatus, closedByAdditionalProperties},

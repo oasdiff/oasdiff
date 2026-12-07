@@ -16,7 +16,7 @@ func RequestBodyBecameEnumCheck(diffReport *diff.Diff, operationsSources diff.Op
 		if info.schemaDiff.EnumDiff == nil || !info.schemaDiff.EnumDiff.EnumAdded {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "enum")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "enum")
 		result = append(result, info.newChange(RequestBodyBecameEnumId, nil, "").
 			WithSources(baseSource, revisionSource))
 	})

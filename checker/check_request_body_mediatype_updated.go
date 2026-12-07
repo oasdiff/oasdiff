@@ -19,18 +19,18 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.RequestBodyDiff == nil ||
-				operationItem.RequestBodyDiff.ContentDiff == nil ||
-				operationItem.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.RequestBodyDiff == nil ||
+				methodDiff.RequestBodyDiff.ContentDiff == nil ||
+				methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
 				continue
 			}
 
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 
-			addedMediaTypes := operationItem.RequestBodyDiff.ContentDiff.MediaTypeAdded
+			addedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeAdded
 			for _, mediaType := range addedMediaTypes {
-				revisionSource := location.RequestBodyMediaTypeSource(operationsSources, operationItem.Revision, mediaType)
+				revisionSource := location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)
 				result = append(result, opInfo.NewApiChange(
 					RequestBodyMediaTypeAddedId,
 					[]any{mediaType},
@@ -38,9 +38,9 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 				).WithSources(nil, revisionSource))
 			}
 
-			removedMediaTypes := operationItem.RequestBodyDiff.ContentDiff.MediaTypeDeleted
+			removedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeDeleted
 			for _, mediaType := range removedMediaTypes {
-				baseSource := location.RequestBodyMediaTypeSource(operationsSources, operationItem.Base, mediaType)
+				baseSource := location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType)
 				result = append(result, opInfo.NewApiChange(
 					RequestBodyMediaTypeRemovedId,
 					[]any{mediaType},

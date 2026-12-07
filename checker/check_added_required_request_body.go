@@ -19,19 +19,19 @@ func AddedRequestBodyCheck(diffReport *diff.Diff, operationsSources diff.Operati
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.RequestBodyDiff == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.RequestBodyDiff == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			if operationItem.RequestBodyDiff.Added {
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			if methodDiff.RequestBodyDiff.Added {
 				id := AddedOptionalRequestBodyId
 
-				if operationItem.Revision.RequestBody.Value.Required {
+				if methodDiff.Revision.RequestBody.Value.Required {
 					id = AddedRequiredRequestBodyId
 				}
 
-				revisionSource := location.RequestBodySource(operationsSources, operationItem.Revision)
+				revisionSource := location.RequestBodySource(operationsSources, methodDiff.Revision)
 				result = append(result, opInfo.NewApiChange(
 					id,
 					nil,

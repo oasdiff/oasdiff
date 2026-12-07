@@ -99,16 +99,16 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
 
-			if operationItem.SecurityDiff == nil || handled[diff.Endpoint{Method: operation, Path: path}] {
+			if methodDiff.SecurityDiff == nil || handled[diff.Endpoint{Method: operation, Path: path}] {
 				continue
 			}
 
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			baseSource := location.SecuritySource(operationsSources, operationItem.Base)
-			revisionSource := location.SecuritySource(operationsSources, operationItem.Revision)
-			result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, operationItem.Revision.Security, operationItem.SecurityDiff, declaredAnonymousAccess(operationItem), "")...)
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			baseSource := location.SecuritySource(operationsSources, methodDiff.Base)
+			revisionSource := location.SecuritySource(operationsSources, methodDiff.Revision)
+			result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, methodDiff.Revision.Security, methodDiff.SecurityDiff, declaredAnonymousAccess(methodDiff), "")...)
 		}
 	}
 

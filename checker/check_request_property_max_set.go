@@ -17,7 +17,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		if value, ok := maximumBound.WasSet(info.schemaDiff); ok {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "maximum")
+			_, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maximum")
 			result = append(result, info.newChange(
 				RequestBodyMaxSetId,
 				[]any{value},
@@ -25,7 +25,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 			).WithSources(nil, revisionSource))
 		}
 		if value, ok := exclusiveMaximumBound.WasSet(info.schemaDiff); ok {
-			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "exclusiveMaximum")
+			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "exclusiveMaximum")
 			result = append(result, info.newChange(
 				RequestBodyExclusiveMaxSetId,
 				[]any{value},
@@ -37,7 +37,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 			propName := p.FullName()
 
 			if value, ok := maximumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maximum")
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maximum")
 				result = append(result, p.newChange(
 					RequestPropertyMaxSetId,
 					[]any{propName, value},
@@ -46,7 +46,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 			}
 
 			if value, ok := exclusiveMaximumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "exclusiveMaximum")
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "exclusiveMaximum")
 				result = append(result, p.newChange(
 					RequestPropertyExclusiveMaxSetId,
 					[]any{propName, value},
