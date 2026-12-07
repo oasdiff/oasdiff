@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,10 +19,10 @@ func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}
 
 	negatedFirst := change.withNegated(true).withGuards([]Guard{GuardReadOnly})
-	negatedFirst.adjustments = negatedFirst.adjustments.with(webhookAdjustment{})
+	negatedFirst.adjustments = negatedFirst.adjustments.With(adjust.Webhook{})
 
 	negatedLast := change
-	negatedLast.adjustments = negatedLast.adjustments.with(webhookAdjustment{})
+	negatedLast.adjustments = negatedLast.adjustments.With(adjust.Webhook{})
 	negatedLast = negatedLast.withGuards([]Guard{GuardReadOnly}).withNegated(true)
 
 	require.Equal(t, negatedFirst.adjustLevel(), negatedLast.adjustLevel())
@@ -73,5 +74,5 @@ func TestNewApiChange_PathHasNoWebhookAdjustment(t *testing.T) {
 	inWebhook := NewApiChange(RequestPropertyEnumValueAddedId, config, nil, "", nil, &openapi3.Operation{}, "POST", webhookPathPrefix+"orderUpdated")
 
 	require.Empty(t, inPath.adjustments)
-	require.Equal(t, levelAdjustments{webhookAdjustment{}}, inWebhook.adjustments)
+	require.Equal(t, adjust.List{adjust.Webhook{}}, inWebhook.adjustments)
 }

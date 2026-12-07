@@ -17,22 +17,3 @@ func propertyGuards(d *diff.SchemaDiff) []Guard {
 	}
 	return guards
 }
-
-// guardAdjustment adds a document state observed at the change's location
-// to its rule's own guards: a fact about the document that is sufficient by
-// itself to nullify the effect.
-type guardAdjustment struct {
-	guard Guard
-}
-
-func (a guardAdjustment) adjust(_ BackwardCompatibilityRule, j judgment) judgment {
-	return j.withGuard(a.guard)
-}
-
-func (a guardAdjustment) commentId() string {
-	return commentId(string(a.guard))
-}
-
-func (guardAdjustment) precedence() adjustmentPrecedence {
-	return adjustsGuards
-}

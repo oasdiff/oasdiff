@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -39,7 +40,7 @@ type ApiChange struct {
 
 	// adjustments are the facts about the place the change was found at
 	// that alter how its rule is judged. adjustLevel applies them.
-	adjustments levelAdjustments
+	adjustments adjust.List
 
 	// levelSetByUser is set for a change whose level the caller set with
 	// --severity-levels. The adjustments do not apply to it.
@@ -64,7 +65,7 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 	// The checks do not know that they run on a webhook: its operations
 	// reach them as paths whose name has this prefix.
 	if strings.HasPrefix(path, webhookPathPrefix) {
-		change.adjustments = change.adjustments.with(webhookAdjustment{})
+		change.adjustments = change.adjustments.With(adjust.Webhook{})
 	}
 	return change
 }
@@ -89,7 +90,7 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 // (a readOnly or writeOnly property).
 func (c ApiChange) withGuards(guards []Guard) ApiChange {
 	for _, g := range guards {
-		c.adjustments = c.adjustments.with(guardAdjustment{guard: g})
+		c.adjustments = c.adjustments.With(adjust.Guard(g))
 	}
 	return c
 }
@@ -97,7 +98,7 @@ func (c ApiChange) withGuards(guards []Guard) ApiChange {
 // withoutGuard removes a guard observed at the change's location, so the
 // guard neither lowers the change's level nor adds its comment.
 func (c ApiChange) withoutGuard(guard Guard) ApiChange {
-	c.adjustments = c.adjustments.without(guardAdjustment{guard: guard})
+	c.adjustments = c.adjustments.Without(adjust.Guard(guard))
 	return c
 }
 
@@ -105,7 +106,7 @@ func (c ApiChange) withoutGuard(guard Guard) ApiChange {
 // of `not` keywords, where it has the opposite effect on the values accepted.
 func (c ApiChange) withNegated(negated bool) ApiChange {
 	if negated {
-		c.adjustments = c.adjustments.with(negationAdjustment{})
+		c.adjustments = c.adjustments.With(adjust.Negation{})
 	}
 	return c
 }
@@ -119,10 +120,9 @@ func (c ApiChange) adjustLevel() ApiChange {
 	return c
 }
 
-// levelAtLocation applies the adjustments to the judgment of the change's
-// rule, one at a time. It returns the level they lead to, and the id of the
-// comment of each adjustment that changed the level on the way. There are no
-// comments if the level is the rule's own, or the caller's.
+// levelAtLocation returns the level the adjustments lead to, and the id of
+// the comment of each adjustment that changed the level on the way. There are
+// no comments if the level is the rule's own, or the caller's.
 func (c ApiChange) levelAtLocation() (Level, []string) {
 	if c.levelSetByUser || len(c.adjustments) == 0 {
 		return c.Level, nil
@@ -131,18 +131,7 @@ func (c ApiChange) levelAtLocation() (Level, []string) {
 	if !ok {
 		return c.Level, nil
 	}
-
-	var comments []string
-	j := judgmentOf(rule)
-	level := j.level()
-	for _, adjustment := range c.adjustments {
-		j = adjustment.adjust(rule, j)
-		if adjusted := j.level(); adjusted != level {
-			level = adjusted
-			comments = append(comments, adjustment.commentId())
-		}
-	}
-	return level, comments
+	return c.adjustments.Apply(rule.Rule)
 }
 
 // WithDisclaimers is additive and drops duplicates: a change can gather the
