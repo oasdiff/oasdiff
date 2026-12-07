@@ -114,9 +114,7 @@ func (c ApiChange) withNegated(negated bool) ApiChange {
 // adjustLevel sets the level to what the severity law derives for the
 // change's rule at the place the change was found at.
 func (c ApiChange) adjustLevel() ApiChange {
-	if level, comments := c.levelAtLocation(); len(comments) > 0 {
-		c.Level = level
-	}
+	c.Level, _ = c.levelAtLocation()
 	return c
 }
 
