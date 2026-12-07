@@ -122,6 +122,17 @@ func (c ApiChange) withNegated(negated bool) ApiChange {
 	return c
 }
 
+// withAdditionalPropertiesFalse records, if rejected is set, that the change
+// is a property removed from a request object, or added to a response object,
+// that has additionalProperties: false and does not admit the property's name.
+// direction is the side of the wire the check is on.
+func (c ApiChange) withAdditionalPropertiesFalse(direction Direction, rejected bool) ApiChange {
+	if rejected {
+		c.adjustments = c.adjustments.With(adjust.AdditionalPropertiesFalse(direction))
+	}
+	return c
+}
+
 // adjustLevel sets the level to what the severity law derives for the
 // change's rule at the place the change was found at.
 func (c ApiChange) adjustLevel() ApiChange {

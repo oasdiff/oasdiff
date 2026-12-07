@@ -40,3 +40,18 @@ func TestList_Without(t *testing.T) {
 	require.Equal(t, adjust.List{adjust.Negation{}}, list.Without(adjust.Guard(rules.GuardReadOnly)))
 	require.Nil(t, list.Without(adjust.Guard(rules.GuardReadOnly)).Without(adjust.Negation{}))
 }
+
+// The side of the wire is part of the adjustment, so the two are different
+// entries.
+func TestList_AdditionalPropertiesFalse(t *testing.T) {
+	request := adjust.AdditionalPropertiesFalse(rules.DirectionRequest)
+	response := adjust.AdditionalPropertiesFalse(rules.DirectionResponse)
+
+	level, comments := adjust.List{request}.Apply(rules.Rule{Direction: rules.DirectionRequest, Effect: rules.EffectUnknown})
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.RequestAdditionalPropertiesFalseCommentId}, comments)
+
+	level, comments = adjust.List{response}.Apply(rules.Rule{Direction: rules.DirectionResponse, Effect: rules.EffectNone})
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.ResponseAdditionalPropertiesFalseCommentId}, comments)
+}

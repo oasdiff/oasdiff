@@ -4,6 +4,7 @@ import (
 	"regexp"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 )
 
 // additionalPropertiesMode orders the three forms of additionalProperties by
@@ -58,4 +59,19 @@ func rejectsUndeclaredProperty(schema *openapi3.Schema, name string) bool {
 		}
 	}
 	return true
+}
+
+// revisionRejectsRemoved reports whether the revision rejects a request that
+// still sends a removed property: the object it was removed from has
+// additionalProperties: false, which does not admit the name. Where the
+// object is open, the property becomes an extra key that is still accepted.
+func revisionRejectsRemoved(property schemawalk.Property) bool {
+	return property.Parent != nil && rejectsUndeclaredProperty(property.Parent.Revision, property.Name)
+}
+
+// baseRejectsAdded reports whether a client that validates a response against
+// the base rejects one with an added property: the object it was added to had
+// additionalProperties: false, which did not admit the name.
+func baseRejectsAdded(property schemawalk.Property) bool {
+	return property.Parent != nil && rejectsUndeclaredProperty(property.Parent.Base, property.Name)
 }
