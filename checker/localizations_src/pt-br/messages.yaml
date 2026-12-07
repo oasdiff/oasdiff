@@ -75,6 +75,7 @@ request-parameter-became-not-nullable: o parâmetro de requisição %s %s tornou
 request-parameter-property-became-nullable: a propriedade %s do parâmetro de requisição %s %s tornou-se anulável
 request-parameter-property-became-not-nullable: a propriedade %s do parâmetro de requisição %s %s tornou-se não anulável
 request-parameter-property-removed: a propriedade %s do parâmetro de requisição %s %s foi removida
+request-parameter-property-removed-with-additional-properties-false: "a propriedade %s do parâmetro de requisição %s %s, que tem %s, foi removida"
 new-required-request-parameter-property: adicionada a nova propriedade obrigatória %s ao parâmetro de requisição %s %s
 new-optional-request-parameter-property: adicionada a nova propriedade opcional %s ao parâmetro de requisição %s %s
 request-parameter-property-became-required: a propriedade %s do parâmetro de requisição %s %s tornou-se obrigatória
@@ -171,6 +172,7 @@ request-property-min-items-set: o número mínimo de itens da propriedade de req
 request-body-min-set: o valor mínimo do corpo da requisição foi definido como %s
 request-property-min-set: o valor mínimo da propriedade de requisição %s foi definido como %s
 request-property-removed: a propriedade de requisição %s foi removida
+request-property-removed-with-additional-properties-false: "a propriedade de requisição %s foi removida de um objeto que tem %s"
 request-property-removed-with-deprecation: a propriedade de requisição depreciada %s foi removida
 request-property-removed-before-sunset: a propriedade de requisição %s foi removida antes da data de expiração %s
 request-body-type-changed: o %s do corpo da requisição foi alterado de %s para %s
@@ -518,6 +520,7 @@ request-parameter-became-not-nullable-description: o parâmetro de requisição 
 request-parameter-property-became-nullable-description: a propriedade do parâmetro de requisição tornou-se anulável
 request-parameter-property-became-not-nullable-description: a propriedade do parâmetro de requisição tornou-se não anulável
 request-parameter-property-removed-description: propriedade do parâmetro de requisição removida
+request-parameter-property-removed-with-additional-properties-false-description: "propriedade do parâmetro de requisição removida de um objeto que não permite propriedades adicionais"
 new-required-request-parameter-property-description: propriedade obrigatória adicionada ao parâmetro de requisição
 new-optional-request-parameter-property-description: propriedade opcional adicionada ao parâmetro de requisição
 request-parameter-property-became-required-description: a propriedade do parâmetro de requisição tornou-se obrigatória
@@ -605,6 +608,7 @@ request-property-pattern-changed-description: padrão da propriedade de requisi�
 request-property-pattern-generalized-description: padrão da propriedade de requisição generalizado
 request-property-pattern-removed-description: padrão da propriedade de requisição removido
 request-property-removed-description: propriedade de requisição removida
+request-property-removed-with-additional-properties-false-description: "propriedade de requisição removida de um objeto que não permite propriedades adicionais"
 request-property-removed-with-deprecation-description: propriedade de requisição removida com depreciação
 request-property-removed-before-sunset-description: propriedade de requisição removida antes da data de expiração
 request-property-type-changed-description: tipo da propriedade de requisição alterado

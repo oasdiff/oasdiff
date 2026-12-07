@@ -239,3 +239,32 @@ func TestRequestProperty_UnchangedAllOfSiblingCarriesDisclaimer(t *testing.T) {
 	require.Equal(t, checker.WARN, change.GetLevel())
 	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
 }
+
+// A property removed from a request object that has additionalProperties:
+// false is an error: a request that still sends it is rejected. On an open
+// object it stays the warning, as it does for a name that patternProperties
+// still admits. A readOnly property was never sent.
+func TestRequestPropertyRemoved_AdditionalPropertiesFalse(t *testing.T) {
+	s1, err := open("../data/checker/request_property_removed_closed_base.yaml")
+	require.NoError(t, err)
+	s2, err := open("../data/checker/request_property_removed_closed_revision.yaml")
+	require.NoError(t, err)
+	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyUpdatedCheck), d, osm, checker.INFO)
+
+	ids, levels := map[string]string{}, map[string]checker.Level{}
+	for _, change := range changes {
+		name := change.(checker.ApiChange).Args[0].(string)
+		ids[name], levels[name] = change.GetId(), change.GetLevel()
+	}
+
+	require.Equal(t, map[string]string{
+		"gone":      checker.RequestPropertyRemovedWithAdditionalPropertiesFalseId,
+		"x-trace":   checker.RequestPropertyRemovedId,
+		"open/gone": checker.RequestPropertyRemovedId,
+	}, ids)
+	require.Equal(t, map[string]checker.Level{"gone": checker.ERR, "x-trace": checker.WARN, "open/gone": checker.WARN}, levels)
+	require.Equal(t, "removed the request property `gone` from an object that has `additionalProperties: false`",
+		findChangeByText(t, changes, checker.RequestPropertyRemovedWithAdditionalPropertiesFalseId, "`gone`").GetUncolorizedText(checker.NewDefaultLocalizer()))
+}

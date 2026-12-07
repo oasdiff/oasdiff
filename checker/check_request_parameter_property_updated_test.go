@@ -52,3 +52,28 @@ func TestRequestParameterPropertyUpdated(t *testing.T) {
 		"X-Options/mode":   checker.RequestHeaderPropertyBecameRequiredId + " error",
 	}, parameterPropertyChanges(t))
 }
+
+// The same for a parameter: a property removed from a parameter's object
+// that has additionalProperties: false is an error, and from an open one the
+// warning.
+func TestRequestParameterPropertyRemoved_AdditionalPropertiesFalse(t *testing.T) {
+	s1, err := open("../data/checker/request_property_removed_closed_base.yaml")
+	require.NoError(t, err)
+	s2, err := open("../data/checker/request_property_removed_closed_revision.yaml")
+	require.NoError(t, err)
+	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterPropertyUpdatedCheck), d, osm, checker.INFO)
+
+	ids, levels := map[string]string{}, map[string]checker.Level{}
+	for _, change := range changes {
+		parameter := change.(checker.ApiChange).Args[2].(string)
+		ids[parameter], levels[parameter] = change.GetId(), change.GetLevel()
+	}
+
+	require.Equal(t, map[string]string{
+		"filter": checker.RequestParameterPropertyRemovedWithAdditionalPropertiesFalseId,
+		"sort":   checker.RequestParameterPropertyRemovedId,
+	}, ids)
+	require.Equal(t, map[string]checker.Level{"filter": checker.ERR, "sort": checker.WARN}, levels)
+}

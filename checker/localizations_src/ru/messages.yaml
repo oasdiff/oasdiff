@@ -74,6 +74,7 @@ request-parameter-became-not-nullable: параметр запроса %s %s с�
 request-parameter-property-became-nullable: свойство %s параметра запроса %s %s стало обнуляемым
 request-parameter-property-became-not-nullable: свойство %s параметра запроса %s %s стало необнуляемым
 request-parameter-property-removed: удалено свойство %s параметра запроса %s %s
+request-parameter-property-removed-with-additional-properties-false: "удалено свойство %s параметра запроса %s %s, у которого задано %s"
 new-required-request-parameter-property: добавлено новое обязательное свойство %s параметра запроса %s %s
 new-optional-request-parameter-property: добавлено новое необязательное свойство %s параметра запроса %s %s
 request-parameter-property-became-required: свойство %s параметра запроса %s %s стало обязательным
@@ -164,6 +165,7 @@ request-property-min-items-set: у поля запроса %s задано зн�
 request-body-min-set: задано значение min у тела запроса в %s
 request-property-min-set: у поля запроса %s задано значение min в %s
 request-property-removed: удалено поле запроса %s
+request-property-removed-with-additional-properties-false: "удалено поле запроса %s из объекта, у которого задано %s"
 request-property-removed-with-deprecation: удалено устаревшее поле запроса %s
 request-property-removed-before-sunset: удалено поле запроса %s до даты прекращения действия %s
 request-body-type-changed: "%s тела запроса изменён с %s на %s"
@@ -525,6 +527,7 @@ request-parameter-became-not-nullable-description: параметр запрос
 request-parameter-property-became-nullable-description: свойство параметра запроса стало обнуляемым
 request-parameter-property-became-not-nullable-description: свойство параметра запроса стало необнуляемым
 request-parameter-property-removed-description: удалено свойство параметра запроса
+request-parameter-property-removed-with-additional-properties-false-description: "удалено свойство параметра запроса из объекта, не допускающего дополнительных свойств"
 new-required-request-parameter-property-description: обязательное свойство добавлено к параметру запроса
 new-optional-request-parameter-property-description: необязательное свойство добавлено к параметру запроса
 request-parameter-property-became-required-description: свойство параметра запроса стало обязательным
@@ -618,6 +621,7 @@ request-property-pattern-changed-description: изменен паттерн св
 request-property-pattern-generalized-description: обобщен паттерн свойства запроса
 request-property-pattern-removed-description: удален паттерн свойства запроса
 request-property-removed-description: удалено свойство запроса
+request-property-removed-with-additional-properties-false-description: "удалено свойство запроса из объекта, не допускающего дополнительных свойств"
 request-property-removed-with-deprecation-description: свойство запроса удалено после объявления устаревшим
 request-property-removed-before-sunset-description: свойство запроса удалено до даты прекращения действия
 request-property-type-changed-description: изменен тип свойства запроса

@@ -9,13 +9,16 @@ import (
 )
 
 const (
-	RequestPropertyRemovedId                = "request-property-removed"
-	RequestPropertyRemovedWithDeprecationId = "request-property-removed-with-deprecation"
-	RequestPropertyRemovedBeforeSunsetId    = "request-property-removed-before-sunset"
-	NewRequiredRequestPropertyId            = "new-required-request-property"
-	NewRequiredRequestPropertyWithDefaultId = "new-required-request-property-with-default"
-	NewOptionalRequestPropertyId            = "new-optional-request-property"
-	RequestBodyWrappedInOneOfId             = "request-body-wrapped-in-one-of"
+	RequestPropertyRemovedId = "request-property-removed"
+	// A request that still sends the property is rejected, where on an open
+	// object it would be accepted as an extra key.
+	RequestPropertyRemovedWithAdditionalPropertiesFalseId = "request-property-removed-with-additional-properties-false"
+	RequestPropertyRemovedWithDeprecationId               = "request-property-removed-with-deprecation"
+	RequestPropertyRemovedBeforeSunsetId                  = "request-property-removed-before-sunset"
+	NewRequiredRequestPropertyId                          = "new-required-request-property"
+	NewRequiredRequestPropertyWithDefaultId               = "new-required-request-property-with-default"
+	NewOptionalRequestPropertyId                          = "new-optional-request-property"
+	RequestBodyWrappedInOneOfId                           = "request-body-wrapped-in-one-of"
 
 	RequestBodyWrappedInOneOfOriginalPreservedId = "request-body-wrapped-in-one-of-original-preserved"
 
@@ -76,6 +79,10 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				return
 			}
 			args := append([]any{prop.FullName()}, extra...)
+			if id == RequestPropertyRemovedId && revisionRejectsRemoved(prop.Property) {
+				id = RequestPropertyRemovedWithAdditionalPropertiesFalseId
+				args = append(args, closedByAdditionalProperties)
+			}
 
 			baseSource := location.PropertySource(operationsSources, info.operationItem.Base, prop.property)
 			result = append(result, prop.newChange(

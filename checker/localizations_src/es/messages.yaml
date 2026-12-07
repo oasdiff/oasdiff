@@ -75,6 +75,7 @@ request-parameter-became-not-nullable: el parámetro de solicitud %s %s se volvi
 request-parameter-property-became-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió nulable
 request-parameter-property-became-not-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió no nulable
 request-parameter-property-removed: removida la propiedad %s del parámetro de solicitud %s %s
+request-parameter-property-removed-with-additional-properties-false: "removida la propiedad %s del parámetro de solicitud %s %s, que tiene %s"
 new-required-request-parameter-property: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s
 new-optional-request-parameter-property: agregada la nueva propiedad opcional %s al parámetro de solicitud %s %s
 request-parameter-property-became-required: la propiedad %s del parámetro de solicitud %s %s se volvió requerida
@@ -171,6 +172,7 @@ request-property-min-items-set: el número mínimo de elementos de la propiedad 
 request-body-min-set: el valor mínimo del cuerpo de solicitud fue establecido en %s
 request-property-min-set: el valor mínimo de la propiedad de solicitud %s fue establecido en %s
 request-property-removed: removida la propiedad de solicitud %s
+request-property-removed-with-additional-properties-false: "removida la propiedad de solicitud %s de un objeto que tiene %s"
 request-property-removed-with-deprecation: removida la propiedad de solicitud deprecada %s
 request-property-removed-before-sunset: removida la propiedad de solicitud %s antes de la fecha de expiración %s
 request-body-type-changed: el %s del cuerpo de solicitud fue cambiado de %s a %s
@@ -530,6 +532,7 @@ request-parameter-became-not-nullable-description: el parámetro de solicitud se
 request-parameter-property-became-nullable-description: la propiedad del parámetro de solicitud se volvió nulable
 request-parameter-property-became-not-nullable-description: la propiedad del parámetro de solicitud se volvió no nulable
 request-parameter-property-removed-description: propiedad del parámetro de solicitud removida
+request-parameter-property-removed-with-additional-properties-false-description: "propiedad del parámetro de solicitud removida de un objeto que no admite propiedades adicionales"
 new-required-request-parameter-property-description: propiedad requerida agregada al parámetro de solicitud
 new-optional-request-parameter-property-description: propiedad opcional agregada al parámetro de solicitud
 request-parameter-property-became-required-description: la propiedad del parámetro de solicitud se volvió requerida
@@ -617,6 +620,7 @@ request-property-pattern-changed-description: patrón de la propiedad de solicit
 request-property-pattern-generalized-description: patrón de la propiedad de solicitud generalizado
 request-property-pattern-removed-description: patrón de la propiedad de solicitud removido
 request-property-removed-description: propiedad de solicitud removida
+request-property-removed-with-additional-properties-false-description: "propiedad de solicitud removida de un objeto que no admite propiedades adicionales"
 request-property-removed-with-deprecation-description: propiedad de solicitud removida con deprecación
 request-property-removed-before-sunset-description: propiedad de solicitud removida antes de la fecha de expiración
 request-property-type-changed-description: tipo de la propiedad de solicitud cambiado

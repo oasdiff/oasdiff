@@ -7,8 +7,6 @@ import (
 
 const (
 	ResponsePropertyAddedWithAdditionalPropertiesFalseId = "response-property-added-with-additional-properties-false"
-
-	closedByAdditionalProperties = "additionalProperties: false"
 )
 
 // ResponsePropertyAddedToClosedObjectCheck reports a property added to a

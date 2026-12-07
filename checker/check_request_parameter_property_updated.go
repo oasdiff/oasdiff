@@ -6,9 +6,10 @@ import (
 )
 
 const (
-	RequestParameterPropertyRemovedId     = "request-parameter-property-removed"
-	NewRequiredRequestParameterPropertyId = "new-required-request-parameter-property"
-	NewOptionalRequestParameterPropertyId = "new-optional-request-parameter-property"
+	RequestParameterPropertyRemovedId                              = "request-parameter-property-removed"
+	RequestParameterPropertyRemovedWithAdditionalPropertiesFalseId = "request-parameter-property-removed-with-additional-properties-false"
+	NewRequiredRequestParameterPropertyId                          = "new-required-request-parameter-property"
+	NewOptionalRequestParameterPropertyId                          = "new-optional-request-parameter-property"
 )
 
 // RequestParameterPropertyUpdatedCheck reports a property that was added to
@@ -26,11 +27,12 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.property.ReadOnly {
 				return
 			}
-			result = append(result, prop.newChange(
-				RequestParameterPropertyRemovedId,
-				[]any{prop.FullName(), p.location, p.name},
-				"",
-			).WithSources(baseSource, nil))
+			id, args := RequestParameterPropertyRemovedId, []any{prop.FullName(), p.location, p.name}
+			if revisionRejectsRemoved(prop.Property) {
+				id = RequestParameterPropertyRemovedWithAdditionalPropertiesFalseId
+				args = append(args, closedByAdditionalProperties)
+			}
+			result = append(result, prop.newChange(id, args, "").WithSources(baseSource, nil))
 		})
 
 		p.walkAddedProperties(func(prop paramAddedOrRemovedPropertyInfo) {

@@ -4,7 +4,12 @@ import (
 	"regexp"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 )
+
+// closedByAdditionalProperties is the keyword that a message names as the
+// reason an object rejects a key its properties do not declare.
+const closedByAdditionalProperties = "additionalProperties: false"
 
 // additionalPropertiesMode orders the three forms of additionalProperties by
 // how many extra keys they let through: any (absent or true), only keys
@@ -58,4 +63,12 @@ func rejectsUndeclaredProperty(schema *openapi3.Schema, name string) bool {
 		}
 	}
 	return true
+}
+
+// revisionRejectsRemoved reports whether the revision rejects a request that
+// still sends a removed property: the object it was removed from has
+// additionalProperties: false, which does not admit the name. Where the
+// object is open, the property becomes an extra key that is still accepted.
+func revisionRejectsRemoved(property schemawalk.Property) bool {
+	return property.Parent != nil && rejectsUndeclaredProperty(property.Parent.Revision, property.Name)
 }
