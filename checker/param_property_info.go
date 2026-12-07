@@ -21,7 +21,7 @@ type paramPropertyInfo struct {
 func (p paramPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.propertyDiff, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
-		withGuards(propertyGuards(p.propertyDiff)).
+		withPropertyGuards(p.propertyDiff).
 		withNegated(p.Negated)
 }
 

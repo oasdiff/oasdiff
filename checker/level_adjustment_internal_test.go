@@ -18,12 +18,12 @@ func localizedId(id string, _ ...any) string {
 func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}
 
-	negatedFirst := change.withNegated(true).withGuards([]Guard{GuardReadOnly})
+	negatedFirst := change.withNegated(true).withGuard(GuardReadOnly)
 	negatedFirst.adjustments = negatedFirst.adjustments.With(adjust.Webhook{})
 
 	negatedLast := change
 	negatedLast.adjustments = negatedLast.adjustments.With(adjust.Webhook{})
-	negatedLast = negatedLast.withGuards([]Guard{GuardReadOnly}).withNegated(true)
+	negatedLast = negatedLast.withGuard(GuardReadOnly).withNegated(true)
 
 	require.Equal(t, negatedFirst.adjustLevel(), negatedLast.adjustLevel())
 	require.Equal(t, WebhookCommentId+" "+NegatedCommentId, negatedFirst.adjustLevel().GetComment(localizedId))
@@ -44,7 +44,7 @@ func TestAdjustLevel_WebhookUnderNot(t *testing.T) {
 // check's own comment stays.
 func TestAdjustLevel_UnchangedLevelKeepsCheckComment(t *testing.T) {
 	// writeOnly says nothing about a request
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withGuards([]Guard{GuardWriteOnly})
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withGuard(GuardWriteOnly)
 
 	adjusted := change.adjustLevel()
 
@@ -54,7 +54,7 @@ func TestAdjustLevel_UnchangedLevelKeepsCheckComment(t *testing.T) {
 
 // A guard the check removed does not lower the level.
 func TestWithoutGuard(t *testing.T) {
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}.withGuards([]Guard{GuardReadOnly, GuardWriteOnly})
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}.withGuard(GuardReadOnly).withGuard(GuardWriteOnly)
 
 	require.Equal(t, INFO, change.adjustLevel().Level)
 	require.Equal(t, ERR, change.withoutGuard(GuardReadOnly).adjustLevel().Level)
@@ -62,7 +62,7 @@ func TestWithoutGuard(t *testing.T) {
 
 // Applying the adjustments a second time gives the same change.
 func TestAdjustLevel_Twice(t *testing.T) {
-	once := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withNegated(true).withGuards([]Guard{GuardReadOnly}).adjustLevel()
+	once := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withNegated(true).withGuard(GuardReadOnly).adjustLevel()
 
 	require.Equal(t, once, once.adjustLevel())
 }

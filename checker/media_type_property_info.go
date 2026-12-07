@@ -21,7 +21,7 @@ type mediaTypePropertyInfo struct {
 func (p mediaTypePropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.propertyDiff, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
-		withGuards(propertyGuards(p.propertyDiff)).
+		withPropertyGuards(p.propertyDiff).
 		withNegated(p.Negated)
 }
 

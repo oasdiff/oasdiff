@@ -86,12 +86,23 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	return a
 }
 
-// withGuards adds the document states observed at the change's location
-// (a readOnly or writeOnly property).
-func (c ApiChange) withGuards(guards []Guard) ApiChange {
-	for _, g := range guards {
-		c.adjustments = c.adjustments.With(adjust.Guard(g))
+// withPropertyGuards adds the document states of the property the change was
+// found at that qualify a verdict under the severity law: a readOnly property
+// does not appear in requests, a writeOnly property does not appear in
+// responses.
+func (c ApiChange) withPropertyGuards(property *diff.SchemaDiff) ApiChange {
+	if property.Revision.ReadOnly {
+		c = c.withGuard(GuardReadOnly)
 	}
+	if property.Revision.WriteOnly {
+		c = c.withGuard(GuardWriteOnly)
+	}
+	return c
+}
+
+// withGuard adds a document state observed at the change's location.
+func (c ApiChange) withGuard(guard Guard) ApiChange {
+	c.adjustments = c.adjustments.With(adjust.Guard(guard))
 	return c
 }
 
