@@ -49,8 +49,8 @@ handled separately by WebhookUpdatedCheck since PathsDiff.Added/Deleted require 
 openapi3.Paths objects that don't contain webhooks.
 
 A webhook reverses the roles of an operation: the API sends the request and the subscriber
-receives it. levelByLocation therefore derives the level of a change in a webhook with the
-request and response sides swapped (see webhook.go).
+receives it. ApiChange.adjustLevel therefore derives the level of a change in a webhook with the
+request and response sides swapped (see internal/adjust).
 
 # Localization
 
