@@ -58,3 +58,15 @@ func details(c Change) string {
 	}
 	return ""
 }
+
+// adjustLevels sets the level of each change in the paths section to what the
+// severity law derives at the place the change was found at (see
+// ApiChange.adjustLevel).
+func (changes Changes) adjustLevels() Changes {
+	for i, change := range changes {
+		if apiChange, ok := change.(ApiChange); ok {
+			changes[i] = apiChange.adjustLevel()
+		}
+	}
+	return changes
+}
