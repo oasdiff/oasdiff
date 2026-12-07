@@ -52,6 +52,26 @@ func TestResponsePropertyAddedToClosedObject(t *testing.T) {
 	}, got)
 }
 
+// additionalProperties does not apply to a name that patternProperties
+// matches, so a property with such a name was admitted before and its
+// addition is the usual info; one that no pattern matches is the error
+func TestResponsePropertyAddedToClosedObject_PatternProperties(t *testing.T) {
+	errs := closedObjectAllChanges(t, "pattern_base", "pattern_revision")
+
+	levels := map[string]checker.Level{}
+	ids := map[string]string{}
+	for _, e := range errs {
+		name := e.(checker.ApiChange).Args[0].(string)
+		levels[name], ids[name] = e.GetLevel(), e.GetId()
+	}
+
+	require.Equal(t, map[string]string{
+		"x-trace": checker.ResponseOptionalPropertyAddedId,
+		"b":       checker.ResponsePropertyAddedWithAdditionalPropertiesFalseId,
+	}, ids)
+	require.Equal(t, map[string]checker.Level{"x-trace": checker.INFO, "b": checker.ERR}, levels)
+}
+
 // removing a property from a closed response object is handled by the removal checks
 func TestResponsePropertyRemovedFromClosedObject(t *testing.T) {
 	for _, e := range closedObjectAllChanges(t, "revision", "base") {

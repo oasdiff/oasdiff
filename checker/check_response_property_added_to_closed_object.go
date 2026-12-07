@@ -14,16 +14,15 @@ const (
 // ResponsePropertyAddedToClosedObjectCheck reports a property added to a
 // response object that was closed by additionalProperties: false in the base
 // spec. Clients that validate against the previous schema reject the new key,
-// so unlike an addition to an open object this is breaking.
+// so unlike an addition to an open object this is breaking. A name that a
+// pattern of patternProperties matched was admitted before, and is not
+// reported here.
 func ResponsePropertyAddedToClosedObjectCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
-			if !isClosedResponseObject(prop.Parent) {
-				return
-			}
-			if prop.property.WriteOnly {
+			if !prop.rejectedByBaseClients() {
 				return
 			}
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
@@ -36,10 +35,4 @@ func ResponsePropertyAddedToClosedObjectCheck(diffReport *diff.Diff, operationsS
 	})
 
 	return result
-}
-
-// isClosedResponseObject reports whether parent was closed by
-// additionalProperties: false in the base spec.
-func isClosedResponseObject(parent *diff.SchemaDiff) bool {
-	return parent != nil && getAdditionalPropertiesMode(parent.Base) == additionalPropertiesNone
 }

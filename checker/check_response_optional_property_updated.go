@@ -49,7 +49,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				// covered by response-required-property-added
 				return
 			}
-			if !prop.property.WriteOnly && isClosedResponseObject(prop.Parent) {
+			if prop.rejectedByBaseClients() {
 				// covered by response-property-added-with-additional-properties-false
 				return
 			}

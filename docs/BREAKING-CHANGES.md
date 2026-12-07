@@ -128,6 +128,7 @@ Shape and enrich the report.
 ## Known Limitations
 - no checks for request parameters that use `content` instead of `schema`
 - no checks for `callback`s
+- `patternProperties` patterns are matched with Go's regular expressions (RE2), and JSON Schema patterns are ECMA 262. A pattern that Go cannot compile, such as one with a lookahead or a backreference, is taken to match no name. A property that only such a pattern admits is then reported as `response-property-added-with-additional-properties-false` when it is added to a response object with `additionalProperties: false`
 - for a property of a parameter's schema:
   - removing it is reported as `request-parameter-property-removed` whether or not it was [deprecated](DEPRECATION.md)
   - a new required property is reported with the same id whether or not it has a default value
