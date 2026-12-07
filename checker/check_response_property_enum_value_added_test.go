@@ -50,5 +50,5 @@ func TestResponseWriteOnlyPropertyEnumValueAdded(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}, errs)
+	}.WithGuard(checker.GuardWriteOnly), errs)
 }

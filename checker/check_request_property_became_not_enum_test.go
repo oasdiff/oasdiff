@@ -18,13 +18,13 @@ func TestRequestPropertyBecameNotEnum(t *testing.T) {
 			Path:        "/pets",
 			OperationId: "createPet",
 		},
-		{
+		checker.ApiChange{
 			Id:          checker.RequestPropertyBecameNotEnumId,
 			Args:        []any{"kind"},
 			Operation:   "POST",
 			Path:        "/pets",
 			OperationId: "createPet",
-		},
+		}.WithGuard(checker.GuardReadOnly),
 	}, changes)
 	texts := []string{}
 	for _, c := range changes {
