@@ -2,9 +2,10 @@ package checker
 
 import "slices"
 
-// levelAdjustments are the adjustments of one change. A change is copied by
-// value, so adding and removing return a new list and leave the receiver as
-// it was.
+// levelAdjustments are the adjustments of one change, kept in the order they
+// are applied in (see adjustmentPrecedence) and, among equals, the order they
+// were found in. A change is copied by value, so adding and removing return a
+// new list and leave the receiver as it was.
 type levelAdjustments []levelAdjustment
 
 // with adds an adjustment, unless the list has it already: a change can
@@ -13,7 +14,11 @@ func (adjustments levelAdjustments) with(adjustment levelAdjustment) levelAdjust
 	if slices.Contains(adjustments, adjustment) {
 		return adjustments
 	}
-	return append(slices.Clone(adjustments), adjustment)
+	result := append(slices.Clone(adjustments), adjustment)
+	slices.SortStableFunc(result, func(a, b levelAdjustment) int {
+		return int(a.precedence()) - int(b.precedence())
+	})
+	return result
 }
 
 func (adjustments levelAdjustments) without(adjustment levelAdjustment) levelAdjustments {
@@ -24,14 +29,4 @@ func (adjustments levelAdjustments) without(adjustment levelAdjustment) levelAdj
 		}
 	}
 	return result
-}
-
-// inOrder returns the adjustments in the order they are applied in (see
-// adjustmentPrecedence), keeping the order found in among equals.
-func (adjustments levelAdjustments) inOrder() levelAdjustments {
-	ordered := slices.Clone(adjustments)
-	slices.SortStableFunc(ordered, func(a, b levelAdjustment) int {
-		return int(a.precedence()) - int(b.precedence())
-	})
-	return ordered
 }

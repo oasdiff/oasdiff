@@ -23,10 +23,8 @@ func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 	negatedLast.adjustments = negatedLast.adjustments.with(webhookAdjustment{})
 	negatedLast = negatedLast.withGuards([]Guard{GuardReadOnly}).withNegated(true)
 
-	negatedFirst, negatedLast = negatedFirst.adjustLevel(), negatedLast.adjustLevel()
-	require.Equal(t, negatedFirst.Level, negatedLast.Level)
-	require.Equal(t, negatedFirst.GetComment(localizedId), negatedLast.GetComment(localizedId))
-	require.Equal(t, WebhookCommentId+" "+NegatedCommentId, negatedFirst.GetComment(localizedId))
+	require.Equal(t, negatedFirst.adjustLevel(), negatedLast.adjustLevel())
+	require.Equal(t, WebhookCommentId+" "+NegatedCommentId, negatedFirst.adjustLevel().GetComment(localizedId))
 }
 
 // A change under `not` in a webhook is reversed twice, and each reversal

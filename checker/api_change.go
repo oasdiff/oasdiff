@@ -111,6 +111,9 @@ func (c ApiChange) withNegated(negated bool) ApiChange {
 // the same change.
 func (c ApiChange) adjustLevel() ApiChange {
 	c.locationComments = nil
+	if len(c.adjustments) == 0 {
+		return c
+	}
 	rule, ok := ruleById()[c.Id]
 	if !ok {
 		return c
@@ -118,7 +121,7 @@ func (c ApiChange) adjustLevel() ApiChange {
 
 	j := judgmentOf(rule)
 	level := j.level()
-	for _, adjustment := range c.adjustments.inOrder() {
+	for _, adjustment := range c.adjustments {
 		j = adjustment.adjust(rule, j)
 		if adjusted := j.level(); adjusted != level {
 			level = adjusted
