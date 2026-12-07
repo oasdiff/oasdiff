@@ -26,7 +26,7 @@ func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 	negatedLast = negatedLast.withGuard(GuardReadOnly).withNegated(true)
 
 	require.Equal(t, negatedFirst.adjustLevel(), negatedLast.adjustLevel())
-	require.Equal(t, WebhookCommentId+" "+NegatedCommentId, negatedFirst.adjustLevel().GetComment(localizedId))
+	require.Equal(t, adjust.WebhookCommentId+" "+adjust.NegatedCommentId, negatedFirst.adjustLevel().GetComment(localizedId))
 }
 
 // A change under `not` in a webhook is reversed twice, and each reversal
@@ -37,7 +37,7 @@ func TestAdjustLevel_WebhookUnderNot(t *testing.T) {
 	adjusted := change.adjustLevel()
 
 	require.Equal(t, INFO, adjusted.Level)
-	require.Equal(t, WebhookCommentId+" "+NegatedCommentId, adjusted.GetComment(localizedId))
+	require.Equal(t, adjust.WebhookCommentId+" "+adjust.NegatedCommentId, adjusted.GetComment(localizedId))
 }
 
 // An adjustment that leaves the level as it was adds no comment, and the
@@ -75,4 +75,15 @@ func TestNewApiChange_PathHasNoWebhookAdjustment(t *testing.T) {
 
 	require.Empty(t, inPath.adjustments)
 	require.Equal(t, adjust.List{adjust.Webhook{}}, inWebhook.adjustments)
+}
+
+// A rule on neither side of the wire, such as webhook-removed, is judged the
+// same in a webhook.
+func TestAdjustLevel_WebhookKeepsUnsidedRules(t *testing.T) {
+	rule := ruleById()[WebhookRemovedId]
+
+	level, comments := adjust.List{adjust.Webhook{}}.Apply(rule.Rule)
+
+	require.Equal(t, rule.DerivedLevel(), level)
+	require.Empty(t, comments)
 }
