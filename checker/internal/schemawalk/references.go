@@ -26,18 +26,22 @@ type sharedSchema struct {
 	// paths reach the schema, one per reference, in walk order. The first is
 	// the one a walk continues through.
 	paths []string
+	// parents are the schemas holding each reference, in the order of paths.
+	parents []*diff.SchemaDiff
 }
 
 // NewReferences walks a payload or parameter schema and records the schemas
 // inside it that are referenced more than once.
 func NewReferences(root *diff.SchemaDiff) References {
 	reaches := map[walkVisit][]string{}
+	parents := map[walkVisit][]*diff.SchemaDiff{}
 	var order []walkVisit
-	walker{arrive: func(path string, visit walkVisit) {
+	walker{arrive: func(path string, visit walkVisit, parentDiff *diff.SchemaDiff) {
 		if _, ok := reaches[visit]; !ok {
 			order = append(order, visit)
 		}
 		reaches[visit] = append(reaches[visit], path)
+		parents[visit] = append(parents[visit], parentDiff)
 	}}.run(root)
 
 	// A name for each schema that has one, at the path the walk took to it.
@@ -56,7 +60,7 @@ func NewReferences(root *diff.SchemaDiff) References {
 		if len(paths) < 2 {
 			continue
 		}
-		result.shared = append(result.shared, sharedSchema{name: sharedSchemaName(names, paths[0]), paths: paths})
+		result.shared = append(result.shared, sharedSchema{name: sharedSchemaName(names, paths[0]), paths: paths, parents: parents[visit]})
 	}
 	for i := range result.shared {
 		if _, ok := result.byPath[result.shared[i].paths[0]]; !ok {
@@ -233,4 +237,14 @@ func componentName(schemaDiff *diff.SchemaDiff) string {
 		return schemaDiff.RevisionComponent
 	}
 	return schemaDiff.BaseComponent
+}
+
+// Parents returns the schemas that reference the schema the walk reached first
+// at path, one per reference, and false when only one schema references it.
+func (r References) Parents(path string) ([]*diff.SchemaDiff, bool) {
+	s, ok := r.byPath[path]
+	if !ok {
+		return nil, false
+	}
+	return s.parents, true
 }

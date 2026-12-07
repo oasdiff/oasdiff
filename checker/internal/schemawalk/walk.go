@@ -24,9 +24,9 @@ type walker struct {
 	// nested spec. NewReferences records the others.
 	seen map[walkVisit]struct{}
 	// arrive is called every time the walk reaches a schema, with the path it
-	// took, including when the schema was already visited and the walk does
-	// not go into it again.
-	arrive func(path string, visit walkVisit)
+	// took and the schema it came from, including when the schema was already
+	// visited and the walk does not go into it again.
+	arrive func(path string, visit walkVisit, parentDiff *diff.SchemaDiff)
 }
 
 type walkVisit struct {
@@ -53,7 +53,7 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 
 	visit := walkVisit{schemaDiff: schemaDiff, underAllOf: property.UnderAllOf, negated: property.Negated}
 	if w.arrive != nil {
-		w.arrive(path, visit)
+		w.arrive(path, visit, property.Parent)
 	}
 	if _, ok := w.seen[visit]; ok {
 		return
