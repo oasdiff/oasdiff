@@ -49,7 +49,7 @@ type ApiChange struct {
 
 // NewApiChange creates a new ApiChange
 func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
-	return ApiChange{
+	change := ApiChange{
 		Id:          id,
 		Level:       config.getLogLevel(id),
 		Args:        args,
@@ -61,6 +61,12 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 			Attributes: getAttributes(config, operation),
 		},
 	}
+	// The checks do not know that they run on a webhook: its operations
+	// reach them as paths whose name has this prefix.
+	if strings.HasPrefix(path, webhookPathPrefix) {
+		change.adjustments = change.adjustments.with(webhookAdjustment{})
+	}
+	return change
 }
 
 // WithSchema returns a copy of the ApiChange that records the schema diff the

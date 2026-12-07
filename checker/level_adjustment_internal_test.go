@@ -3,6 +3,7 @@ package checker
 import (
 	"testing"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/stretchr/testify/require"
 )
 
@@ -30,9 +31,9 @@ func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 // A change under `not` in a webhook is reversed twice, and each reversal
 // explains itself.
 func TestAdjustLevel_WebhookUnderNot(t *testing.T) {
-	change := ApiChange{Id: RequestPropertyEnumValueAddedId, Level: INFO, Comment: "check-comment", Path: webhookPathPrefix + "orderUpdated"}.withNegated(true)
+	change := NewApiChange(RequestPropertyEnumValueAddedId, NewConfig(GetAllChecks()), nil, "check-comment", nil, &openapi3.Operation{}, "POST", webhookPathPrefix+"orderUpdated").withNegated(true)
 
-	adjusted := levelByLocation(NewConfig(GetAllChecks()), Changes{change})[0].(ApiChange)
+	adjusted := change.adjustLevel()
 
 	require.Equal(t, INFO, adjusted.Level)
 	require.Equal(t, WebhookCommentId+" "+NegatedCommentId, adjusted.GetComment(localizedId))
@@ -63,4 +64,14 @@ func TestAdjustLevel_Twice(t *testing.T) {
 	once := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withNegated(true).withGuards([]Guard{GuardReadOnly}).adjustLevel()
 
 	require.Equal(t, once, once.adjustLevel())
+}
+
+// A change created for a path does not get the webhook adjustment.
+func TestNewApiChange_PathHasNoWebhookAdjustment(t *testing.T) {
+	config := NewConfig(GetAllChecks())
+	inPath := NewApiChange(RequestPropertyEnumValueAddedId, config, nil, "", nil, &openapi3.Operation{}, "POST", "/orders")
+	inWebhook := NewApiChange(RequestPropertyEnumValueAddedId, config, nil, "", nil, &openapi3.Operation{}, "POST", webhookPathPrefix+"orderUpdated")
+
+	require.Empty(t, inPath.adjustments)
+	require.Equal(t, levelAdjustments{webhookAdjustment{}}, inWebhook.adjustments)
 }
