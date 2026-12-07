@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -37,27 +38,18 @@ type ApiChange struct {
 	// check that sets its own details does not drop it.
 	sharedSchema *SharedSchema
 
-	// guards holds the document states observed at the change's location
-	// (a readOnly or writeOnly property). capByGuard derives the level
-	// from them and keeps only the ones that changed it, which GetComment
-	// then explains.
-	guards []Guard
+	// adjustments are the facts about the place the change was found at
+	// that alter how its rule is judged. adjustLevel applies them.
+	adjustments adjust.List
 
-	// negated is set for a change in a schema under an odd number of `not`
-	// keywords, where it has the opposite effect on the values accepted.
-	// reverseByNegation derives the level from the reversed effect and keeps the
-	// flag only if that changed the level, which GetComment then explains.
-	negated bool
-
-	// webhook is set for a change whose level reverseByWebhook re-derived
-	// with the request and response sides swapped, which GetComment then
-	// explains.
-	webhook bool
+	// levelSetByUser is set for a change whose level the caller set with
+	// --severity-levels. The adjustments do not apply to it.
+	levelSetByUser bool
 }
 
 // NewApiChange creates a new ApiChange
 func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
-	return ApiChange{
+	change := ApiChange{
 		Id:          id,
 		Level:       config.getLogLevel(id),
 		Args:        args,
@@ -68,7 +60,14 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 		CommonChange: CommonChange{
 			Attributes: getAttributes(config, operation),
 		},
+		levelSetByUser: config.overriddenLevels[id],
 	}
+	// The checks do not know that they run on a webhook: its operations
+	// reach them as paths whose name has this prefix.
+	if strings.HasPrefix(path, webhookPathPrefix) {
+		change.adjustments = change.adjustments.With(adjust.Webhook{})
+	}
+	return change
 }
 
 // WithSchema returns a copy of the ApiChange that records the schema diff the
@@ -87,34 +86,61 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	return a
 }
 
-// WithGuards is additive and drops duplicates, like WithDisclaimers.
-func (c ApiChange) WithGuards(guards []Guard) ApiChange {
-	for _, g := range guards {
-		if !slices.Contains(c.guards, g) {
-			c.guards = append(c.guards, g)
-		}
+// withPropertyGuards adds the document states of the property the change was
+// found at that qualify a verdict under the severity law: a readOnly property
+// does not appear in requests, a writeOnly property does not appear in
+// responses.
+func (c ApiChange) withPropertyGuards(property *diff.SchemaDiff) ApiChange {
+	if property.Revision.ReadOnly {
+		c = c.withGuard(GuardReadOnly)
 	}
+	if property.Revision.WriteOnly {
+		c = c.withGuard(GuardWriteOnly)
+	}
+	return c
+}
+
+// withGuard adds a document state observed at the change's location.
+func (c ApiChange) withGuard(guard Guard) ApiChange {
+	c.adjustments = c.adjustments.With(adjust.Guard(guard))
 	return c
 }
 
 // withoutGuard removes a guard observed at the change's location, so the
 // guard neither lowers the change's level nor adds its comment.
 func (c ApiChange) withoutGuard(guard Guard) ApiChange {
-	var guards []Guard
-	for _, g := range c.guards {
-		if g != guard {
-			guards = append(guards, g)
-		}
-	}
-	c.guards = guards
+	c.adjustments = c.adjustments.Without(adjust.Guard(guard))
 	return c
 }
 
-// WithNegated records whether the change is in a schema under an odd number
-// of `not` keywords.
-func (c ApiChange) WithNegated(negated bool) ApiChange {
-	c.negated = negated
+// withNegated records whether the change is in a schema under an odd number
+// of `not` keywords, where it has the opposite effect on the values accepted.
+func (c ApiChange) withNegated(negated bool) ApiChange {
+	if negated {
+		c.adjustments = c.adjustments.With(adjust.Negation{})
+	}
 	return c
+}
+
+// adjustLevel sets the level to what the severity law derives for the
+// change's rule at the place the change was found at.
+func (c ApiChange) adjustLevel() ApiChange {
+	c.Level, _ = c.levelAtLocation()
+	return c
+}
+
+// levelAtLocation returns the level the adjustments lead to, and the id of
+// the comment of each adjustment that changed the level on the way. There are
+// no comments if the level is the rule's own, or the caller's.
+func (c ApiChange) levelAtLocation() (Level, []string) {
+	if c.levelSetByUser || len(c.adjustments) == 0 {
+		return c.Level, nil
+	}
+	rule, ok := ruleById()[c.Id]
+	if !ok {
+		return c.Level, nil
+	}
+	return c.adjustments.Apply(rule.Rule)
 }
 
 // WithDisclaimers is additive and drops duplicates: a change can gather the
@@ -203,22 +229,20 @@ func (c ApiChange) GetUncolorizedText(l Localizer) string {
 	return c.Text(l, Quoted)
 }
 
+// GetComment explains the change's level: the adjustments that changed it, or
+// else the check's own comment, which explains the level the check gave.
 func (c ApiChange) GetComment(l Localizer) string {
-	parts := make([]string, 0, 1+len(c.Disclaimers))
-	if c.Comment != "" {
+	_, locationComments := c.levelAtLocation()
+
+	parts := make([]string, 0, 1+len(c.Disclaimers)+len(locationComments))
+	if c.Comment != "" && len(locationComments) == 0 {
 		parts = append(parts, l(c.Comment))
 	}
 	for _, d := range c.Disclaimers {
 		parts = append(parts, l(commentId(d.String())))
 	}
-	if c.webhook {
-		parts = append(parts, l(WebhookCommentId))
-	}
-	if c.negated {
-		parts = append(parts, l(NegatedCommentId))
-	}
-	for _, g := range c.guards {
-		parts = append(parts, l(commentId(string(g))))
+	for _, id := range locationComments {
+		parts = append(parts, l(id))
 	}
 	return strings.Join(parts, " ")
 }

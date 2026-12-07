@@ -402,7 +402,7 @@ func TestBreaking_DeletePatten(t *testing.T) {
 
 // adding a pattern to a read-only request property is not breaking: the
 // property never appears in a request, so the read-only guard derives info.
-// The same edit on an ordinary property is an error; see guard_test.go.
+// The same edit on an ordinary property is an error; see level_adjustment_test.go.
 func TestBreaking_AddPattern(t *testing.T) {
 	s1, err := open("../data/pattern-revision.yaml")
 	require.NoError(t, err)
