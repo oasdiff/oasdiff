@@ -365,6 +365,7 @@ all-of-not-flattened-comment: "Isto comparou os ramos do `allOf` um a um, então
 read-only-comment: "A propriedade é somente leitura, portanto nunca aparece em requisições e esta mudança não pode invalidar nenhuma."
 write-only-comment: "A propriedade é somente escrita, portanto nunca aparece em respostas e esta mudança não pode invalidar nenhuma."
 negated-comment: "O esquema está sob `not`, o que inverte o efeito da mudança."
+webhook-comment: "A operação é um webhook: a API envia a requisição e o assinante a recebe, então a requisição é avaliada como uma resposta e as respostas como uma requisição."
 required-in-requests-comment: "No OpenAPI 3.1 e posteriores, required também se aplica nas requisições a uma propriedade somente leitura, então os clientes já a enviam e esta mudança não pode invalidar uma requisição."
 response-property-all-of-added: "%s foi adicionado à lista `allOf` da propriedade de resposta %s para o status %s"
 response-property-all-of-removed: "%s foi removido da lista `allOf` da propriedade de resposta %s para o status %s"

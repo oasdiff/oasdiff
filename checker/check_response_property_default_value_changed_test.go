@@ -17,13 +17,13 @@ func TestResponsePropertyDefaultValueUpdatedCheck(t *testing.T) {
 	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyDefaultValueChangedCheck), d, osm, checker.INFO)
-	requireApiChanges(t, []checker.ApiChange{{
+	requireApiChanges(t, []checker.ApiChange{checker.ApiChange{
 		Id:          checker.ResponsePropertyDefaultValueChangedId,
 		Args:        []any{"created", "2020-01-01T00:00:00Z", "2020-02-01T00:00:00Z", "200"},
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}, {
+	}.WithGuard(checker.GuardReadOnly), {
 		Id:          checker.ResponsePropertyDefaultValueChangedId,
 		Args:        []any{"enabled", false, true, "200"},
 		Operation:   "POST",
@@ -71,13 +71,13 @@ func TestResponsePropertyDefaultValueAddedCheck(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}, {
+	}, checker.ApiChange{
 		Id:          checker.ResponsePropertyDefaultValueAddedId,
 		Args:        []any{"created", "2020-01-01T00:00:00Z", "200"},
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}}, errs)
+	}.WithGuard(checker.GuardReadOnly)}, errs)
 }
 
 // removing response body default value or response body property default value
@@ -99,11 +99,11 @@ func TestResponsePropertyDefaultValueRemovedCheck(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}, {
+	}, checker.ApiChange{
 		Id:          checker.ResponsePropertyDefaultValueRemovedId,
 		Args:        []any{"created", "2020-01-01T00:00:00Z", "200"},
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}}, errs)
+	}.WithGuard(checker.GuardReadOnly)}, errs)
 }
