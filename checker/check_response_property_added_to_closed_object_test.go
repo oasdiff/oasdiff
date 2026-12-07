@@ -41,13 +41,13 @@ func TestResponsePropertyAddedToClosedObject(t *testing.T) {
 			prop:  apiChange.Args[0],
 			level: e.GetLevel(),
 		})
-		if e.GetId() == checker.ResponsePropertyAddedToClosedObjectId {
-			require.Contains(t, e.GetUncolorizedText(checker.NewDefaultLocalizer()), "which has `additionalProperties: false`")
+		if e.GetId() == checker.ResponsePropertyAddedWithAdditionalPropertiesFalseId {
+			require.Contains(t, e.GetUncolorizedText(checker.NewDefaultLocalizer()), "which had `additionalProperties: false`")
 		}
 	}
 	require.ElementsMatch(t, []summary{
-		{id: checker.ResponsePropertyAddedToClosedObjectId, prop: "b", level: checker.ERR},
-		{id: checker.ResponsePropertyAddedToClosedObjectId, prop: "closed/y", level: checker.ERR},
+		{id: checker.ResponsePropertyAddedWithAdditionalPropertiesFalseId, prop: "b", level: checker.ERR},
+		{id: checker.ResponsePropertyAddedWithAdditionalPropertiesFalseId, prop: "closed/y", level: checker.ERR},
 		{id: checker.ResponseOptionalPropertyAddedId, prop: "open/y", level: checker.INFO},
 	}, got)
 }
@@ -55,6 +55,6 @@ func TestResponsePropertyAddedToClosedObject(t *testing.T) {
 // removing a property from a closed response object is handled by the removal checks
 func TestResponsePropertyRemovedFromClosedObject(t *testing.T) {
 	for _, e := range closedObjectAllChanges(t, "revision", "base") {
-		require.NotEqual(t, checker.ResponsePropertyAddedToClosedObjectId, e.GetId())
+		require.NotEqual(t, checker.ResponsePropertyAddedWithAdditionalPropertiesFalseId, e.GetId())
 	}
 }

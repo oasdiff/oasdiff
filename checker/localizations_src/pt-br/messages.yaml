@@ -965,7 +965,7 @@ response-property-not-added: adicionada a restrição 'not' à propriedade de re
 response-property-property-names-removed: removida a restrição 'propertyNames' da propriedade de resposta %s para o status %s
 response-property-additional-properties-narrowed: "restringido 'additionalProperties' da propriedade de resposta %s de %s para %s para o status %s"
 response-property-additional-properties-widened: "ampliado 'additionalProperties' da propriedade de resposta %s de %s para %s para o status %s"
-response-property-added-to-closed-object: "a propriedade %s foi adicionada à resposta com o status %s, que tem %s"
+response-property-added-with-additional-properties-false: "a propriedade %s foi adicionada à resposta com o status %s, que tinha %s"
 response-property-not-removed: removida a restrição 'not' da propriedade de resposta %s para o status %s
 request-body-property-names-added-description: restrição 'propertyNames' adicionada ao corpo da requisição
 request-body-not-added-description: restrição 'not' adicionada ao corpo da requisição
@@ -990,7 +990,7 @@ response-property-not-added-description: restrição 'not' adicionada à proprie
 response-property-property-names-removed-description: restrição 'propertyNames' removida da propriedade de resposta
 response-property-additional-properties-narrowed-description: "'additionalProperties' restringido na propriedade de resposta"
 response-property-additional-properties-widened-description: "'additionalProperties' ampliado na propriedade de resposta"
-response-property-added-to-closed-object-description: "propriedade adicionada a um objeto de resposta fechado"
+response-property-added-with-additional-properties-false-description: "propriedade adicionada a um objeto de resposta que não permite propriedades adicionais"
 response-property-not-removed-description: restrição 'not' removida da propriedade de resposta
 request-body-unevaluated-items-added: adicionada a restrição 'unevaluatedItems' ao corpo da requisição
 request-body-unevaluated-items-removed: removida a restrição 'unevaluatedItems' do corpo da requisição

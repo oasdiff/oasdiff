@@ -92,7 +92,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 			if !prop.property.WriteOnly && isClosedResponseObject(prop.Parent) {
-				// Covered by response-property-added-to-closed-object
+				// Covered by response-property-added-with-additional-properties-false
 				return
 			}
 
