@@ -7,9 +7,9 @@ import "github.com/oasdiff/oasdiff/checker/rules"
 type Adjustment interface {
 	// adjust returns the judgment as the fact alters it.
 	adjust(rule rules.Rule, j judgment) judgment
-	// commentId names the comment that explains the change's level, for an
-	// adjustment that changed it.
-	commentId() string
+	// commentId names the comment that explains the level of a change of
+	// rule, for an adjustment that changed it.
+	commentId(rule rules.Rule) string
 	// precedence places the adjustment among the others of one change.
 	precedence() precedence
 }

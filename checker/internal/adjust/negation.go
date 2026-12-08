@@ -17,7 +17,7 @@ func (Negation) adjust(_ rules.Rule, j judgment) judgment {
 	return j
 }
 
-func (Negation) commentId() string {
+func (Negation) commentId(rules.Rule) string {
 	return NegatedCommentId
 }
 

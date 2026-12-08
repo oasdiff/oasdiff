@@ -58,7 +58,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				[]any{prop.FullName(), info.responseStatus},
 				"",
-			).withAdditionalPropertiesFalse(DirectionResponse, baseRejectsAdded(prop.Property)).WithSources(nil, revisionSource))
+			).withAdditionalPropertiesFalse(prop.Property).WithSources(nil, revisionSource))
 		})
 	})
 

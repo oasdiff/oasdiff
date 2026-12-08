@@ -46,7 +46,7 @@ func (list List) Apply(rule rules.Rule) (rules.Level, []string) {
 		j = adjustment.adjust(rule, j)
 		if adjusted := j.level(); adjusted != level {
 			level = adjusted
-			comments = append(comments, adjustment.commentId())
+			comments = append(comments, adjustment.commentId(rule))
 		}
 	}
 	return level, comments

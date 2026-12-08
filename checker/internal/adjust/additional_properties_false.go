@@ -11,18 +11,18 @@ const (
 
 // AdditionalPropertiesFalse judges a property removed from a request object,
 // or added to a response object, where the object has additionalProperties:
-// false and so does not take the property as an extra key. Its value is the
-// side of the wire.
+// false and so does not take the property as an extra key. Which of the two
+// it is follows from the side of the wire the rule is on.
 //
 // A request that still sends a removed property is rejected, which narrows
 // what the request accepts. A response with an added property is rejected by
 // a client that validates it, which widens what the response may contain. On
 // an open object neither happens: the property is an extra key, accepted
 // before and after.
-type AdditionalPropertiesFalse rules.Direction
+type AdditionalPropertiesFalse struct{}
 
-func (a AdditionalPropertiesFalse) adjust(_ rules.Rule, j judgment) judgment {
-	switch rules.Direction(a) {
+func (AdditionalPropertiesFalse) adjust(rule rules.Rule, j judgment) judgment {
+	switch rule.Direction {
 	case rules.DirectionRequest:
 		j.effect = rules.EffectNarrows
 	case rules.DirectionResponse:
@@ -31,8 +31,8 @@ func (a AdditionalPropertiesFalse) adjust(_ rules.Rule, j judgment) judgment {
 	return j
 }
 
-func (a AdditionalPropertiesFalse) commentId() string {
-	if rules.Direction(a) == rules.DirectionRequest {
+func (AdditionalPropertiesFalse) commentId(rule rules.Rule) string {
+	if rule.Direction == rules.DirectionRequest {
 		return RequestAdditionalPropertiesFalseCommentId
 	}
 	return ResponseAdditionalPropertiesFalseCommentId

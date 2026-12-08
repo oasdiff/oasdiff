@@ -61,17 +61,23 @@ func rejectsUndeclaredProperty(schema *openapi3.Schema, name string) bool {
 	return true
 }
 
-// revisionRejectsRemoved reports whether the revision rejects a request that
-// still sends a removed property: the object it was removed from has
-// additionalProperties: false, which does not admit the name. Where the
-// object is open, the property becomes an extra key that is still accepted.
-func revisionRejectsRemoved(property schemawalk.Property) bool {
-	return property.Parent != nil && rejectsUndeclaredProperty(property.Parent.Revision, property.Name)
-}
-
-// baseRejectsAdded reports whether a client that validates a response against
-// the base rejects one with an added property: the object it was added to had
-// additionalProperties: false, which did not admit the name.
-func baseRejectsAdded(property schemawalk.Property) bool {
-	return property.Parent != nil && rejectsUndeclaredProperty(property.Parent.Base, property.Name)
+// rejectedAsAdditional reports whether an object with additionalProperties:
+// false rejects a property that was removed from it or added to it, on the
+// given side of the wire.
+//
+// A request is validated by the server, with the revision: one that still
+// sends a removed property is rejected if the revision does not admit the
+// name. A response is validated by a client built on the base: one with an
+// added property is rejected if the base did not admit the name.
+func rejectedAsAdditional(direction Direction, property schemawalk.Property) bool {
+	if property.Parent == nil {
+		return false
+	}
+	switch direction {
+	case DirectionRequest:
+		return rejectsUndeclaredProperty(property.Parent.Revision, property.Name)
+	case DirectionResponse:
+		return rejectsUndeclaredProperty(property.Parent.Base, property.Name)
+	}
+	return false
 }

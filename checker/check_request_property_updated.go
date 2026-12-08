@@ -82,7 +82,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				id,
 				args,
 				"",
-			).withAdditionalPropertiesFalse(DirectionRequest, revisionRejectsRemoved(prop.Property)).WithSources(baseSource, nil))
+			).withAdditionalPropertiesFalse(prop.Property).WithSources(baseSource, nil))
 		})
 
 		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
