@@ -91,17 +91,13 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				// Covered by response-optional-property-added
 				return
 			}
-			if prop.rejectedByBaseClients() {
-				// Covered by response-property-added-with-additional-properties-false
-				return
-			}
 
 			revisionSource := location.PropertySource(operationsSources, info.operationItem.Revision, prop.property)
 			result = append(result, prop.newChange(
 				id,
 				[]any{prop.FullName(), info.responseStatus},
 				"",
-			).WithSources(nil, revisionSource))
+			).withAdditionalPropertiesFalse(prop.Property).WithSources(nil, revisionSource))
 		})
 	})
 

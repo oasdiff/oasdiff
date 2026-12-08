@@ -42,11 +42,3 @@ func (p mediaTypeAddedOrRemovedPropertyInfo) newChange(id string, args []any, co
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
 		withNegated(p.Negated)
 }
-
-// rejectedByBaseClients reports whether a client that validates a response
-// against the base rejects this added property: the object it was added to
-// had additionalProperties: false, which did not admit the name. A writeOnly
-// property is never in a response.
-func (p mediaTypeAddedOrRemovedPropertyInfo) rejectedByBaseClients() bool {
-	return !p.property.WriteOnly && p.Parent != nil && rejectsUndeclaredProperty(p.Parent.Base, p.Name)
-}

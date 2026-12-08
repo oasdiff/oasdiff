@@ -6,6 +6,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -118,6 +119,17 @@ func (c ApiChange) withoutGuard(guard Guard) ApiChange {
 func (c ApiChange) withNegated(negated bool) ApiChange {
 	if negated {
 		c.adjustments = c.adjustments.With(adjust.Negation{})
+	}
+	return c
+}
+
+// withAdditionalPropertiesFalse records that the change is about a property
+// that an object with additionalProperties: false does not take as an extra
+// key, if that is so for property: one removed from a request object, or
+// added to a response object.
+func (c ApiChange) withAdditionalPropertiesFalse(property schemawalk.Property) ApiChange {
+	if rejectedAsAdditional(ruleById()[c.Id].Direction, property) {
+		c.adjustments = c.adjustments.With(adjust.AdditionalPropertiesFalse{})
 	}
 	return c
 }
