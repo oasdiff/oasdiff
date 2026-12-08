@@ -2,9 +2,13 @@ name: detect-broken-links
 on:
   push:
     branches: [main]
-    paths: ['**.md', '**.html', '.github/workflows/links.yml', '.github/workflows/mlc_config.json']
+    paths: ['**.md', '.github/workflows/links.yml']
   pull_request:
-    paths: ['**.md', '**.html', '.github/workflows/links.yml', '.github/workflows/mlc_config.json']
+    paths: ['**.md', '.github/workflows/links.yml']
+  schedule:
+    # Mondays at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,11 +18,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Links between files in the repository, and their anchors. No network is
+  # used, so a failure is a broken link and not a site that did not answer.
   check-links:
     name: check-links
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - uses: gaurav-nelson/github-action-markdown-link-check@v1
+    - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # ratchet:lycheeverse/lychee-action@v2
       with:
-        config-file: '.github/workflows/mlc_config.json'
+        args: >-
+          --offline
+          --include-fragments
+          --no-progress
+          './**/*.md'
+
+  # Links to other sites. They fail when a site is slow or down, so they are
+  # checked on a schedule and not on a pull request, which they would block.
+  check-external-links:
+    name: check-external-links
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # ratchet:lycheeverse/lychee-action@v2
+      with:
+        # the hosts the previous link check excluded
+        args: >-
+          --no-progress
+          --exclude '^https://github\.com/'
+          --exclude '^https://stackoverflow\.com/'
+          --exclude '^https://codecov\.io/'
+          --exclude '^https://inspect\.software/'
+          './**/*.md'

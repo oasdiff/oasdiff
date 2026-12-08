@@ -47,19 +47,16 @@ The command must be run from within the git repository that contains the spec.
 
 ## Fetching missing commits (`--fetch`)
 
-oasdiff reads git revisions from your local object store only; it does not modify your repository by default. If the commit you reference is not in the local clone (a common case when reviewing someone else's PR commit, or in a shallow clone), the read fails and oasdiff prints the exact command to fetch it:
+oasdiff reads git revisions from your local object store only; it does not modify your repository by default. If the commit you reference is not in the local clone (a common case when reviewing someone else's PR commit, or in a shallow clone), the load fails with an error that says so.
 
-```
-git fetch origin <ref>
-```
-
-Pass `--fetch` to let oasdiff run that fetch for you, against the `origin` remote, before reading the spec:
+Pass `--fetch` to let oasdiff fetch it from the `origin` remote before reading the spec:
 
 ```bash
 oasdiff changelog --fetch <base-sha>:openapi.yaml <revision-sha>:openapi.yaml
+oasdiff changelog --fetch origin/main:openapi.yaml HEAD:openapi.yaml
 ```
 
-`--fetch` downloads the missing git objects into your local repository (it does not move any branch or ref). Because it mutates the repository, it is opt-in. Only revisions whose commit is genuinely missing trigger a fetch; commits already present are read directly.
+`--fetch` downloads the missing git objects into your local repository. For a missing `origin/<branch>` it fetches the branch's latest commit and creates the remote-tracking ref `origin/<branch>`; it does not move any other branch or ref. Because it mutates the repository, it is opt-in. Only revisions whose commit is genuinely missing trigger a fetch; commits already present are read directly.
 
 ## GitHub Actions
 
@@ -86,13 +83,11 @@ jobs:
 
 `actions/checkout` makes a shallow clone that holds only the pull request's commit, so the base branch has to be fetched before `origin/<branch>` resolves. Fetching that one branch is enough, and `fetch-depth: 0` is not required.
 
-When you run the CLI yourself in a workflow, [`--fetch`](#fetching-missing-commits---fetch) can do the fetch, given the base commit and not a branch name:
+A CLI step can compare the base branch with the checked-out pull request commit using `--fetch`.
 
 ```bash
-oasdiff breaking --fetch ${{ github.event.pull_request.base.sha }}:openapi.yaml openapi.yaml
+oasdiff breaking --fetch "origin/$GITHUB_BASE_REF:openapi.yaml" HEAD:openapi.yaml
 ```
-
-`--fetch` runs `git fetch origin <ref>`, which downloads a commit or branch but does not create `origin/<branch>` in a shallow clone, so `origin/main:openapi.yaml` still fails with it.
 
 ## See also
 

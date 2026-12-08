@@ -802,6 +802,16 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(ResponseBodyPropertyNamesRemovedId, ERR, ResponsePropertyPropertyNamesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.propertyNames:unset"),
 		newBackwardCompatibilityRule(ResponsePropertyPropertyNamesAddedId, INFO, ResponsePropertyPropertyNamesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.propertyNames:set"),
 		newBackwardCompatibilityRule(ResponsePropertyPropertyNamesRemovedId, ERR, ResponsePropertyPropertyNamesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.propertyNames:unset"),
+		// RequestPropertyAdditionalPropertiesUpdatedCheck
+		newBackwardCompatibilityRule(RequestBodyAdditionalPropertiesNarrowedId, ERR, RequestPropertyAdditionalPropertiesUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.additionalProperties:set,change"),
+		newBackwardCompatibilityRule(RequestBodyAdditionalPropertiesWidenedId, INFO, RequestPropertyAdditionalPropertiesUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.additionalProperties:unset,change"),
+		newBackwardCompatibilityRule(RequestPropertyAdditionalPropertiesNarrowedId, ERR, RequestPropertyAdditionalPropertiesUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.additionalProperties:set,change"),
+		newBackwardCompatibilityRule(RequestPropertyAdditionalPropertiesWidenedId, INFO, RequestPropertyAdditionalPropertiesUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.additionalProperties:unset,change"),
+		// ResponsePropertyAdditionalPropertiesUpdatedCheck
+		newBackwardCompatibilityRule(ResponseBodyAdditionalPropertiesNarrowedId, INFO, ResponsePropertyAdditionalPropertiesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.additionalProperties:set,change"),
+		newBackwardCompatibilityRule(ResponseBodyAdditionalPropertiesWidenedId, ERR, ResponsePropertyAdditionalPropertiesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.additionalProperties:unset,change"),
+		newBackwardCompatibilityRule(ResponsePropertyAdditionalPropertiesNarrowedId, INFO, ResponsePropertyAdditionalPropertiesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.additionalProperties:set,change"),
+		newBackwardCompatibilityRule(ResponsePropertyAdditionalPropertiesWidenedId, ERR, ResponsePropertyAdditionalPropertiesUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.additionalProperties:unset,change"),
 		// RequestPropertyNotUpdatedCheck
 		newBackwardCompatibilityRule(RequestBodyNotAddedId, ERR, RequestPropertyNotUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.not:set"),
 		newBackwardCompatibilityRule(RequestBodyNotRemovedId, INFO, RequestPropertyNotUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.not:unset"),
@@ -907,8 +917,9 @@ func handWrittenRules() BackwardCompatibilityRules {
 
 // ruleById indexes the registered rules by id, computed once on first use.
 // A function wrapping a sync.Once rather than an initialized package var:
-// the rule handlers reach this lookup through the claim and guard paths, so
-// a var initializer calling GetAllRules would be an initialization cycle.
+// the rule handlers reach this lookup through the claim, disclaimer and
+// adjustment paths, so a var initializer calling GetAllRules would be an
+// initialization cycle.
 var (
 	ruleByIdOnce sync.Once
 	ruleByIdMap  map[string]BackwardCompatibilityRule

@@ -18,13 +18,13 @@ func TestResponsePropertyBecameEnum(t *testing.T) {
 			Path:        "/pets",
 			OperationId: "createPet",
 		},
-		{
+		checker.ApiChange{
 			Id:          checker.ResponsePropertyBecameEnumId,
 			Args:        []any{"secret", "200"},
 			Operation:   "POST",
 			Path:        "/pets",
 			OperationId: "createPet",
-		},
+		}.WithGuard(checker.GuardWriteOnly),
 	}, changes)
 	for _, c := range changes {
 		require.Equal(t, checker.INFO, c.GetLevel())

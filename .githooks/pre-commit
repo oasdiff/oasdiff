@@ -3,18 +3,24 @@ set -euo pipefail
 
 echo "==> Running pre-commit hook"
 
+before=$(git diff --name-only)
+make lint
+make localize
+
 # git runs a hook with variables that name the repository being committed to.
 # In a linked worktree they are absolute paths (GIT_DIR, GIT_INDEX_FILE), so a
 # test that creates a repository in a temporary directory would run its git
 # commands against the worktree being committed from and overwrite its index.
-# Unset them: each git command then finds its repository from its working
-# directory, in this hook and in the tests.
-# shellcheck disable=SC2046 # the variable names are word-split into arguments on purpose
-unset $(git rev-parse --local-env-vars)
-
-before=$(git diff --name-only)
-make lint
-make test
+# The tests run without them: each git command then finds its repository from
+# its working directory. The rest of the hook keeps them, because with
+# "git commit -a" they name the index that git is committing from, which a
+# git command here has to use while git holds the lock on the usual one.
+(
+    # shellcheck disable=SC2046 # the variable names are word-split into arguments on purpose
+    unset $(git rev-parse --local-env-vars)
+    echo "==> Running tests..."
+    go test ./...
+)
 after=$(git diff --name-only)
 
 if [ "$before" != "$after" ]; then

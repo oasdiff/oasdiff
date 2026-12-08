@@ -82,7 +82,7 @@ func TestLoadInfo_GitRevisionNotFound(t *testing.T) {
 	require.ErrorContains(t, err, "failed to load spec from git revision")
 	// A path that doesn't exist within an existing commit is already a clear
 	// error; it must not be rewritten into a fetch hint.
-	require.NotContains(t, err.Error(), "git fetch origin")
+	require.NotContains(t, err.Error(), "--fetch")
 }
 
 // TestLoadInfo_GitRevisionWildcard verifies that a revision with a wildcard is
@@ -117,7 +117,7 @@ func TestLoadInfo_GitRevisionWildcard(t *testing.T) {
 }
 
 // TestLoadInfo_GitRevisionMissingCommit verifies that referencing a commit that
-// is not present in the local clone yields an actionable "git fetch" hint, and
+// is not present in the local clone yields a hint that names the commit and --fetch, and
 // that oasdiff leaves the repository untouched rather than fetching the commit
 // itself.
 func TestLoadInfo_GitRevisionMissingCommit(t *testing.T) {
@@ -148,7 +148,8 @@ func TestLoadInfo_GitRevisionMissingCommit(t *testing.T) {
 	// A syntactically valid SHA that names no object in this clone.
 	missing := "0123456789012345678901234567890123456789"
 	_, err = load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(missing+":openapi.yaml"))
-	require.ErrorContains(t, err, "git fetch origin "+missing)
+	require.ErrorContains(t, err, `Commit "`+missing+`" is not in this clone`)
+	require.ErrorContains(t, err, "--fetch")
 	require.ErrorContains(t, err, "does not modify your repository")
 }
 

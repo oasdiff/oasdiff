@@ -1,9 +1,18 @@
 package checker
 
+import "github.com/oasdiff/oasdiff/checker/internal/adjust"
+
 // WithoutSchemaDiffs clears the fields that point into the diff. A test in
 // checker_test cannot set them on its expected value, so it clears them on the
 // actual one before comparing.
 func (c ApiChange) WithoutSchemaDiffs() ApiChange {
 	c.schema, c.root, c.propertyPath = nil, nil, ""
 	return c
+}
+
+// WithGuard adds a guard to an expected change, the way the walk records one
+// for a readOnly or writeOnly property. A test in checker_test cannot set it
+// in a literal.
+func (c ApiChange) WithGuard(guard Guard) ApiChange {
+	return c.withAdjustments(adjust.List{adjust.Guard(guard)})
 }

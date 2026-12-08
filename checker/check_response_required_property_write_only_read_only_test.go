@@ -74,7 +74,7 @@ func TestResponseRequiredPropertyBecameReadOnly(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}, errs)
+	}.WithGuard(checker.GuardReadOnly), errs)
 }
 
 // changing required response property to not read-only

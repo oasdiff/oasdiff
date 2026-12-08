@@ -149,9 +149,10 @@ func readGitRefContent(gitRef string, fetch bool) ([]byte, error) {
 // clone. By default oasdiff resolves "<ref>:<path>" against local objects only
 // and does not fetch or otherwise mutate the repository, so a reviewer who
 // hasn't fetched the PR branch (or a shallow clone lacking the base commit)
-// would otherwise be left with git's terse error. We hand them the exact command
-// to fetch the commit themselves, and point at the --fetch flag that does it
-// automatically; the repository stays untouched unless they opt in.
+// would otherwise be left with git's terse error. We say that the commit is
+// missing and point at the --fetch flag that fetches it; the repository stays
+// untouched unless they opt in. The message does not spell out a fetch command:
+// the right one depends on the kind of ref and on how the clone was made.
 //
 // The hint fires only when the commit genuinely doesn't resolve locally. A path
 // that doesn't exist within an existing commit is returned unchanged (its message
@@ -171,9 +172,8 @@ func hintMissingObject(gitRef string, err error) error {
 	}
 	return fmt.Errorf("%w\n\n"+
 		"oasdiff reads git revisions from local objects only and does not modify your repository.\n"+
-		"Commit %q is not in this clone. Fetch it yourself with:\n\n"+
-		"    git fetch origin %s\n\n"+
-		"then re-run oasdiff, or re-run with --fetch to let oasdiff fetch it for you", err, ref, ref)
+		"Commit %q is not in this clone.\n"+
+		"Fetch it yourself, or re-run with --fetch to let oasdiff fetch it from origin", err, ref)
 }
 
 // refBeforeColon returns the "<ref>" portion of a "<ref>:<path>" git revision,
@@ -224,16 +224,32 @@ func refBeforeColon(gitRef string) string {
 	return gitRef
 }
 
-// gitFetch downloads the named commit/ref from the "origin" remote into the
-// local object store so a subsequent "git cat-file blob <ref>:<path>" can resolve it. It
-// mutates the repository (adds objects; no local ref or branch is moved), which
-// is why it runs only under the opt-in --fetch flag. It mirrors the manual
-// "git fetch origin <ref>" that hintMissingObject suggests when --fetch is off.
+// originBranchRefspec maps an origin-tracking branch to an explicit fetch
+// destination. A single-branch clone's configured refspec only tracks the
+// branch that was cloned.
+func originBranchRefspec(ref string) (string, bool) {
+	branch, ok := strings.CutPrefix(ref, "origin/")
+	source := "refs/heads/" + branch
+	if !ok || exec.Command("git", "check-ref-format", source).Run() != nil {
+		return "", false
+	}
+	return source + ":refs/remotes/" + ref, true
+}
+
+// gitFetch downloads a missing revision from origin. For an origin/<branch>
+// revision it creates the remote-tracking ref needed by the read that follows.
+// It runs only when the caller requests --fetch.
 func gitFetch(ref string) error {
 	if err := checkRef(ref); err != nil {
 		return err
 	}
-	if out, err := exec.Command("git", "fetch", "--end-of-options", "origin", ref).CombinedOutput(); err != nil {
+	args := []string{"fetch"}
+	if refspec, ok := originBranchRefspec(ref); ok {
+		args = append(args, "--depth=1")
+		ref = refspec
+	}
+	args = append(args, "--end-of-options", "origin", ref)
+	if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 		return fmt.Errorf("%s", strings.TrimSpace(string(out)))
 	}
 	return nil

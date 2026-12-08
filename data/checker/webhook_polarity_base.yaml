@@ -1,0 +1,107 @@
+openapi: 3.1.0
+info:
+  title: Webhook polarity
+  version: 1.0.0
+# The same operation as an endpoint and as a webhook, so each change shows
+# both polarities: the API receives the endpoint's request but sends the
+# webhook's.
+paths:
+  /orders:
+    post:
+      parameters:
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-Trace
+          in: header
+          schema:
+            type: string
+        - name: X-Meta
+          in: header
+          schema:
+            type: object
+            properties:
+              region:
+                type: string
+              zone:
+                type: string
+            required: [region]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, createdAt, orderId]
+              properties:
+                orderId:
+                  type: string
+                note:
+                  type: string
+                status:
+                  type: string
+                  enum: [open, closed]
+                createdAt:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received]
+                properties:
+                  received:
+                    type: boolean
+webhooks:
+  orderUpdated:
+    post:
+      parameters:
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-Trace
+          in: header
+          schema:
+            type: string
+        - name: X-Meta
+          in: header
+          schema:
+            type: object
+            properties:
+              region:
+                type: string
+              zone:
+                type: string
+            required: [region]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, createdAt, orderId]
+              properties:
+                orderId:
+                  type: string
+                note:
+                  type: string
+                status:
+                  type: string
+                  enum: [open, closed]
+                createdAt:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received]
+                properties:
+                  received:
+                    type: boolean
