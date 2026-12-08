@@ -51,6 +51,7 @@ type SchemaCollection struct {
 	Items                []*openapi3.SchemaRef
 	Required             [][]string
 	Properties           []openapi3.Schemas
+	PatternProperties    []openapi3.Schemas
 	MinProps             []uint64
 	MaxProps             []*uint64
 	AdditionalProperties []openapi3.BoolSchema
@@ -635,6 +636,10 @@ func flattenSchemas(state *state, result *openapi3.SchemaRef, schemas []*openapi
 	if err != nil {
 		return err
 	}
+	result.Value.PatternProperties, err = resolvePatternProperties(state, &collection)
+	if err != nil {
+		return err
+	}
 	result.Value, err = resolveOneOf(state, result.Value, &collection)
 	if err != nil {
 		return err
@@ -1089,6 +1094,30 @@ func resolveProperties(state *state, schema *openapi3.Schema, collection *Schema
 	}
 }
 
+// resolvePatternProperties takes the union of the patterns of the outer schema
+// and of every subschema; a pattern declared more than once has its schemas
+// merged, the way the values of properties are.
+func resolvePatternProperties(state *state, collection *SchemaCollection) (openapi3.Schemas, error) {
+	byPattern := map[string]openapi3.SchemaRefs{}
+	for _, patterns := range collection.PatternProperties {
+		for pattern, ref := range patterns {
+			byPattern[pattern] = append(byPattern[pattern], ref)
+		}
+	}
+	if len(byPattern) == 0 {
+		return nil, nil
+	}
+	result := make(openapi3.Schemas, len(byPattern))
+	for pattern, refs := range byPattern {
+		merged, err := mergeSubschemas(state, refs)
+		if err != nil {
+			return nil, err
+		}
+		result[pattern] = merged
+	}
+	return result, nil
+}
+
 func mergeProps(state *state, schema *openapi3.Schema, collection *SchemaCollection, propsToMerge []string) (*openapi3.Schema, error) {
 	propsToSchemasMap := map[string]openapi3.SchemaRefs{}
 	for _, schema := range collection.Properties {
@@ -1455,6 +1484,7 @@ func collect(schemas []*openapi3.SchemaRef) SchemaCollection {
 		collection.Items = append(collection.Items, s.Value.Items)
 		collection.Required = append(collection.Required, s.Value.Required)
 		collection.Properties = append(collection.Properties, s.Value.Properties)
+		collection.PatternProperties = append(collection.PatternProperties, s.Value.PatternProperties)
 		collection.MinProps = append(collection.MinProps, s.Value.MinProps)
 		collection.MaxProps = append(collection.MaxProps, s.Value.MaxProps)
 		collection.AdditionalProperties = append(collection.AdditionalProperties, s.Value.AdditionalProperties)

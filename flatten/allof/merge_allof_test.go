@@ -3418,3 +3418,32 @@ func TestMerge_SingleSchema_PreservesEveryField(t *testing.T) {
 			"Merge changed %s on a schema with no allOf; the copy block may be reading the wrong source field", name)
 	}
 }
+
+// patternProperties declared in an allOf subschema are kept in the merged
+// schema; merging used to take them from the outer schema only (#1503).
+func TestMerge_PatternPropertiesFromSubschemas(t *testing.T) {
+	str := &openapi3.Schema{Type: &openapi3.Types{"string"}}
+	num := &openapi3.Schema{Type: &openapi3.Types{"number"}}
+	obj := func(pp openapi3.Schemas) *openapi3.SchemaRef {
+		return &openapi3.SchemaRef{Value: &openapi3.Schema{Type: &openapi3.Types{"object"}, PatternProperties: pp}}
+	}
+
+	merged, err := allof.Merge(openapi3.SchemaRef{Value: &openapi3.Schema{
+		PatternProperties: openapi3.Schemas{"^o-": {Value: str}},
+		AllOf: openapi3.SchemaRefs{
+			obj(openapi3.Schemas{"^x-": {Value: str}, "^same-": {Value: str}}),
+			obj(openapi3.Schemas{"^y-": {Value: num}, "^same-": {Value: &openapi3.Schema{MaxLength: new(uint64(5))}}}),
+		},
+	}})
+	require.NoError(t, err)
+
+	require.Len(t, merged.PatternProperties, 4)
+	require.Contains(t, merged.PatternProperties, "^o-")
+	require.Contains(t, merged.PatternProperties, "^x-")
+	require.Contains(t, merged.PatternProperties, "^y-")
+	same := merged.PatternProperties["^same-"].Value
+	require.NotNil(t, same)
+	require.Equal(t, &openapi3.Types{"string"}, same.Type)
+	require.NotNil(t, same.MaxLength)
+	require.Equal(t, uint64(5), *same.MaxLength)
+}
