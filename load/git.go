@@ -13,12 +13,12 @@ import (
 )
 
 // loadFromGitRevision loads an OpenAPI spec from a git revision reference (e.g. "origin/main:openapi.yaml").
-// It runs "git cat-file blob <ref>" to obtain the content and loads it via LoadFromDataWithPath so that
+// It reads the content from git and loads it via LoadFromDataWithPath so that
 // relative $refs are resolved against the spec's path.
 //
 // Relative $refs (e.g. "./schemas/pet.yaml") are resolved by kin-openapi; we install a
 // JoinFunc so the "<rev>:" prefix is preserved (the default path.Dir strips it), and a
-// ReadFromURIFunc so referenced files are read via "git cat-file blob" too.
+// ReadFromURIFunc so referenced files are read from git too.
 //
 // Blob-hash refs (e.g. "abc1234:openapi.yaml" where abc1234 is a git blob object hash)
 // are supported via readGitRefContent. The path portion is preserved on the ref string
@@ -56,7 +56,7 @@ func loadFromGitRevision(loader *openapi3.Loader, gitRef string, fetch bool, cap
 	// kin-openapi skips its own allowsExternalRefs policy check whenever a custom
 	// ReadFromURIFunc is installed (see openapi3.Loader.resolveComponent), so we
 	// must enforce IsExternalRefsAllowed here. Intra-git relative $refs keep their
-	// "<rev>:" prefix (via JoinFunc above) and are read with "git cat-file blob". Any other
+	// "<rev>:" prefix (via JoinFunc above) and are read from git. Any other
 	// $ref is genuinely external — an http(s) URL or a local file path outside the
 	// git tree — so honor IsExternalRefsAllowed: with --allow-external-refs=false a
 	// spec loaded from an (attacker-controlled) git blob must not be able to read
@@ -91,7 +91,7 @@ func loadFromGitRevision(loader *openapi3.Loader, gitRef string, fetch bool, cap
 		// its "<rev>:" prefix rather than naming a file, so there is no root
 		// document path for it to compare against.
 		loaderCopy = *withCaptureInnerEnforcesPolicy(&loaderCopy, capture)
-		// the root is loaded from bytes below (git cat-file already read it), so
+		// the root is loaded from bytes below (it was already read from git), so
 		// ReadFromURIFunc never fires for it; record it directly under the same
 		// key kin will use for its origin (u.String()).
 		capture.record(u.String(), out)
@@ -107,10 +107,10 @@ func loadFromGitRevision(loader *openapi3.Loader, gitRef string, fetch bool, cap
 }
 
 // readGitRefContent fetches the OpenAPI spec bytes for a git ref. For the
-// `<commit-or-tag>:<path>` form it runs `git cat-file blob <ref>:<path>`. For the
+// `<commit-or-tag>:<path>` form it reads `<ref>:<path>`. For the
 // `<blob-hex>:<path>` form (where the part before `:` is a blob object hash
-// rather than a commit/tree/tag) it runs `git cat-file blob <blob-hex>` directly, since
-// `git cat-file blob <blob-hex>:<path>` is not valid git syntax. Callers keep the full
+// rather than a commit/tree/tag) it reads `<blob-hex>` directly, since
+// `<blob-hex>:<path>` is not valid git syntax. Callers keep the full
 // `<ref>:<path>` string for the loader's URL key so source labels and relative
 // $ref resolution stay correct.
 func readGitRefContent(gitRef string, fetch bool) ([]byte, error) {
@@ -121,7 +121,7 @@ func readGitRefContent(gitRef string, fetch bool) ([]byte, error) {
 	if err == nil {
 		return out, nil
 	}
-	// "git cat-file blob" failed. When --fetch is set and the only problem is that the
+	// The read failed. When --fetch is set and the only problem is that the
 	// commit isn't in this clone, fetch that commit from origin and retry once.
 	// This is the opt-in counterpart to hintMissingObject: instead of telling
 	// the reviewer to run "git fetch origin <ref>" themselves, oasdiff runs it
@@ -144,7 +144,7 @@ func readGitRefContent(gitRef string, fetch bool) ([]byte, error) {
 	return nil, hintMissingObject(gitRef, err)
 }
 
-// hintMissingObject augments a "git cat-file blob" failure with a recovery hint when the
+// hintMissingObject augments a failed read with a recovery hint when the
 // failure is that the commit named before the colon is not present in the local
 // clone. By default oasdiff resolves "<ref>:<path>" against local objects only
 // and does not fetch or otherwise mutate the repository, so a reviewer who
@@ -157,7 +157,7 @@ func readGitRefContent(gitRef string, fetch bool) ([]byte, error) {
 // The hint fires only when the commit genuinely doesn't resolve locally. A path
 // that doesn't exist within an existing commit is returned unchanged (its message
 // is already actionable), and so is a "git not installed" failure (there is
-// nothing to fetch). git's own "git cat-file blob" message conflates the missing-commit
+// nothing to fetch). git's own message conflates the missing-commit
 // and missing-path cases when the path happens to exist in the working tree, so
 // we probe the object directly rather than parse the message text.
 func hintMissingObject(gitRef string, err error) error {
