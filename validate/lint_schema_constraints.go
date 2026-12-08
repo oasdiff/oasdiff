@@ -51,29 +51,53 @@ const (
 // JSON Pointer, matching the other native lints.
 func lintSchemaConstraints(spec *openapi3.T, source string) formatters.Findings {
 	var findings formatters.Findings
-	var tuples formatters.Findings
-	checkTuples := spec.IsOpenAPI31OrLater() && isTupleDialect(spec.JSONSchemaDialect)
 	// The callback never errors, so WalkSchemas never returns one.
 	_ = spec.WalkSchemas(func(jsonPointer string, schema *openapi3.SchemaRef) error {
 		s := schema.Value // WalkSchemas guarantees schema and schema.Value are non-nil
 		findings = append(findings, schemaConstraintFindings(s, jsonPointer, source)...)
-		// A resolved $ref can combine its target and sibling assertions. When
-		// their dialects differ, kin does not retain their individual dialects.
-		if !isTupleDialect(s.SchemaDialect) {
-			checkTuples = false
-		}
-		if checkTuples && s.Type.Permits(openapi3.TypeArray) {
-			tuples = append(tuples, tupleLengthFindings(s, jsonPointer, source)...)
+		return nil
+	})
+	return append(findings, lintTupleLengthBounds(spec, source)...)
+}
+
+// lintTupleLengthBounds reports array length bounds that contradict a tuple's
+// prefixItems. It reports nothing for a spec where prefixItems may not be a
+// keyword.
+func lintTupleLengthBounds(spec *openapi3.T, source string) formatters.Findings {
+	if !definesPrefixItems(spec) {
+		return nil
+	}
+	var findings formatters.Findings
+	_ = spec.WalkSchemas(func(jsonPointer string, schema *openapi3.SchemaRef) error {
+		if s := schema.Value; s.Type.Permits(openapi3.TypeArray) {
+			findings = append(findings, tupleLengthFindings(s, jsonPointer, source)...)
 		}
 		return nil
 	})
-	if checkTuples {
-		findings = append(findings, tuples...)
-	}
 	return findings
 }
 
-// The OpenAPI base dialects and JSON Schema 2020-12 define prefixItems.
+// definesPrefixItems reports whether prefixItems is a keyword in every schema
+// of spec: the spec is OpenAPI 3.1 or later and neither it nor any schema
+// declares a dialect without the keyword. One such schema rules out the whole
+// spec, because a resolved $ref combines its target with the keywords beside
+// it and kin keeps a single dialect for the two.
+func definesPrefixItems(spec *openapi3.T) bool {
+	if !spec.IsOpenAPI31OrLater() || !isTupleDialect(spec.JSONSchemaDialect) {
+		return false
+	}
+	result := true
+	_ = spec.WalkSchemas(func(_ string, schema *openapi3.SchemaRef) error {
+		if !isTupleDialect(schema.Value.SchemaDialect) {
+			result = false
+		}
+		return nil
+	})
+	return result
+}
+
+// isTupleDialect reports whether uri names a dialect that defines prefixItems:
+// none declared, JSON Schema 2020-12 or an OpenAPI base dialect.
 func isTupleDialect(uri string) bool {
 	switch strings.TrimSuffix(uri, "#") {
 	case "", "https://json-schema.org/draft/2020-12/schema",
