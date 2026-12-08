@@ -131,6 +131,7 @@ Shape and enrich the report.
 - no checks for the properties of a response header's object schema ([#1117](https://github.com/oasdiff/oasdiff/issues/1117))
 - `unevaluatedProperties: false` is not treated like `additionalProperties: false` when a property is added to a response object or removed from a request object
 - `patternProperties` is matched with Go's regular expressions, which lack some of the syntax JSON Schema allows
+- every schema in an OpenAPI 3.1 document is read as JSON Schema 2020-12, whatever its `$schema` or the document's `jsonSchemaDialect` says ([#1511](https://github.com/oasdiff/oasdiff/issues/1511))
 - for a property of a parameter's schema:
   - removing it is reported as `request-parameter-property-removed` whether or not it was [deprecated](DEPRECATION.md)
   - a new required property is reported with the same id whether or not it has a default value
