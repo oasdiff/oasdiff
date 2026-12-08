@@ -47,7 +47,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.property.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyRemovedId
 			}
-			if !slices.Contains(prop.Parent.Base.Required, prop.Name) {
+			if !requiredInBase(prop.Property) {
 				// Covered by response-optional-property-removed
 				return
 			}
@@ -87,7 +87,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.property.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyAddedId
 			}
-			if !slices.Contains(prop.Parent.Revision.Required, prop.Name) {
+			if !requiredInRevision(prop.Property) {
 				// Covered by response-optional-property-added
 				return
 			}
@@ -97,7 +97,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				[]any{prop.FullName(), info.responseStatus},
 				"",
-			).WithSources(nil, revisionSource))
+			).withAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).WithSources(nil, revisionSource))
 		})
 	})
 

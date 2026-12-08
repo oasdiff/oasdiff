@@ -1,8 +1,6 @@
 package checker
 
 import (
-	"slices"
-
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -32,7 +30,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				RequestParameterPropertyRemovedId,
 				[]any{prop.FullName(), p.location, p.name},
 				"",
-			).WithSources(baseSource, nil))
+			).withAdjustments(additionalPropertiesFalse(DirectionRequest, prop.Property)).WithSources(baseSource, nil))
 		})
 
 		p.walkAddedProperties(func(prop paramAddedOrRemovedPropertyInfo) {
@@ -40,7 +38,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 			id := NewOptionalRequestParameterPropertyId
-			if slices.Contains(prop.Parent.Revision.Required, prop.Name) {
+			if requiredInRevision(prop.Property) {
 				if p.location == "header" {
 					// Reported as new-required-request-header-property.
 					return

@@ -1,8 +1,6 @@
 package checker
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -16,64 +14,27 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		processRequiredDiff := func(schemaDiff *diff.SchemaDiff, property schemawalk.Property, newChange func(id string, args []any, comment string) ApiChange) {
-			if schemaDiff.RequiredDiff == nil {
+		info.walkRequiredChanges(operationsSources, func(change requiredChange) {
+			// a read-only property is not sent in a request
+			if change.revision.readOnly {
 				return
 			}
-			for _, changedRequiredPropertyName := range schemaDiff.RequiredDiff.Added {
-				if !changedRequiredPropertyRelevant(schemaDiff, changedRequiredPropertyName) {
-					continue
-				}
-				srcBase, srcRevision := location.SchemaAddedItemSources(operationsSources, info.operationItem, schemaDiff, "required", changedRequiredPropertyName)
-				args := []any{property.ChildName(changedRequiredPropertyName)}
-				if schemaDiff.Revision.Properties[changedRequiredPropertyName].Value.Default == nil {
-					result = append(result, newChange(RequestPropertyBecameRequiredId, args, "").
-						WithSources(srcBase, srcRevision))
-				} else {
-					// The property has a default value, but a request that omits a
-					// required property is still invalid under the new contract (the
-					// default is a server-side fallback, not a validity rule). So this
-					// is breaking, same as the no-default case, with a comment
-					// explaining why the default does not make it safe.
-					result = append(result, newChange(RequestPropertyBecameRequiredWithDefaultId, args, RequiredRequestPropertyWithDefaultCommentId).
-						WithSources(srcBase, srcRevision))
-				}
+			args := []any{change.path}
+			switch {
+			case !change.added:
+				result = append(result, change.newChange(RequestPropertyBecameOptionalId, args, ""))
+			case !change.revision.hasDefault:
+				result = append(result, change.newChange(RequestPropertyBecameRequiredId, args, ""))
+			default:
+				// The property has a default value, but a request that omits a
+				// required property is still invalid under the new contract (the
+				// default is a server-side fallback, not a validity rule). So this
+				// is breaking, same as the no-default case, with a comment
+				// explaining why the default does not make it safe.
+				result = append(result, change.newChange(RequestPropertyBecameRequiredWithDefaultId, args, RequiredRequestPropertyWithDefaultCommentId))
 			}
-			for _, changedRequiredPropertyName := range schemaDiff.RequiredDiff.Deleted {
-				if !changedRequiredPropertyRelevant(schemaDiff, changedRequiredPropertyName) {
-					continue
-				}
-				srcBase, srcRevision := location.SchemaDeletedItemSources(operationsSources, info.operationItem, schemaDiff, "required", changedRequiredPropertyName)
-				args := []any{property.ChildName(changedRequiredPropertyName)}
-				result = append(result, newChange(RequestPropertyBecameOptionalId, args, "").
-					WithSources(srcBase, srcRevision))
-			}
-		}
-
-		// the body schema itself: its properties are named without a path
-		processRequiredDiff(info.schemaDiff, schemawalk.Property{}, info.newChange)
-
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			processRequiredDiff(p.propertyDiff, p.Property, p.newChange)
 		})
 	})
 
 	return result
-}
-
-func changedRequiredPropertyRelevant(schemaDiff *diff.SchemaDiff, changedRequiredPropertyName string) bool {
-	if schemaDiff.Base.Properties[changedRequiredPropertyName] == nil {
-		// it is a new property, checked by the new-required-request-property check
-		return false
-	}
-	if schemaDiff.Revision.Properties[changedRequiredPropertyName] == nil {
-		// property was removed, checked by request-property-removed
-		return false
-	}
-	if schemaDiff.Revision.Properties[changedRequiredPropertyName].Value.ReadOnly {
-		// property is read-only, not relevant in requests
-		return false
-	}
-
-	return true
 }

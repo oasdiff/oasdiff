@@ -17,5 +17,5 @@ paths:
                       - $ref: "#/components/schemas/B"
 components:
   schemas:
-    A: {type: object, required: [id], properties: {id: {type: string}}}
-    B: {type: object, required: [id], properties: {id: {type: string}}}
+    A: {type: object, properties: {id: {type: string, maxLength: 10}}}
+    B: {type: object, properties: {id: {type: string, maxLength: 10}}}

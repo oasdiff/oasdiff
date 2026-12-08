@@ -126,8 +126,11 @@ Shape and enrich the report.
 - [Schemas used in several places](SHARED-SCHEMAS.md): a change to a shared schema is reported once
 
 ## Known Limitations
-- no checks for request parameters that use `content` instead of `schema`
-- no checks for `callback`s
+- no checks for request parameters that use `content` instead of `schema` ([#1166](https://github.com/oasdiff/oasdiff/issues/1166))
+- no checks for `callback`s ([#1161](https://github.com/oasdiff/oasdiff/issues/1161))
+- no checks for the properties of a response header's object schema ([#1117](https://github.com/oasdiff/oasdiff/issues/1117))
+- `unevaluatedProperties: false` is not treated like `additionalProperties: false` when a property is added to a response object or removed from a request object
+- `patternProperties` is matched with Go's regular expressions, which lack some of the syntax JSON Schema allows
 - for a property of a parameter's schema:
   - removing it is reported as `request-parameter-property-removed` whether or not it was [deprecated](DEPRECATION.md)
   - a new required property is reported with the same id whether or not it has a default value

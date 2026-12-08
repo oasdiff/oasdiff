@@ -16,3 +16,11 @@ func TestEffectReversed(t *testing.T) {
 		require.Equal(t, effect, effect.Reversed())
 	}
 }
+
+// In a webhook the request and response sides swap, and a rule on neither
+// side stays as it is.
+func TestDirectionReversed(t *testing.T) {
+	require.Equal(t, rules.DirectionResponse, rules.DirectionRequest.Reversed())
+	require.Equal(t, rules.DirectionRequest, rules.DirectionResponse.Reversed())
+	require.Equal(t, rules.DirectionNone, rules.DirectionNone.Reversed())
+}

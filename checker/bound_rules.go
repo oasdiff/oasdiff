@@ -106,8 +106,9 @@ func boundEffect(polarity boundPolarity, action boundAction) (Effect, bool) {
 	return rules.EffectWidens, true
 }
 
-// boundRuleComment returns the action's comment where the derived verdict is
-// breaking, empty otherwise.
+// boundRuleComment returns the action's comment where the level of its
+// generated rule is breaking, empty otherwise. The level is the one the
+// severity law derived when the rule was registered.
 func boundRuleComment(action boundAction, level Level) string {
 	if level == ERR {
 		return action.comment
@@ -311,7 +312,7 @@ func boundSchemaChanges(
 	operationsSources diff.OperationsSourcesMap,
 	operations location.Operations,
 	args func(values []any) []any,
-	newChange func(id string, args []any, comment string) ApiChange,
+	newChange newChangeFunc,
 ) Changes {
 	result := make(Changes, 0)
 	if schemaDiff == nil {
@@ -326,12 +327,11 @@ func boundSchemaChanges(
 		if handWrittenIds()[id] {
 			continue
 		}
-		effect, _ := boundEffect(spec.polarity, action)
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, operations, schemaDiff, spec.keyword)
 		result = append(result, newChange(
 			id,
 			args(values),
-			boundRuleComment(action, rules.DeriveLevel(effect, direction)),
+			boundRuleComment(action, ruleById()[id].Level),
 		).WithSources(baseSource, revisionSource))
 	}
 	return result

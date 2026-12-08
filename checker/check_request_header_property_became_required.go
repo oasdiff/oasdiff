@@ -14,8 +14,8 @@ func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsS
 		if p.location != "header" {
 			return
 		}
-		p.walkPropertiesBecameRequired(operationsSources, func(propertyPath string, newChange func(id string, args []any) ApiChange) {
-			result = append(result, newChange(RequestHeaderPropertyBecameRequiredId, []any{p.name, propertyPath}))
+		p.walkPropertiesBecameRequired(operationsSources, func(change requiredChange) {
+			result = append(result, change.newChange(RequestHeaderPropertyBecameRequiredId, []any{p.name, change.path}, ""))
 		})
 	})
 	return result

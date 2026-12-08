@@ -1,8 +1,7 @@
 package checker
 
 import (
-	"slices"
-
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/oasversion"
@@ -33,8 +32,8 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 			}
 			// a property added to or removed from required is reported by
 			// RequestPropertyRequiredUpdatedCheck
-			requiredOnBothSides := slices.Contains(p.Parent.Base.Required, p.Name) &&
-				slices.Contains(p.Parent.Revision.Required, p.Name)
+			requiredOnBothSides := requiredInBase(p.Property) &&
+				requiredInRevision(p.Property)
 			propName := p.FullName()
 
 			if writeOnlyDiff := p.propertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
@@ -87,7 +86,7 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 					id,
 					[]any{propName},
 					comment,
-				).withoutGuard(GuardReadOnly).WithSources(propBaseSource, propRevisionSource))
+				).withoutAdjustment(adjust.Guard(GuardReadOnly)).WithSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

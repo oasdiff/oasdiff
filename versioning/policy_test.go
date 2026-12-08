@@ -211,7 +211,7 @@ func TestVersioningPolicy_CountsAWarning(t *testing.T) {
 	require.NoError(t, err)
 	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
 
-	change := requireChange(t, changes, checker.ResponsePropertyBecameOptionalId)
+	change := requireChange(t, changes, checker.ResponsePropertyMaxLengthIncreasedId)
 	require.Equal(t, checker.WARN, change.GetLevel(), "the disclaimer lowered it, which is what makes this case interesting")
 
 	// Both specs are 1.0.0, so the warning is the only thing that can demand
