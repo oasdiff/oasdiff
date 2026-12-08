@@ -18,12 +18,8 @@ func localizedId(id string, _ ...any) string {
 func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}
 
-	negatedFirst := change.withAdjustments(adjust.List{adjust.Negation{}}).withAdjustments(adjust.List{adjust.Guard(GuardReadOnly)})
-	negatedFirst.adjustments = negatedFirst.adjustments.With(adjust.Webhook{})
-
-	negatedLast := change
-	negatedLast.adjustments = negatedLast.adjustments.With(adjust.Webhook{})
-	negatedLast = negatedLast.withAdjustments(adjust.List{adjust.Guard(GuardReadOnly)}).withAdjustments(adjust.List{adjust.Negation{}})
+	negatedFirst := change.withAdjustments(adjust.List{adjust.Negation{}, adjust.Guard(GuardReadOnly), adjust.Webhook{}})
+	negatedLast := change.withAdjustments(adjust.List{adjust.Webhook{}, adjust.Guard(GuardReadOnly), adjust.Negation{}})
 
 	require.Equal(t, negatedFirst.adjustLevel(), negatedLast.adjustLevel())
 	require.Equal(t, adjust.WebhookCommentId+" "+adjust.NegatedCommentId, negatedFirst.adjustLevel().GetComment(localizedId))
@@ -62,7 +58,7 @@ func TestWithoutGuard(t *testing.T) {
 
 // Applying the adjustments a second time gives the same change.
 func TestAdjustLevel_Twice(t *testing.T) {
-	once := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withAdjustments(adjust.List{adjust.Negation{}}).withAdjustments(adjust.List{adjust.Guard(GuardReadOnly)}).adjustLevel()
+	once := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withAdjustments(adjust.List{adjust.Negation{}, adjust.Guard(GuardReadOnly)}).adjustLevel()
 
 	require.Equal(t, once, once.adjustLevel())
 }
