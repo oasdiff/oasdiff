@@ -84,6 +84,16 @@ func TestAdjustLevel_WebhookKeepsUnsidedRules(t *testing.T) {
 
 	level, comments := adjust.List{adjust.Webhook{}}.Apply(rule.Rule)
 
-	require.Equal(t, rule.DerivedLevel(), level)
+	require.Equal(t, rule.Level, level)
 	require.Empty(t, comments)
+}
+
+// An adjustment that changes nothing leaves the level the change has, which
+// need not be the one the law derives: a rule may state another level (see
+// severityDeviations), and a check may set one.
+func TestAdjustLevel_UnchangedLevelIsNotRederived(t *testing.T) {
+	// the law derives error for this rule, and writeOnly says nothing about a request
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: WARN}.withGuard(GuardWriteOnly)
+
+	require.Equal(t, WARN, change.adjustLevel().Level)
 }
