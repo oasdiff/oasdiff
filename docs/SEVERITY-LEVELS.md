@@ -23,4 +23,6 @@ The level that `oasdiff checks changelog` lists for a check is its default. Oasd
 
 A change in a webhook is judged from the subscriber's side. The API sends a webhook's request and the subscriber's endpoint receives it, so oasdiff derives the level of a change to the request as it would for a response, and of a change to the webhook's responses as it would for a request. A new required property in a webhook payload is reported as info.
 
+An object with `additionalProperties: false` does not take a property as an extra key. A property removed from such a request object is an error, where it is a warning on an open object: a request that still sends it is rejected. A property added to such a response object is an error, where it is info on an open one: a client that validates the response rejects the new key. A name that `patternProperties` admits is not affected.
+
 A level you set with `--severity-levels` is always reported as is.

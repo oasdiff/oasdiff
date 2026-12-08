@@ -30,7 +30,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				RequestParameterPropertyRemovedId,
 				[]any{prop.FullName(), p.location, p.name},
 				"",
-			).WithSources(baseSource, nil))
+			).withAdjustments(additionalPropertiesFalse(DirectionRequest, prop.Property)).WithSources(baseSource, nil))
 		})
 
 		p.walkAddedProperties(func(prop paramAddedOrRemovedPropertyInfo) {
