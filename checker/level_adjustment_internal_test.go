@@ -93,7 +93,7 @@ func TestAdjustLevel_WebhookKeepsUnsidedRules(t *testing.T) {
 // severityDeviations), and a check may set one.
 func TestAdjustLevel_UnchangedLevelIsNotRederived(t *testing.T) {
 	// the law derives error for this rule, and writeOnly says nothing about a request
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: WARN}.withGuard(GuardWriteOnly)
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: WARN}.withAdjustments(adjust.List{adjust.Guard(GuardWriteOnly)})
 
 	require.Equal(t, WARN, change.adjustLevel().Level)
 }
