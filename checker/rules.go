@@ -917,8 +917,9 @@ func handWrittenRules() BackwardCompatibilityRules {
 
 // ruleById indexes the registered rules by id, computed once on first use.
 // A function wrapping a sync.Once rather than an initialized package var:
-// the rule handlers reach this lookup through the claim and guard paths, so
-// a var initializer calling GetAllRules would be an initialization cycle.
+// the rule handlers reach this lookup through the claim, disclaimer and
+// adjustment paths, so a var initializer calling GetAllRules would be an
+// initialization cycle.
 var (
 	ruleByIdOnce sync.Once
 	ruleByIdMap  map[string]BackwardCompatibilityRule
