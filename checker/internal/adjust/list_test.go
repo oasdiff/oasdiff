@@ -40,3 +40,16 @@ func TestList_Without(t *testing.T) {
 	require.Equal(t, adjust.List{adjust.Negation{}}, list.Without(adjust.Guard(rules.GuardReadOnly)))
 	require.Nil(t, list.Without(adjust.Guard(rules.GuardReadOnly)).Without(adjust.Negation{}))
 }
+
+// The effect and the comment follow the side of the wire the rule is on.
+func TestList_AdditionalPropertiesFalse(t *testing.T) {
+	list := adjust.List{adjust.AdditionalPropertiesFalse{}}
+
+	level, comments := list.Apply(rules.Rule{Direction: rules.DirectionRequest, Effect: rules.EffectUnknown})
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.RequestAdditionalPropertiesFalseCommentId}, comments)
+
+	level, comments = list.Apply(rules.Rule{Direction: rules.DirectionResponse, Effect: rules.EffectNone})
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.ResponseAdditionalPropertiesFalseCommentId}, comments)
+}
