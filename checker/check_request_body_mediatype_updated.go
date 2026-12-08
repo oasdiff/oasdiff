@@ -35,7 +35,7 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 					RequestBodyMediaTypeAddedId,
 					[]any{mediaType},
 					"",
-				).WithSources(nil, revisionSource))
+				).withSources(nil, revisionSource))
 			}
 
 			removedMediaTypes := operationItem.RequestBodyDiff.ContentDiff.MediaTypeDeleted
@@ -45,7 +45,7 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 					RequestBodyMediaTypeRemovedId,
 					[]any{mediaType},
 					"",
-				).WithSources(baseSource, nil))
+				).withSources(baseSource, nil))
 			}
 		}
 	}

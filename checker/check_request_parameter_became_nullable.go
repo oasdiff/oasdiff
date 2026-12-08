@@ -24,7 +24,7 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 				id,
 				[]any{p.location, p.name},
 				comment,
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		p.walkProperties(func(prop paramPropertyInfo) {
@@ -34,7 +34,7 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 					id,
 					[]any{prop.FullName(), p.location, p.name},
 					comment,
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		})
 	})

@@ -27,14 +27,14 @@ func RequestPropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSources
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentMediaType")
 			d := info.schemaDiff.ContentMediaTypeDiff
 			result = append(result, info.newChange(RequestBodyContentMediaTypeChangedId, []any{d.From, d.To}, "").
-				WithSources(baseSource, revisionSource))
+				withSources(baseSource, revisionSource))
 		}
 
 		if info.schemaDiff.ContentEncodingDiff != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentEncoding")
 			d := info.schemaDiff.ContentEncodingDiff
 			result = append(result, info.newChange(RequestBodyContentEncodingChangedId, []any{d.From, d.To}, "").
-				WithSources(baseSource, revisionSource))
+				withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -46,14 +46,14 @@ func RequestPropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSources
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentMediaType")
 				d := p.propertyDiff.ContentMediaTypeDiff
 				result = append(result, p.newChange(RequestPropertyContentMediaTypeChangedId, []any{propName, d.From, d.To}, "").
-					WithSources(propBaseSource, propRevisionSource))
+					withSources(propBaseSource, propRevisionSource))
 			}
 
 			if p.propertyDiff.ContentEncodingDiff != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentEncoding")
 				d := p.propertyDiff.ContentEncodingDiff
 				result = append(result, p.newChange(RequestPropertyContentEncodingChangedId, []any{propName, d.From, d.To}, "").
-					WithSources(propBaseSource, propRevisionSource))
+					withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

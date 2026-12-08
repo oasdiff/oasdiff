@@ -40,7 +40,7 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 					baseOp,
 					operation,
 					path,
-				).WithSources(location.SequenceItemSource(operationsSources, baseOp, "tags", tag, fieldBase), nil))
+				).withSources(location.SequenceItemSource(operationsSources, baseOp, "tags", tag, fieldBase), nil))
 			}
 
 			for _, tag := range operationItem.TagsDiff.Added {
@@ -53,7 +53,7 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 					baseOp,
 					operation,
 					path,
-				).WithSources(nil, location.SequenceItemSource(operationsSources, revisionOp, "tags", tag, fieldRevision)))
+				).withSources(nil, location.SequenceItemSource(operationsSources, revisionOp, "tags", tag, fieldRevision)))
 			}
 		}
 	}

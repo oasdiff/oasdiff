@@ -61,7 +61,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 						id,
 						[]any{responseStatus},
 						"",
-					).WithSources(baseSource, revisionSource))
+					).withSources(baseSource, revisionSource))
 				}
 			}
 
@@ -79,7 +79,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 						addedId,
 						[]any{responseStatus},
 						"",
-					).WithSources(baseSource, revisionSource))
+					).withSources(baseSource, revisionSource))
 				}
 			}
 		}

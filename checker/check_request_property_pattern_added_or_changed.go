@@ -30,13 +30,13 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, operationsSources
 					RequestPropertyPatternRemovedId,
 					[]any{patternDiff.From, propName},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			} else if patternDiff.From == "" {
 				result = append(result, p.newChange(
 					RequestPropertyPatternAddedId,
 					[]any{patternDiff.To, propName},
 					PatternAddedCommentId,
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			} else {
 				id := RequestPropertyPatternChangedId
 				comment := PatternChangedCommentId
@@ -48,7 +48,7 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, operationsSources
 					id,
 					[]any{propName, patternDiff.From, patternDiff.To},
 					comment,
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

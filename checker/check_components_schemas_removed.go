@@ -31,7 +31,7 @@ func APIComponentsSchemaRemovedCheck(diffReport *diff.Diff, operationsSources di
 			Level:     config.getLogLevel(APISchemasRemovedId),
 			Args:      []any{deletedSchema},
 			Component: ComponentSchemas,
-		}.WithSources(baseSource, nil))
+		}.withSources(baseSource, nil))
 	}
 	return result
 }

@@ -23,7 +23,7 @@ func ResponsePropertyMaxPropertiesIncreasedCheck(diffReport *diff.Diff, operatio
 				ResponseBodyMaxPropertiesIncreasedId,
 				[]any{maxPropertiesDiff.From, maxPropertiesDiff.To},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -44,7 +44,7 @@ func ResponsePropertyMaxPropertiesIncreasedCheck(diffReport *diff.Diff, operatio
 				ResponsePropertyMaxPropertiesIncreasedId,
 				[]any{p.FullName(), maxPropertiesDiff.From, maxPropertiesDiff.To, info.responseStatus},
 				"",
-			).WithSources(propBaseSource, propRevisionSource))
+			).withSources(propBaseSource, propRevisionSource))
 		})
 	})
 

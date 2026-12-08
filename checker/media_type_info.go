@@ -39,8 +39,8 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 		info.operationItem.Revision,
 		info.method,
 		info.path,
-	).WithSchema(info.schemaDiff, info.schemaDiff, "").WithDetails(info.mediaTypeDetails).
-		WithAllOfDisclaimers(false, info.schemaDiff)
+	).withSchema(info.schemaDiff, info.schemaDiff, "").withDetails(info.mediaTypeDetails).
+		withAllOfDisclaimers(false, info.schemaDiff)
 }
 
 // walkProperties invokes processor for every modified property under

@@ -20,11 +20,11 @@ func ResponsePropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSo
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "prefixItems")
 			if len(info.schemaDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, info.newChange(ResponseBodyPrefixItemsAddedId, []any{info.schemaDiff.PrefixItemsDiff.Added.String(), info.responseStatus}, PrefixItemsChangedCommentId).
-					WithSources(nil, revisionSource))
+					withSources(nil, revisionSource))
 			}
 			if len(info.schemaDiff.PrefixItemsDiff.Deleted) > 0 {
 				result = append(result, info.newChange(ResponseBodyPrefixItemsRemovedId, []any{info.schemaDiff.PrefixItemsDiff.Deleted.String(), info.responseStatus}, PrefixItemsChangedCommentId).
-					WithSources(baseSource, nil))
+					withSources(baseSource, nil))
 			}
 		}
 
@@ -37,11 +37,11 @@ func ResponsePropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSo
 
 			if len(p.propertyDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, p.newChange(ResponsePropertyPrefixItemsAddedId, []any{p.propertyDiff.PrefixItemsDiff.Added.String(), propName, info.responseStatus}, PrefixItemsChangedCommentId).
-					WithSources(nil, propRevisionSource))
+					withSources(nil, propRevisionSource))
 			}
 			if len(p.propertyDiff.PrefixItemsDiff.Deleted) > 0 {
 				result = append(result, p.newChange(ResponsePropertyPrefixItemsRemovedId, []any{p.propertyDiff.PrefixItemsDiff.Deleted.String(), propName, info.responseStatus}, PrefixItemsChangedCommentId).
-					WithSources(propBaseSource, nil))
+					withSources(propBaseSource, nil))
 			}
 		})
 	})

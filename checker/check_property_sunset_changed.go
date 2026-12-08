@@ -80,7 +80,7 @@ func propertySunsetChangedCheck(
 				// is not part of this finding
 				baseSource = nil
 			}
-			result = append(result, p.newChange(id, args, comment).WithSources(baseSource, revisionSource))
+			result = append(result, p.newChange(id, args, comment).withSources(baseSource, revisionSource))
 		})
 	})
 

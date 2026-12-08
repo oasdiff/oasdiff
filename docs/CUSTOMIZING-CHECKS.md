@@ -105,7 +105,7 @@ Everything else, checks that need a judgment call, stays hand-written as follows
 3. Write the check function. Use the existing plumbing rather than walking the diff by hand:
    - `walkModifiedRequestBodySchemas` / `walkModifiedResponseSchemas` call your function once per modified media type with a `mediaTypeInfo`; its `walkProperties` method visits every modified property under that media type (including inside allOf/oneOf/anyOf/items). Build changes with `info.newChange` at the body level and `p.newChange` at the property level.
    - Operation-level checks iterate the diff directly and build changes with `opInfo.NewApiChange`.
-   - A change computed from a schema node should carry that node: the walkers do it automatically; parameter checks chain `.WithSchema(schemaDiff)`. This lets a recognized schema transition (for example, a schema wrapped in a nullable `oneOf`) claim the change so one transition is reported once, not once per raw field it touches. See [checker/transition_claims.go](../checker/transition_claims.go).
+   - A change computed from a schema node should carry that node: the walkers do it automatically; parameter checks chain `.withSchema(schemaDiff)`. This lets a recognized schema transition (for example, a schema wrapped in a nullable `oneOf`) claim the change so one transition is reported once, not once per raw field it touches. See [checker/transition_claims.go](../checker/transition_claims.go).
 
 ## Register the Rules
 Add one rule per id to `GetAllRules()` in [checker/rules.go](../checker/rules.go):

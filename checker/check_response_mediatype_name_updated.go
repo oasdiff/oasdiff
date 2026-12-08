@@ -62,7 +62,7 @@ func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources 
 								ResponseMediaTypeNameChangedId,
 								[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
 								ResponseMediaTypeNameChangedCommentId,
-							).WithSources(baseSource, revisionSource))
+							).withSources(baseSource, revisionSource))
 							continue
 						}
 
@@ -77,21 +77,21 @@ func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources 
 								ResponseMediaTypeParameterAddedId,
 								[]any{param, bareName, responseStatus},
 								"",
-							).WithSources(baseSource, revisionSource))
+							).withSources(baseSource, revisionSource))
 						}
 						for _, param := range pd.Deleted {
 							result = append(result, opInfo.NewApiChange(
 								ResponseMediaTypeParameterRemovedId,
 								[]any{param, bareName, responseStatus},
 								"",
-							).WithSources(baseSource, revisionSource))
+							).withSources(baseSource, revisionSource))
 						}
 						for param, valueDiff := range pd.Modified {
 							result = append(result, opInfo.NewApiChange(
 								ResponseMediaTypeParameterChangedId,
 								[]any{param, bareName, valueDiff.From, valueDiff.To, responseStatus},
 								"",
-							).WithSources(baseSource, revisionSource))
+							).withSources(baseSource, revisionSource))
 						}
 						continue
 					}
@@ -106,7 +106,7 @@ func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources 
 						id,
 						[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
 						"",
-					).WithSources(baseSource, revisionSource))
+					).withSources(baseSource, revisionSource))
 				}
 			}
 		}

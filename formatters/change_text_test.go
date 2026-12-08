@@ -87,9 +87,10 @@ func TestChangeText_NoComment(t *testing.T) {
 // spec has none.
 func TestChangeText_InfoChange(t *testing.T) {
 	withSource := checker.InfoChange{
-		Id:    "change_id",
-		Level: checker.INFO,
-	}.WithSources(nil, &checker.Source{File: "revision.yaml", Line: 4, Column: 3})
+		CommonChange: checker.CommonChange{RevisionSource: &checker.Source{File: "revision.yaml", Line: 4, Column: 3}},
+		Id:           "change_id",
+		Level:        checker.INFO,
+	}
 
 	require.Equal(t,
 		"info\t[change_id] at revision.yaml\n\tin info\n\t\tThis is a breaking change.",

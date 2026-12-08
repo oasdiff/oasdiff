@@ -26,7 +26,7 @@ func APIAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourc
 			operation,
 			method,
 			path,
-		).WithSources(
+		).withSources(
 			location.NewEmptySource(),
 			location.NewSourceFromOrigin(operationsSources, operation, operation.Origin),
 		))

@@ -85,7 +85,7 @@ func checkAPIRemoval(opInfo opInfo, isPath bool) Change {
 	}
 
 	baseSource := location.NewSourceFromOrigin(opInfo.operationsSources, opInfo.operation, opInfo.operation.Origin)
-	return opInfo.NewApiChange(id, extra, "").WithSources(baseSource, location.NewEmptySource())
+	return opInfo.NewApiChange(id, extra, "").withSources(baseSource, location.NewEmptySource())
 }
 
 func getWithDeprecationId(isPath bool) string {

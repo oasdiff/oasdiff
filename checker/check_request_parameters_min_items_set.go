@@ -28,7 +28,7 @@ func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, operationsSources d
 			RequestParameterMinItemsSetId,
 			[]any{p.location, p.name, minItemsDiff.To},
 			boundSetComment,
-		).WithSources(nil, revisionSource))
+		).withSources(nil, revisionSource))
 	})
 	return result
 }

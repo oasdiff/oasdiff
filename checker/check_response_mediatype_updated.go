@@ -37,7 +37,7 @@ func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff
 						ResponseMediaTypeRemovedId,
 						[]any{mediaType, responseStatus},
 						"",
-					).WithSources(baseSource, nil))
+					).withSources(baseSource, nil))
 				}
 				for _, mediaType := range responsesDiff.ContentDiff.MediaTypeAdded {
 					revisionSource := location.MediaTypeSource(operationsSources, operationItem.Revision, responsesDiff.Revision, mediaType)
@@ -45,7 +45,7 @@ func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff
 						ResponseMediaTypeAddedId,
 						[]any{mediaType, responseStatus},
 						"",
-					).WithSources(nil, revisionSource))
+					).withSources(nil, revisionSource))
 				}
 			}
 		}

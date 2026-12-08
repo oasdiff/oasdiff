@@ -49,7 +49,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 				id,
 				[]any{getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 				comment,
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -69,7 +69,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 					id,
 					[]any{p.FullName(), getTypeFormatDimension(propSchemaDiff), getBaseTypeFormat(propSchemaDiff), getRevisionTypeFormat(propSchemaDiff)},
 					comment,
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

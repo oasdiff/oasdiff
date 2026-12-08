@@ -28,7 +28,7 @@ import (
 // always survives.
 //
 // Each change records the schema node it was computed from
-// (ApiChange.WithSchema), and claimedByTransition decides from that node, so
+// (ApiChange.withSchema), and claimedByTransition decides from that node, so
 // checkers contain no suppression logic.
 type transition struct {
 	// name identifies the transition in the published change model.

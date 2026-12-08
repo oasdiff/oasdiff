@@ -21,7 +21,7 @@ func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, operationsSources di
 				RequestBodyMaxItemsSetId,
 				[]any{maxItemsDiff.To},
 				boundSetComment,
-			).WithSources(nil, revisionSource))
+			).withSources(nil, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -35,7 +35,7 @@ func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, operationsSources di
 				RequestPropertyMaxItemsSetId,
 				[]any{p.FullName(), maxItemsDiff.To},
 				boundSetComment,
-			).WithSources(nil, propRevisionSource))
+			).withSources(nil, propRevisionSource))
 		})
 	})
 

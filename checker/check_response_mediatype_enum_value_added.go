@@ -18,7 +18,7 @@ func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Diff, operationsSourc
 		for _, enumVal := range addedEnumValues(info.schemaDiff) {
 			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.operationItem, info.schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.newChange(ResponseMediaTypeEnumValueAddedId, []any{enumVal, info.mediaType, info.responseStatus}, commentId(ResponseMediaTypeEnumValueAddedId)).
-				WithSources(baseSource, revisionSource))
+				withSources(baseSource, revisionSource))
 		}
 	})
 

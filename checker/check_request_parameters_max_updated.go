@@ -44,7 +44,7 @@ func RequestParameterMaxUpdatedCheck(diffReport *diff.Diff, operationsSources di
 				id,
 				[]any{p.location, p.name, entry.diff.From, entry.diff.To},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 	})
 	return result

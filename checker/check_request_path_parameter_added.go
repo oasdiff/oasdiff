@@ -19,7 +19,7 @@ func NewRequestPathParameterCheck(diffReport *diff.Diff, operationsSources diff.
 				NewRequestPathParameterId,
 				[]any{paramName},
 				"",
-			).WithSources(nil, revisionSource))
+			).withSources(nil, revisionSource))
 		}
 	})
 	return result

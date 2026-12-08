@@ -23,13 +23,13 @@ func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 					RequestBodyUniqueItemsSetId,
 					[]any{},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			} else {
 				result = append(result, info.newChange(
 					RequestBodyUniqueItemsUnsetId,
 					[]any{},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -47,13 +47,13 @@ func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 					RequestPropertyUniqueItemsSetId,
 					[]any{propName},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			} else {
 				result = append(result, p.newChange(
 					RequestPropertyUniqueItemsUnsetId,
 					[]any{propName},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

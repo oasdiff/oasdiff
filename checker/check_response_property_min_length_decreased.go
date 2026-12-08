@@ -21,7 +21,7 @@ func ResponsePropertyMinLengthDecreasedCheck(diffReport *diff.Diff, operationsSo
 				ResponseBodyMinLengthDecreasedId,
 				[]any{minLengthDiff.From, minLengthDiff.To},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -38,7 +38,7 @@ func ResponsePropertyMinLengthDecreasedCheck(diffReport *diff.Diff, operationsSo
 				ResponsePropertyMinLengthDecreasedId,
 				[]any{p.FullName(), minLengthDiff.From, minLengthDiff.To, info.responseStatus},
 				"",
-			).WithSources(propBaseSource, propRevisionSource))
+			).withSources(propBaseSource, propRevisionSource))
 		})
 	})
 

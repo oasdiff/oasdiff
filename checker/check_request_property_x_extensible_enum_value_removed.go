@@ -58,7 +58,7 @@ func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, oper
 					RequestPropertyXExtensibleEnumValueRemovedId,
 					[]any{enumVal, p.FullName()},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		})
 	})

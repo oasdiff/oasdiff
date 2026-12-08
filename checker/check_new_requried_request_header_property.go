@@ -28,7 +28,7 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 				NewRequiredRequestHeaderPropertyId,
 				[]any{p.name, prop.FullName()},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		})
 	})
 	return result

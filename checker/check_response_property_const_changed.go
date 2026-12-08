@@ -27,19 +27,19 @@ func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, operationsSources 
 					ResponseBodyConstAddedId,
 					[]any{info.mediaType, constDiff.To, info.responseStatus},
 					"",
-				).WithSources(nil, revisionSource))
+				).withSources(nil, revisionSource))
 			} else if constDiff.To == nil {
 				result = append(result, info.newChange(
 					ResponseBodyConstRemovedId,
 					[]any{info.mediaType, constDiff.From, info.responseStatus},
 					"",
-				).WithSources(baseSource, nil))
+				).withSources(baseSource, nil))
 			} else {
 				result = append(result, info.newChange(
 					ResponseBodyConstChangedId,
 					[]any{info.mediaType, constDiff.From, constDiff.To, info.responseStatus},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -56,19 +56,19 @@ func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, operationsSources 
 					ResponsePropertyConstAddedId,
 					[]any{p.Name, constDiff.To, info.responseStatus},
 					"",
-				).WithSources(nil, propRevisionSource))
+				).withSources(nil, propRevisionSource))
 			} else if constDiff.To == nil {
 				result = append(result, p.newChange(
 					ResponsePropertyConstRemovedId,
 					[]any{p.Name, constDiff.From, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, nil))
+				).withSources(propBaseSource, nil))
 			} else {
 				result = append(result, p.newChange(
 					ResponsePropertyConstChangedId,
 					[]any{p.Name, constDiff.From, constDiff.To, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

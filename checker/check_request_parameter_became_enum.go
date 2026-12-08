@@ -25,7 +25,7 @@ func RequestParameterBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 			RequestParameterBecameEnumId,
 			[]any{p.location, p.name},
 			"",
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	})
 	return result
 }

@@ -22,7 +22,7 @@ func RequestParameterRemovedCheck(diffReport *diff.Diff, operationsSources diff.
 				param := o.BaseParameters.GetByInAndName(paramLocation, paramName)
 				if change, ok := checkParameterRemoval(o.opInfo, param); ok {
 					baseSource := location.ParameterSource(operationsSources, o.Base, param)
-					result = append(result, change.WithSources(baseSource, nil))
+					result = append(result, change.withSources(baseSource, nil))
 				}
 			}
 		}

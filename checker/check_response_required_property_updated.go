@@ -39,7 +39,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if w.OriginalPreserved {
 				id, comment = ResponseBodyWrappedInOneOfOriginalPreservedId, WrappedInOneOfOriginalPreservedCommentId
 			}
-			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
+			result = append(result, info.newChange(id, nil, comment).withSources(nil, nil))
 		}
 
 		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
@@ -80,7 +80,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				args,
 				"",
-			).WithSources(baseSource, nil))
+			).withSources(baseSource, nil))
 		})
 		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
 			id := ResponseRequiredPropertyAddedId
@@ -97,7 +97,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				[]any{prop.FullName(), info.responseStatus},
 				"",
-			).withAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).WithSources(nil, revisionSource))
+			).withAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).withSources(nil, revisionSource))
 		})
 	})
 

@@ -35,7 +35,7 @@ func RequestParameterMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 			id,
 			[]any{p.location, p.name, maxLengthDiff.From, maxLengthDiff.To},
 			"",
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	})
 	return result
 }

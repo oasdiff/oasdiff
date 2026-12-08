@@ -15,8 +15,8 @@ type InfoChange struct {
 	Level   Level
 }
 
-// WithSources returns a copy of the InfoChange with BaseSource and RevisionSource populated
-func (c InfoChange) WithSources(baseSource, revisionSource *Source) InfoChange {
+// withSources returns a copy of the InfoChange with BaseSource and RevisionSource populated
+func (c InfoChange) withSources(baseSource, revisionSource *Source) InfoChange {
 	c.BaseSource = baseSource
 	c.RevisionSource = revisionSource
 	return c

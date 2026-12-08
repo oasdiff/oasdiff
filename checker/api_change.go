@@ -70,17 +70,17 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 	return change
 }
 
-// WithSchema returns a copy of the ApiChange that records the schema diff the
+// withSchema returns a copy of the ApiChange that records the schema diff the
 // change was found in, the root schema the walk started from, and the property
 // path of the change (empty for a change to the root itself). A later call
 // replaces all three.
-func (a ApiChange) WithSchema(root *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, propertyPath string) ApiChange {
+func (a ApiChange) withSchema(root *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, propertyPath string) ApiChange {
 	a.root, a.schema, a.propertyPath = root, schemaDiff, propertyPath
 	return a
 }
 
-// WithSources returns a copy of the ApiChange with BaseSource and RevisionSource populated
-func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
+// withSources returns a copy of the ApiChange with BaseSource and RevisionSource populated
+func (a ApiChange) withSources(baseSource, revisionSource *Source) ApiChange {
 	a.BaseSource = baseSource
 	a.RevisionSource = revisionSource
 	return a
@@ -88,7 +88,7 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 
 // withAdjustments adds facts about the place the change was found at that
 // alter how its rule is judged. It is additive and drops duplicates, like
-// WithDisclaimers. The code that finds a fact decides whether it holds.
+// withDisclaimers. The code that finds a fact decides whether it holds.
 func (c ApiChange) withAdjustments(adjustments adjust.List) ApiChange {
 	for _, adjustment := range adjustments {
 		c.adjustments = c.adjustments.With(adjustment)
@@ -128,9 +128,9 @@ func (c ApiChange) levelAtLocation() (Level, []string) {
 	return c.adjustments.Apply(rule.Rule)
 }
 
-// WithDisclaimers is additive and drops duplicates: a change can gather the
+// withDisclaimers is additive and drops duplicates: a change can gather the
 // same condition from more than one place.
-func (c ApiChange) WithDisclaimers(disclaimers []Disclaimer) ApiChange {
+func (c ApiChange) withDisclaimers(disclaimers []Disclaimer) ApiChange {
 	for _, d := range disclaimers {
 		if !slices.Contains(c.Disclaimers, d) {
 			c.Disclaimers = append(c.Disclaimers, d)
@@ -139,14 +139,14 @@ func (c ApiChange) WithDisclaimers(disclaimers []Disclaimer) ApiChange {
 	return c
 }
 
-// WithAllOfDisclaimers adds the allOf disclaimers for this change, taking the
+// withAllOfDisclaimers adds the allOf disclaimers for this change, taking the
 // change ID from c so it is written once at the call site.
-func (c ApiChange) WithAllOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff) ApiChange {
-	return c.WithDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.Id))
+func (c ApiChange) withAllOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff) ApiChange {
+	return c.withDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.Id))
 }
 
-// WithDetails returns a copy of the ApiChange with Details set
-func (c ApiChange) WithDetails(details string) ApiChange {
+// withDetails returns a copy of the ApiChange with Details set
+func (c ApiChange) withDetails(details string) ApiChange {
 	c.Details = details
 	return c
 }

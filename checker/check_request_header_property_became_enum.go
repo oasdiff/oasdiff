@@ -25,7 +25,7 @@ func RequestHeaderPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSourc
 				RequestHeaderPropertyBecameEnumId,
 				[]any{p.name},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		p.walkProperties(func(prop paramPropertyInfo) {
@@ -39,7 +39,7 @@ func RequestHeaderPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSourc
 				RequestHeaderPropertyBecameEnumId,
 				[]any{p.name, prop.FullName()},
 				"",
-			).WithSources(propBaseSource, propRevisionSource))
+			).withSources(propBaseSource, propRevisionSource))
 		})
 	})
 	return result

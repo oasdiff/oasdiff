@@ -18,7 +18,7 @@ func sharedRoot() (root *diff.SchemaDiff, shared *diff.SchemaDiff) {
 // at, and lists the others.
 func TestAttachSharedSchemas_OneChange(t *testing.T) {
 	root, shared := sharedRoot()
-	change := ApiChange{Id: "change_id", Args: []any{"a", "200"}}.WithSchema(root, shared, "a")
+	change := ApiChange{Id: "change_id", Args: []any{"a", "200"}}.withSchema(root, shared, "a")
 
 	result := attachSharedSchemas(Changes{change})
 
@@ -30,7 +30,7 @@ func TestAttachSharedSchemas_OneChange(t *testing.T) {
 // A change at the root, or with no schema, is in no shared schema.
 func TestAttachSharedSchemas_NotShared(t *testing.T) {
 	root, _ := sharedRoot()
-	atRoot := ApiChange{Id: "change_id"}.WithSchema(root, root, "")
+	atRoot := ApiChange{Id: "change_id"}.withSchema(root, root, "")
 	noSchema := ApiChange{Id: "change_id"}
 
 	result := attachSharedSchemas(Changes{atRoot, noSchema})

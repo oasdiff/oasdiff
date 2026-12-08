@@ -21,7 +21,7 @@ func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operation
 				RequestBodyMinPropertiesIncreasedId,
 				[]any{minPropertiesDiff.To},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -38,7 +38,7 @@ func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operation
 				RequestPropertyMinPropertiesIncreasedId,
 				[]any{p.FullName(), minPropertiesDiff.To},
 				"",
-			).WithSources(propBaseSource, propRevisionSource))
+			).withSources(propBaseSource, propRevisionSource))
 		})
 	})
 

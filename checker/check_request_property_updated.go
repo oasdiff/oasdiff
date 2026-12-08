@@ -51,7 +51,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			if w.OriginalPreserved {
 				id, comment = RequestBodyWrappedInOneOfOriginalPreservedId, WrappedInOneOfOriginalPreservedCommentId
 			}
-			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
+			result = append(result, info.newChange(id, nil, comment).withSources(nil, nil))
 		}
 
 		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
@@ -82,7 +82,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				id,
 				args,
 				"",
-			).withAdjustments(additionalPropertiesFalse(DirectionRequest, prop.Property)).WithSources(baseSource, nil))
+			).withAdjustments(additionalPropertiesFalse(DirectionRequest, prop.Property)).withSources(baseSource, nil))
 		})
 
 		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
@@ -99,20 +99,20 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 						NewRequiredRequestPropertyId,
 						[]any{propName},
 						"",
-					).WithSources(nil, revisionSource))
+					).withSources(nil, revisionSource))
 				} else {
 					result = append(result, prop.newChange(
 						NewRequiredRequestPropertyWithDefaultId,
 						[]any{propName},
 						RequiredRequestPropertyWithDefaultCommentId,
-					).WithSources(nil, revisionSource))
+					).withSources(nil, revisionSource))
 				}
 			} else {
 				result = append(result, prop.newChange(
 					NewOptionalRequestPropertyId,
 					[]any{propName},
 					"",
-				).WithSources(nil, revisionSource))
+				).withSources(nil, revisionSource))
 			}
 		})
 	})

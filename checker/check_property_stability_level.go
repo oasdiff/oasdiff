@@ -57,13 +57,13 @@ func checkPropertyStabilityChange(p mediaTypePropertyInfo, decreasedId string, i
 	baseStability, err := getStabilityLevel(p.propertyDiff.Base.Extensions)
 	if err != nil {
 		baseSource := location.StabilityFieldSource(p.operationsSources, op, p.propertyDiff.Base.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.config, op, p.operationsSources, p.method, p.path, err).WithSources(baseSource, nil))
+		*result = append(*result, getAPIInvalidStabilityLevel(p.config, op, p.operationsSources, p.method, p.path, err).withSources(baseSource, nil))
 		return
 	}
 	revisionStability, err := getStabilityLevel(p.propertyDiff.Revision.Extensions)
 	if err != nil {
 		revisionSource := location.StabilityFieldSource(p.operationsSources, op, p.propertyDiff.Revision.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.config, op, p.operationsSources, p.method, p.path, err).WithSources(nil, revisionSource))
+		*result = append(*result, getAPIInvalidStabilityLevel(p.config, op, p.operationsSources, p.method, p.path, err).withSources(nil, revisionSource))
 		return
 	}
 
@@ -95,5 +95,5 @@ func checkPropertyStabilityChange(p mediaTypePropertyInfo, decreasedId string, i
 		changeId,
 		[]any{p.FullName(), baseLabel, revisionLabel},
 		"",
-	).WithSources(baseSource, revisionSource))
+	).withSources(baseSource, revisionSource))
 }

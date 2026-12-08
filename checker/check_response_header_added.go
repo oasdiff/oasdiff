@@ -44,7 +44,7 @@ func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.Oper
 						ResponseHeaderAddedId,
 						[]any{headerName, responseStatus},
 						"",
-					).WithSources(nil, revisionSource))
+					).withSources(nil, revisionSource))
 				}
 			}
 		}

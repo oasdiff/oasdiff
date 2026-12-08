@@ -18,7 +18,7 @@ func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSource
 		if id, comment := nullabilityChangeId(nil, info.schemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
 			baseSource, revisionSource := nullabilitySources(operationsSources, info.operationItem, info.schemaDiff)
 			result = append(result, info.newChange(id, nil, comment).
-				WithSources(baseSource, revisionSource))
+				withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -28,7 +28,7 @@ func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSource
 					id,
 					[]any{p.FullName(), info.responseStatus},
 					comment,
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

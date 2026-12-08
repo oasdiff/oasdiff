@@ -32,7 +32,7 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 					id,
 					[]any{enumVal, p.FullName(), info.responseStatus},
 					comment,
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		})
 	})

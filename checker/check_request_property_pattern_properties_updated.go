@@ -21,12 +21,12 @@ func RequestPropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operati
 			for _, pattern := range patPropsDiff.Added {
 				revisionSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Revision, patPropsDiff.Revision, pattern)
 				result = append(result, info.newChange(RequestBodyPatternPropertyAddedId, []any{pattern}, "").
-					WithSources(nil, revisionSource))
+					withSources(nil, revisionSource))
 			}
 			for _, pattern := range patPropsDiff.Deleted {
 				baseSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Base, patPropsDiff.Base, pattern)
 				result = append(result, info.newChange(RequestBodyPatternPropertyRemovedId, []any{pattern}, "").
-					WithSources(baseSource, nil))
+					withSources(baseSource, nil))
 			}
 		}
 
@@ -39,12 +39,12 @@ func RequestPropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operati
 			for _, pattern := range patPropsDiff.Added {
 				revisionSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Revision, patPropsDiff.Revision, pattern)
 				result = append(result, p.newChange(RequestPropertyPatternPropertyAddedId, []any{pattern, propName}, "").
-					WithSources(nil, revisionSource))
+					withSources(nil, revisionSource))
 			}
 			for _, pattern := range patPropsDiff.Deleted {
 				baseSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Base, patPropsDiff.Base, pattern)
 				result = append(result, p.newChange(RequestPropertyPatternPropertyRemovedId, []any{pattern, propName}, "").
-					WithSources(baseSource, nil))
+					withSources(baseSource, nil))
 			}
 		})
 	})

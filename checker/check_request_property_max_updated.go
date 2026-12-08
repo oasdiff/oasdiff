@@ -30,13 +30,13 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 					RequestBodyMaxDecreasedId,
 					[]any{maxDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			} else {
 				result = append(result, info.newChange(
 					RequestBodyMaxIncreasedId,
 					[]any{maxDiff.From, maxDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 		if exMaxDiff := info.schemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
@@ -48,13 +48,13 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 					RequestBodyExclusiveMaxDecreasedId,
 					[]any{exMaxDiff.To},
 					"",
-				).WithSources(exBaseSource, exRevisionSource))
+				).withSources(exBaseSource, exRevisionSource))
 			} else {
 				result = append(result, info.newChange(
 					RequestBodyExclusiveMaxIncreasedId,
 					[]any{exMaxDiff.From, exMaxDiff.To},
 					"",
-				).WithSources(exBaseSource, exRevisionSource))
+				).withSources(exBaseSource, exRevisionSource))
 			}
 		}
 
@@ -73,13 +73,13 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 						id,
 						[]any{propName, maxDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				} else {
 					result = append(result, p.newChange(
 						RequestPropertyMaxIncreasedId,
 						[]any{propName, maxDiff.From, maxDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				}
 			}
 
@@ -96,13 +96,13 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 						id,
 						[]any{propName, exMaxDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				} else {
 					result = append(result, p.newChange(
 						RequestPropertyExclusiveMaxIncreasedId,
 						[]any{propName, exMaxDiff.From, exMaxDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				}
 			}
 		})

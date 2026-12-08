@@ -9,10 +9,11 @@ import (
 
 func infoChange(baseSource, revisionSource *checker.Source) checker.InfoChange {
 	return checker.InfoChange{
-		Id:    "api-version-changed",
-		Args:  []any{"1.0.0", "2.0.0"},
-		Level: checker.INFO,
-	}.WithSources(baseSource, revisionSource)
+		CommonChange: checker.CommonChange{BaseSource: baseSource, RevisionSource: revisionSource},
+		Id:           "api-version-changed",
+		Args:         []any{"1.0.0", "2.0.0"},
+		Level:        checker.INFO,
+	}
 }
 
 // A change in the info object is about that section as a whole, so it names no
@@ -24,8 +25,8 @@ func TestInfoChange_Subject(t *testing.T) {
 	require.Equal(t, "info", infoChange(nil, nil).GetSection())
 }
 
-// WithSources keeps each side's location, and either side may be absent.
-func TestInfoChange_WithSources(t *testing.T) {
+// A change reports each side's location, and either side may be absent.
+func TestInfoChange_Sources(t *testing.T) {
 	base := &checker.Source{File: "base.yaml", Line: 4, Column: 3}
 	revision := &checker.Source{File: "revision.yaml", Line: 9, Column: 5, EndLine: 9, EndColumn: 20}
 

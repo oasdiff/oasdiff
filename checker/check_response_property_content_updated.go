@@ -27,14 +27,14 @@ func ResponsePropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSource
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentMediaType")
 			d := info.schemaDiff.ContentMediaTypeDiff
 			result = append(result, info.newChange(ResponseBodyContentMediaTypeChangedId, []any{d.From, d.To, info.responseStatus}, "").
-				WithSources(baseSource, revisionSource))
+				withSources(baseSource, revisionSource))
 		}
 
 		if info.schemaDiff.ContentEncodingDiff != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentEncoding")
 			d := info.schemaDiff.ContentEncodingDiff
 			result = append(result, info.newChange(ResponseBodyContentEncodingChangedId, []any{d.From, d.To, info.responseStatus}, "").
-				WithSources(baseSource, revisionSource))
+				withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -46,14 +46,14 @@ func ResponsePropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSource
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentMediaType")
 				d := p.propertyDiff.ContentMediaTypeDiff
 				result = append(result, p.newChange(ResponsePropertyContentMediaTypeChangedId, []any{propName, d.From, d.To, info.responseStatus}, "").
-					WithSources(propBaseSource, propRevisionSource))
+					withSources(propBaseSource, propRevisionSource))
 			}
 
 			if p.propertyDiff.ContentEncodingDiff != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentEncoding")
 				d := p.propertyDiff.ContentEncodingDiff
 				result = append(result, p.newChange(ResponsePropertyContentEncodingChangedId, []any{propName, d.From, d.To, info.responseStatus}, "").
-					WithSources(propBaseSource, propRevisionSource))
+					withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

@@ -14,8 +14,8 @@ type SecurityChange struct {
 	Level   Level
 }
 
-// WithSources returns a copy of the SecurityChange with BaseSource and RevisionSource populated
-func (c SecurityChange) WithSources(baseSource, revisionSource *Source) SecurityChange {
+// withSources returns a copy of the SecurityChange with BaseSource and RevisionSource populated
+func (c SecurityChange) withSources(baseSource, revisionSource *Source) SecurityChange {
 	c.BaseSource = baseSource
 	c.RevisionSource = revisionSource
 	return c

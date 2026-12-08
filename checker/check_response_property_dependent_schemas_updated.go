@@ -21,12 +21,12 @@ func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operati
 			for _, name := range depSchemasDiff.Added {
 				revisionSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Revision, depSchemasDiff.Revision, name)
 				result = append(result, info.newChange(ResponseBodyDependentSchemaAddedId, []any{name, info.responseStatus}, "").
-					WithSources(nil, revisionSource))
+					withSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
 				baseSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Base, depSchemasDiff.Base, name)
 				result = append(result, info.newChange(ResponseBodyDependentSchemaRemovedId, []any{name, info.responseStatus}, "").
-					WithSources(baseSource, nil))
+					withSources(baseSource, nil))
 			}
 		}
 
@@ -39,12 +39,12 @@ func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operati
 			for _, name := range depSchemasDiff.Added {
 				revisionSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Revision, depSchemasDiff.Revision, name)
 				result = append(result, p.newChange(ResponsePropertyDependentSchemaAddedId, []any{name, propName, info.responseStatus}, "").
-					WithSources(nil, revisionSource))
+					withSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
 				baseSource := location.SchemaMapItemSource(operationsSources, info.operationItem.Base, depSchemasDiff.Base, name)
 				result = append(result, p.newChange(ResponsePropertyDependentSchemaRemovedId, []any{name, propName, info.responseStatus}, "").
-					WithSources(baseSource, nil))
+					withSources(baseSource, nil))
 			}
 		})
 	})

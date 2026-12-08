@@ -23,7 +23,7 @@ func RequestParameterBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 				RequestParameterBecameNotEnumId,
 				[]any{p.location, p.name},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		p.walkProperties(func(prop paramPropertyInfo) {
@@ -35,7 +35,7 @@ func RequestParameterBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 				RequestParameterPropertyBecameNotEnumId,
 				[]any{prop.FullName(), p.location, p.name},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		})
 	})
 	return result

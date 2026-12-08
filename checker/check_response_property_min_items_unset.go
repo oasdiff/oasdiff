@@ -20,7 +20,7 @@ func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources
 				ResponseBodyMinItemsUnsetId,
 				[]any{minItemsDiff.From},
 				"",
-			).WithSources(baseSource, nil))
+			).withSources(baseSource, nil))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -34,7 +34,7 @@ func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources
 				ResponsePropertyMinItemsUnsetId,
 				[]any{p.FullName(), minItemsDiff.From, info.responseStatus},
 				"",
-			).WithSources(propBaseSource, nil))
+			).withSources(propBaseSource, nil))
 		})
 	})
 

@@ -15,6 +15,6 @@ type headerInfo struct {
 
 // newChange returns a change to the header's own schema.
 func (h headerInfo) newChange(id string, args []any, comment string) ApiChange {
-	return h.opInfo.NewApiChange(id, args, comment).WithSchema(h.headerDiff.SchemaDiff, h.headerDiff.SchemaDiff, "").
-		WithAllOfDisclaimers(false, h.headerDiff.SchemaDiff)
+	return h.opInfo.NewApiChange(id, args, comment).withSchema(h.headerDiff.SchemaDiff, h.headerDiff.SchemaDiff, "").
+		withAllOfDisclaimers(false, h.headerDiff.SchemaDiff)
 }

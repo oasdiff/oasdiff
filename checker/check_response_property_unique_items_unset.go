@@ -21,7 +21,7 @@ func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSour
 				ResponseBodyUniqueItemsUnsetId,
 				[]any{},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -35,7 +35,7 @@ func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSour
 				ResponsePropertyUniqueItemsUnsetId,
 				[]any{p.FullName(), info.responseStatus},
 				"",
-			).WithSources(propBaseSource, propRevisionSource))
+			).withSources(propBaseSource, propRevisionSource))
 		})
 	})
 

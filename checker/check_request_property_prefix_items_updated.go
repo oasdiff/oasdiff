@@ -26,11 +26,11 @@ func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "prefixItems")
 			if len(info.schemaDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, info.newChange(RequestBodyPrefixItemsAddedId, []any{info.schemaDiff.PrefixItemsDiff.Added.String()}, PrefixItemsChangedCommentId).
-					WithSources(nil, revisionSource))
+					withSources(nil, revisionSource))
 			}
 			if len(info.schemaDiff.PrefixItemsDiff.Deleted) > 0 {
 				result = append(result, info.newChange(RequestBodyPrefixItemsRemovedId, []any{info.schemaDiff.PrefixItemsDiff.Deleted.String()}, PrefixItemsChangedCommentId).
-					WithSources(baseSource, nil))
+					withSources(baseSource, nil))
 			}
 		}
 
@@ -43,11 +43,11 @@ func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 
 			if len(p.propertyDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, p.newChange(RequestPropertyPrefixItemsAddedId, []any{p.propertyDiff.PrefixItemsDiff.Added.String(), propName}, PrefixItemsChangedCommentId).
-					WithSources(nil, propRevisionSource))
+					withSources(nil, propRevisionSource))
 			}
 			if len(p.propertyDiff.PrefixItemsDiff.Deleted) > 0 {
 				result = append(result, p.newChange(RequestPropertyPrefixItemsRemovedId, []any{p.propertyDiff.PrefixItemsDiff.Deleted.String(), propName}, PrefixItemsChangedCommentId).
-					WithSources(propBaseSource, nil))
+					withSources(propBaseSource, nil))
 			}
 		})
 	})

@@ -69,17 +69,17 @@ func TestClaimedByTransition(t *testing.T) {
 
 	// A change keeps the last node recorded for it, and is claimed from that
 	// node: a property's own diff replaces the body's it was first given.
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, &diff.SchemaDiff{}, "").WithSchema(nil, nullable, "")
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId}.withSchema(nil, &diff.SchemaDiff{}, "").withSchema(nil, nullable, "")
 	require.True(t, claimedByTransition(change.schema, change.Id))
-	change = ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, nullable, "").WithSchema(nil, nil, "")
+	change = ApiChange{Id: RequestPropertyEnumValueRemovedId}.withSchema(nil, nullable, "").withSchema(nil, nil, "")
 	require.False(t, claimedByTransition(change.schema, change.Id))
 }
 
 // The claimed change goes, and the others pass through.
 func TestDropClaimed(t *testing.T) {
 	nullable := &diff.SchemaDiff{NullableWrappingDiff: &diff.NullableWrappingDiff{NullabilityAdded: true}}
-	claimed := ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, nullable, "")
-	kept := ApiChange{Id: RequestParameterBecameNullableId}.WithSchema(nil, nullable, "")
+	claimed := ApiChange{Id: RequestPropertyEnumValueRemovedId}.withSchema(nil, nullable, "")
+	kept := ApiChange{Id: RequestParameterBecameNullableId}.withSchema(nil, nullable, "")
 	component := ComponentChange{Id: APIComponentsSecurityComponentOauthUrlUpdatedId}
 
 	result := dropClaimed(Changes{claimed, kept, component})

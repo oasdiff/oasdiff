@@ -35,7 +35,7 @@ func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, operationsSources
 			}
 
 			result = append(result, p.newChange(id, args, "").
-				WithSources(propBaseSource, propRevisionSource))
+				withSources(propBaseSource, propRevisionSource))
 		})
 	})
 

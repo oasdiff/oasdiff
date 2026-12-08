@@ -31,13 +31,13 @@ func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, operation
 				RequestParameterPatternAddedId,
 				[]any{patternDiff.To, p.location, p.name},
 				PatternAddedCommentId,
-			).WithSources(nil, revisionSource))
+			).withSources(nil, revisionSource))
 		} else if patternDiff.To == "" {
 			result = append(result, p.newChange(
 				RequestParameterPatternRemovedId,
 				[]any{patternDiff.From, p.location, p.name},
 				"",
-			).WithSources(baseSource, nil))
+			).withSources(baseSource, nil))
 		} else {
 			id := RequestParameterPatternChangedId
 			comment := PatternChangedCommentId
@@ -51,7 +51,7 @@ func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, operation
 				id,
 				[]any{p.location, p.name, patternDiff.From, patternDiff.To},
 				comment,
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 	})
 	return result

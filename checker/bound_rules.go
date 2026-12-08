@@ -332,7 +332,7 @@ func boundSchemaChanges(
 			id,
 			args(values),
 			boundRuleComment(action, ruleById()[id].Level),
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	}
 	return result
 }

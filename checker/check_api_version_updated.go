@@ -26,7 +26,7 @@ func APIVersionUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operat
 		Id:    APIVersionChangedId,
 		Level: config.getLogLevel(APIVersionChangedId),
 		Args:  []any{fmt.Sprintf("%v", diffReport.InfoDiff.VersionDiff.From), fmt.Sprintf("%v", diffReport.InfoDiff.VersionDiff.To)},
-	}.WithSources(
+	}.withSources(
 		location.InfoFieldSource(diffReport.BaseInfo, "version"),
 		location.InfoFieldSource(diffReport.RevisionInfo, "version"),
 	))

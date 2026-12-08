@@ -49,7 +49,7 @@ func APIOperationIdUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Op
 				op,
 				operation,
 				path,
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 	}
 	return result

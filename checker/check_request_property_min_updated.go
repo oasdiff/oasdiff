@@ -30,13 +30,13 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 					RequestBodyMinIncreasedId,
 					[]any{minDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			} else {
 				result = append(result, info.newChange(
 					RequestBodyMinDecreasedId,
 					[]any{minDiff.From, minDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 		if exMinDiff := info.schemaDiff.ExclusiveMinDiff; exMinDiff != nil &&
@@ -48,13 +48,13 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 					RequestBodyExclusiveMinIncreasedId,
 					[]any{exMinDiff.To},
 					"",
-				).WithSources(exBaseSource, exRevisionSource))
+				).withSources(exBaseSource, exRevisionSource))
 			} else {
 				result = append(result, info.newChange(
 					RequestBodyExclusiveMinDecreasedId,
 					[]any{exMinDiff.From, exMinDiff.To},
 					"",
-				).WithSources(exBaseSource, exRevisionSource))
+				).withSources(exBaseSource, exRevisionSource))
 			}
 		}
 
@@ -73,13 +73,13 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 						id,
 						[]any{propName, minDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				} else {
 					result = append(result, p.newChange(
 						RequestPropertyMinDecreasedId,
 						[]any{propName, minDiff.From, minDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				}
 			}
 
@@ -96,13 +96,13 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 						id,
 						[]any{propName, exMinDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				} else {
 					result = append(result, p.newChange(
 						RequestPropertyExclusiveMinDecreasedId,
 						[]any{propName, exMinDiff.From, exMinDiff.To},
 						"",
-					).WithSources(propBaseSource, propRevisionSource))
+					).withSources(propBaseSource, propRevisionSource))
 				}
 			}
 		})

@@ -44,7 +44,7 @@ func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources
 			// is not part of this finding
 			baseSource = nil
 		}
-		result = append(result, p.opInfo.NewApiChange(id, args, comment).WithSources(baseSource, revisionSource))
+		result = append(result, p.opInfo.NewApiChange(id, args, comment).withSources(baseSource, revisionSource))
 	})
 
 	return result

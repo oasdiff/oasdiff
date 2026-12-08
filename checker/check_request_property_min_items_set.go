@@ -20,7 +20,7 @@ func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, operationsSources di
 				RequestBodyMinItemsSetId,
 				[]any{minItemsDiff.To},
 				boundSetComment,
-			).WithSources(nil, revisionSource))
+			).withSources(nil, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -34,7 +34,7 @@ func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, operationsSources di
 				RequestPropertyMinItemsSetId,
 				[]any{p.FullName(), minItemsDiff.To},
 				boundSetComment,
-			).WithSources(nil, propRevisionSource))
+			).withSources(nil, propRevisionSource))
 		})
 	})
 

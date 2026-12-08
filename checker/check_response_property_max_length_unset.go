@@ -21,7 +21,7 @@ func ResponsePropertyMaxLengthUnsetCheck(diffReport *diff.Diff, operationsSource
 				ResponseBodyMaxLengthUnsetId,
 				[]any{maxLengthDiff.From},
 				"",
-			).WithSources(baseSource, nil))
+			).withSources(baseSource, nil))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -35,7 +35,7 @@ func ResponsePropertyMaxLengthUnsetCheck(diffReport *diff.Diff, operationsSource
 				ResponsePropertyMaxLengthUnsetId,
 				[]any{p.FullName(), maxLengthDiff.From, info.responseStatus},
 				"",
-			).WithSources(propBaseSource, nil))
+			).withSources(propBaseSource, nil))
 		})
 	})
 

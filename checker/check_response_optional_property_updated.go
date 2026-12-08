@@ -41,7 +41,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				[]any{prop.FullName(), info.responseStatus},
 				"",
-			).WithSources(baseSource, nil))
+			).withSources(baseSource, nil))
 		})
 
 		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
@@ -58,7 +58,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				[]any{prop.FullName(), info.responseStatus},
 				"",
-			).withAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).WithSources(nil, revisionSource))
+			).withAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).withSources(nil, revisionSource))
 		})
 	})
 

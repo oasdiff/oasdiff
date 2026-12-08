@@ -57,7 +57,7 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 		}
 
 		result = append(result, p.opInfo.NewApiChange(stage.Id, append([]any{p.location, p.name}, stage.Args...), "").
-			WithSources(baseSource, revisionSource).WithDetails(details))
+			withSources(baseSource, revisionSource).withDetails(details))
 	})
 
 	return result

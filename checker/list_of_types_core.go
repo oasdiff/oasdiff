@@ -52,7 +52,7 @@ func checkPropertyListOfTypesChange(opInfo opInfo, p mediaTypePropertyInfo, resp
 		messageId,
 		args,
 		"",
-	).WithSchema(p.schemaDiff, propertyDiff, p.FullName()).withAdjustments(propertyAdjustments(p.Property, nil)).WithSources(baseSource, revisionSource))
+	).withSchema(p.schemaDiff, propertyDiff, p.FullName()).withAdjustments(propertyAdjustments(p.Property, nil)).withSources(baseSource, revisionSource))
 
 	return result
 }
@@ -98,7 +98,7 @@ func checkBodyListOfTypesChange(opInfo opInfo, schemaDiff *diff.SchemaDiff, medi
 		messageId,
 		args,
 		"",
-	).WithSchema(schemaDiff, schemaDiff, "").WithSources(baseSource, revisionSource))
+	).withSchema(schemaDiff, schemaDiff, "").withSources(baseSource, revisionSource))
 
 	return result
 }
@@ -133,7 +133,7 @@ func checkParameterListOfTypesChange(p paramInfo, param *openapi3.Parameter) Cha
 		messageId,
 		args,
 		"",
-	).WithSources(baseSource, revisionSource))
+	).withSources(baseSource, revisionSource))
 
 	return result
 }
@@ -168,7 +168,7 @@ func checkParameterPropertyListOfTypesChange(prop paramPropertyInfo, param *open
 		messageId,
 		args,
 		"",
-	).WithSources(baseSource, revisionSource))
+	).withSources(baseSource, revisionSource))
 
 	return result
 }

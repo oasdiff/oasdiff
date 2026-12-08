@@ -34,7 +34,7 @@ func NewRequestNonPathDefaultParameterCheck(diffReport *diff.Diff, operationsSou
 					id,
 					[]any{paramLocation, paramName},
 					"",
-				).WithSources(nil, revisionSource))
+				).withSources(nil, revisionSource))
 			}
 		}
 	})

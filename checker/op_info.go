@@ -26,7 +26,7 @@ type opInfo struct {
 // NewApiChange builds an ApiChange from the operation context carried by o,
 // so a caller supplies only what varies per change (id, args, comment) instead
 // of repeating config/operationsSources/operation/method/path at every call.
-// The caller still chains WithSources / WithDetails as needed.
+// The caller still chains withSources / withDetails as needed.
 func (o opInfo) NewApiChange(id string, args []any, comment string) ApiChange {
 	return NewApiChange(id, o.config, args, comment, o.operationsSources, o.operation, o.method, o.path)
 }

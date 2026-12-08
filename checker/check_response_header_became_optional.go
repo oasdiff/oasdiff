@@ -25,7 +25,7 @@ func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, operationsSources 
 			ResponseHeaderBecameOptionalId,
 			[]any{h.name, h.responseStatus},
 			"",
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	})
 	return result
 }

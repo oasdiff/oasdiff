@@ -22,7 +22,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 				RequestBodyMaxSetId,
 				[]any{value},
 				boundSetComment,
-			).WithSources(nil, revisionSource))
+			).withSources(nil, revisionSource))
 		}
 		if value, ok := exclusiveMaximumBound.WasSet(info.schemaDiff); ok {
 			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "exclusiveMaximum")
@@ -30,7 +30,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 				RequestBodyExclusiveMaxSetId,
 				[]any{value},
 				boundSetComment,
-			).WithSources(nil, exRevisionSource))
+			).withSources(nil, exRevisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -42,7 +42,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 					RequestPropertyMaxSetId,
 					[]any{propName, value},
 					boundSetComment,
-				).WithSources(nil, propRevisionSource))
+				).withSources(nil, propRevisionSource))
 			}
 
 			if value, ok := exclusiveMaximumBound.WasSet(p.propertyDiff); ok {
@@ -51,7 +51,7 @@ func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 					RequestPropertyExclusiveMaxSetId,
 					[]any{propName, value},
 					boundSetComment,
-				).WithSources(nil, propRevisionSource))
+				).withSources(nil, propRevisionSource))
 			}
 		})
 	})

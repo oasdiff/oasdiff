@@ -35,7 +35,7 @@ func RequestParameterMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 			id,
 			[]any{p.location, p.name, minLengthDiff.From, minLengthDiff.To},
 			"",
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	})
 	return result
 }

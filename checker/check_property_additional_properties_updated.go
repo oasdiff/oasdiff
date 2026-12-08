@@ -69,7 +69,7 @@ func additionalPropertiesChanges(info mediaTypeInfo, ids additionalPropertiesIds
 		}
 		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.operationItem, info.schemaDiff, "additionalProperties")
 		args := append([]any{from.String(), to.String()}, statusArgs...)
-		result = append(result, info.newChange(id, args, "").WithSources(baseSource, revisionSource))
+		result = append(result, info.newChange(id, args, "").withSources(baseSource, revisionSource))
 	}
 
 	info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -83,7 +83,7 @@ func additionalPropertiesChanges(info mediaTypeInfo, ids additionalPropertiesIds
 		}
 		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.operationItem, p.propertyDiff, "additionalProperties")
 		args := append([]any{p.FullName(), from.String(), to.String()}, statusArgs...)
-		result = append(result, p.newChange(id, args, "").WithSources(baseSource, revisionSource))
+		result = append(result, p.newChange(id, args, "").withSources(baseSource, revisionSource))
 	})
 
 	return result

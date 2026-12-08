@@ -23,7 +23,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 				ResponseBodyMaxIncreasedId,
 				[]any{maxDiff.From, maxDiff.To},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 		if exMaxDiff := info.schemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
 			exMaxDiff.From != nil && exMaxDiff.To != nil && isIncreasedValue(exMaxDiff) {
@@ -32,7 +32,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 				ResponseBodyExclusiveMaxIncreasedId,
 				[]any{exMaxDiff.From, exMaxDiff.To},
 				"",
-			).WithSources(exBaseSource, exRevisionSource))
+			).withSources(exBaseSource, exRevisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -45,7 +45,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 					ResponsePropertyMaxIncreasedId,
 					[]any{propName, maxDiff.From, maxDiff.To, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 
 			if exMaxDiff := p.propertyDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
@@ -55,7 +55,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 					ResponsePropertyExclusiveMaxIncreasedId,
 					[]any{propName, exMaxDiff.From, exMaxDiff.To, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

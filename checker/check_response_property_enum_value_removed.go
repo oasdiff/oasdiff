@@ -22,7 +22,7 @@ func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, operationsSou
 					ResponsePropertyEnumValueRemovedId,
 					[]any{enumVal, p.FullName(), info.responseStatus},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		})
 	})

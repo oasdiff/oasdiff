@@ -23,7 +23,7 @@ func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 				ResponsePropertyBecameNotEnumId,
 				[]any{p.FullName(), info.responseStatus},
 				commentId(ResponsePropertyBecameNotEnumId),
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		})
 	})
 

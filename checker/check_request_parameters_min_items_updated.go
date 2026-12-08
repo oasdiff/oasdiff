@@ -36,7 +36,7 @@ func RequestParameterMinItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			id,
 			[]any{p.location, p.name, minItemsDiff.From, minItemsDiff.To},
 			"",
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	})
 	return result
 }

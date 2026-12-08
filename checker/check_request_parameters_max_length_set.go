@@ -29,7 +29,7 @@ func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, operationsSources 
 			RequestParameterMaxLengthSetId,
 			[]any{p.location, p.name, maxLengthDiff.To},
 			boundSetComment,
-		).WithSources(nil, revisionSource))
+		).withSources(nil, revisionSource))
 	})
 	return result
 }

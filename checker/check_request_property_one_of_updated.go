@@ -21,12 +21,12 @@ func RequestPropertyOneOfUpdatedCheck(diffReport *diff.Diff, operationsSources d
 			if added := info.schemaDiff.OneOfDiff.Added; len(added) > 0 {
 				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.operationItem, info.schemaDiff, "oneOf", -1, added[0].Index)
 				result = append(result, info.newChange(RequestBodyOneOfAddedId, []any{added.String()}, "").
-					WithSources(baseSource, revisionSource))
+					withSources(baseSource, revisionSource))
 			}
 			if deleted := info.schemaDiff.OneOfDiff.Deleted; len(deleted) > 0 {
 				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.operationItem, info.schemaDiff, "oneOf", deleted[0].Index, -1)
 				result = append(result, info.newChange(RequestBodyOneOfRemovedId, []any{deleted.String()}, "").
-					WithSources(baseSource, revisionSource))
+					withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -39,12 +39,12 @@ func RequestPropertyOneOfUpdatedCheck(diffReport *diff.Diff, operationsSources d
 			if added := p.propertyDiff.OneOfDiff.Added; len(added) > 0 {
 				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.operationItem, p.propertyDiff, "oneOf", -1, added[0].Index)
 				result = append(result, p.newChange(RequestPropertyOneOfAddedId, []any{added.String(), propName}, "").
-					WithSources(propBaseSource, propRevisionSource))
+					withSources(propBaseSource, propRevisionSource))
 			}
 			if deleted := p.propertyDiff.OneOfDiff.Deleted; len(deleted) > 0 {
 				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.operationItem, p.propertyDiff, "oneOf", deleted[0].Index, -1)
 				result = append(result, p.newChange(RequestPropertyOneOfRemovedId, []any{deleted.String(), propName}, "").
-					WithSources(propBaseSource, propRevisionSource))
+					withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

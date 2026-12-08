@@ -36,7 +36,7 @@ func AddedRequestBodyCheck(diffReport *diff.Diff, operationsSources diff.Operati
 					id,
 					nil,
 					"",
-				).WithSources(nil, revisionSource))
+				).withSources(nil, revisionSource))
 			}
 		}
 	}

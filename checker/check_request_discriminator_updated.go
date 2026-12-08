@@ -27,7 +27,7 @@ func RequestDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources d
 		bodyBaseSource, bodyRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "discriminator")
 		appendBodyResultItem := func(messageId string, a ...any) {
 			result = append(result, info.newChange(messageId, a, "").
-				WithSources(bodyBaseSource, bodyRevisionSource))
+				withSources(bodyBaseSource, bodyRevisionSource))
 		}
 
 		processDiscriminatorDiffForRequest(
@@ -39,7 +39,7 @@ func RequestDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources d
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "discriminator")
 			appendPropResultItem := func(messageId string, a ...any) {
 				result = append(result, p.newChange(messageId, a, "").
-					WithSources(propBaseSource, propRevisionSource))
+					withSources(propBaseSource, propRevisionSource))
 			}
 			processDiscriminatorDiffForRequest(
 				p.propertyDiff.DiscriminatorDiff,

@@ -65,7 +65,7 @@ func APISunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.Operati
 				opRevision,
 				operation,
 				path,
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 	}
 

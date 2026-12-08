@@ -28,7 +28,7 @@ func WebhookUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operation
 			Level:     config.getLogLevel(WebhookAddedId),
 			Args:      []any{addedWebhook},
 			Component: ComponentWebhooks,
-		}.WithSources(nil, revisionSource))
+		}.withSources(nil, revisionSource))
 	}
 
 	for _, deletedWebhook := range diffReport.WebhooksDiff.Deleted {
@@ -41,7 +41,7 @@ func WebhookUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operation
 			Level:     config.getLogLevel(WebhookRemovedId),
 			Args:      []any{deletedWebhook},
 			Component: ComponentWebhooks,
-		}.WithSources(baseSource, nil))
+		}.withSources(baseSource, nil))
 	}
 
 	return result

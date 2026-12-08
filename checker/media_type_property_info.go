@@ -16,11 +16,11 @@ type mediaTypePropertyInfo struct {
 }
 
 // newChange shadows the promoted body-level helper so the change records the
-// property's own schema diff rather than the body's: the second WithSchema
+// property's own schema diff rather than the body's: the second withSchema
 // call replaces the first.
 func (p mediaTypePropertyInfo) newChange(id string, args []any, comment string) ApiChange {
-	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.propertyDiff, p.FullName()).
-		WithAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
+	return p.mediaTypeInfo.newChange(id, args, comment).withSchema(p.schemaDiff, p.propertyDiff, p.FullName()).
+		withAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
 		withAdjustments(propertyAdjustments(p.Property, p.propertyDiff))
 }
 
@@ -37,7 +37,7 @@ type mediaTypeAddedOrRemovedPropertyInfo struct {
 // newChange shadows the promoted body-level helper so the change records
 // where the property was added or removed.
 func (p mediaTypeAddedOrRemovedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
-	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.Parent, p.FullName()).
-		WithAllOfDisclaimers(p.UnderAllOf, nil).
+	return p.mediaTypeInfo.newChange(id, args, comment).withSchema(p.schemaDiff, p.Parent, p.FullName()).
+		withAllOfDisclaimers(p.UnderAllOf, nil).
 		withAdjustments(propertyAdjustments(p.Property, nil))
 }

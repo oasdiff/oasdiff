@@ -75,14 +75,14 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 							}
 							result = append(result, opInfo.NewApiChange(
 								id, mediaTypeSchemaArgs(id, mediaType, ""), "",
-							).WithSources(nil, location.RequestBodyMediaTypeSource(operationsSources, operationItem.Revision, mediaType)))
+							).withSources(nil, location.RequestBodyMediaTypeSource(operationsSources, operationItem.Revision, mediaType)))
 						} else if removed {
 							if regular && classifyOneSidedSchema(requestMediaTypeSchema(operationItem.Base, mediaType)) == oneSidedSchemaNoContract {
 								continue
 							}
 							result = append(result, opInfo.NewApiChange(
 								schema.removedId, []any{mediaType}, "",
-							).WithSources(location.RequestBodyMediaTypeSource(operationsSources, operationItem.Base, mediaType), nil))
+							).withSources(location.RequestBodyMediaTypeSource(operationsSources, operationItem.Base, mediaType), nil))
 						}
 					}
 				}
@@ -110,21 +110,21 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 						}
 						result = append(result, opInfo.NewApiChange(
 							id, mediaTypeSchemaArgs(id, mediaType, responseStatus), "",
-						).WithSources(nil, addedSource))
+						).withSources(nil, addedSource))
 					} else if removed {
 						if classifyOneSidedSchema(responseMediaTypeSchema(responseDiff.Base, mediaType)) == oneSidedSchemaNoContract {
 							continue
 						}
 						result = append(result, opInfo.NewApiChange(
 							ResponseBodyMediaTypeSchemaRemovedId, []any{mediaType, responseStatus}, "",
-						).WithSources(removedSource, nil))
+						).withSources(removedSource, nil))
 					}
 
 					// OpenAPI 3.2 itemSchema
 					if added, removed := schemaSideAddedRemoved(mediaTypeDiff.ItemSchemaDiff); added {
 						result = append(result, opInfo.NewApiChange(
 							ResponseBodyMediaTypeItemSchemaAddedId, []any{mediaType, responseStatus}, "",
-						).WithSources(nil, addedSource))
+						).withSources(nil, addedSource))
 					} else if removed {
 						// A remaining whole-body schema does not soften this. It and itemSchema
 						// constrain different things, so `type: object` over a stream says nothing
@@ -138,7 +138,7 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 						}
 						result = append(result, opInfo.NewApiChange(
 							id, []any{mediaType, responseStatus}, "",
-						).WithSources(removedSource, nil))
+						).withSources(removedSource, nil))
 					}
 				}
 			}

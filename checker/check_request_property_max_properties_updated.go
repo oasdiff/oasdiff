@@ -26,13 +26,13 @@ func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsS
 					RequestBodyMaxPropertiesDecreasedId,
 					[]any{maxPropertiesDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			} else {
 				result = append(result, info.newChange(
 					RequestBodyMaxPropertiesIncreasedId,
 					[]any{maxPropertiesDiff.From, maxPropertiesDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -61,13 +61,13 @@ func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsS
 					id,
 					[]any{propName, maxPropertiesDiff.To},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			} else {
 				result = append(result, p.newChange(
 					RequestPropertyMaxPropertiesIncreasedId,
 					[]any{propName, maxPropertiesDiff.From, maxPropertiesDiff.To},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

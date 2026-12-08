@@ -40,7 +40,7 @@ func RequestBodyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSources di
 				id,
 				nil,
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 	}
 	return result

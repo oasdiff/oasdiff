@@ -26,19 +26,19 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 					ResponseBodyMultipleOfUnsetId,
 					[]any{multipleOfDiff.From},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			case isIntegerMultiple(multipleOfDiff.To.(float64), multipleOfDiff.From.(float64)):
 				result = append(result, info.newChange(
 					ResponseBodyMultipleOfSpecializedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
 					commentId(ResponseBodyMultipleOfSpecializedId),
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			default:
 				result = append(result, info.newChange(
 					ResponseBodyMultipleOfChangedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -56,19 +56,19 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 					ResponsePropertyMultipleOfUnsetId,
 					[]any{propName, multipleOfDiff.From, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			case isIntegerMultiple(multipleOfDiff.To.(float64), multipleOfDiff.From.(float64)):
 				result = append(result, p.newChange(
 					ResponsePropertyMultipleOfSpecializedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To, info.responseStatus},
 					commentId(ResponsePropertyMultipleOfSpecializedId),
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			default:
 				result = append(result, p.newChange(
 					ResponsePropertyMultipleOfChangedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

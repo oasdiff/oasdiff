@@ -57,7 +57,7 @@ func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources dif
 			id,
 			[]any{h.name, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff), h.responseStatus},
 			comment,
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	})
 	return result
 }

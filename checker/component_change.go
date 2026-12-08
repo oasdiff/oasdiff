@@ -15,8 +15,8 @@ type ComponentChange struct {
 	Component string
 }
 
-// WithSources returns a copy of the ComponentChange with BaseSource and RevisionSource populated
-func (c ComponentChange) WithSources(baseSource, revisionSource *Source) ComponentChange {
+// withSources returns a copy of the ComponentChange with BaseSource and RevisionSource populated
+func (c ComponentChange) withSources(baseSource, revisionSource *Source) ComponentChange {
 	c.BaseSource = baseSource
 	c.RevisionSource = revisionSource
 	return c

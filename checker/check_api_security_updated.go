@@ -59,23 +59,23 @@ func checkGlobalSecurity(diffReport *diff.Diff, config *Config) Changes {
 		if len(addedSecurity.Schemes) == 0 {
 			continue
 		}
-		result = append(result, newChange(APIGlobalSecurityAddedCheckId, []any{addedSecurity.String()}).WithSources(nil, revisionSource))
+		result = append(result, newChange(APIGlobalSecurityAddedCheckId, []any{addedSecurity.String()}).withSources(nil, revisionSource))
 	}
 
 	for _, removedSecurity := range diffReport.SecurityDiff.Deleted {
 		if len(removedSecurity.Schemes) == 0 {
 			continue
 		}
-		result = append(result, newChange(APIGlobalSecurityRemovedCheckId, []any{removedSecurity.String()}).WithSources(baseSource, nil))
+		result = append(result, newChange(APIGlobalSecurityRemovedCheckId, []any{removedSecurity.String()}).withSources(baseSource, nil))
 	}
 
 	for _, updatedSecurity := range diffReport.SecurityDiff.Modified {
 		for securitySchemeName, updatedSecuritySchemeScopes := range updatedSecurity.Scopes {
 			for _, addedScope := range updatedSecuritySchemeScopes.Added {
-				result = append(result, newChange(APIGlobalSecurityScopeAddedId, []any{addedScope, securitySchemeName}).WithSources(nil, revisionSource))
+				result = append(result, newChange(APIGlobalSecurityScopeAddedId, []any{addedScope, securitySchemeName}).withSources(nil, revisionSource))
 			}
 			for _, deletedScope := range updatedSecuritySchemeScopes.Deleted {
-				result = append(result, newChange(APIGlobalSecurityScopeRemovedId, []any{deletedScope, securitySchemeName}).WithSources(baseSource, nil))
+				result = append(result, newChange(APIGlobalSecurityScopeRemovedId, []any{deletedScope, securitySchemeName}).withSources(baseSource, nil))
 			}
 		}
 	}
@@ -186,9 +186,9 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 	// that changed with it.
 	if access.changed() {
 		if access.base {
-			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{securityAlternatives(*revisionSecurity)}, comment).WithSources(baseSource, revisionSource))
+			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{securityAlternatives(*revisionSecurity)}, comment).withSources(baseSource, revisionSource))
 		}
-		return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessAddedId, nil, comment).WithSources(baseSource, revisionSource))
+		return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessAddedId, nil, comment).withSources(baseSource, revisionSource))
 	}
 
 	if securityDiff == nil {
@@ -204,7 +204,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 			APISecurityAddedCheckId,
 			[]any{addedSecurity.String()},
 			comment,
-		).WithSources(nil, revisionSource))
+		).withSources(nil, revisionSource))
 	}
 
 	if !access.revisionAcceptsAll() {
@@ -216,7 +216,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 				APISecurityRemovedCheckId,
 				[]any{deletedSecurity.String()},
 				comment,
-			).WithSources(baseSource, nil))
+			).withSources(baseSource, nil))
 		}
 	}
 
@@ -228,7 +228,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 						APISecurityScopeAddedId,
 						[]any{addedScope, securitySchemeName},
 						comment,
-					).WithSources(nil, revisionSource))
+					).withSources(nil, revisionSource))
 				}
 			}
 			for _, deletedScope := range updatedSecuritySchemeScopes.Deleted {
@@ -236,7 +236,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 					APISecurityScopeRemovedId,
 					[]any{deletedScope, securitySchemeName},
 					comment,
-				).WithSources(baseSource, nil))
+				).withSources(baseSource, nil))
 			}
 		}
 	}

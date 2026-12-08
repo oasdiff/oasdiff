@@ -23,7 +23,7 @@ func RequestPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources dif
 				RequestPropertyBecameEnumId,
 				[]any{p.FullName()},
 				"",
-			).WithSources(propBaseSource, propRevisionSource))
+			).withSources(propBaseSource, propRevisionSource))
 		})
 	})
 

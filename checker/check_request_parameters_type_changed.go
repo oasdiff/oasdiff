@@ -129,7 +129,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 				id,
 				[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 				comment,
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		p.walkProperties(func(prop paramPropertyInfo) {
@@ -147,7 +147,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 					id,
 					[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), prop.FullName(), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 					comment,
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

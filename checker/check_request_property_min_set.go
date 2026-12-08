@@ -22,7 +22,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 				RequestBodyMinSetId,
 				[]any{value},
 				boundSetComment,
-			).WithSources(nil, revisionSource))
+			).withSources(nil, revisionSource))
 		}
 		if value, ok := exclusiveMinimumBound.WasSet(info.schemaDiff); ok {
 			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "exclusiveMinimum")
@@ -30,7 +30,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 				RequestBodyExclusiveMinSetId,
 				[]any{value},
 				boundSetComment,
-			).WithSources(nil, exRevisionSource))
+			).withSources(nil, exRevisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -42,7 +42,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 					RequestPropertyMinSetId,
 					[]any{propName, value},
 					boundSetComment,
-				).WithSources(nil, propRevisionSource))
+				).withSources(nil, propRevisionSource))
 			}
 
 			if value, ok := exclusiveMinimumBound.WasSet(p.propertyDiff); ok {
@@ -51,7 +51,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 					RequestPropertyExclusiveMinSetId,
 					[]any{propName, value},
 					boundSetComment,
-				).WithSources(nil, propRevisionSource))
+				).withSources(nil, propRevisionSource))
 			}
 		})
 	})

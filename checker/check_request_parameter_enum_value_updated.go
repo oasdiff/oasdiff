@@ -68,7 +68,7 @@ func checkParameterEnumDiff(
 			removedId,
 			makeArgs(enumVal),
 			"",
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	}
 
 	added := enumDiff.Added
@@ -81,7 +81,7 @@ func checkParameterEnumDiff(
 			addedId,
 			makeArgs(enumVal),
 			"",
-		).WithSources(baseSource, revisionSource))
+		).withSources(baseSource, revisionSource))
 	}
 
 	return result

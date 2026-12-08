@@ -24,7 +24,7 @@ func ResponseHeaderBecameNullableCheck(diffReport *diff.Diff, operationsSources 
 				id,
 				[]any{h.name, h.responseStatus},
 				comment,
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 	})
 	return result

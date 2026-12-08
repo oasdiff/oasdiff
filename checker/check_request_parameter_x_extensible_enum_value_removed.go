@@ -59,7 +59,7 @@ func RequestParameterXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, ope
 				RequestParameterXExtensibleEnumValueRemovedId,
 				[]any{enumVal, p.location, p.name},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 	})
 	return result

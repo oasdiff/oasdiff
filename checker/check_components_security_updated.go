@@ -73,7 +73,7 @@ func checkOAuthFlowUpdates(flowDiff *diff.OAuthFlowDiff, updatedSecurityName, fl
 			Args:      []any{updatedSecurityName, flowName, urlDiff.From, urlDiff.To},
 			Comment:   SecuritySchemeURLChangedCommentId,
 			Component: ComponentSecuritySchemes,
-		}.WithSources(baseSource, revisionSource))
+		}.withSources(baseSource, revisionSource))
 	}
 	urlChange(APIComponentsSecurityComponentOauthUrlUpdatedId, flowDiff.AuthorizationURLDiff)
 	urlChange(APIComponentsSecurityOauthTokenUrlUpdatedId, flowDiff.TokenURLDiff)
@@ -90,7 +90,7 @@ func checkOAuthFlowUpdates(flowDiff *diff.OAuthFlowDiff, updatedSecurityName, fl
 			Level:     INFO,
 			Args:      []any{updatedSecurityName, flowName, addedScope},
 			Component: ComponentSecuritySchemes,
-		}.WithSources(nil, revisionSource))
+		}.withSources(nil, revisionSource))
 	}
 
 	for _, removedScope := range scopesDiff.Deleted {
@@ -99,7 +99,7 @@ func checkOAuthFlowUpdates(flowDiff *diff.OAuthFlowDiff, updatedSecurityName, fl
 			Level:     INFO,
 			Args:      []any{updatedSecurityName, flowName, removedScope},
 			Component: ComponentSecuritySchemes,
-		}.WithSources(baseSource, nil))
+		}.withSources(baseSource, nil))
 	}
 
 	for name, modifiedScope := range scopesDiff.Modified {
@@ -108,7 +108,7 @@ func checkOAuthFlowUpdates(flowDiff *diff.OAuthFlowDiff, updatedSecurityName, fl
 			Level:     INFO,
 			Args:      []any{updatedSecurityName, flowName, name, modifiedScope.From, modifiedScope.To},
 			Component: ComponentSecuritySchemes,
-		}.WithSources(baseSource, revisionSource))
+		}.withSources(baseSource, revisionSource))
 	}
 
 	return result
@@ -135,7 +135,7 @@ func APIComponentsSecurityUpdatedCheck(diffReport *diff.Diff, operationsSources 
 			Level:     INFO,
 			Args:      []any{updatedSecurity},
 			Component: ComponentSecuritySchemes,
-		}.WithSources(nil, revisionSource))
+		}.withSources(nil, revisionSource))
 	}
 
 	for _, updatedSecurity := range diffReport.ComponentsDiff.SecuritySchemesDiff.Deleted {
@@ -148,7 +148,7 @@ func APIComponentsSecurityUpdatedCheck(diffReport *diff.Diff, operationsSources 
 			Level:     INFO,
 			Args:      []any{updatedSecurity},
 			Component: ComponentSecuritySchemes,
-		}.WithSources(baseSource, nil))
+		}.withSources(baseSource, nil))
 	}
 
 	for updatedSecurityName, updatedSecurity := range diffReport.ComponentsDiff.SecuritySchemesDiff.Modified {
@@ -168,7 +168,7 @@ func APIComponentsSecurityUpdatedCheck(diffReport *diff.Diff, operationsSources 
 				Level:     ERR,
 				Args:      []any{updatedSecurityName, updatedSecurity.TypeDiff.From, updatedSecurity.TypeDiff.To},
 				Component: ComponentSecuritySchemes,
-			}.WithSources(baseSource, revisionSource))
+			}.withSources(baseSource, revisionSource))
 		} else {
 			// under a type change, the old type's fields disappear and the new
 			// type's appear; reporting each would repeat the type change
@@ -203,7 +203,7 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 			Level:     level,
 			Args:      []any{updatedSecurityName, valueDiff.From, valueDiff.To},
 			Component: ComponentSecuritySchemes,
-		}.WithSources(baseSource, revisionSource))
+		}.withSources(baseSource, revisionSource))
 	}
 
 	// the name of a header is case-insensitive (RFC 9110, section 5.1)
@@ -226,7 +226,7 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 			Args:      []any{updatedSecurityName, urlDiff.From, urlDiff.To},
 			Comment:   SecuritySchemeURLChangedCommentId,
 			Component: ComponentSecuritySchemes,
-		}.WithSources(baseSource, revisionSource))
+		}.withSources(baseSource, revisionSource))
 	}
 
 	return result

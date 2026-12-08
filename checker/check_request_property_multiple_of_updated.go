@@ -48,25 +48,25 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 					RequestBodyMultipleOfSetId,
 					[]any{multipleOfDiff.To},
 					boundSetComment,
-				).WithSources(nil, revisionSource))
+				).withSources(nil, revisionSource))
 			case multipleOfDiff.To == nil:
 				result = append(result, info.newChange(
 					RequestBodyMultipleOfUnsetId,
 					[]any{multipleOfDiff.From},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			case isIntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
 				result = append(result, info.newChange(
 					RequestBodyMultipleOfGeneralizedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
 					commentId(RequestBodyMultipleOfGeneralizedId),
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			default:
 				result = append(result, info.newChange(
 					RequestBodyMultipleOfChangedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -84,25 +84,25 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 					RequestPropertyMultipleOfSetId,
 					[]any{propName, multipleOfDiff.To},
 					boundSetComment,
-				).WithSources(nil, propRevisionSource))
+				).withSources(nil, propRevisionSource))
 			case multipleOfDiff.To == nil:
 				result = append(result, p.newChange(
 					RequestPropertyMultipleOfUnsetId,
 					[]any{propName, multipleOfDiff.From},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			case isIntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
 				result = append(result, p.newChange(
 					RequestPropertyMultipleOfGeneralizedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To},
 					commentId(RequestPropertyMultipleOfGeneralizedId),
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			default:
 				result = append(result, p.newChange(
 					RequestPropertyMultipleOfChangedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

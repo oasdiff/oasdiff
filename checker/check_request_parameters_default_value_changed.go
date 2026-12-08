@@ -40,7 +40,7 @@ func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 				messageId,
 				a,
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 
 		if defaultValueDiff.From == nil {

@@ -28,21 +28,21 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 					RequestBodyDependentRequiredAddedId,
 					[]any{key, strings.Join(values, ", ")},
 					"",
-				).WithSources(nil, revisionSource))
+				).withSources(nil, revisionSource))
 			}
 			for key, values := range depReqDiff.Deleted {
 				result = append(result, info.newChange(
 					RequestBodyDependentRequiredRemovedId,
 					[]any{key, strings.Join(values, ", ")},
 					"",
-				).WithSources(baseSource, nil))
+				).withSources(baseSource, nil))
 			}
 			for key, stringsDiff := range depReqDiff.Modified {
 				result = append(result, info.newChange(
 					RequestBodyDependentRequiredChangedId,
 					[]any{key, formatDependentRequiredModification(stringsDiff)},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -58,21 +58,21 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 					RequestPropertyDependentRequiredAddedId,
 					[]any{propName, key, strings.Join(values, ", ")},
 					"",
-				).WithSources(nil, propRevisionSource))
+				).withSources(nil, propRevisionSource))
 			}
 			for key, values := range depReqDiff.Deleted {
 				result = append(result, p.newChange(
 					RequestPropertyDependentRequiredRemovedId,
 					[]any{propName, key, strings.Join(values, ", ")},
 					"",
-				).WithSources(propBaseSource, nil))
+				).withSources(propBaseSource, nil))
 			}
 			for key, stringsDiff := range depReqDiff.Modified {
 				result = append(result, p.newChange(
 					RequestPropertyDependentRequiredChangedId,
 					[]any{propName, key, formatDependentRequiredModification(stringsDiff)},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

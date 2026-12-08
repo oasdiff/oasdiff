@@ -44,13 +44,13 @@ func ResponseHeaderRemovedCheck(diffReport *diff.Diff, operationsSources diff.Op
 							RequiredResponseHeaderRemovedId,
 							[]any{headerName, responseStatus},
 							"",
-						).WithSources(baseSource, nil))
+						).withSources(baseSource, nil))
 					} else {
 						result = append(result, opInfo.NewApiChange(
 							OptionalResponseHeaderRemovedId,
 							[]any{headerName, responseStatus},
 							"",
-						).WithSources(baseSource, nil))
+						).withSources(baseSource, nil))
 					}
 				}
 			}

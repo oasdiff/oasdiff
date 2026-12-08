@@ -33,7 +33,7 @@ func RequestBodyRemovedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 					RequestBodyRemovedId,
 					nil,
 					"",
-				).WithSources(baseSource, nil))
+				).withSources(baseSource, nil))
 			}
 		}
 	}

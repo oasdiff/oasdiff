@@ -112,7 +112,7 @@ func TestRequestPropertyAnyOfInlineEnumRefactorToRef(t *testing.T) {
 
 // body-level anyOf added/removed changes carry media-type details so
 // reports can tell which media type each change belongs to when a request
-// body has more than one. Without WithDetails the entries are identical
+// body has more than one. Without withDetails the entries are identical
 // and visitors can't tell apart "added Rabbit on application/json" from
 // "added Rabbit on application/xml".
 func TestRequestBodyAnyOfMultiMediaTypeDetails(t *testing.T) {

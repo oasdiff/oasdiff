@@ -23,7 +23,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 				ResponseBodyMinDecreasedId,
 				[]any{minDiff.From, minDiff.To},
 				"",
-			).WithSources(baseSource, revisionSource))
+			).withSources(baseSource, revisionSource))
 		}
 		if exMinDiff := info.schemaDiff.ExclusiveMinDiff; exMinDiff != nil &&
 			exMinDiff.From != nil && exMinDiff.To != nil && isDecreasedValue(exMinDiff) {
@@ -32,7 +32,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 				ResponseBodyExclusiveMinDecreasedId,
 				[]any{exMinDiff.From, exMinDiff.To},
 				"",
-			).WithSources(exBaseSource, exRevisionSource))
+			).withSources(exBaseSource, exRevisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
@@ -45,7 +45,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 					ResponsePropertyMinDecreasedId,
 					[]any{propName, minDiff.From, minDiff.To, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 
 			if exMinDiff := p.propertyDiff.ExclusiveMinDiff; exMinDiff != nil &&
@@ -55,7 +55,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 					ResponsePropertyExclusiveMinDecreasedId,
 					[]any{propName, exMinDiff.From, exMinDiff.To, info.responseStatus},
 					"",
-				).WithSources(propBaseSource, propRevisionSource))
+				).withSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

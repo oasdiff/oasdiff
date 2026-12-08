@@ -17,8 +17,8 @@ type paramInfo struct {
 
 // newChange returns a change to the parameter's own schema.
 func (p paramInfo) newChange(id string, args []any, comment string) ApiChange {
-	return p.opInfo.NewApiChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").
-		WithAllOfDisclaimers(false, p.paramDiff.SchemaDiff)
+	return p.opInfo.NewApiChange(id, args, comment).withSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").
+		withAllOfDisclaimers(false, p.paramDiff.SchemaDiff)
 }
 
 // walkProperties invokes processor for every modified property under the

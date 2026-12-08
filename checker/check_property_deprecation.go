@@ -87,13 +87,13 @@ func propertyDeprecationCheck(
 
 			propName := p.FullName()
 			change := p.newChange(stage.Id, append([]any{propName}, stage.Args...), "").
-				WithSources(baseSource, revisionSource)
+				withSources(baseSource, revisionSource)
 
 			// The stability level describes the deprecation, so it is left off
 			// a finding about the sunset date, and off a reactivation. The
 			// media type stays on every change, as newChange put it there.
 			if stage.Id == ids.Deprecated || stage.Id == ids.WithSunset {
-				change = change.WithDetails(combineDetails(formatDeprecationDetails(op.Extensions), info.mediaTypeDetails))
+				change = change.withDetails(combineDetails(formatDeprecationDetails(op.Extensions), info.mediaTypeDetails))
 			}
 
 			result = append(result, change)

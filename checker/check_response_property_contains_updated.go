@@ -30,11 +30,11 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minContains")
 			if isIncreasedValue(d) {
 				result = append(result, info.newChange(ResponseBodyMinContainsIncreasedId, []any{d.From, d.To, info.responseStatus}, "").
-					WithSources(baseSource, revisionSource))
+					withSources(baseSource, revisionSource))
 			}
 			if isDecreasedValue(d) {
 				result = append(result, info.newChange(ResponseBodyMinContainsDecreasedId, []any{d.From, d.To, info.responseStatus}, "").
-					WithSources(baseSource, revisionSource))
+					withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -42,11 +42,11 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "maxContains")
 			if isIncreasedValue(d) {
 				result = append(result, info.newChange(ResponseBodyMaxContainsIncreasedId, []any{d.From, d.To, info.responseStatus}, "").
-					WithSources(baseSource, revisionSource))
+					withSources(baseSource, revisionSource))
 			}
 			if isDecreasedValue(d) {
 				result = append(result, info.newChange(ResponseBodyMaxContainsDecreasedId, []any{d.From, d.To, info.responseStatus}, "").
-					WithSources(baseSource, revisionSource))
+					withSources(baseSource, revisionSource))
 			}
 		}
 
@@ -59,11 +59,11 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minContains")
 				if isIncreasedValue(d) {
 					result = append(result, p.newChange(ResponsePropertyMinContainsIncreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
-						WithSources(propBaseSource, propRevisionSource))
+						withSources(propBaseSource, propRevisionSource))
 				}
 				if isDecreasedValue(d) {
 					result = append(result, p.newChange(ResponsePropertyMinContainsDecreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
-						WithSources(propBaseSource, propRevisionSource))
+						withSources(propBaseSource, propRevisionSource))
 				}
 			}
 
@@ -71,11 +71,11 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxContains")
 				if isIncreasedValue(d) {
 					result = append(result, p.newChange(ResponsePropertyMaxContainsIncreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
-						WithSources(propBaseSource, propRevisionSource))
+						withSources(propBaseSource, propRevisionSource))
 				}
 				if isDecreasedValue(d) {
 					result = append(result, p.newChange(ResponsePropertyMaxContainsDecreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
-						WithSources(propBaseSource, propRevisionSource))
+						withSources(propBaseSource, propRevisionSource))
 				}
 			}
 		})

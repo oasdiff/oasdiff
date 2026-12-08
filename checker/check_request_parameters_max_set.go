@@ -33,7 +33,7 @@ func RequestParameterMaxSetCheck(diffReport *diff.Diff, operationsSources diff.O
 				entry.id,
 				[]any{p.location, p.name, value},
 				boundSetComment,
-			).WithSources(nil, revisionSource))
+			).withSources(nil, revisionSource))
 		}
 	})
 	return result

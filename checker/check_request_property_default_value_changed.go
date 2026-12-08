@@ -22,7 +22,7 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsSo
 			defaultValueDiff := info.schemaDiff.DefaultDiff
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "default")
 			append1 := func(messageId string, a ...any) {
-				result = append(result, info.newChange(messageId, a, "").WithSources(baseSource, revisionSource))
+				result = append(result, info.newChange(messageId, a, "").withSources(baseSource, revisionSource))
 			}
 			if defaultValueDiff.From == nil {
 				append1(RequestBodyDefaultValueAddedId, info.mediaType, defaultValueDiff.To)
@@ -41,7 +41,7 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsSo
 			defaultValueDiff := p.propertyDiff.DefaultDiff
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "default")
 			appendProp := func(messageId string, a ...any) {
-				result = append(result, p.newChange(messageId, a, "").WithSources(propBaseSource, propRevisionSource))
+				result = append(result, p.newChange(messageId, a, "").withSources(propBaseSource, propRevisionSource))
 			}
 
 			if defaultValueDiff.From == nil {
