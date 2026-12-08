@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/oasversion"
@@ -85,7 +86,7 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 					id,
 					[]any{propName},
 					comment,
-				).withoutGuard(GuardReadOnly).WithSources(propBaseSource, propRevisionSource))
+				).withoutAdjustment(adjust.Guard(GuardReadOnly)).WithSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})
