@@ -58,7 +58,6 @@ The following schema fields are not merged:
 - `if` / `then` / `else` (OpenAPI 3.1)
 - `dependentSchemas` (OpenAPI 3.1)
 - `unevaluatedProperties` / `unevaluatedItems` (OpenAPI 3.1)
-- `patternProperties` (OpenAPI 3.1)
 - `prefixItems` (OpenAPI 3.1)
 - `contentSchema` (OpenAPI 3.1)
 - `examples` (OpenAPI 3.1)
