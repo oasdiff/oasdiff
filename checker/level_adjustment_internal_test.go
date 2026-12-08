@@ -18,12 +18,8 @@ func localizedId(id string, _ ...any) string {
 func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}
 
-	negatedFirst := change.withNegated(true).withGuard(GuardReadOnly)
-	negatedFirst.adjustments = negatedFirst.adjustments.With(adjust.Webhook{})
-
-	negatedLast := change
-	negatedLast.adjustments = negatedLast.adjustments.With(adjust.Webhook{})
-	negatedLast = negatedLast.withGuard(GuardReadOnly).withNegated(true)
+	negatedFirst := change.withAdjustments(adjust.List{adjust.Negation{}, adjust.Guard(GuardReadOnly), adjust.Webhook{}})
+	negatedLast := change.withAdjustments(adjust.List{adjust.Webhook{}, adjust.Guard(GuardReadOnly), adjust.Negation{}})
 
 	require.Equal(t, negatedFirst.adjustLevel(), negatedLast.adjustLevel())
 	require.Equal(t, adjust.WebhookCommentId+" "+adjust.NegatedCommentId, negatedFirst.adjustLevel().GetComment(localizedId))
@@ -32,7 +28,7 @@ func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 // A change under `not` in a webhook is reversed twice, and each reversal
 // explains itself.
 func TestAdjustLevel_WebhookUnderNot(t *testing.T) {
-	change := NewApiChange(RequestPropertyEnumValueAddedId, NewConfig(GetAllChecks()), nil, "check-comment", nil, &openapi3.Operation{}, "POST", webhookPathPrefix+"orderUpdated").withNegated(true)
+	change := NewApiChange(RequestPropertyEnumValueAddedId, NewConfig(GetAllChecks()), nil, "check-comment", nil, &openapi3.Operation{}, "POST", webhookPathPrefix+"orderUpdated").withAdjustments(adjust.List{adjust.Negation{}})
 
 	adjusted := change.adjustLevel()
 
@@ -44,7 +40,7 @@ func TestAdjustLevel_WebhookUnderNot(t *testing.T) {
 // check's own comment stays.
 func TestAdjustLevel_UnchangedLevelKeepsCheckComment(t *testing.T) {
 	// writeOnly says nothing about a request
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withGuard(GuardWriteOnly)
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withAdjustments(adjust.List{adjust.Guard(GuardWriteOnly)})
 
 	adjusted := change.adjustLevel()
 
@@ -54,15 +50,15 @@ func TestAdjustLevel_UnchangedLevelKeepsCheckComment(t *testing.T) {
 
 // A guard the check removed does not lower the level.
 func TestWithoutGuard(t *testing.T) {
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}.withGuard(GuardReadOnly).withGuard(GuardWriteOnly)
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR}.withAdjustments(adjust.List{adjust.Guard(GuardReadOnly), adjust.Guard(GuardWriteOnly)})
 
 	require.Equal(t, INFO, change.adjustLevel().Level)
-	require.Equal(t, ERR, change.withoutGuard(GuardReadOnly).adjustLevel().Level)
+	require.Equal(t, ERR, change.withoutAdjustment(adjust.Guard(GuardReadOnly)).adjustLevel().Level)
 }
 
 // Applying the adjustments a second time gives the same change.
 func TestAdjustLevel_Twice(t *testing.T) {
-	once := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withNegated(true).withGuard(GuardReadOnly).adjustLevel()
+	once := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: ERR, Comment: "check-comment"}.withAdjustments(adjust.List{adjust.Negation{}, adjust.Guard(GuardReadOnly)}).adjustLevel()
 
 	require.Equal(t, once, once.adjustLevel())
 }
@@ -93,7 +89,7 @@ func TestAdjustLevel_WebhookKeepsUnsidedRules(t *testing.T) {
 // severityDeviations), and a check may set one.
 func TestAdjustLevel_UnchangedLevelIsNotRederived(t *testing.T) {
 	// the law derives error for this rule, and writeOnly says nothing about a request
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: WARN}.withGuard(GuardWriteOnly)
+	change := ApiChange{Id: RequestPropertyEnumValueRemovedId, Level: WARN}.withAdjustments(adjust.List{adjust.Guard(GuardWriteOnly)})
 
 	require.Equal(t, WARN, change.adjustLevel().Level)
 }

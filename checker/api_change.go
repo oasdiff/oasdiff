@@ -6,7 +6,6 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -87,50 +86,20 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	return a
 }
 
-// withPropertyGuards adds the document states of the property the change was
-// found at that qualify a verdict under the severity law: a readOnly property
-// does not appear in requests, a writeOnly property does not appear in
-// responses.
-func (c ApiChange) withPropertyGuards(property *diff.SchemaDiff) ApiChange {
-	if property.Revision.ReadOnly {
-		c = c.withGuard(GuardReadOnly)
-	}
-	if property.Revision.WriteOnly {
-		c = c.withGuard(GuardWriteOnly)
+// withAdjustments adds facts about the place the change was found at that
+// alter how its rule is judged. It is additive and drops duplicates, like
+// WithDisclaimers. The code that finds a fact decides whether it holds.
+func (c ApiChange) withAdjustments(adjustments adjust.List) ApiChange {
+	for _, adjustment := range adjustments {
+		c.adjustments = c.adjustments.With(adjustment)
 	}
 	return c
 }
 
-// withGuard adds a document state observed at the change's location.
-func (c ApiChange) withGuard(guard Guard) ApiChange {
-	c.adjustments = c.adjustments.With(adjust.Guard(guard))
-	return c
-}
-
-// withoutGuard removes a guard observed at the change's location, so the
-// guard neither lowers the change's level nor adds its comment.
-func (c ApiChange) withoutGuard(guard Guard) ApiChange {
-	c.adjustments = c.adjustments.Without(adjust.Guard(guard))
-	return c
-}
-
-// withNegated records whether the change is in a schema under an odd number
-// of `not` keywords, where it has the opposite effect on the values accepted.
-func (c ApiChange) withNegated(negated bool) ApiChange {
-	if negated {
-		c.adjustments = c.adjustments.With(adjust.Negation{})
-	}
-	return c
-}
-
-// withAdditionalPropertiesFalse records that the change is about a property
-// that an object with additionalProperties: false does not take as an extra
-// key, if that is so for property: one removed from a request object, or
-// added to a response object.
-func (c ApiChange) withAdditionalPropertiesFalse(property schemawalk.Property) ApiChange {
-	if rejectedAsAdditional(ruleById()[c.Id].Direction, property) {
-		c.adjustments = c.adjustments.With(adjust.AdditionalPropertiesFalse{})
-	}
+// withoutAdjustment removes a fact, so it neither changes the level nor adds
+// its comment.
+func (c ApiChange) withoutAdjustment(adjustment adjust.Adjustment) ApiChange {
+	c.adjustments = c.adjustments.Without(adjustment)
 	return c
 }
 
