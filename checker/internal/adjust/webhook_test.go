@@ -31,6 +31,27 @@ func TestWebhook_RequestRemoval(t *testing.T) {
 	require.Empty(t, comments)
 }
 
+// In a webhook the API sends the request, so an object with
+// additionalProperties: false rejects nothing that was removed from it: the
+// removal is judged as a removal. The same holds for a property added to a
+// webhook response, which the API receives.
+func TestWebhook_AdditionalPropertiesFalse(t *testing.T) {
+	removal := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown, Level: rules.WARN}
+
+	level, comments := adjust.List{adjust.Webhook{}, adjust.AdditionalPropertiesFalse{}}.Apply(removal)
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.WebhookCommentId}, comments)
+
+	level, comments = adjust.List{adjust.Webhook{}, adjust.AdditionalPropertiesFalse{}, adjust.Guard(rules.GuardOptional)}.Apply(removal)
+	require.Equal(t, rules.INFO, level)
+	require.Equal(t, []string{adjust.WebhookCommentId, "optional-comment"}, comments)
+
+	added := rules.Rule{Direction: rules.DirectionResponse, Kind: rules.KindExistence, Effect: rules.EffectNone, Level: rules.INFO}
+	level, comments = adjust.List{adjust.Webhook{}, adjust.AdditionalPropertiesFalse{}}.Apply(added)
+	require.Equal(t, rules.INFO, level)
+	require.Empty(t, comments)
+}
+
 // A change whose effect is unknown is judged only for removals: anything else
 // stays a warning on either side.
 func TestWebhook_UnknownEffectOtherThanRemoval(t *testing.T) {
