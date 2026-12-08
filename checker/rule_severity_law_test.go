@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/checker/rules"
 )
 
 // Every rule's stored level equals the one the severity law derives
@@ -13,7 +14,7 @@ import (
 func TestSeverityLaw(t *testing.T) {
 	seen := map[string]bool{}
 	for _, rule := range checker.GetAllRules() {
-		derived := rule.DerivedLevel()
+		derived := rules.DeriveLevel(rule.Effect, rule.Direction, rule.Guards...)
 		if derived == rule.Level {
 			if _, ok := severityDeviations[rule.Id]; ok {
 				t.Errorf("stale severity deviation: %q\n  the stored level now matches the law; remove the entry", rule.Id)
