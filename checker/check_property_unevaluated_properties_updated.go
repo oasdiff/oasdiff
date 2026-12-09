@@ -1,126 +1,75 @@
 package checker
 
-import (
-	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/diff"
-)
+import "github.com/oasdiff/oasdiff/diff"
 
 const (
-	RequestBodyUnevaluatedPropertiesNarrowedId      = "request-body-unevaluated-properties-narrowed"
-	RequestBodyUnevaluatedPropertiesWidenedId       = "request-body-unevaluated-properties-widened"
-	RequestPropertyUnevaluatedPropertiesNarrowedId  = "request-property-unevaluated-properties-narrowed"
-	RequestPropertyUnevaluatedPropertiesWidenedId   = "request-property-unevaluated-properties-widened"
+	RequestBodyUnevaluatedPropertiesAddedId        = "request-body-unevaluated-properties-added"
+	RequestBodyUnevaluatedPropertiesRemovedId      = "request-body-unevaluated-properties-removed"
+	RequestBodyUnevaluatedPropertiesNarrowedId     = "request-body-unevaluated-properties-narrowed"
+	RequestBodyUnevaluatedPropertiesWidenedId      = "request-body-unevaluated-properties-widened"
+	RequestPropertyUnevaluatedPropertiesAddedId    = "request-property-unevaluated-properties-added"
+	RequestPropertyUnevaluatedPropertiesRemovedId  = "request-property-unevaluated-properties-removed"
+	RequestPropertyUnevaluatedPropertiesNarrowedId = "request-property-unevaluated-properties-narrowed"
+	RequestPropertyUnevaluatedPropertiesWidenedId  = "request-property-unevaluated-properties-widened"
+
+	ResponseBodyUnevaluatedPropertiesAddedId        = "response-body-unevaluated-properties-added"
+	ResponseBodyUnevaluatedPropertiesRemovedId      = "response-body-unevaluated-properties-removed"
 	ResponseBodyUnevaluatedPropertiesNarrowedId     = "response-body-unevaluated-properties-narrowed"
 	ResponseBodyUnevaluatedPropertiesWidenedId      = "response-body-unevaluated-properties-widened"
+	ResponsePropertyUnevaluatedPropertiesAddedId    = "response-property-unevaluated-properties-added"
+	ResponsePropertyUnevaluatedPropertiesRemovedId  = "response-property-unevaluated-properties-removed"
 	ResponsePropertyUnevaluatedPropertiesNarrowedId = "response-property-unevaluated-properties-narrowed"
 	ResponsePropertyUnevaluatedPropertiesWidenedId  = "response-property-unevaluated-properties-widened"
 )
 
-// getUnevaluatedPropertiesMode orders unevaluatedProperties the same way as
-// additionalProperties: any (absent or true), a subschema, or none (false).
-func getUnevaluatedPropertiesMode(schema *openapi3.Schema) additionalPropertiesMode {
-	if schema == nil {
-		return additionalPropertiesAny
-	}
-	if schema.UnevaluatedProperties.Schema != nil {
-		return additionalPropertiesSchema
-	}
-	if schema.UnevaluatedProperties.Has != nil && !*schema.UnevaluatedProperties.Has {
-		return additionalPropertiesNone
-	}
-	return additionalPropertiesAny
-}
-
-// unevaluatedPropertiesChange reports whether the set of unevaluated keys an
-// object admits shrank (narrowed) or grew (widened) through
-// unevaluatedProperties: false appearing or disappearing. A subschema appearing
-// or disappearing against an open object is left to the
-// unevaluated-properties-added/removed rules, and edits inside an existing
-// subschema to the subschema traversal.
-func unevaluatedPropertiesChange(schemaDiff *diff.SchemaDiff) (from, to additionalPropertiesMode, narrowed, widened bool) {
-	if schemaDiff == nil || (schemaDiff.UnevaluatedPropertiesAllowedDiff == nil &&
-		(schemaDiff.UnevaluatedPropertiesDiff == nil || (!schemaDiff.UnevaluatedPropertiesDiff.SchemaAdded && !schemaDiff.UnevaluatedPropertiesDiff.SchemaDeleted))) {
-		return
-	}
-	from = getUnevaluatedPropertiesMode(schemaDiff.Base)
-	to = getUnevaluatedPropertiesMode(schemaDiff.Revision)
-	if from != additionalPropertiesNone && to != additionalPropertiesNone {
-		return from, to, false, false
-	}
-	return from, to, to > from, to < from
-}
-
-// unevaluatedPropertiesClosedOnEitherSide reports whether the base or revision
-// has unevaluatedProperties: false, in which case a subschema appearing or
-// disappearing is reported as narrowed/widened rather than added/removed.
-func unevaluatedPropertiesClosedOnEitherSide(schemaDiff *diff.SchemaDiff) bool {
-	return schemaDiff != nil &&
-		(getUnevaluatedPropertiesMode(schemaDiff.Base) == additionalPropertiesNone ||
-			getUnevaluatedPropertiesMode(schemaDiff.Revision) == additionalPropertiesNone)
-}
-
+// RequestPropertyUnevaluatedPropertiesUpdatedCheck reports a request body or
+// property whose unevaluatedProperties changed between true, false and a
+// subschema.
 func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if from, to, narrowed, widened := unevaluatedPropertiesChange(info.schemaDiff); narrowed || widened {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "unevaluatedProperties")
-			id := RequestBodyUnevaluatedPropertiesWidenedId
-			if narrowed {
-				id = RequestBodyUnevaluatedPropertiesNarrowedId
-			}
-			result = append(result, info.newChange(id, []any{from.String(), to.String()}, "").
-				WithSources(baseSource, revisionSource))
-		}
-
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			from, to, narrowed, widened := unevaluatedPropertiesChange(p.propertyDiff)
-			if !narrowed && !widened {
-				return
-			}
-			propName := p.FullName()
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "unevaluatedProperties")
-			id := RequestPropertyUnevaluatedPropertiesWidenedId
-			if narrowed {
-				id = RequestPropertyUnevaluatedPropertiesNarrowedId
-			}
-			result = append(result, p.newChange(id, []any{propName, from.String(), to.String()}, "").
-				WithSources(baseSource, revisionSource))
-		})
+		result = append(result, extraKeysUnevaluatedProperties.changes(info,
+			extraKeysIds{
+				narrowed: RequestBodyUnevaluatedPropertiesNarrowedId,
+				widened:  RequestBodyUnevaluatedPropertiesWidenedId,
+				added:    RequestBodyUnevaluatedPropertiesAddedId,
+				removed:  RequestBodyUnevaluatedPropertiesRemovedId,
+			},
+			extraKeysIds{
+				narrowed: RequestPropertyUnevaluatedPropertiesNarrowedId,
+				widened:  RequestPropertyUnevaluatedPropertiesWidenedId,
+				added:    RequestPropertyUnevaluatedPropertiesAddedId,
+				removed:  RequestPropertyUnevaluatedPropertiesRemovedId,
+			},
+		)...)
 	})
 
 	return result
 }
 
+// ResponsePropertyUnevaluatedPropertiesUpdatedCheck reports a response body or
+// property whose unevaluatedProperties changed between true, false and a
+// subschema.
 func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if from, to, narrowed, widened := unevaluatedPropertiesChange(info.schemaDiff); narrowed || widened {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "unevaluatedProperties")
-			id := ResponseBodyUnevaluatedPropertiesWidenedId
-			if narrowed {
-				id = ResponseBodyUnevaluatedPropertiesNarrowedId
-			}
-			result = append(result, info.newChange(id, []any{from.String(), to.String(), info.responseStatus}, "").
-				WithSources(baseSource, revisionSource))
-		}
-
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			from, to, narrowed, widened := unevaluatedPropertiesChange(p.propertyDiff)
-			if !narrowed && !widened {
-				return
-			}
-			propName := p.FullName()
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "unevaluatedProperties")
-			id := ResponsePropertyUnevaluatedPropertiesWidenedId
-			if narrowed {
-				id = ResponsePropertyUnevaluatedPropertiesNarrowedId
-			}
-			result = append(result, p.newChange(id, []any{propName, from.String(), to.String(), info.responseStatus}, "").
-				WithSources(baseSource, revisionSource))
-		})
+		result = append(result, extraKeysUnevaluatedProperties.changes(info,
+			extraKeysIds{
+				narrowed: ResponseBodyUnevaluatedPropertiesNarrowedId,
+				widened:  ResponseBodyUnevaluatedPropertiesWidenedId,
+				added:    ResponseBodyUnevaluatedPropertiesAddedId,
+				removed:  ResponseBodyUnevaluatedPropertiesRemovedId,
+			},
+			extraKeysIds{
+				narrowed: ResponsePropertyUnevaluatedPropertiesNarrowedId,
+				widened:  ResponsePropertyUnevaluatedPropertiesWidenedId,
+				added:    ResponsePropertyUnevaluatedPropertiesAddedId,
+				removed:  ResponsePropertyUnevaluatedPropertiesRemovedId,
+			},
+			info.responseStatus,
+		)...)
 	})
 
 	return result
