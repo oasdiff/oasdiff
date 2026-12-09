@@ -26,7 +26,7 @@ func (Webhook) adjust(rule rules.Rule, j judgment) judgment {
 	return j
 }
 
-func (Webhook) commentId() string {
+func (Webhook) commentId(rules.Rule) string {
 	return WebhookCommentId
 }
 

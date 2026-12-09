@@ -52,7 +52,7 @@ func checkPropertyListOfTypesChange(opInfo opInfo, p mediaTypePropertyInfo, resp
 		messageId,
 		args,
 		"",
-	).WithSchema(p.schemaDiff, propertyDiff, p.FullName()).withNegated(p.Negated).WithSources(baseSource, revisionSource))
+	).WithSchema(p.schemaDiff, propertyDiff, p.FullName()).withAdjustments(propertyAdjustments(p.Property, nil)).WithSources(baseSource, revisionSource))
 
 	return result
 }

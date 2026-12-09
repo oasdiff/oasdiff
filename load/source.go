@@ -58,7 +58,7 @@ type Source struct {
 //
 // Git revision syntax is "<ref>:<path>" where <ref> is any git ref (branch, tag, commit SHA,
 // or expressions like HEAD~1) and <path> is the file path within the repo. Multi-file specs
-// with relative $refs are fully supported — referenced files are also read via "git show".
+// with relative $refs are fully supported — referenced files are also read from git.
 //
 // Actual validation and error handling occurs later when the source is loaded, providing
 // clean separation of concerns between categorization and I/O.
@@ -152,7 +152,7 @@ func (source *Source) DisplayPath() string {
 // loaders in this package (which parse into an openapi3.T), ReadRaw is for
 // callers that need the original document bytes verbatim, e.g. uploading the
 // spec to a remote service. It supports file and git-revision sources; for git
-// revisions it reuses the same "git show" plumbing as the loaders, including
+// revisions it reads from git the way the loaders do, including
 // authoritative blob-hash handling. Stdin and URL sources are not supported and
 // return an error.
 func (source *Source) ReadRaw() ([]byte, error) {

@@ -49,10 +49,6 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				// covered by response-required-property-added
 				return
 			}
-			if prop.rejectedByBaseClients() {
-				// covered by response-property-added-with-additional-properties-false
-				return
-			}
 			id := ResponseOptionalPropertyAddedId
 			if prop.property.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyAddedId
@@ -62,7 +58,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				[]any{prop.FullName(), info.responseStatus},
 				"",
-			).WithSources(nil, revisionSource))
+			).withAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).WithSources(nil, revisionSource))
 		})
 	})
 

@@ -11,7 +11,7 @@ func (g Guard) adjust(_ rules.Rule, j judgment) judgment {
 	return j.withGuard(rules.Guard(g))
 }
 
-func (g Guard) commentId() string {
+func (g Guard) commentId(rules.Rule) string {
 	return string(g) + "-comment"
 }
 

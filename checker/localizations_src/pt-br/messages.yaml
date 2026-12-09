@@ -365,6 +365,8 @@ all-of-not-flattened-comment: "Isto comparou os ramos do `allOf` um a um, então
 read-only-comment: "A propriedade é somente leitura, portanto nunca aparece em requisições e esta mudança não pode invalidar nenhuma."
 write-only-comment: "A propriedade é somente escrita, portanto nunca aparece em respostas e esta mudança não pode invalidar nenhuma."
 negated-comment: "O esquema está sob `not`, o que inverte o efeito da mudança."
+request-additional-properties-false-comment: "O objeto tem `additionalProperties: false`, portanto uma requisição que ainda envia a propriedade é rejeitada."
+response-additional-properties-false-comment: "O objeto tinha `additionalProperties: false`, portanto um cliente que valida a resposta rejeita a nova propriedade."
 webhook-comment: "A operação é um webhook: a API envia a requisição e o assinante a recebe, então a requisição é avaliada como uma resposta e as respostas como uma requisição."
 required-in-requests-comment: "No OpenAPI 3.1 e posteriores, required também se aplica nas requisições a uma propriedade somente leitura, então os clientes já a enviam e esta mudança não pode invalidar uma requisição."
 response-property-all-of-added: "%s foi adicionado à lista `allOf` da propriedade de resposta %s para o status %s"
@@ -965,7 +967,6 @@ response-property-not-added: adicionada a restrição 'not' à propriedade de re
 response-property-property-names-removed: removida a restrição 'propertyNames' da propriedade de resposta %s para o status %s
 response-property-additional-properties-narrowed: "restringido 'additionalProperties' da propriedade de resposta %s de %s para %s para o status %s"
 response-property-additional-properties-widened: "ampliado 'additionalProperties' da propriedade de resposta %s de %s para %s para o status %s"
-response-property-added-with-additional-properties-false: "a propriedade %s foi adicionada à resposta com o status %s, que tinha %s"
 response-property-not-removed: removida a restrição 'not' da propriedade de resposta %s para o status %s
 request-body-property-names-added-description: restrição 'propertyNames' adicionada ao corpo da requisição
 request-body-not-added-description: restrição 'not' adicionada ao corpo da requisição
@@ -990,7 +991,6 @@ response-property-not-added-description: restrição 'not' adicionada à proprie
 response-property-property-names-removed-description: restrição 'propertyNames' removida da propriedade de resposta
 response-property-additional-properties-narrowed-description: "'additionalProperties' restringido na propriedade de resposta"
 response-property-additional-properties-widened-description: "'additionalProperties' ampliado na propriedade de resposta"
-response-property-added-with-additional-properties-false-description: "propriedade adicionada a um objeto de resposta que não permite propriedades adicionais"
 response-property-not-removed-description: restrição 'not' removida da propriedade de resposta
 request-body-unevaluated-items-added: adicionada a restrição 'unevaluatedItems' ao corpo da requisição
 request-body-unevaluated-items-removed: removida a restrição 'unevaluatedItems' do corpo da requisição

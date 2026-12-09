@@ -21,8 +21,7 @@ type mediaTypePropertyInfo struct {
 func (p mediaTypePropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.propertyDiff, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
-		withPropertyGuards(p.propertyDiff).
-		withNegated(p.Negated)
+		withAdjustments(propertyAdjustments(p.Property, p.propertyDiff))
 }
 
 // mediaTypeAddedOrRemovedPropertyInfo is what walkAddedProperties and
@@ -40,13 +39,5 @@ type mediaTypeAddedOrRemovedPropertyInfo struct {
 func (p mediaTypeAddedOrRemovedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.mediaTypeInfo.newChange(id, args, comment).WithSchema(p.schemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		withNegated(p.Negated)
-}
-
-// rejectedByBaseClients reports whether a client that validates a response
-// against the base rejects this added property: the object it was added to
-// had additionalProperties: false, which did not admit the name. A writeOnly
-// property is never in a response.
-func (p mediaTypeAddedOrRemovedPropertyInfo) rejectedByBaseClients() bool {
-	return !p.property.WriteOnly && p.Parent != nil && rejectsUndeclaredProperty(p.Parent.Base, p.Name)
+		withAdjustments(propertyAdjustments(p.Property, nil))
 }
