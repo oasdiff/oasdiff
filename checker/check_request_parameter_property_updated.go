@@ -31,7 +31,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				[]any{prop.FullName(), p.location, p.name},
 				"",
 			).withAdjustments(additionalPropertiesFalse(DirectionRequest, prop.Property)).
-				withAdjustments(optional(!requiredInBase(prop.Property))).
+				withAdjustments(removal(requiredInBase(prop.Property))).
 				WithSources(baseSource, nil))
 		})
 

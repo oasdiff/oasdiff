@@ -8,7 +8,7 @@ import (
 )
 
 // webhookUnknownEffects records, for each request rule whose effect is
-// unknown, its level in a webhook and why. Swapping the sides alone leaves
+// unknown, its level in a webhook when what it changes was required, and why. Swapping the sides alone leaves
 // such a rule a warning, so each needs a decision before it ships. The
 // readOnly and writeOnly transitions keep their endpoint level in a webhook,
 // so they are not listed.
@@ -16,9 +16,9 @@ var webhookUnknownEffects = map[string]struct {
 	level  Level
 	reason string
 }{
-	RequestPropertyRemovedId:          {ERR, "a subscriber may rely on a property it was sent; GuardOptional makes an optional one info"},
-	RequestParameterRemovedId:         {ERR, "a subscriber may rely on a parameter it was sent; GuardOptional makes an optional one info"},
-	RequestParameterPropertyRemovedId: {ERR, "a subscriber may rely on a parameter property it was sent; GuardOptional makes an optional one info"},
+	RequestPropertyRemovedId:          {ERR, "a consumer may rely on a required property; an optional one is info"},
+	RequestParameterRemovedId:         {ERR, "a consumer may rely on a required parameter; an optional one is info"},
+	RequestParameterPropertyRemovedId: {ERR, "a consumer may rely on a required parameter property; an optional one is info"},
 	RequestPropertyRemovedWithDeprecationId: {INFO, "the deprecation was honored (sanctioned guard), " +
 		"as for response-required-property-removed-with-deprecation"},
 	RequestParameterPatternChangedId:      {WARN, "a changed pattern may accept or reject old values; response-property-pattern-changed is a warning too"},
@@ -46,7 +46,7 @@ func TestWebhookUnknownEffectDecisions(t *testing.T) {
 		}
 		want, ok := webhookUnknownEffects[rule.Id]
 		require.True(t, ok, "%s: add its level in a webhook and why to webhookUnknownEffects", rule.Id)
-		level, _ := adjust.List{adjust.Webhook{}}.Apply(rule.Rule)
+		level, _ := adjust.List{}.With(adjust.Webhook{}).With(adjust.Removal{Required: true}).Apply(rule.Rule)
 		require.Equal(t, want.level, level, "%s: %s", rule.Id, want.reason)
 	}
 	for id := range webhookUnknownEffects {

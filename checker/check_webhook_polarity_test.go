@@ -71,18 +71,21 @@ func TestWebhookPolarity(t *testing.T) {
 	}
 }
 
-// The comment explains the reversed level; an optional removal also names
-// the guard that lowered it.
+// The comment explains the reversed level. A removal says whether the element
+// was required.
 func TestWebhookPolarityComment(t *testing.T) {
 	changes := webhookPolarityChanges(t)
 	l := checker.NewDefaultLocalizer()
 	webhookComment := "The operation is a webhook: the API sends its request and the subscriber receives it, so the request is judged as a response and the responses as a request."
 
 	require.Equal(t, webhookComment, changeAt(t, changes, checker.NewRequiredRequestPropertyId, "webhook:orderUpdated", "`environment`").GetComment(l))
-	require.Equal(t, webhookComment+" The element was optional, so a consumer could not rely on it and its removal cannot break one.",
+	removedIn := "The operation is a webhook: the API provider sends its request and the API consumer receives it. "
+	require.Equal(t, removedIn+"The removed element was required, so a consumer may rely on it.",
+		changeAt(t, changes, checker.RequestPropertyRemovedId, "webhook:orderUpdated", "`orderId`").GetComment(l))
+	require.Equal(t, removedIn+"The removed element was optional, so a consumer could not rely on it.",
 		changeAt(t, changes, checker.RequestPropertyRemovedId, "webhook:orderUpdated", "`note`").GetComment(l))
 
-	// the endpoint is unchanged, the optional guard included
+	// the endpoint is unchanged
 	require.Empty(t, changeAt(t, changes, checker.NewRequiredRequestPropertyId, "/orders", "`environment`").GetComment(l))
 	require.Empty(t, changeAt(t, changes, checker.RequestPropertyRemovedId, "/orders", "`note`").GetComment(l))
 }
@@ -126,7 +129,7 @@ func TestWebhookPolarityAllOfRequired(t *testing.T) {
 	} {
 		change := changeAt(t, changes, tc.id, "webhook:orderUpdated", tc.text)
 		require.Equal(t, tc.level, change.GetLevel(), tc.text)
-		require.Equal(t, tc.level == checker.INFO, strings.Contains(change.GetComment(l), "The element was optional"), tc.text)
+		require.Equal(t, tc.level == checker.INFO, strings.Contains(change.GetComment(l), "The removed element was optional"), tc.text)
 	}
 }
 

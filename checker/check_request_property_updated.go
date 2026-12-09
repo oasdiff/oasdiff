@@ -83,7 +83,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				args,
 				"",
 			).withAdjustments(additionalPropertiesFalse(DirectionRequest, prop.Property)).
-				withAdjustments(optional(id == RequestPropertyRemovedId && !requiredInBase(prop.Property))).
+				withAdjustments(removal(requiredInBase(prop.Property))).
 				WithSources(baseSource, nil))
 		})
 
