@@ -7,27 +7,6 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 )
 
-// additionalPropertiesMode orders the three forms of additionalProperties,
-// and of unevaluatedProperties, by how many extra keys they let through: any (absent or true), only keys
-// matching a subschema, or none (false).
-type additionalPropertiesMode int
-
-const (
-	additionalPropertiesAny additionalPropertiesMode = iota
-	additionalPropertiesSchema
-	additionalPropertiesNone
-)
-
-func (m additionalPropertiesMode) String() string {
-	switch m {
-	case additionalPropertiesSchema:
-		return "schema"
-	case additionalPropertiesNone:
-		return "false"
-	}
-	return "true"
-}
-
 // rejectsUndeclaredProperty reports whether schema rejects a key called name
 // that its properties do not declare: additionalProperties is false and no
 // pattern of patternProperties matches the name. additionalProperties applies
@@ -37,7 +16,7 @@ func (m additionalPropertiesMode) String() string {
 // ECMA 262 and Go's are RE2, and a name is only known to be admitted when a
 // pattern is seen to match it.
 func rejectsUndeclaredProperty(schema *openapi3.Schema, name string) bool {
-	if extraKeysAdditionalProperties.mode(schema) != additionalPropertiesNone {
+	if extraKeysAdditionalProperties.mode(schema) != extraKeysNone {
 		return false
 	}
 	for pattern := range schema.PatternProperties {

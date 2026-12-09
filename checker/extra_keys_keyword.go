@@ -41,32 +41,32 @@ var (
 )
 
 // mode returns the form the keyword has in schema.
-func (k extraKeysKeyword) mode(schema *openapi3.Schema) additionalPropertiesMode {
+func (k extraKeysKeyword) mode(schema *openapi3.Schema) extraKeysMode {
 	if schema == nil {
-		return additionalPropertiesAny
+		return extraKeysAny
 	}
 	value := k.value(schema)
 	if value.Schema != nil {
-		return additionalPropertiesSchema
+		return extraKeysSchema
 	}
 	if value.Has != nil && !*value.Has {
-		return additionalPropertiesNone
+		return extraKeysNone
 	}
-	return additionalPropertiesAny
+	return extraKeysAny
 }
 
 // closedOnEitherSide reports whether the keyword is false in the base or in
 // the revision.
 func (k extraKeysKeyword) closedOnEitherSide(schemaDiff *diff.SchemaDiff) bool {
 	return schemaDiff != nil &&
-		(k.mode(schemaDiff.Base) == additionalPropertiesNone ||
-			k.mode(schemaDiff.Revision) == additionalPropertiesNone)
+		(k.mode(schemaDiff.Base) == extraKeysNone ||
+			k.mode(schemaDiff.Revision) == extraKeysNone)
 }
 
 // change reports whether the set of extra keys an object admits shrank
 // (narrowed) or grew (widened). Edits inside an existing subschema are left
 // to the subschema traversal.
-func (k extraKeysKeyword) change(schemaDiff *diff.SchemaDiff) (from, to additionalPropertiesMode, narrowed, widened bool) {
+func (k extraKeysKeyword) change(schemaDiff *diff.SchemaDiff) (from, to extraKeysMode, narrowed, widened bool) {
 	if schemaDiff == nil {
 		return
 	}
