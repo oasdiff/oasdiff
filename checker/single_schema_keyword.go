@@ -20,10 +20,9 @@ var (
 	propertyNamesKeyword = singleSchemaKeyword{"propertyNames", "property-names", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.PropertyNamesDiff }}
 
 	unevaluatedItemsKeyword = singleSchemaKeyword{"unevaluatedItems", "unevaluated-items", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedItemsDiff }}
-	// The unevaluated-properties-narrowed and -widened rules report a change
-	// that has false on either side.
-	unevaluatedPropertiesKeyword = singleSchemaKeyword{"unevaluatedProperties", "unevaluated-properties", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedPropertiesDiff }}.
-					unless(extraKeysUnevaluatedProperties.closedOnEitherSide)
+	// unevaluatedProperties with false on either side is left to the
+	// unevaluated-properties-narrowed and -widened rules.
+	unevaluatedPropertiesKeyword = singleSchemaKeyword{"unevaluatedProperties", "unevaluated-properties", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedPropertiesDiff }}.unless(extraKeysUnevaluatedProperties.closedOnEitherSide)
 
 	ifKeyword   = singleSchemaKeyword{"if", "if", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.IfDiff }}
 	thenKeyword = singleSchemaKeyword{"then", "then", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ThenDiff }}
