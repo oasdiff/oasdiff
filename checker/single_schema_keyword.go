@@ -12,38 +12,28 @@ type singleSchemaKeyword struct {
 	keyword string // as written in a schema, e.g. "propertyNames"
 	idName  string // id segment, e.g. "property-names"
 	diff    func(*diff.SchemaDiff) *diff.SchemaDiff
+	// reportedElsewhere holds for a change of the keyword that other rules
+	// report. It is nil when there is none.
+	reportedElsewhere func(*diff.SchemaDiff) bool
 }
 
 var (
-	notKeyword = singleSchemaKeyword{"not", "not", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.NotDiff }}
+	notKeyword = singleSchemaKeyword{"not", "not", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.NotDiff }, nil}
 
-	propertyNamesKeyword = singleSchemaKeyword{"propertyNames", "property-names", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.PropertyNamesDiff }}
+	propertyNamesKeyword = singleSchemaKeyword{"propertyNames", "property-names", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.PropertyNamesDiff }, nil}
 
-	unevaluatedItemsKeyword = singleSchemaKeyword{"unevaluatedItems", "unevaluated-items", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedItemsDiff }}
+	unevaluatedItemsKeyword = singleSchemaKeyword{"unevaluatedItems", "unevaluated-items", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedItemsDiff }, nil}
 	// unevaluatedProperties with false on either side is left to the
 	// unevaluated-properties-narrowed and -widened rules.
-	unevaluatedPropertiesKeyword = singleSchemaKeyword{"unevaluatedProperties", "unevaluated-properties", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedPropertiesDiff }}.unless(extraKeysUnevaluatedProperties.closedOnEitherSide)
+	unevaluatedPropertiesKeyword = singleSchemaKeyword{"unevaluatedProperties", "unevaluated-properties", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedPropertiesDiff }, extraKeysUnevaluatedProperties.closedOnEitherSide}
 
-	ifKeyword   = singleSchemaKeyword{"if", "if", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.IfDiff }}
-	thenKeyword = singleSchemaKeyword{"then", "then", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ThenDiff }}
-	elseKeyword = singleSchemaKeyword{"else", "else", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ElseDiff }}
+	ifKeyword   = singleSchemaKeyword{"if", "if", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.IfDiff }, nil}
+	thenKeyword = singleSchemaKeyword{"then", "then", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ThenDiff }, nil}
+	elseKeyword = singleSchemaKeyword{"else", "else", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ElseDiff }, nil}
 
-	containsKeyword      = singleSchemaKeyword{"contains", "contains", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ContainsDiff }}
-	contentSchemaKeyword = singleSchemaKeyword{"contentSchema", "content-schema", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ContentSchemaDiff }}
+	containsKeyword      = singleSchemaKeyword{"contains", "contains", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ContainsDiff }, nil}
+	contentSchemaKeyword = singleSchemaKeyword{"contentSchema", "content-schema", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ContentSchemaDiff }, nil}
 )
-
-// unless returns the keyword without the changes that reportedElsewhere
-// holds for.
-func (k singleSchemaKeyword) unless(reportedElsewhere func(*diff.SchemaDiff) bool) singleSchemaKeyword {
-	keywordDiff := k.diff
-	k.diff = func(d *diff.SchemaDiff) *diff.SchemaDiff {
-		if reportedElsewhere(d) {
-			return nil
-		}
-		return keywordDiff(d)
-	}
-	return k
-}
 
 // singleSchemaKeywordChanges reports each of keywords that was added to or
 // removed from the body schema of one media type and from its modified
@@ -87,6 +77,9 @@ func nodeSingleSchemaKeywordChanges(
 	for _, keyword := range keywords {
 		keywordDiff := keyword.diff(schemaDiff)
 		if keywordDiff == nil {
+			continue
+		}
+		if keyword.reportedElsewhere != nil && keyword.reportedElsewhere(schemaDiff) {
 			continue
 		}
 		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.operationItem, schemaDiff, keyword.keyword)
