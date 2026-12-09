@@ -18,12 +18,10 @@ func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, oper
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		result = append(result, extraKeysAdditionalProperties.changes(info, extraKeysIds{
-			bodyNarrowed:     RequestBodyAdditionalPropertiesNarrowedId,
-			bodyWidened:      RequestBodyAdditionalPropertiesWidenedId,
-			propertyNarrowed: RequestPropertyAdditionalPropertiesNarrowedId,
-			propertyWidened:  RequestPropertyAdditionalPropertiesWidenedId,
-		})...)
+		result = append(result, extraKeysAdditionalProperties.changes(info,
+			extraKeysIds{narrowed: RequestBodyAdditionalPropertiesNarrowedId, widened: RequestBodyAdditionalPropertiesWidenedId},
+			extraKeysIds{narrowed: RequestPropertyAdditionalPropertiesNarrowedId, widened: RequestPropertyAdditionalPropertiesWidenedId},
+		)...)
 	})
 
 	return result
@@ -33,12 +31,10 @@ func ResponsePropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, ope
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		result = append(result, extraKeysAdditionalProperties.changes(info, extraKeysIds{
-			bodyNarrowed:     ResponseBodyAdditionalPropertiesNarrowedId,
-			bodyWidened:      ResponseBodyAdditionalPropertiesWidenedId,
-			propertyNarrowed: ResponsePropertyAdditionalPropertiesNarrowedId,
-			propertyWidened:  ResponsePropertyAdditionalPropertiesWidenedId,
-		}, info.responseStatus)...)
+		result = append(result, extraKeysAdditionalProperties.changes(info,
+			extraKeysIds{narrowed: ResponseBodyAdditionalPropertiesNarrowedId, widened: ResponseBodyAdditionalPropertiesWidenedId},
+			extraKeysIds{narrowed: ResponsePropertyAdditionalPropertiesNarrowedId, widened: ResponsePropertyAdditionalPropertiesWidenedId},
+			info.responseStatus)...)
 	})
 
 	return result
