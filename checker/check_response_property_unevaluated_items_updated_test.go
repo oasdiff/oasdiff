@@ -17,7 +17,7 @@ func TestResponseBodyUnevaluatedRemoved(t *testing.T) {
 
 	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyUnevaluatedUpdatedCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
 	requireChange(t, errs, checker.ResponseBodyUnevaluatedItemsRemovedId)
 	requireChange(t, errs, checker.ResponseBodyUnevaluatedPropertiesRemovedId)
 }
@@ -31,7 +31,7 @@ func TestResponsePropertyUnevaluatedAdded(t *testing.T) {
 
 	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyUnevaluatedUpdatedCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
 	requireChange(t, errs, checker.ResponsePropertyUnevaluatedItemsAddedId)
 	requireChange(t, errs, checker.ResponsePropertyUnevaluatedPropertiesAddedId)
 }
@@ -45,7 +45,7 @@ func TestResponsePropertyUnevaluatedRemoved(t *testing.T) {
 
 	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyUnevaluatedUpdatedCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
 	requireChange(t, errs, checker.ResponsePropertyUnevaluatedItemsRemovedId)
 	requireChange(t, errs, checker.ResponsePropertyUnevaluatedPropertiesRemovedId)
 }
@@ -59,7 +59,7 @@ func TestResponseBodyUnevaluatedAdded(t *testing.T) {
 
 	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyUnevaluatedUpdatedCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
 	require.NotEmpty(t, errs)
 
 	ids := make(map[string]bool)

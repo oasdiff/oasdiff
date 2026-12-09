@@ -58,7 +58,6 @@ The following schema fields are not merged:
 - `if` / `then` / `else` (OpenAPI 3.1)
 - `dependentSchemas` (OpenAPI 3.1)
 - `unevaluatedProperties` / `unevaluatedItems` (OpenAPI 3.1)
-- `patternProperties` (OpenAPI 3.1)
 - `prefixItems` (OpenAPI 3.1)
 - `contentSchema` (OpenAPI 3.1)
 - `examples` (OpenAPI 3.1)
@@ -112,5 +111,23 @@ So a flattened document may contain components you did not declare and residual 
 ## `contains` is over-constrained when subschemas differ (OpenAPI 3.1)
 
 The strict `allOf` semantics for `contains` are *"≥1 array item matches X AND ≥1 item matches Y"* — the two matching items can be different. We can't express that as a single subschema, so when multiple `allOf` siblings each set `contains`, oasdiff merges the subschemas recursively (as if wrapped in `allOf`) and emits a single `contains: Merge(X, Y)`. That is *stricter* than the original: it requires one item to satisfy both X and Y. Arrays the original spec accepts (where X and Y are matched by distinct items) may be rejected after flattening; arrays the original rejects are never accepted. In practice this rarely matters because most specs have at most one `contains` per `allOf` chain.
+
+## `patternProperties` beside `additionalProperties: false` (OpenAPI 3.1)
+
+The patterns of all subschemas are kept, and a pattern that several subschemas declare has its schemas merged. A subschema with `additionalProperties: false` rejects the names it does not declare, so when there is one, only the patterns that every such subschema declares are kept.
+
+Patterns are compared as text, not by the names they match. When a closed subschema admits names through one pattern and another subschema constrains some of those names through a different pattern, or through a property, that constraint is dropped:
+
+```yaml
+allOf:
+  - type: object
+    patternProperties:
+      '^x-': {}
+    additionalProperties: false
+  - patternProperties:
+      '^x-a': {type: string}
+```
+
+The original rejects `{"x-a1": 5}`. The merged schema keeps only `^x-` and accepts it.
 
 Please help us improve this feature by providing feedback and reporting issues.
