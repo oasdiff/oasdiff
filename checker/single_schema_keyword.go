@@ -19,13 +19,11 @@ var (
 
 	propertyNamesKeyword = singleSchemaKeyword{"propertyNames", "property-names", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.PropertyNamesDiff }}
 
-	unevaluatedItemsKeyword      = singleSchemaKeyword{"unevaluatedItems", "unevaluated-items", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedItemsDiff }}
-	unevaluatedPropertiesKeyword = singleSchemaKeyword{"unevaluatedProperties", "unevaluated-properties", func(d *diff.SchemaDiff) *diff.SchemaDiff {
-		if unevaluatedPropertiesClosedOnEitherSide(d) {
-			return nil
-		}
-		return d.UnevaluatedPropertiesDiff
-	}}
+	unevaluatedItemsKeyword = singleSchemaKeyword{"unevaluatedItems", "unevaluated-items", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedItemsDiff }}
+	// The unevaluated-properties-narrowed and -widened rules report a change
+	// that has false on either side.
+	unevaluatedPropertiesKeyword = singleSchemaKeyword{"unevaluatedProperties", "unevaluated-properties", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.UnevaluatedPropertiesDiff }}.
+					unless(extraKeysUnevaluatedProperties.closedOnEitherSide)
 
 	ifKeyword   = singleSchemaKeyword{"if", "if", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.IfDiff }}
 	thenKeyword = singleSchemaKeyword{"then", "then", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ThenDiff }}
@@ -34,6 +32,19 @@ var (
 	containsKeyword      = singleSchemaKeyword{"contains", "contains", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ContainsDiff }}
 	contentSchemaKeyword = singleSchemaKeyword{"contentSchema", "content-schema", func(d *diff.SchemaDiff) *diff.SchemaDiff { return d.ContentSchemaDiff }}
 )
+
+// unless returns the keyword without the changes that reportedElsewhere
+// holds for.
+func (k singleSchemaKeyword) unless(reportedElsewhere func(*diff.SchemaDiff) bool) singleSchemaKeyword {
+	keywordDiff := k.diff
+	k.diff = func(d *diff.SchemaDiff) *diff.SchemaDiff {
+		if reportedElsewhere(d) {
+			return nil
+		}
+		return keywordDiff(d)
+	}
+	return k
+}
 
 // singleSchemaKeywordChanges reports each of keywords that was added to or
 // removed from the body schema of one media type and from its modified
