@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -47,7 +48,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 			if methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			for _, responseStatus := range methodDiff.ResponsesDiff.Deleted {
 				status, err := strconv.Atoi(responseStatus)
 				if err != nil {

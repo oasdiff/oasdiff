@@ -1,6 +1,9 @@
 package checker
 
-import "github.com/oasdiff/oasdiff/diff"
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
+	"github.com/oasdiff/oasdiff/diff"
+)
 
 const (
 	ResponseBodyUnevaluatedItemsAddedId   = "response-body-unevaluated-items-added"
@@ -13,7 +16,7 @@ const (
 func ResponsePropertyUnevaluatedItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, singleSchemaKeywordChanges(info, DirectionResponse, unevaluatedItemsKeyword)...)
 	})
 

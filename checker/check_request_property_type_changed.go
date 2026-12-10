@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -36,36 +37,36 @@ func requestTypeChangeId(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff,
 func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		schemaDiff := info.schemaDiff
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		schemaDiff := info.SchemaDiff
 		typeDiff := schemaDiff.TypeDiff
 		formatDiff := schemaDiff.FormatDiff
 
 		if !typeDiff.Empty() || !formatDiff.Empty() {
-			id, comment := requestTypeChangeId(typeDiff, formatDiff, isStronglyTyped(info.mediaType), TypeChangeLooselyTypedCommentId, schemaDiff,
+			id, comment := requestTypeChangeId(typeDiff, formatDiff, isStronglyTyped(info.MediaType), TypeChangeLooselyTypedCommentId, schemaDiff,
 				RequestBodyTypeGeneralizedId, RequestBodyTypeCompatibleId, RequestBodyTypeChangedId)
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, schemaDiff, "type")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, schemaDiff, "type")
+			result = append(result, info.NewChange(
 				id,
 				[]any{getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 				comment,
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.Revision == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.Revision == nil {
 				return
 			}
 
-			propSchemaDiff := p.propertyDiff
+			propSchemaDiff := p.PropertyDiff
 			propTypeDiff := propSchemaDiff.TypeDiff
 			propFormatDiff := propSchemaDiff.FormatDiff
 
 			if !propTypeDiff.Empty() || !propFormatDiff.Empty() {
-				id, comment := requestTypeChangeId(propTypeDiff, propFormatDiff, isStronglyTyped(info.mediaType), TypeChangeLooselyTypedCommentId, propSchemaDiff,
+				id, comment := requestTypeChangeId(propTypeDiff, propFormatDiff, isStronglyTyped(info.MediaType), TypeChangeLooselyTypedCommentId, propSchemaDiff,
 					RequestPropertyTypeGeneralizedId, RequestPropertyTypeCompatibleId, RequestPropertyTypeChangedId)
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "type")
-				result = append(result, p.newChange(
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "type")
+				result = append(result, p.NewChange(
 					id,
 					[]any{p.FullName(), getTypeFormatDimension(propSchemaDiff), getBaseTypeFormat(propSchemaDiff), getRevisionTypeFormat(propSchemaDiff)},
 					comment,

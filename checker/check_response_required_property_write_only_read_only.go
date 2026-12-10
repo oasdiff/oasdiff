@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
@@ -17,8 +18,8 @@ const (
 func ResponseRequiredPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p mediaTypePropertyInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if p.Parent.Revision.Properties[p.Name] == nil {
 				// removed properties processed by the ResponseRequiredPropertyUpdatedCheck check
 				return
@@ -30,30 +31,30 @@ func ResponseRequiredPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 
 			propName := p.FullName()
 
-			if writeOnlyDiff := p.propertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "writeOnly")
+			if writeOnlyDiff := p.PropertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "writeOnly")
 				id := ResponseRequiredPropertyBecameNonWriteOnlyId
 				if writeOnlyDiff.To == true {
 					id = ResponseRequiredPropertyBecameWriteOnlyId
 				}
 				// the change is the property becoming or ceasing to be
 				// writeOnly, so writeOnly cannot excuse it
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					id,
-					[]any{propName, info.responseStatus},
+					[]any{propName, info.ResponseStatus},
 					"",
 				).WithoutAdjustment(adjust.Guard(GuardWriteOnly)).WithSources(propBaseSource, propRevisionSource))
 			}
 
-			if readOnlyDiff := p.propertyDiff.ReadOnlyDiff; readOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "readOnly")
+			if readOnlyDiff := p.PropertyDiff.ReadOnlyDiff; readOnlyDiff != nil {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "readOnly")
 				id := ResponseRequiredPropertyBecameNonReadOnlyId
 				if readOnlyDiff.To == true {
 					id = ResponseRequiredPropertyBecameReadOnlyId
 				}
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					id,
-					[]any{propName, info.responseStatus},
+					[]any{propName, info.ResponseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

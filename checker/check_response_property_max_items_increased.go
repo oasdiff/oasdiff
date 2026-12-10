@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,21 +14,21 @@ const (
 func ResponsePropertyMaxItemsIncreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxItemsDiff := info.schemaDiff.MaxItemsDiff; maxItemsDiff != nil &&
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if maxItemsDiff := info.SchemaDiff.MaxItemsDiff; maxItemsDiff != nil &&
 			maxItemsDiff.From != nil &&
 			maxItemsDiff.To != nil &&
 			isIncreasedValue(maxItemsDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maxItems")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxItems")
+			result = append(result, info.NewChange(
 				ResponseBodyMaxItemsIncreasedId,
 				[]any{maxItemsDiff.From, maxItemsDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			maxItemsDiff := p.propertyDiff.MaxItemsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			maxItemsDiff := p.PropertyDiff.MaxItemsDiff
 			if maxItemsDiff == nil {
 				return
 			}
@@ -39,10 +40,10 @@ func ResponsePropertyMaxItemsIncreasedCheck(diffReport *diff.Diff, operationsSou
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maxItems")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxItems")
+			result = append(result, p.NewChange(
 				ResponsePropertyMaxItemsIncreasedId,
-				[]any{p.FullName(), maxItemsDiff.From, maxItemsDiff.To, info.responseStatus},
+				[]any{p.FullName(), maxItemsDiff.From, maxItemsDiff.To, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

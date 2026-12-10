@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -14,27 +15,27 @@ const (
 func ResponsePropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		opInfo := newOpInfoFromDiff(config, info.methodDiff, operationsSources, info.method, info.path)
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		opInfo := diffwalk.NewOpInfoFromDiff(config, info.MethodDiff, operationsSources, info.Method, info.OperationPath)
 
 		// Body-level
 		result = append(result, checkBodyListOfTypesChange(
 			opInfo,
-			info.schemaDiff,
-			info.mediaType,
-			info.responseStatus,
+			info.SchemaDiff,
+			info.MediaType,
+			info.ResponseStatus,
 			false, // isRequest
 		)...)
 
 		// Property-level
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff == nil || p.propertyDiff.Revision == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff == nil || p.PropertyDiff.Revision == nil {
 				return
 			}
 			result = append(result, checkPropertyListOfTypesChange(
 				opInfo,
 				p,
-				info.responseStatus,
+				info.ResponseStatus,
 				false, // isRequest
 			)...)
 		})

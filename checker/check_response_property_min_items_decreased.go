@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,19 +14,19 @@ const (
 func ResponsePropertyMinItemsDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minItemsDiff := info.schemaDiff.MinItemsDiff; minItemsDiff != nil &&
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if minItemsDiff := info.SchemaDiff.MinItemsDiff; minItemsDiff != nil &&
 			!uintBoundUnset(minItemsDiff) && isDecreasedValue(minItemsDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minItems")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minItems")
+			result = append(result, info.NewChange(
 				ResponseBodyMinItemsDecreasedId,
 				[]any{minItemsDiff.From, minItemsDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			minItemsDiff := p.propertyDiff.MinItemsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minItemsDiff := p.PropertyDiff.MinItemsDiff
 			if minItemsDiff == nil || uintBoundUnset(minItemsDiff) {
 				return
 			}
@@ -33,10 +34,10 @@ func ResponsePropertyMinItemsDecreasedCheck(diffReport *diff.Diff, operationsSou
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minItems")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minItems")
+			result = append(result, p.NewChange(
 				ResponsePropertyMinItemsDecreasedId,
-				[]any{p.FullName(), minItemsDiff.From, minItemsDiff.To, info.responseStatus},
+				[]any{p.FullName(), minItemsDiff.From, minItemsDiff.To, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,39 +16,39 @@ const (
 func RequestPropertyMaxSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if value, ok := maximumBound.WasSet(info.schemaDiff); ok {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maximum")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if value, ok := maximumBound.WasSet(info.SchemaDiff); ok {
+			_, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maximum")
+			result = append(result, info.NewChange(
 				RequestBodyMaxSetId,
 				[]any{value},
 				boundSetComment,
 			).WithSources(nil, revisionSource))
 		}
-		if value, ok := exclusiveMaximumBound.WasSet(info.schemaDiff); ok {
-			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "exclusiveMaximum")
-			result = append(result, info.newChange(
+		if value, ok := exclusiveMaximumBound.WasSet(info.SchemaDiff); ok {
+			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMaximum")
+			result = append(result, info.NewChange(
 				RequestBodyExclusiveMaxSetId,
 				[]any{value},
 				boundSetComment,
 			).WithSources(nil, exRevisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			propName := p.FullName()
 
-			if value, ok := maximumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maximum")
-				result = append(result, p.newChange(
+			if value, ok := maximumBound.WasSet(p.PropertyDiff); ok {
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maximum")
+				result = append(result, p.NewChange(
 					RequestPropertyMaxSetId,
 					[]any{propName, value},
 					boundSetComment,
 				).WithSources(nil, propRevisionSource))
 			}
 
-			if value, ok := exclusiveMaximumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "exclusiveMaximum")
-				result = append(result, p.newChange(
+			if value, ok := exclusiveMaximumBound.WasSet(p.PropertyDiff); ok {
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMaximum")
+				result = append(result, p.NewChange(
 					RequestPropertyExclusiveMaxSetId,
 					[]any{propName, value},
 					boundSetComment,

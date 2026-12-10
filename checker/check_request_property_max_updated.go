@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -21,36 +22,36 @@ const (
 func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxDiff := info.schemaDiff.MaxDiff; maxDiff != nil &&
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if maxDiff := info.SchemaDiff.MaxDiff; maxDiff != nil &&
 			maxDiff.From != nil && maxDiff.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maximum")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maximum")
 			if isDecreasedValue(maxDiff) {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMaxDecreasedId,
 					[]any{maxDiff.To},
 					"",
 				).WithSources(baseSource, revisionSource))
 			} else {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMaxIncreasedId,
 					[]any{maxDiff.From, maxDiff.To},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}
 		}
-		if exMaxDiff := info.schemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
+		if exMaxDiff := info.SchemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
 			exMaxDiff.From != nil && exMaxDiff.To != nil &&
 			(isIncreasedValue(exMaxDiff) || isDecreasedValue(exMaxDiff)) {
-			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "exclusiveMaximum")
+			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMaximum")
 			if isDecreasedValue(exMaxDiff) {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyExclusiveMaxDecreasedId,
 					[]any{exMaxDiff.To},
 					"",
 				).WithSources(exBaseSource, exRevisionSource))
 			} else {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyExclusiveMaxIncreasedId,
 					[]any{exMaxDiff.From, exMaxDiff.To},
 					"",
@@ -58,24 +59,24 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			propName := p.FullName()
 
-			if maxDiff := p.propertyDiff.MaxDiff; maxDiff != nil &&
+			if maxDiff := p.PropertyDiff.MaxDiff; maxDiff != nil &&
 				maxDiff.From != nil && maxDiff.To != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maximum")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maximum")
 				if isDecreasedValue(maxDiff) {
 					id := RequestPropertyMaxDecreasedId
-					if p.propertyDiff.Revision.ReadOnly {
+					if p.PropertyDiff.Revision.ReadOnly {
 						id = RequestReadOnlyPropertyMaxDecreasedId
 					}
-					result = append(result, p.newChange(
+					result = append(result, p.NewChange(
 						id,
 						[]any{propName, maxDiff.To},
 						"",
 					).WithSources(propBaseSource, propRevisionSource))
 				} else {
-					result = append(result, p.newChange(
+					result = append(result, p.NewChange(
 						RequestPropertyMaxIncreasedId,
 						[]any{propName, maxDiff.From, maxDiff.To},
 						"",
@@ -83,22 +84,22 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 				}
 			}
 
-			if exMaxDiff := p.propertyDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
+			if exMaxDiff := p.PropertyDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
 				exMaxDiff.From != nil && exMaxDiff.To != nil &&
 				(isIncreasedValue(exMaxDiff) || isDecreasedValue(exMaxDiff)) {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "exclusiveMaximum")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMaximum")
 				if isDecreasedValue(exMaxDiff) {
 					id := RequestPropertyExclusiveMaxDecreasedId
-					if p.propertyDiff.Revision.ReadOnly {
+					if p.PropertyDiff.Revision.ReadOnly {
 						id = RequestReadOnlyPropertyExclusiveMaxDecreasedId
 					}
-					result = append(result, p.newChange(
+					result = append(result, p.NewChange(
 						id,
 						[]any{propName, exMaxDiff.To},
 						"",
 					).WithSources(propBaseSource, propRevisionSource))
 				} else {
-					result = append(result, p.newChange(
+					result = append(result, p.NewChange(
 						RequestPropertyExclusiveMaxIncreasedId,
 						[]any{propName, exMaxDiff.From, exMaxDiff.To},
 						"",

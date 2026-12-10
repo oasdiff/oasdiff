@@ -1,6 +1,9 @@
 package checker
 
-import "github.com/oasdiff/oasdiff/diff"
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
+	"github.com/oasdiff/oasdiff/diff"
+)
 
 const (
 	ResponseBodyNotAddedId       = "response-body-not-added"
@@ -12,7 +15,7 @@ const (
 func ResponsePropertyNotUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, singleSchemaKeywordChanges(info, DirectionResponse, notKeyword)...)
 	})
 

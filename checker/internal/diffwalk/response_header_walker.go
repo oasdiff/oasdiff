@@ -1,12 +1,13 @@
-package checker
+package diffwalk
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// walkModifiedResponseHeaders invokes processor for every modified header of
+// WalkModifiedResponseHeaders invokes processor for every modified header of
 // every modified response of every modified operation.
-func walkModifiedResponseHeaders(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config, processor func(h headerInfo)) {
+func WalkModifiedResponseHeaders(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(h HeaderInfo)) {
 	if diffReport.PathsDiff == nil {
 		return
 	}
@@ -18,18 +19,18 @@ func walkModifiedResponseHeaders(diffReport *diff.Diff, operationsSources diff.O
 			if methodDiff.ResponsesDiff == nil || methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			opInfo := NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
 				if responseDiff.HeadersDiffIgnoringCase == nil {
 					continue
 				}
 				for name, headerDiff := range responseDiff.HeadersDiffIgnoringCase.Modified {
-					processor(headerInfo{
-						opInfo:         opInfo,
-						responseStatus: responseStatus,
-						responseDiff:   responseDiff,
-						name:           name,
-						headerDiff:     headerDiff,
+					processor(HeaderInfo{
+						OpInfo:         opInfo,
+						ResponseStatus: responseStatus,
+						ResponseDiff:   responseDiff,
+						HeaderName:     name,
+						HeaderDiff:     headerDiff,
 					})
 				}
 			}

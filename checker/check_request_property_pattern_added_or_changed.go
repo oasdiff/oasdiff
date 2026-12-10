@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,24 +16,24 @@ const (
 func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			patternDiff := p.propertyDiff.PatternDiff
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			patternDiff := p.PropertyDiff.PatternDiff
 			if patternDiff == nil {
 				return
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "pattern")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "pattern")
 
 			if patternDiff.To == "" {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyPatternRemovedId,
 					[]any{patternDiff.From, propName},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			} else if patternDiff.From == "" {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyPatternAddedId,
 					[]any{patternDiff.To, propName},
 					PatternAddedCommentId,
@@ -44,7 +45,7 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, operationsSources
 					id = RequestPropertyPatternGeneralizedId
 					comment = ""
 				}
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					id,
 					[]any{propName, patternDiff.From, patternDiff.To},
 					comment,

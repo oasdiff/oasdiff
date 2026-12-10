@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
@@ -25,7 +26,7 @@ const (
 func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property, and the single
 		// emission point for the response side. Which one depends on whether an
 		// alternative still describes everything the base did: if none does, a
@@ -35,17 +36,17 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		// A nullable wrapping also matches this shape, but the claim filter
 		// drops this change there (KindStructure is claimed and became-nullable
 		// reports it), so no explicit precedence check is needed.
-		if w := info.schemaDiff.OneOfWrappingDiff; !w.Empty() {
+		if w := info.SchemaDiff.OneOfWrappingDiff; !w.Empty() {
 			id, comment := ResponseBodyWrappedInOneOfId, ""
 			if w.OriginalPreserved {
 				id, comment = ResponseBodyWrappedInOneOfOriginalPreservedId, WrappedInOneOfOriginalPreservedCommentId
 			}
-			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
+			result = append(result, info.NewChange(id, nil, comment).WithSources(nil, nil))
 		}
 
-		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+		info.WalkRemovedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
 			id := ResponseRequiredPropertyRemovedId
-			if prop.property.WriteOnly {
+			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyRemovedId
 			}
 			if !object.RequiredInBase(prop.Property) {
@@ -62,10 +63,10 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 
-			args := []any{prop.FullName(), info.responseStatus}
+			args := []any{prop.FullName(), info.ResponseStatus}
 			// A writeOnly property is not in responses, so its deprecation doesn't matter here.
-			if !prop.property.WriteOnly {
-				stageId, extra, ok := deprecation.Removal(prop.property.Deprecated, prop.property.Extensions, deprecation.RemovalIds{
+			if !prop.Schema.WriteOnly {
+				stageId, extra, ok := deprecation.Removal(prop.Schema.Deprecated, prop.Schema.Extensions, deprecation.RemovalIds{
 					Removed:         ResponseRequiredPropertyRemovedId,
 					WithDeprecation: ResponseRequiredPropertyRemovedWithDeprecationId,
 					BeforeSunset:    ResponseRequiredPropertyRemovedBeforeSunsetId,
@@ -76,16 +77,16 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id, args = stageId, append(args, extra...)
 			}
 
-			baseSource := location.PropertySource(operationsSources, info.methodDiff.Base, prop.property)
-			result = append(result, prop.newChange(
+			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			result = append(result, prop.NewChange(
 				id,
 				args,
 				"",
 			).WithSources(baseSource, nil))
 		})
-		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+		info.WalkAddedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
 			id := ResponseRequiredPropertyAddedId
-			if prop.property.WriteOnly {
+			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyAddedId
 			}
 			if !object.RequiredInRevision(prop.Property) {
@@ -93,10 +94,10 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 
-			revisionSource := location.PropertySource(operationsSources, info.methodDiff.Revision, prop.property)
-			result = append(result, prop.newChange(
+			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
+			result = append(result, prop.NewChange(
 				id,
-				[]any{prop.FullName(), info.responseStatus},
+				[]any{prop.FullName(), info.ResponseStatus},
 				"",
 			).WithAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).WithSources(nil, revisionSource))
 		})

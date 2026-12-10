@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -12,8 +13,8 @@ const (
 func ResponsePropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkRequiredChanges(operationsSources, func(change requiredChange) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		walkRequiredChanges(info, operationsSources, func(change requiredChange) {
 			if !change.added {
 				return
 			}
@@ -21,7 +22,7 @@ func ResponsePropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSource
 			if change.base.WriteOnly || change.revision.WriteOnly {
 				id = ResponseWriteOnlyPropertyBecameRequiredId
 			}
-			result = append(result, change.newChange(id, []any{change.path, info.responseStatus}, ""))
+			result = append(result, change.newChange(id, []any{change.path, info.ResponseStatus}, ""))
 		})
 	})
 

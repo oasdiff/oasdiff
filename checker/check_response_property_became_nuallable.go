@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -14,19 +15,19 @@ const (
 func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if id, comment := nullabilityChangeId(nil, info.schemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullabilitySources(operationsSources, info.methodDiff, info.schemaDiff)
-			result = append(result, info.newChange(id, nil, comment).
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if id, comment := nullabilityChangeId(nil, info.SchemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
+			baseSource, revisionSource := nullabilitySources(operationsSources, info.MethodDiff, info.SchemaDiff)
+			result = append(result, info.NewChange(id, nil, comment).
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if id, comment := nullabilityChangeId(p.Parent, p.propertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
-				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.methodDiff, p.propertyDiff)
-				result = append(result, p.newChange(
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if id, comment := nullabilityChangeId(p.Parent, p.PropertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
+				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.MethodDiff, p.PropertyDiff)
+				result = append(result, p.NewChange(
 					id,
-					[]any{p.FullName(), info.responseStatus},
+					[]any{p.FullName(), info.ResponseStatus},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}

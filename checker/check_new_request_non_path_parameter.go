@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -12,7 +13,7 @@ const (
 
 func NewRequestNonPathParameterCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkOperationsParameters(diffReport, operationsSources, config, func(o operationParams) {
+	diffwalk.WalkOperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Added {
 			if paramLocation == "path" {
 				// it is processed in the separate check NewRequestPathParameterCheck
@@ -29,7 +30,7 @@ func NewRequestNonPathParameterCheck(diffReport *diff.Diff, operationsSources di
 					id = NewOptionalRequestParameterId
 				}
 				revisionSource := location.ParameterSource(operationsSources, o.Revision, param)
-				result = append(result, o.opInfo.NewApiChange(
+				result = append(result, o.OpInfo.NewApiChange(
 					id,
 					[]any{paramLocation, paramName},
 					"",

@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
@@ -43,19 +44,19 @@ var responsePropertyDeprecationIds = deprecation.Ids{
 
 // RequestPropertyDeprecationCheck detects deprecated properties in request bodies
 func RequestPropertyDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertyDeprecationCheck(walkModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertyDeprecationIds)
+	return propertyDeprecationCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertyDeprecationIds)
 }
 
 // ResponsePropertyDeprecationCheck detects deprecated properties in response bodies
 func ResponsePropertyDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertyDeprecationCheck(walkModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertyDeprecationIds)
+	return propertyDeprecationCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertyDeprecationIds)
 }
 
 // propertyDeprecationCheck reports where each property the walker reaches
 // stands in the deprecation process. The ids decide which side it reports,
 // request or response, so the two checks differ only in their walker and ids.
 func propertyDeprecationCheck(
-	walk func(*diff.Diff, diff.OperationsSourcesMap, *Config, func(mediaTypeInfo)),
+	walk func(*diff.Diff, diff.OperationsSourcesMap, *Config, func(diffwalk.MediaTypeInfo)),
 	diffReport *diff.Diff,
 	operationsSources diff.OperationsSourcesMap,
 	config *Config,
@@ -63,8 +64,8 @@ func propertyDeprecationCheck(
 ) Changes {
 	result := make(Changes, 0)
 
-	walk(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		op := info.methodDiff.Revision
+	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		op := info.MethodDiff.Revision
 
 		days, ok := deprecationDays(config, op.Extensions)
 		if !ok {
@@ -72,29 +73,29 @@ func propertyDeprecationCheck(
 			return
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.DeprecatedDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.DeprecatedDiff == nil {
 				return
 			}
 
-			stage := deprecation.Announce(p.propertyDiff.DeprecatedDiff, p.propertyDiff.Revision.Extensions, days, ids)
+			stage := deprecation.Announce(p.PropertyDiff.DeprecatedDiff, p.PropertyDiff.Revision.Extensions, days, ids)
 
 			field := "deprecated"
 			if stage.AtSunset {
 				// A finding about the sunset date points at x-sunset, not at deprecated.
 				field = diff.SunsetExtension
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, field)
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, field)
 
 			propName := p.FullName()
-			change := p.newChange(stage.Id, append([]any{propName}, stage.Args...), "").
+			change := p.NewChange(stage.Id, append([]any{propName}, stage.Args...), "").
 				WithSources(baseSource, revisionSource)
 
 			// The stability level describes the deprecation, so it is left off
 			// a finding about the sunset date, and off a reactivation. The
-			// media type stays on every change, as newChange put it there.
+			// media type stays on every change, as NewChange put it there.
 			if stage.Id == ids.Deprecated || stage.Id == ids.WithSunset {
-				change = change.WithDetails(model.CombineDetails(formatDeprecationDetails(op.Extensions), info.mediaTypeDetails))
+				change = change.WithDetails(model.CombineDetails(formatDeprecationDetails(op.Extensions), info.MediaTypeDetails))
 			}
 
 			result = append(result, change)

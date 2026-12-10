@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/security"
 	"github.com/oasdiff/oasdiff/diff"
@@ -106,7 +107,7 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 				continue
 			}
 
-			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			baseSource := location.SecuritySource(operationsSources, methodDiff.Base)
 			revisionSource := location.SecuritySource(operationsSources, methodDiff.Revision)
 			result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, methodDiff.Revision.Security, methodDiff.SecurityDiff, security.DeclaredAnonymousAccess(methodDiff), "")...)
@@ -145,7 +146,7 @@ func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.Operat
 		}
 
 		handled[diff.Endpoint{Method: pair.Method, Path: pair.Path}] = true
-		opInfo := newOpInfo(config, pair.Revision, operationsSources, pair.Method, pair.Path)
+		opInfo := diffwalk.NewOpInfo(config, pair.Revision, operationsSources, pair.Method, pair.Path)
 		baseSource := inheritedSecuritySource(operationsSources, pair.Base, diffReport.SecurityDiff, true)
 		revisionSource := inheritedSecuritySource(operationsSources, pair.Revision, diffReport.SecurityDiff, false)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)
@@ -180,7 +181,7 @@ func effectiveSecurity(operation *openapi3.Operation, global *openapi3.SecurityR
 	return global
 }
 
-func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source, revisionSecurity *openapi3.SecurityRequirements, securityDiff *diff.SecurityRequirementsDiff, access security.AnonymousAccess, comment string) Changes {
+func operationSecurityChanges(opInfo diffwalk.OpInfo, baseSource, revisionSource *Source, revisionSecurity *openapi3.SecurityRequirements, securityDiff *diff.SecurityRequirementsDiff, access security.AnonymousAccess, comment string) Changes {
 	result := make(Changes, 0)
 
 	// The change in anonymous access accounts for every alternative and scope

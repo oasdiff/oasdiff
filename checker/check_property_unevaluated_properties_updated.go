@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -31,7 +32,7 @@ const (
 func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, extraKeysChanges(object.UnevaluatedProperties, info,
 			extraKeysIds{
 				narrowed: RequestBodyUnevaluatedPropertiesNarrowedId,
@@ -57,7 +58,7 @@ func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, ope
 func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, extraKeysChanges(object.UnevaluatedProperties, info,
 			extraKeysIds{
 				narrowed: ResponseBodyUnevaluatedPropertiesNarrowedId,
@@ -71,7 +72,7 @@ func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, op
 				added:    ResponsePropertyUnevaluatedPropertiesAddedId,
 				removed:  ResponsePropertyUnevaluatedPropertiesRemovedId,
 			},
-			info.responseStatus,
+			info.ResponseStatus,
 		)...)
 	})
 

@@ -3,6 +3,7 @@ package checker
 import (
 	"slices"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/extension"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -14,24 +15,24 @@ const (
 
 func RequestParameterXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
-		if p.paramDiff.SchemaDiff.ExtensionsDiff == nil {
+		if p.ParamDiff.SchemaDiff.ExtensionsDiff == nil {
 			return
 		}
-		if p.paramDiff.SchemaDiff.ExtensionsDiff.Modified == nil {
+		if p.ParamDiff.SchemaDiff.ExtensionsDiff.Modified == nil {
 			return
 		}
-		if p.paramDiff.SchemaDiff.ExtensionsDiff.Modified[diff.XExtensibleEnumExtension] == nil {
+		if p.ParamDiff.SchemaDiff.ExtensionsDiff.Modified[diff.XExtensibleEnumExtension] == nil {
 			return
 		}
-		from, ok := p.paramDiff.SchemaDiff.Base.Extensions[diff.XExtensibleEnumExtension].([]any)
+		from, ok := p.ParamDiff.SchemaDiff.Base.Extensions[diff.XExtensibleEnumExtension].([]any)
 		if !ok {
 			return
 		}
-		to, ok := p.paramDiff.SchemaDiff.Revision.Extensions[diff.XExtensibleEnumExtension].([]any)
+		to, ok := p.ParamDiff.SchemaDiff.Revision.Extensions[diff.XExtensibleEnumExtension].([]any)
 		if !ok {
 			return
 		}
@@ -54,10 +55,10 @@ func RequestParameterXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, ope
 		}
 
 		for _, enumVal := range deletedVals {
-			baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
-			result = append(result, p.newChange(
+			baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
+			result = append(result, p.NewChange(
 				RequestParameterXExtensibleEnumValueRemovedId,
-				[]any{enumVal, p.location, p.name},
+				[]any{enumVal, p.Location, p.ParamName},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}

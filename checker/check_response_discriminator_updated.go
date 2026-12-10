@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -23,28 +24,28 @@ const (
 func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "discriminator")
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "discriminator")
 		appendResultItem := func(messageId string, a ...any) {
-			result = append(result, info.newChange(messageId, a, "").
+			result = append(result, info.NewChange(messageId, a, "").
 				WithSources(baseSource, revisionSource))
 		}
 
 		processDiscriminatorDiff(
-			info.schemaDiff.DiscriminatorDiff,
-			info.responseStatus,
+			info.SchemaDiff.DiscriminatorDiff,
+			info.ResponseStatus,
 			"",
 			appendResultItem)
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "discriminator")
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "discriminator")
 			propAppendResultItem := func(messageId string, a ...any) {
-				result = append(result, p.newChange(messageId, a, "").
+				result = append(result, p.NewChange(messageId, a, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 			processDiscriminatorDiff(
-				p.propertyDiff.DiscriminatorDiff,
-				info.responseStatus,
+				p.PropertyDiff.DiscriminatorDiff,
+				info.ResponseStatus,
 				p.FullName(),
 				propAppendResultItem)
 		})

@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,25 +14,25 @@ const (
 func RequestPropertyMaxPropertiesSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxPropertiesDiff := info.schemaDiff.MaxPropsDiff; maxPropertiesDiff != nil &&
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if maxPropertiesDiff := info.SchemaDiff.MaxPropsDiff; maxPropertiesDiff != nil &&
 			maxPropertiesDiff.From == nil && maxPropertiesDiff.To != nil {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maxProperties")
-			result = append(result, info.newChange(
+			_, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxProperties")
+			result = append(result, info.NewChange(
 				RequestBodyMaxPropertiesSetId,
 				[]any{maxPropertiesDiff.To},
 				boundSetComment,
 			).WithSources(nil, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			maxPropertiesDiff := p.propertyDiff.MaxPropsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			maxPropertiesDiff := p.PropertyDiff.MaxPropsDiff
 			if maxPropertiesDiff == nil || maxPropertiesDiff.From != nil || maxPropertiesDiff.To == nil {
 				return
 			}
 
-			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maxProperties")
-			result = append(result, p.newChange(
+			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxProperties")
+			result = append(result, p.NewChange(
 				RequestPropertyMaxPropertiesSetId,
 				[]any{p.FullName(), maxPropertiesDiff.To},
 				boundSetComment,

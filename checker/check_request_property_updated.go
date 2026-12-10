@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
@@ -38,7 +39,7 @@ const (
 func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property. Which one depends on
 		// whether an alternative still accepts everything the base did: if none
 		// does, a previously valid payload matches nothing; if one does, the
@@ -47,16 +48,16 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 		// A nullable wrapping also matches this shape, but the claim filter
 		// drops this change there (KindStructure is claimed and became-nullable
 		// reports it), so no explicit precedence check is needed.
-		if w := info.schemaDiff.OneOfWrappingDiff; !w.Empty() {
+		if w := info.SchemaDiff.OneOfWrappingDiff; !w.Empty() {
 			id, comment := RequestBodyWrappedInOneOfId, ""
 			if w.OriginalPreserved {
 				id, comment = RequestBodyWrappedInOneOfOriginalPreservedId, WrappedInOneOfOriginalPreservedCommentId
 			}
-			result = append(result, info.newChange(id, nil, comment).WithSources(nil, nil))
+			result = append(result, info.NewChange(id, nil, comment).WithSources(nil, nil))
 		}
 
-		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
-			if prop.property.ReadOnly {
+		info.WalkRemovedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
+			if prop.Schema.ReadOnly {
 				return
 			}
 
@@ -68,7 +69,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				return
 			}
 
-			id, extra, ok := deprecation.Removal(prop.property.Deprecated, prop.property.Extensions, deprecation.RemovalIds{
+			id, extra, ok := deprecation.Removal(prop.Schema.Deprecated, prop.Schema.Extensions, deprecation.RemovalIds{
 				Removed:         RequestPropertyRemovedId,
 				WithDeprecation: RequestPropertyRemovedWithDeprecationId,
 				BeforeSunset:    RequestPropertyRemovedBeforeSunsetId,
@@ -78,8 +79,8 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 			args := append([]any{prop.FullName()}, extra...)
 
-			baseSource := location.PropertySource(operationsSources, info.methodDiff.Base, prop.property)
-			result = append(result, prop.newChange(
+			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			result = append(result, prop.NewChange(
 				id,
 				args,
 				"",
@@ -88,30 +89,30 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				WithSources(baseSource, nil))
 		})
 
-		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
-			if prop.property.ReadOnly {
+		info.WalkAddedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
+			if prop.Schema.ReadOnly {
 				return
 			}
 
 			propName := prop.FullName()
-			revisionSource := location.PropertySource(operationsSources, info.methodDiff.Revision, prop.property)
+			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
 
 			if object.RequiredInRevision(prop.Property) {
-				if prop.property.Default == nil {
-					result = append(result, prop.newChange(
+				if prop.Schema.Default == nil {
+					result = append(result, prop.NewChange(
 						NewRequiredRequestPropertyId,
 						[]any{propName},
 						"",
 					).WithSources(nil, revisionSource))
 				} else {
-					result = append(result, prop.newChange(
+					result = append(result, prop.NewChange(
 						NewRequiredRequestPropertyWithDefaultId,
 						[]any{propName},
 						RequiredRequestPropertyWithDefaultCommentId,
 					).WithSources(nil, revisionSource))
 				}
 			} else {
-				result = append(result, prop.newChange(
+				result = append(result, prop.NewChange(
 					NewOptionalRequestPropertyId,
 					[]any{propName},
 					"",

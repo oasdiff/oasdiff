@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -19,8 +20,8 @@ func RequestPropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSourc
 	if config == nil {
 		return result
 	}
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p mediaTypePropertyInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			checkPropertyStabilityChange(p,
 				RequestPropertyStabilityDecreasedId, RequestPropertyStabilityIncreasedId, &result)
 		})
@@ -35,8 +36,8 @@ func ResponsePropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSour
 	if config == nil {
 		return result
 	}
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p mediaTypePropertyInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			checkPropertyStabilityChange(p,
 				ResponsePropertyStabilityDecreasedId, ResponsePropertyStabilityIncreasedId, &result)
 		})
@@ -44,26 +45,26 @@ func ResponsePropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSour
 	return result
 }
 
-func checkPropertyStabilityChange(p mediaTypePropertyInfo, decreasedId string, increasedId string, result *Changes) {
-	if p.propertyDiff.ExtensionsDiff == nil {
+func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId string, increasedId string, result *Changes) {
+	if p.PropertyDiff.ExtensionsDiff == nil {
 		return
 	}
 
-	op := p.methodDiff.Revision
+	op := p.MethodDiff.Revision
 
 	// An unparseable x-stability-level on a property is reported here: unlike
 	// the endpoint case, checkInvalidStabilityLevels does not descend into
 	// property schemas, so there is no other backstop for it.
-	baseStability, err := getStabilityLevel(p.propertyDiff.Base.Extensions)
+	baseStability, err := getStabilityLevel(p.PropertyDiff.Base.Extensions)
 	if err != nil {
-		baseSource := location.StabilityFieldSource(p.operationsSources, op, p.propertyDiff.Base.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.config, op, p.operationsSources, p.method, p.path, err).WithSources(baseSource, nil))
+		baseSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Base.Origin)
+		*result = append(*result, getAPIInvalidStabilityLevel(p.Config, op, p.OperationsSources, p.Method, p.OperationPath, err).WithSources(baseSource, nil))
 		return
 	}
-	revisionStability, err := getStabilityLevel(p.propertyDiff.Revision.Extensions)
+	revisionStability, err := getStabilityLevel(p.PropertyDiff.Revision.Extensions)
 	if err != nil {
-		revisionSource := location.StabilityFieldSource(p.operationsSources, op, p.propertyDiff.Revision.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.config, op, p.operationsSources, p.method, p.path, err).WithSources(nil, revisionSource))
+		revisionSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Revision.Origin)
+		*result = append(*result, getAPIInvalidStabilityLevel(p.Config, op, p.OperationsSources, p.Method, p.OperationPath, err).WithSources(nil, revisionSource))
 		return
 	}
 
@@ -79,7 +80,7 @@ func checkPropertyStabilityChange(p mediaTypePropertyInfo, decreasedId string, i
 	// Gate on the base stability (the level the property is leaving), consistent
 	// with the endpoint-level check, so a destabilization from a tracked level is
 	// reported rather than dropped.
-	if !p.config.StabilityLevel.IsIncluded(baseLabel) {
+	if !p.Config.StabilityLevel.IsIncluded(baseLabel) {
 		return
 	}
 
@@ -88,10 +89,10 @@ func checkPropertyStabilityChange(p mediaTypePropertyInfo, decreasedId string, i
 		changeId = decreasedId
 	}
 
-	baseSource := location.StabilityFieldSource(p.operationsSources, op, p.propertyDiff.Base.Origin)
-	revisionSource := location.StabilityFieldSource(p.operationsSources, op, p.propertyDiff.Revision.Origin)
+	baseSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Base.Origin)
+	revisionSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Revision.Origin)
 
-	*result = append(*result, p.newChange(
+	*result = append(*result, p.NewChange(
 		changeId,
 		[]any{p.FullName(), baseLabel, revisionLabel},
 		"",

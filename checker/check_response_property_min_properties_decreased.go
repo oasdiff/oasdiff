@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,19 +14,19 @@ const (
 func ResponsePropertyMinPropertiesDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minPropertiesDiff := info.schemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if minPropertiesDiff := info.SchemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
 			!uintBoundUnset(minPropertiesDiff) && isDecreasedValue(minPropertiesDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minProperties")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minProperties")
+			result = append(result, info.NewChange(
 				ResponseBodyMinPropertiesDecreasedId,
 				[]any{minPropertiesDiff.From, minPropertiesDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			minPropertiesDiff := p.propertyDiff.MinPropsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minPropertiesDiff := p.PropertyDiff.MinPropsDiff
 			if minPropertiesDiff == nil || uintBoundUnset(minPropertiesDiff) {
 				return
 			}
@@ -33,10 +34,10 @@ func ResponsePropertyMinPropertiesDecreasedCheck(diffReport *diff.Diff, operatio
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minProperties")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minProperties")
+			result = append(result, p.NewChange(
 				ResponsePropertyMinPropertiesDecreasedId,
-				[]any{p.FullName(), minPropertiesDiff.From, minPropertiesDiff.To, info.responseStatus},
+				[]any{p.FullName(), minPropertiesDiff.From, minPropertiesDiff.To, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

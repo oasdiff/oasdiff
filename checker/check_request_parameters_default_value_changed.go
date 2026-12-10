@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,30 +14,30 @@ const (
 
 func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
 
-		baseParam := p.paramDiff.Base
+		baseParam := p.ParamDiff.Base
 		if baseParam == nil || baseParam.Required {
 			return
 		}
 
-		revisionParam := p.paramDiff.Revision
+		revisionParam := p.ParamDiff.Revision
 		if revisionParam == nil || revisionParam.Required {
 			return
 		}
 
-		if p.paramDiff.SchemaDiff == nil {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
 
-		defaultValueDiff := p.paramDiff.SchemaDiff.DefaultDiff
+		defaultValueDiff := p.ParamDiff.SchemaDiff.DefaultDiff
 		if defaultValueDiff.Empty() {
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "default")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "default")
 		appendResultItem := func(messageId string, a ...any) {
-			result = append(result, p.newChange(
+			result = append(result, p.NewChange(
 				messageId,
 				a,
 				"",
@@ -44,11 +45,11 @@ func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 		}
 
 		if defaultValueDiff.From == nil {
-			appendResultItem(RequestParameterDefaultValueAddedId, p.location, p.name, defaultValueDiff.To)
+			appendResultItem(RequestParameterDefaultValueAddedId, p.Location, p.ParamName, defaultValueDiff.To)
 		} else if defaultValueDiff.To == nil {
-			appendResultItem(RequestParameterDefaultValueRemovedId, p.location, p.name, defaultValueDiff.From)
+			appendResultItem(RequestParameterDefaultValueRemovedId, p.Location, p.ParamName, defaultValueDiff.From)
 		} else {
-			appendResultItem(RequestParameterDefaultValueChangedId, p.location, p.name, defaultValueDiff.From, defaultValueDiff.To)
+			appendResultItem(RequestParameterDefaultValueChangedId, p.Location, p.ParamName, defaultValueDiff.From, defaultValueDiff.To)
 		}
 	})
 	return result

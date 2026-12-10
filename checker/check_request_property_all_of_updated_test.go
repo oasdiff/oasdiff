@@ -144,7 +144,7 @@ func TestRequestPropertyAllOfAdded_AnnotationOnly_EmitsInfo(t *testing.T) {
 }
 
 // same as above but the annotation-only allOf lives on a nested
-// property's schema, not on the body. Covers the info.walkProperties
+// property's schema, not on the body. Covers the info.WalkProperties
 // code path; the body-level test only exercises the outer walker.
 func TestRequestPropertyAllOfAdded_AnnotationOnly_AtProperty_EmitsInfo(t *testing.T) {
 	s1, err := open("../data/checker/request_property_all_of_annotation_only_added_at_property_base.yaml")

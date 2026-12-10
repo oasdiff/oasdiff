@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -23,7 +24,7 @@ func AddedRequestBodyCheck(diffReport *diff.Diff, operationsSources diff.Operati
 			if methodDiff.RequestBodyDiff == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			if methodDiff.RequestBodyDiff.Added {
 				id := AddedOptionalRequestBodyId
 

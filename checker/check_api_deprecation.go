@@ -6,6 +6,7 @@ import (
 
 	"cloud.google.com/go/civil"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -93,7 +94,7 @@ func APIDeprecationCheck(diffReport *diff.Diff, operationsSources diff.Operation
 				details = formatDeprecationDetails(op.Extensions)
 			}
 
-			result = append(result, newOpInfo(config, op, operationsSources, operation, path).NewApiChange(stage.Id, stage.Args, "").
+			result = append(result, diffwalk.NewOpInfo(config, op, operationsSources, operation, path).NewApiChange(stage.Id, stage.Args, "").
 				WithSources(baseSource, revisionSource).WithDetails(details))
 		}
 	}

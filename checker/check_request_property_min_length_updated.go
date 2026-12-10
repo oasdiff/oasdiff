@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,34 +16,34 @@ const (
 func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minLengthDiff := info.schemaDiff.MinLengthDiff; minLengthDiff != nil &&
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if minLengthDiff := info.SchemaDiff.MinLengthDiff; minLengthDiff != nil &&
 			!uintBoundSet(minLengthDiff) && !uintBoundUnset(minLengthDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minLength")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minLength")
 			id := RequestBodyMinLengthDecreasedId
 			if isIncreasedValue(minLengthDiff) {
 				id = RequestBodyMinLengthIncreasedId
 			}
-			result = append(result, info.newChange(
+			result = append(result, info.NewChange(
 				id,
 				[]any{minLengthDiff.From, minLengthDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			minLengthDiff := p.propertyDiff.MinLengthDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minLengthDiff := p.PropertyDiff.MinLengthDiff
 			if minLengthDiff == nil || uintBoundSet(minLengthDiff) || uintBoundUnset(minLengthDiff) {
 				return
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minLength")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minLength")
 			id := RequestPropertyMinLengthIncreasedId
 			if isDecreasedValue(minLengthDiff) {
 				id = RequestPropertyMinLengthDecreasedId
 			}
-			result = append(result, p.newChange(
+			result = append(result, p.NewChange(
 				id,
 				[]any{propName, minLengthDiff.From, minLengthDiff.To},
 				"",

@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
@@ -12,22 +13,22 @@ const (
 
 func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.location != "header" {
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.Location != "header" {
 			return
 		}
-		baseSource, revisionSource := location.ParameterSources(operationsSources, p.opInfo.operations, p.paramDiff)
-		p.walkAddedProperties(func(prop paramAddedOrRemovedPropertyInfo) {
-			if prop.property.ReadOnly {
+		baseSource, revisionSource := location.ParameterSources(operationsSources, p.OpInfo.Operations, p.ParamDiff)
+		p.WalkAddedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {
+			if prop.Schema.ReadOnly {
 				return
 			}
 			if !object.RequiredInRevision(prop.Property) {
 				return
 			}
 
-			result = append(result, prop.newChange(
+			result = append(result, prop.NewChange(
 				NewRequiredRequestHeaderPropertyId,
-				[]any{p.name, prop.FullName()},
+				[]any{p.ParamName, prop.FullName()},
 				"",
 			).WithSources(baseSource, revisionSource))
 		})

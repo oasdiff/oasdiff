@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
@@ -16,23 +17,23 @@ const (
 // reported as request-header-property-became-enum.
 func RequestParameterPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
 
-		p.walkProperties(func(prop paramPropertyInfo) {
-			if !values.BecameEnum(prop.propertyDiff) {
+		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
+			if !values.BecameEnum(prop.PropertyDiff) {
 				return
 			}
 
-			id, args := RequestParameterPropertyBecameEnumId, []any{prop.FullName(), p.location, p.name}
-			if p.location == "header" {
-				id, args = RequestHeaderPropertyBecameEnumId, []any{p.name, prop.FullName()}
+			id, args := RequestParameterPropertyBecameEnumId, []any{prop.FullName(), p.Location, p.ParamName}
+			if p.Location == "header" {
+				id, args = RequestHeaderPropertyBecameEnumId, []any{p.ParamName, prop.FullName()}
 			}
 
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "enum")
-			result = append(result, prop.newChange(id, args, "").WithSources(baseSource, revisionSource))
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff, "enum")
+			result = append(result, prop.NewChange(id, args, "").WithSources(baseSource, revisionSource))
 		})
 	})
 	return result

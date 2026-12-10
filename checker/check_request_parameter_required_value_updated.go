@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -12,12 +13,12 @@ const (
 
 func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		requiredDiff := p.paramDiff.RequiredDiff
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		requiredDiff := p.ParamDiff.RequiredDiff
 		if requiredDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.opInfo.operations, p.paramDiff, "required")
+		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff, "required")
 
 		id := RequestParameterBecomeRequiredId
 
@@ -25,9 +26,9 @@ func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, operations
 			id = RequestParameterBecomeOptionalId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.OpInfo.NewApiChange(
 			id,
-			[]any{p.location, p.name},
+			[]any{p.Location, p.ParamName},
 			"",
 		).WithSources(baseSource, revisionSource))
 	})

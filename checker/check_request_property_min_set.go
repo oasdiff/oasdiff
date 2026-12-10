@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,39 +16,39 @@ const (
 func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if value, ok := minimumBound.WasSet(info.schemaDiff); ok {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minimum")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if value, ok := minimumBound.WasSet(info.SchemaDiff); ok {
+			_, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minimum")
+			result = append(result, info.NewChange(
 				RequestBodyMinSetId,
 				[]any{value},
 				boundSetComment,
 			).WithSources(nil, revisionSource))
 		}
-		if value, ok := exclusiveMinimumBound.WasSet(info.schemaDiff); ok {
-			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "exclusiveMinimum")
-			result = append(result, info.newChange(
+		if value, ok := exclusiveMinimumBound.WasSet(info.SchemaDiff); ok {
+			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMinimum")
+			result = append(result, info.NewChange(
 				RequestBodyExclusiveMinSetId,
 				[]any{value},
 				boundSetComment,
 			).WithSources(nil, exRevisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			propName := p.FullName()
 
-			if value, ok := minimumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minimum")
-				result = append(result, p.newChange(
+			if value, ok := minimumBound.WasSet(p.PropertyDiff); ok {
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minimum")
+				result = append(result, p.NewChange(
 					RequestPropertyMinSetId,
 					[]any{propName, value},
 					boundSetComment,
 				).WithSources(nil, propRevisionSource))
 			}
 
-			if value, ok := exclusiveMinimumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "exclusiveMinimum")
-				result = append(result, p.newChange(
+			if value, ok := exclusiveMinimumBound.WasSet(p.PropertyDiff); ok {
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMinimum")
+				result = append(result, p.NewChange(
 					RequestPropertyExclusiveMinSetId,
 					[]any{propName, value},
 					boundSetComment,

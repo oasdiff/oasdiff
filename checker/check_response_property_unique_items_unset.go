@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,27 +14,27 @@ const (
 func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if uniqueItemsDiff := info.schemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil &&
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if uniqueItemsDiff := info.SchemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil &&
 			uniqueItemsDiff.To == false {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "uniqueItems")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "uniqueItems")
+			result = append(result, info.NewChange(
 				ResponseBodyUniqueItemsUnsetId,
 				[]any{},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			uniqueItemsDiff := p.propertyDiff.UniqueItemsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			uniqueItemsDiff := p.PropertyDiff.UniqueItemsDiff
 			if uniqueItemsDiff == nil || uniqueItemsDiff.To != false {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "uniqueItems")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "uniqueItems")
+			result = append(result, p.NewChange(
 				ResponsePropertyUniqueItemsUnsetId,
-				[]any{p.FullName(), info.responseStatus},
+				[]any{p.FullName(), info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})
