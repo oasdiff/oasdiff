@@ -136,3 +136,4 @@ Shape and enrich the report.
   - removing it is reported as `request-parameter-property-removed` whether or not it was [deprecated](DEPRECATION.md)
   - a new required property is reported with the same id whether or not it has a default value
   - in a header, a new required property and a property that became required keep the ids `new-required-request-header-property` and `request-header-property-became-required`; in a query, path or cookie parameter they are `new-required-request-parameter-property` and `request-parameter-property-became-required`
+  - in a header, a property restricted to an enum keeps the id `request-header-property-became-enum`; in a query, path or cookie parameter it is `request-parameter-property-became-enum` ([#1277](https://github.com/oasdiff/oasdiff/issues/1277))

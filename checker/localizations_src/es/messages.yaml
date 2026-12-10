@@ -78,6 +78,7 @@ request-parameter-property-removed: removida la propiedad %s del parámetro de s
 new-required-request-parameter-property: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s
 new-optional-request-parameter-property: agregada la nueva propiedad opcional %s al parámetro de solicitud %s %s
 request-parameter-property-became-required: la propiedad %s del parámetro de solicitud %s %s se volvió requerida
+request-parameter-property-became-enum: la propiedad %s del parámetro de solicitud %s %s fue restringida a una lista de valores enum
 request-parameter-enum-value-removed: removido el valor enum %s del parámetro %s de solicitud %s
 request-parameter-enum-value-added: agregado el nuevo valor enum %s al parámetro %s de solicitud %s
 request-parameter-became-not-enum: removida la restricción enum del parámetro %s de solicitud %s
@@ -537,6 +538,7 @@ request-parameter-property-removed-description: propiedad del parámetro de soli
 new-required-request-parameter-property-description: propiedad requerida agregada al parámetro de solicitud
 new-optional-request-parameter-property-description: propiedad opcional agregada al parámetro de solicitud
 request-parameter-property-became-required-description: la propiedad del parámetro de solicitud se volvió requerida
+request-parameter-property-became-enum-description: propiedad del parámetro de solicitud restringida a enum
 request-parameter-became-optional-description: parámetro de solicitud se volvió opcional
 request-parameter-became-required-description: parámetro de solicitud se volvió requerido
 request-parameter-default-value-added-description: valor por defecto del parámetro de solicitud establecido

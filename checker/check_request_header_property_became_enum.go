@@ -19,15 +19,6 @@ func RequestHeaderPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSourc
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "enum")
-		if p.paramDiff.SchemaDiff.EnumDiff != nil && p.paramDiff.SchemaDiff.EnumDiff.EnumAdded {
-			result = append(result, p.newChange(
-				RequestHeaderPropertyBecameEnumId,
-				[]any{p.name},
-				"",
-			).WithSources(baseSource, revisionSource))
-		}
-
 		p.walkProperties(func(prop paramPropertyInfo) {
 
 			if enumDiff := prop.propertyDiff.EnumDiff; enumDiff == nil || !enumDiff.EnumAdded {
