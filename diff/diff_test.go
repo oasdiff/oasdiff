@@ -1247,7 +1247,7 @@ func TestDiff_SharedSchemeORAlternatives_AlternativeRemoved(t *testing.T) {
 	// Identified by index + schemes/scopes, so it's unambiguous which of the
 	// three same-scheme alternatives was removed.
 	require.Len(t, securityDiff.Deleted, 1)
-	require.Equal(t, "petstore_auth: [admin:pets]", securityDiff.Deleted[0].String())
+	require.Equal(t, "petstore_auth[admin:pets]", securityDiff.Deleted[0].String())
 	require.Equal(t, 2, securityDiff.Deleted[0].Index)
 	require.Empty(t, securityDiff.Modified)
 	require.Empty(t, securityDiff.Added)
@@ -1265,8 +1265,8 @@ func TestSecurityAlternative_String(t *testing.T) {
 		{"empty requirement", map[string][]string{}, "{}"},
 		{"nil schemes", nil, "{}"},
 		{"scheme without scopes", map[string][]string{"bearerAuth": {}}, "bearerAuth"},
-		{"scheme with scopes, sorted", map[string][]string{"petstore_auth": {"write:pets", "read:pets"}}, "petstore_auth: [read:pets, write:pets]"},
-		{"schemes AND-ed, sorted by name", map[string][]string{"oauth": {"read:pets"}, "apiKey": {}}, "apiKey AND oauth: [read:pets]"},
+		{"scheme with scopes, sorted", map[string][]string{"petstore_auth": {"write:pets", "read:pets"}}, "petstore_auth[read:pets, write:pets]"},
+		{"schemes AND-ed, sorted by name", map[string][]string{"oauth": {"read:pets"}, "apiKey": {}}, "apiKey & oauth[read:pets]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			require.Equal(t, tc.want, diff.SecurityAlternative{Schemes: tc.schemes}.String())
@@ -1279,7 +1279,7 @@ func TestSecurityAlternative_String(t *testing.T) {
 func TestSecurityAlternative_SchemeNames(t *testing.T) {
 	require.Equal(t, "petstore_auth",
 		diff.SecurityAlternative{Schemes: map[string][]string{"petstore_auth": {"read:pets"}}}.SchemeNames())
-	require.Equal(t, "apiKey AND oauth",
+	require.Equal(t, "apiKey & oauth",
 		diff.SecurityAlternative{Schemes: map[string][]string{"oauth": {"read:pets"}, "apiKey": {}}}.SchemeNames())
 }
 
@@ -1301,10 +1301,10 @@ func TestDiff_SharedSchemeORAlternatives_AmbiguousScopeChangeIsAddDelete(t *test
 	securityDiff := d.PathsDiff.Modified["/pets/{petId}"].OperationsDiff.Modified["GET"].SecurityDiff
 	require.Empty(t, securityDiff.Modified, "ambiguous scope changes must not become same-scheme modified entries")
 	require.ElementsMatch(t,
-		[]string{"petstore_auth: [read:pets]", "petstore_auth: [write:pets]"},
+		[]string{"petstore_auth[read:pets]", "petstore_auth[write:pets]"},
 		securityAlternativeStrings(securityDiff.Deleted))
 	require.ElementsMatch(t,
-		[]string{"petstore_auth: [list:pets, read:pets]", "petstore_auth: [audit:pets, write:pets]"},
+		[]string{"petstore_auth[list:pets, read:pets]", "petstore_auth[audit:pets, write:pets]"},
 		securityAlternativeStrings(securityDiff.Added))
 }
 

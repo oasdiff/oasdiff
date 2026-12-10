@@ -23,7 +23,7 @@ func TestAPIGlobalSecurityyAdded(t *testing.T) {
 	removed := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessRemovedId)
 	require.Equal(t, "POST", removed.GetOperation())
 	require.Equal(t, "/subscribe", removed.GetPath())
-	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `petstore_auth: [read:pets, write:pets]`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
+	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `petstore_auth[read:pets, write:pets]`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
 // adding a global security that no endpoint inherits
@@ -117,11 +117,11 @@ func TestAPISecurityAdded(t *testing.T) {
 	removed := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessRemovedId)
 	requireApiChange(t, checker.ApiChange{
 		Id:        checker.APISecurityAnonymousAccessRemovedId,
-		Args:      []any{[]string{"petstore_auth: [read:pets, write:pets]"}},
+		Args:      []any{"petstore_auth[read:pets, write:pets]"},
 		Operation: "POST",
 		Path:      "/subscribe",
 	}, removed)
-	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `petstore_auth: [read:pets, write:pets]`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
+	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `petstore_auth[read:pets, write:pets]`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
 // adding an alternative to an endpoint that already requires security
@@ -345,8 +345,8 @@ func TestAPIInheritedSecurityAnonymousAccessStability(t *testing.T) {
 func TestAPISecurityAnonymousAccessRemovedAlternatives(t *testing.T) {
 	errs := checkChanges(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_anonymous_none.yaml", "../data/checker/api_security_anonymous_op_api_key_or_bearer.yaml")
 	removed := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessRemovedId)
-	require.Equal(t, []any{[]string{"apiKey", "bearer"}}, removed.GetArgs())
-	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `apiKey, bearer`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
+	require.Equal(t, []any{"apiKey | bearer"}, removed.GetArgs())
+	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `apiKey | bearer`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
 func TestAPISecurityAnonymousAccessText(t *testing.T) {
