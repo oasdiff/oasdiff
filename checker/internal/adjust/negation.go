@@ -22,5 +22,5 @@ func (Negation) commentId(rules.Rule) string {
 }
 
 func (Negation) precedence() precedence {
-	return adjustsEffect
+	return reversesEffect
 }

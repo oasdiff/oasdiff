@@ -46,5 +46,5 @@ func (AdditionalPropertiesFalse) commentId(rule rules.Rule) string {
 }
 
 func (AdditionalPropertiesFalse) precedence() precedence {
-	return adjustsEffect
+	return setsEffect
 }

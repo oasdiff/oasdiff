@@ -47,5 +47,5 @@ func (r Removal) commentId(rules.Rule) string {
 }
 
 func (Removal) precedence() precedence {
-	return settlesEffect
+	return setsEffect
 }
