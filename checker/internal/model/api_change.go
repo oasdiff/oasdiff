@@ -30,7 +30,7 @@ type ApiChange struct {
 	// root is the payload or parameter schema the walk started from, and
 	// propertyPath the path from it the change is reported at, kept so that a
 	// change below a schema several properties reach can list the others (see
-	// AttachSharedSchemas).
+	// attachSharedSchemas).
 	root         *diff.SchemaDiff
 	propertyPath string
 

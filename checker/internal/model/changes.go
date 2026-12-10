@@ -20,10 +20,10 @@ func (changes Changes) GetLevelCount() map[Level]int {
 	return counts
 }
 
-// AdjustLevels sets the level of each change in the paths section to what the
+// adjustLevels sets the level of each change in the paths section to what the
 // severity law derives at the place the change was found at (see
 // ApiChange.AdjustLevel).
-func (changes Changes) AdjustLevels() Changes {
+func (changes Changes) adjustLevels() Changes {
 	for i, change := range changes {
 		if apiChange, ok := change.(ApiChange); ok {
 			changes[i] = apiChange.AdjustLevel()

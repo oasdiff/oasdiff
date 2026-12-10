@@ -2,6 +2,7 @@ package model
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -46,14 +47,5 @@ func interfaceToString(arg any) string {
 
 // CombineDetails combines multiple detail strings, filtering out empty ones.
 func CombineDetails(details ...string) string {
-	var result string
-	for _, d := range details {
-		if d != "" {
-			if result != "" {
-				result += " "
-			}
-			result += d
-		}
-	}
-	return result
+	return strings.Join(slices.DeleteFunc(details, func(d string) bool { return d == "" }), " ")
 }

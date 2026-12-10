@@ -76,11 +76,11 @@ func toAny(values []string) []any {
 	return result
 }
 
-// AttachSharedSchemas handles a schema that several properties of the same
+// attachSharedSchemas handles a schema that several properties of the same
 // payload reference. The walk goes into such a schema only through its first
 // reference, so a change inside it is found once, at one property. This names
 // the schema on the change and lists the other properties it is at.
-func AttachSharedSchemas(changes Changes) Changes {
+func attachSharedSchemas(changes Changes) Changes {
 	references := referencesByRoot{}
 	for i, change := range changes {
 		changes[i] = attachSharedSchema(change, references)

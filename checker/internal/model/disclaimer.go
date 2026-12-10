@@ -41,7 +41,7 @@ var disclaimerCeilings = map[Disclaimer]Level{
 }
 
 // A level the caller set is not lowered.
-func CapByDisclaimers(config *Config, changes Changes) Changes {
+func capByDisclaimers(config *Config, changes Changes) Changes {
 	for i, change := range changes {
 		apiChange, ok := change.(ApiChange)
 		if !ok || config.overriddenLevels[apiChange.Id] {

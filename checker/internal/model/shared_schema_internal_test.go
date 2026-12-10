@@ -20,7 +20,7 @@ func TestAttachSharedSchemas_OneChange(t *testing.T) {
 	root, shared := sharedRoot()
 	change := ApiChange{Id: "change_id", Args: []any{"a", "200"}}.WithSchema(root, shared, "a")
 
-	result := AttachSharedSchemas(Changes{change})
+	result := attachSharedSchemas(Changes{change})
 
 	require.Len(t, result, 1)
 	require.Equal(t, []any{"a", "200"}, result[0].GetArgs())
@@ -33,7 +33,7 @@ func TestAttachSharedSchemas_NotShared(t *testing.T) {
 	atRoot := ApiChange{Id: "change_id"}.WithSchema(root, root, "")
 	noSchema := ApiChange{Id: "change_id"}
 
-	result := AttachSharedSchemas(Changes{atRoot, noSchema})
+	result := attachSharedSchemas(Changes{atRoot, noSchema})
 
 	require.Nil(t, result[0].(ApiChange).GetSharedSchema())
 	require.Nil(t, result[1].(ApiChange).GetSharedSchema())

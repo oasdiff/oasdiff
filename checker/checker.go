@@ -45,11 +45,9 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 
 	// First, so a change a transition explains counts toward nothing below.
 	result = dropClaimed(result)
-	result = model.AttachSharedSchemas(result)
 
 	// Runs before anything that reads a change's level.
-	result = result.AdjustLevels()
-	result = model.CapByDisclaimers(config, result)
+	result = model.Finalize(config, result)
 
 	filteredResult := make(Changes, 0)
 	for _, change := range result {
