@@ -41,14 +41,14 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 		if pathDiff.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathDiff.OperationsDiff.Modified {
+		for operation, methodDiff := range pathDiff.OperationsDiff.Modified {
 			if _, err := getStabilityLevel(pathDiff.Base.GetOperation(operation).Extensions); err != nil {
-				baseSource := location.StabilityFieldSource(operationsSources, operationItem.Base, operationItem.Base.Origin)
-				result = append(result, getAPIInvalidStabilityLevel(config, operationItem.Base, operationsSources, operation, path, err).WithSources(baseSource, nil))
+				baseSource := location.StabilityFieldSource(operationsSources, methodDiff.Base, methodDiff.Base.Origin)
+				result = append(result, getAPIInvalidStabilityLevel(config, methodDiff.Base, operationsSources, operation, path, err).WithSources(baseSource, nil))
 			}
 			if _, err := getStabilityLevel(pathDiff.Revision.GetOperation(operation).Extensions); err != nil {
-				revisionSource := location.StabilityFieldSource(operationsSources, operationItem.Revision, operationItem.Revision.Origin)
-				result = append(result, getAPIInvalidStabilityLevel(config, operationItem.Revision, operationsSources, operation, path, err).WithSources(nil, revisionSource))
+				revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
+				result = append(result, getAPIInvalidStabilityLevel(config, methodDiff.Revision, operationsSources, operation, path, err).WithSources(nil, revisionSource))
 			}
 		}
 		for _, operation := range pathDiff.OperationsDiff.Deleted {
@@ -82,7 +82,7 @@ func checkStabilityLevelChanged(config *Config, diffReport *diff.Diff, operation
 		if pathDiff.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathDiff.OperationsDiff.Modified {
+		for operation, methodDiff := range pathDiff.OperationsDiff.Modified {
 			baseStability, err := getStabilityLevel(pathDiff.Base.GetOperation(operation).Extensions)
 			if err != nil {
 				continue // already reported by checkInvalidStabilityLevels
@@ -118,9 +118,9 @@ func checkStabilityLevelChanged(config *Config, diffReport *diff.Diff, operation
 			}
 
 			baseSource := location.StabilityFieldSource(operationsSources, pathDiff.Base.GetOperation(operation), pathDiff.Base.GetOperation(operation).Origin)
-			revisionSource := location.StabilityFieldSource(operationsSources, operationItem.Revision, operationItem.Revision.Origin)
+			revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
 
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			result = append(result, opInfo.NewApiChange(
 				changeId,
 				[]any{baseLabel, revisionLabel},

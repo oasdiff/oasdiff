@@ -16,14 +16,14 @@ func RequestPropertyBecameNotNullableCheck(diffReport *diff.Diff, operationsSour
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		if id, comment := nullabilityChangeId(nil, info.schemaDiff, RequestBodyBecomeNullableId, RequestBodyBecomeNotNullableId); id != "" {
-			baseSource, revisionSource := nullabilitySources(operationsSources, info.operationItem, info.schemaDiff)
+			baseSource, revisionSource := nullabilitySources(operationsSources, info.methodDiff, info.schemaDiff)
 			result = append(result, info.newChange(id, nil, comment).
 				WithSources(baseSource, revisionSource))
 		}
 
 		info.walkProperties(func(p mediaTypePropertyInfo) {
 			if id, comment := nullabilityChangeId(p.Parent, p.propertyDiff, RequestPropertyBecomeNullableId, RequestPropertyBecomeNotNullableId); id != "" {
-				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.operationItem, p.propertyDiff)
+				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.methodDiff, p.propertyDiff)
 				result = append(result, p.newChange(id, []any{p.FullName()}, comment).
 					WithSources(propBaseSource, propRevisionSource))
 			}

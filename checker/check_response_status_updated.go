@@ -40,22 +40,22 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.ResponsesDiff == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.ResponsesDiff == nil {
 				continue
 			}
-			if operationItem.ResponsesDiff.Modified == nil {
+			if methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			for _, responseStatus := range operationItem.ResponsesDiff.Deleted {
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			for _, responseStatus := range methodDiff.ResponsesDiff.Deleted {
 				status, err := strconv.Atoi(responseStatus)
 				if err != nil {
 					continue
 				}
 
 				if filter(status) {
-					baseSource := location.ResponseSource(operationsSources, operationItem.Base, responseStatus)
+					baseSource := location.ResponseSource(operationsSources, methodDiff.Base, responseStatus)
 					var revisionSource *Source
 					result = append(result, opInfo.NewApiChange(
 						id,
@@ -65,7 +65,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 				}
 			}
 
-			for _, responseStatus := range operationItem.ResponsesDiff.Added {
+			for _, responseStatus := range methodDiff.ResponsesDiff.Added {
 				addedId := strings.Replace(id, "removed", "added", 1)
 				status, err := strconv.Atoi(responseStatus)
 				if err != nil {
@@ -74,7 +74,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 
 				if filter(status) {
 					var baseSource *Source
-					revisionSource := location.ResponseSource(operationsSources, operationItem.Revision, responseStatus)
+					revisionSource := location.ResponseSource(operationsSources, methodDiff.Revision, responseStatus)
 					result = append(result, opInfo.NewApiChange(
 						addedId,
 						[]any{responseStatus},

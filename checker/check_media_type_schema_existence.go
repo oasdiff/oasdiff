@@ -54,19 +54,19 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
 
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 
-			if operationItem.RequestBodyDiff != nil && operationItem.RequestBodyDiff.ContentDiff != nil {
-				for mediaType, mediaTypeDiff := range operationItem.RequestBodyDiff.ContentDiff.MediaTypeModified {
+			if methodDiff.RequestBodyDiff != nil && methodDiff.RequestBodyDiff.ContentDiff != nil {
+				for mediaType, mediaTypeDiff := range methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified {
 					for _, schema := range requestSchemaKinds(mediaTypeDiff) {
 						added, removed := schemaSideAddedRemoved(schema.diff)
 						regular := schema.addedId == RequestBodyMediaTypeSchemaAddedId
 						if added {
 							id := schema.addedId
 							if regular {
-								switch classifyOneSidedSchema(requestMediaTypeSchema(operationItem.Revision, mediaType)) {
+								switch classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Revision, mediaType)) {
 								case oneSidedSchemaNoContract:
 									continue
 								case oneSidedSchemaFalse:
@@ -75,29 +75,29 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 							}
 							result = append(result, opInfo.NewApiChange(
 								id, mediaTypeSchemaArgs(id, mediaType, ""), "",
-							).WithSources(nil, location.RequestBodyMediaTypeSource(operationsSources, operationItem.Revision, mediaType)))
+							).WithSources(nil, location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)))
 						} else if removed {
-							if regular && classifyOneSidedSchema(requestMediaTypeSchema(operationItem.Base, mediaType)) == oneSidedSchemaNoContract {
+							if regular && classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Base, mediaType)) == oneSidedSchemaNoContract {
 								continue
 							}
 							result = append(result, opInfo.NewApiChange(
 								schema.removedId, []any{mediaType}, "",
-							).WithSources(location.RequestBodyMediaTypeSource(operationsSources, operationItem.Base, mediaType), nil))
+							).WithSources(location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType), nil))
 						}
 					}
 				}
 			}
 
-			if operationItem.ResponsesDiff == nil {
+			if methodDiff.ResponsesDiff == nil {
 				continue
 			}
-			for responseStatus, responseDiff := range operationItem.ResponsesDiff.Modified {
+			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
 				if responseDiff.ContentDiff == nil {
 					continue
 				}
 				for mediaType, mediaTypeDiff := range responseDiff.ContentDiff.MediaTypeModified {
-					addedSource := location.MediaTypeSource(operationsSources, operationItem.Revision, responseDiff.Revision, mediaType)
-					removedSource := location.MediaTypeSource(operationsSources, operationItem.Base, responseDiff.Base, mediaType)
+					addedSource := location.MediaTypeSource(operationsSources, methodDiff.Revision, responseDiff.Revision, mediaType)
+					removedSource := location.MediaTypeSource(operationsSources, methodDiff.Base, responseDiff.Base, mediaType)
 
 					// Regular schema
 					if added, removed := schemaSideAddedRemoved(mediaTypeDiff.SchemaDiff); added {

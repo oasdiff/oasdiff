@@ -53,18 +53,18 @@ func walkModifiedRequestBodySchemas(
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for method, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.RequestBodyDiff == nil ||
-				operationItem.RequestBodyDiff.ContentDiff == nil ||
-				operationItem.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
+		for method, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.RequestBodyDiff == nil ||
+				methodDiff.RequestBodyDiff.ContentDiff == nil ||
+				methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
 				continue
 			}
-			modifiedMediaTypes := operationItem.RequestBodyDiff.ContentDiff.MediaTypeModified
+			modifiedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified
 			for mediaType, mediaTypeDiff := range modifiedMediaTypes {
 				walkMediaTypeSchemas(mediaTypeDiff, mediaTypeInfo{
 					path:              path,
 					method:            method,
-					operationItem:     operationItem,
+					methodDiff:        methodDiff,
 					mediaType:         mediaType,
 					mediaTypeDetails:  formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
 					config:            config,
@@ -91,11 +91,11 @@ func walkModifiedResponseSchemas(
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for method, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.ResponsesDiff == nil || operationItem.ResponsesDiff.Modified == nil {
+		for method, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.ResponsesDiff == nil || methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			for responseStatus, responseDiff := range operationItem.ResponsesDiff.Modified {
+			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
 				if responseDiff.ContentDiff == nil || responseDiff.ContentDiff.MediaTypeModified == nil {
 					continue
 				}
@@ -105,7 +105,7 @@ func walkModifiedResponseSchemas(
 						path:              path,
 						method:            method,
 						responseStatus:    responseStatus,
-						operationItem:     operationItem,
+						methodDiff:        methodDiff,
 						mediaType:         mediaType,
 						mediaTypeDetails:  formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
 						config:            config,

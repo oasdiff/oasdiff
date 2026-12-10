@@ -22,7 +22,7 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		if info.schemaDiff.DependentRequiredDiff != nil {
 			depReqDiff := info.schemaDiff.DependentRequiredDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "dependentRequired")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, info.newChange(
 					RequestBodyDependentRequiredAddedId,
@@ -52,7 +52,7 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 			}
 			depReqDiff := p.propertyDiff.DependentRequiredDiff
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "dependentRequired")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, p.newChange(
 					RequestPropertyDependentRequiredAddedId,

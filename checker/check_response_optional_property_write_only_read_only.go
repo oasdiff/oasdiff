@@ -29,7 +29,7 @@ func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 			propName := p.FullName()
 
 			if writeOnlyDiff := p.propertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "writeOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "writeOnly")
 				id := ResponseOptionalPropertyBecameNonWriteOnlyId
 				if writeOnlyDiff.To == true {
 					id = ResponseOptionalPropertyBecameWriteOnlyId
@@ -42,7 +42,7 @@ func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 			}
 
 			if readOnlyDiff := p.propertyDiff.ReadOnlyDiff; readOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "readOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "readOnly")
 				id := ResponseOptionalPropertyBecameNonReadOnlyId
 				if readOnlyDiff.To == true {
 					id = ResponseOptionalPropertyBecameReadOnlyId

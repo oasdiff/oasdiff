@@ -21,15 +21,15 @@ func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.Oper
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.ResponsesDiff == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.ResponsesDiff == nil {
 				continue
 			}
-			if operationItem.ResponsesDiff.Modified == nil {
+			if methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			for responseStatus, responseDiff := range operationItem.ResponsesDiff.Modified {
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
 				if responseDiff.HeadersDiffIgnoringCase == nil {
 					continue
 				}
@@ -39,7 +39,7 @@ func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.Oper
 						continue
 					}
 					header := responseDiff.Revision.Headers[headerName].Value
-					revisionSource := location.NewSourceFromOrigin(operationsSources, operationItem.Revision, header.Origin)
+					revisionSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Revision, header.Origin)
 					result = append(result, opInfo.NewApiChange(
 						ResponseHeaderAddedId,
 						[]any{headerName, responseStatus},

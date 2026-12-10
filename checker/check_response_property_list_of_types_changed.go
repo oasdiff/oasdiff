@@ -15,7 +15,7 @@ func ResponsePropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSo
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		opInfo := newOpInfoFromDiff(config, info.operationItem, operationsSources, info.method, info.path)
+		opInfo := newOpInfoFromDiff(config, info.methodDiff, operationsSources, info.method, info.path)
 
 		// Body-level
 		result = append(result, checkBodyListOfTypesChange(

@@ -44,7 +44,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 		if !typeDiff.Empty() || !formatDiff.Empty() {
 			id, comment := requestTypeChangeId(typeDiff, formatDiff, isStronglyTyped(info.mediaType), TypeChangeLooselyTypedCommentId, schemaDiff,
 				RequestBodyTypeGeneralizedId, RequestBodyTypeCompatibleId, RequestBodyTypeChangedId)
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, schemaDiff, "type")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, schemaDiff, "type")
 			result = append(result, info.newChange(
 				id,
 				[]any{getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
@@ -64,7 +64,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 			if !propTypeDiff.Empty() || !propFormatDiff.Empty() {
 				id, comment := requestTypeChangeId(propTypeDiff, propFormatDiff, isStronglyTyped(info.mediaType), TypeChangeLooselyTypedCommentId, propSchemaDiff,
 					RequestPropertyTypeGeneralizedId, RequestPropertyTypeCompatibleId, RequestPropertyTypeChangedId)
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "type")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "type")
 				result = append(result, p.newChange(
 					id,
 					[]any{p.FullName(), getTypeFormatDimension(propSchemaDiff), getBaseTypeFormat(propSchemaDiff), getRevisionTypeFormat(propSchemaDiff)},

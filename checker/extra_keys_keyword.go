@@ -95,7 +95,7 @@ func (k extraKeysKeyword) schemaChanges(info mediaTypeInfo, schemaDiff *diff.Sch
 	if !changed {
 		return nil
 	}
-	baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.operationItem, schemaDiff, k.name)
+	baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.methodDiff, schemaDiff, k.name)
 
 	// A subschema set or unset beside true has no forms to show.
 	if k.subschemaHasIds && from != extraKeysNone && to != extraKeysNone {

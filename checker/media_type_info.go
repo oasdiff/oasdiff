@@ -14,7 +14,7 @@ type mediaTypeInfo struct {
 	path             string
 	method           string
 	responseStatus   string
-	operationItem    *diff.MethodDiff
+	methodDiff       *diff.MethodDiff
 	mediaType        string
 	mediaTypeDetails string
 	schemaDiff       *diff.SchemaDiff
@@ -36,7 +36,7 @@ func (info mediaTypeInfo) newChange(id string, args []any, comment string) ApiCh
 		args,
 		comment,
 		info.operationsSources,
-		info.operationItem.Revision,
+		info.methodDiff.Revision,
 		info.method,
 		info.path,
 	).WithSchema(info.schemaDiff, info.schemaDiff, "").WithDetails(info.mediaTypeDetails).
@@ -66,9 +66,9 @@ func (info mediaTypeInfo) walkProperties(processor func(p mediaTypePropertyInfo)
 // or of a schema under it that became required or optional.
 func (info mediaTypeInfo) walkRequiredChanges(operationsSources diff.OperationsSourcesMap, processor func(change requiredChange)) {
 	// the body schema itself: its properties are named without a path
-	reportRequiredChanges(operationsSources, info.operationItem, info.schemaDiff, schemawalk.Property{}, info.newChange, processor)
+	reportRequiredChanges(operationsSources, info.methodDiff, info.schemaDiff, schemawalk.Property{}, info.newChange, processor)
 	info.walkProperties(func(p mediaTypePropertyInfo) {
-		reportRequiredChanges(operationsSources, info.operationItem, p.propertyDiff, p.Property, p.newChange, processor)
+		reportRequiredChanges(operationsSources, info.methodDiff, p.propertyDiff, p.Property, p.newChange, processor)
 	})
 }
 

@@ -15,7 +15,7 @@ func RequestPropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSou
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		opInfo := newOpInfoFromDiff(config, info.operationItem, operationsSources, info.method, info.path)
+		opInfo := newOpInfoFromDiff(config, info.methodDiff, operationsSources, info.method, info.path)
 
 		// Body-level
 		result = append(result, checkBodyListOfTypesChange(

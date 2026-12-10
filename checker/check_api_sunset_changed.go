@@ -34,7 +34,7 @@ func APISunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.Operati
 		if pathItem.OperationsDiff == nil {
 			continue
 		}
-		for operation, operationDiff := range pathItem.OperationsDiff.Modified {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
 			opRevision := pathItem.Revision.GetOperation(operation)
 			if !opRevision.Deprecated {
 				continue
@@ -45,12 +45,12 @@ func APISunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.Operati
 			days, daysKnown := deprecationDays(config, opRevision.Extensions)
 			opBase := pathItem.Base.GetOperation(operation)
 
-			id, args, comment, ok := deprecation.SunsetChange(operationDiff.ExtensionsDiff, opBase.Extensions, opRevision.Extensions, days, daysKnown, apiSunsetChangeIds)
+			id, args, comment, ok := deprecation.SunsetChange(methodDiff.ExtensionsDiff, opBase.Extensions, opRevision.Extensions, days, daysKnown, apiSunsetChangeIds)
 			if !ok {
 				continue
 			}
 
-			baseSource, revisionSource := location.OperationFieldSources(operationsSources, operationDiff, diff.SunsetExtension)
+			baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, diff.SunsetExtension)
 			if id == APIPathSunsetParseId {
 				// the revision's value is the one that failed to parse, so the base
 				// is not part of this finding

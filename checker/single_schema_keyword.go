@@ -73,7 +73,7 @@ func nodeSingleSchemaKeywordChanges(
 		if keywordDiff == nil {
 			continue
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.operationItem, schemaDiff, keyword.keyword)
+		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.methodDiff, schemaDiff, keyword.keyword)
 		if keywordDiff.SchemaAdded {
 			result = append(result, newChange(boundRuleId(direction, scope, keyword.idName, "added"), args, "").
 				WithSources(nil, revisionSource))

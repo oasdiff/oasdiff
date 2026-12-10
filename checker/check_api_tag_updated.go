@@ -21,16 +21,16 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 			continue
 		}
 
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.TagsDiff == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.TagsDiff == nil {
 				continue
 			}
 
 			baseOp := pathItem.Base.GetOperation(operation)
 			revisionOp := pathItem.Revision.GetOperation(operation)
-			fieldBase, fieldRevision := location.OperationFieldSources(operationsSources, operationItem, "tags")
+			fieldBase, fieldRevision := location.OperationFieldSources(operationsSources, methodDiff, "tags")
 
-			for _, tag := range operationItem.TagsDiff.Deleted {
+			for _, tag := range methodDiff.TagsDiff.Deleted {
 				result = append(result, NewApiChange(
 					APITagRemovedId,
 					config,
@@ -43,7 +43,7 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 				).WithSources(location.SequenceItemSource(operationsSources, baseOp, "tags", tag, fieldBase), nil))
 			}
 
-			for _, tag := range operationItem.TagsDiff.Added {
+			for _, tag := range methodDiff.TagsDiff.Added {
 				result = append(result, NewApiChange(
 					APITagAddedId,
 					config,

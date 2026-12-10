@@ -20,7 +20,7 @@ func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		if info.schemaDiff.DefaultDiff != nil {
 			defaultValueDiff := info.schemaDiff.DefaultDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "default")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "default")
 			append1 := func(messageId string, a ...any) {
 				result = append(result, info.newChange(messageId, a, "").WithSources(baseSource, revisionSource))
 			}
@@ -39,7 +39,7 @@ func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 			}
 
 			defaultValueDiff := p.propertyDiff.DefaultDiff
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "default")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "default")
 			appendProp := func(messageId string, a ...any) {
 				result = append(result, p.newChange(messageId, a, "").WithSources(propBaseSource, propRevisionSource))
 			}

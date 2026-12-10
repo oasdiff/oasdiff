@@ -20,15 +20,15 @@ func RequestBodyRemovedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 			continue
 		}
 
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.RequestBodyDiff == nil {
+		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
+			if methodDiff.RequestBodyDiff == nil {
 				continue
 			}
 
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
+			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 
-			if operationItem.RequestBodyDiff.Deleted {
-				baseSource := location.RequestBodySource(operationsSources, operationItem.Base)
+			if methodDiff.RequestBodyDiff.Deleted {
+				baseSource := location.RequestBodySource(operationsSources, methodDiff.Base)
 				result = append(result, opInfo.NewApiChange(
 					RequestBodyRemovedId,
 					nil,
