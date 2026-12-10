@@ -1,12 +1,21 @@
 package checker
 
-import "github.com/oasdiff/oasdiff/checker/internal/adjust"
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+)
 
 // WithoutSchemaDiffs clears the fields that point into the diff. A test in
 // checker_test cannot set them on its expected value, so it clears them on the
 // actual one before comparing.
 func WithoutSchemaDiffs(c ApiChange) ApiChange {
 	return c.WithSchema(nil, nil, "")
+}
+
+// WithoutRule clears the rule of the change, which a test in checker_test
+// cannot set on its expected value either.
+func WithoutRule(c ApiChange) ApiChange {
+	return model.WithoutRule(c)
 }
 
 // Guarded is the adjustment the walk records for a readOnly or writeOnly

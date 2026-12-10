@@ -137,10 +137,12 @@ func (c ApiChange) levelAtLocation() (Level, []string) {
 	return c.adjustments.Apply(*c.rule)
 }
 
-// WithRule returns a copy of the ApiChange with the rule it is judged by. A
-// change that NewApiChange built has the rule of its id.
-func (c ApiChange) WithRule(rule *rules.Rule) ApiChange {
-	c.rule = rule
+// WithoutRule returns a copy of the change with no rule. It is a function and
+// not a method so that it is not part of the public type: a test outside this
+// package that compares a whole change with a literal needs it, and nothing
+// else does.
+func WithoutRule(c ApiChange) ApiChange {
+	c.rule = nil
 	return c
 }
 

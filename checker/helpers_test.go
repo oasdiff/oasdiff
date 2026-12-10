@@ -196,7 +196,7 @@ func normalizeApiChange(c checker.ApiChange) checker.ApiChange {
 	// Locations come from origin data; the tests that are about them read the
 	// sources directly rather than comparing a whole change.
 	c.BaseSource, c.RevisionSource = nil, nil
-	return checker.WithoutSchemaDiffs(c).WithRule(nil)
+	return checker.WithoutRule(checker.WithoutSchemaDiffs(c))
 }
 
 // singleChange compares the two specs and asserts they produce exactly the one
