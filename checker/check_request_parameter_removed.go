@@ -4,6 +4,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -43,7 +44,7 @@ func checkParameterRemoval(opInfo opInfo, param *openapi3.Parameter) (ApiChange,
 
 	comment := ""
 	if id == RequestParameterRemovedId {
-		comment = commentId(RequestParameterRemovedId)
+		comment = model.CommentId(RequestParameterRemovedId)
 	}
 	return opInfo.NewApiChange(id, append([]any{param.In, param.Name}, extra...), comment).
 		WithAdjustments(removal(param.Required)), true

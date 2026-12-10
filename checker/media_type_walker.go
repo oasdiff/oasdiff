@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -32,7 +33,7 @@ func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, info mediaTypeInfo,
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.ItemSchemaDiff) {
 		info.schemaDiff = mediaTypeDiff.ItemSchemaDiff
-		info.mediaTypeDetails = combineDetails(mediaTypeDetails, itemSchemaDetail)
+		info.mediaTypeDetails = model.CombineDetails(mediaTypeDetails, itemSchemaDetail)
 		processor(info)
 	}
 }

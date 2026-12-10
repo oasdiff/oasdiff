@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -31,7 +32,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 				result = append(result, info.newChange(
 					ResponseBodyMultipleOfSpecializedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
-					commentId(ResponseBodyMultipleOfSpecializedId),
+					model.CommentId(ResponseBodyMultipleOfSpecializedId),
 				).WithSources(baseSource, revisionSource))
 			default:
 				result = append(result, info.newChange(
@@ -61,7 +62,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 				result = append(result, p.newChange(
 					ResponsePropertyMultipleOfSpecializedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To, info.responseStatus},
-					commentId(ResponsePropertyMultipleOfSpecializedId),
+					model.CommentId(ResponsePropertyMultipleOfSpecializedId),
 				).WithSources(propBaseSource, propRevisionSource))
 			default:
 				result = append(result, p.newChange(

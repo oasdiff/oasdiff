@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/localizations"
 	"github.com/stretchr/testify/require"
 )
@@ -39,7 +40,7 @@ func TestDisclaimersAreLocalized(t *testing.T) {
 	for _, lang := range localizations.GetSupportedLanguages() {
 		localizer := NewLocalizer(lang)
 		for _, d := range allDisclaimers(t) {
-			key := commentId(d.String())
+			key := model.CommentId(d.String())
 			require.NotEqualf(t, key, localizer(key), "disclaimer %q has no %s text", d, lang)
 		}
 	}

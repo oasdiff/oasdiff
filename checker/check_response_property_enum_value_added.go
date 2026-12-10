@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
@@ -28,7 +29,7 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 		}
 		info.walkProperties(func(p mediaTypePropertyInfo) {
 			id := ResponsePropertyEnumValueAddedId
-			comment := commentId(ResponsePropertyEnumValueAddedId)
+			comment := model.CommentId(ResponsePropertyEnumValueAddedId)
 
 			if p.propertyDiff.Revision.WriteOnly {
 				// Document write-only enum update

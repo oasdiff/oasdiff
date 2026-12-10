@@ -161,15 +161,3 @@ func WithAttributes(attributes []string) Option {
 func WithStabilityLevel(level string) Option {
 	return model.WithStabilityLevel(level)
 }
-
-func commentId(id string) string {
-	return model.CommentId(id)
-}
-
-func interfaceToString(arg any) string {
-	return model.InterfaceToString(arg)
-}
-
-func combineDetails(details ...string) string {
-	return model.CombineDetails(details...)
-}

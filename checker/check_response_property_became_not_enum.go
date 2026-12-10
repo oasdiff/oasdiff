@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -23,7 +24,7 @@ func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 			result = append(result, p.newChange(
 				ResponsePropertyBecameNotEnumId,
 				[]any{p.FullName(), info.responseStatus},
-				commentId(ResponsePropertyBecameNotEnumId),
+				model.CommentId(ResponsePropertyBecameNotEnumId),
 			).WithSources(baseSource, revisionSource))
 		})
 	})

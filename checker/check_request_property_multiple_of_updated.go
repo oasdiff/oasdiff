@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -59,7 +60,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 				result = append(result, info.newChange(
 					RequestBodyMultipleOfGeneralizedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
-					commentId(RequestBodyMultipleOfGeneralizedId),
+					model.CommentId(RequestBodyMultipleOfGeneralizedId),
 				).WithSources(baseSource, revisionSource))
 			default:
 				result = append(result, info.newChange(
@@ -95,7 +96,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 				result = append(result, p.newChange(
 					RequestPropertyMultipleOfGeneralizedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To},
-					commentId(RequestPropertyMultipleOfGeneralizedId),
+					model.CommentId(RequestPropertyMultipleOfGeneralizedId),
 				).WithSources(propBaseSource, propRevisionSource))
 			default:
 				result = append(result, p.newChange(

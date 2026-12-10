@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -208,14 +209,14 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 
 	// the name of a header is case-insensitive (RFC 9110, section 5.1)
 	if nameDiff := updatedSecurity.NameDiff; nameDiff != nil {
-		caseOnly := sentInHeader && strings.EqualFold(interfaceToString(nameDiff.From), interfaceToString(nameDiff.To))
+		caseOnly := sentInHeader && strings.EqualFold(model.InterfaceToString(nameDiff.From), model.InterfaceToString(nameDiff.To))
 		if !caseOnly {
 			report(APIComponentsSecurityApiKeyNameUpdatedId, ERR, nameDiff)
 		}
 	}
 	report(APIComponentsSecurityApiKeyInUpdatedId, ERR, updatedSecurity.InDiff)
 	// HTTP authentication scheme names are case-insensitive (RFC 9110, section 11.1)
-	if schemeDiff := updatedSecurity.SchemeDiff; schemeDiff != nil && !strings.EqualFold(interfaceToString(schemeDiff.From), interfaceToString(schemeDiff.To)) {
+	if schemeDiff := updatedSecurity.SchemeDiff; schemeDiff != nil && !strings.EqualFold(model.InterfaceToString(schemeDiff.From), model.InterfaceToString(schemeDiff.To)) {
 		report(APIComponentsSecurityHttpSchemeUpdatedId, ERR, schemeDiff)
 	}
 	report(APIComponentsSecurityBearerFormatUpdatedId, INFO, updatedSecurity.BearerFormatDiff)
