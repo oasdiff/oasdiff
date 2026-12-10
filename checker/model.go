@@ -3,7 +3,6 @@ package checker
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -62,18 +61,10 @@ const (
 	ColorInvalid = model.ColorInvalid
 )
 
-// The rules are registered here, with the checks that report them.
-func init() {
-	model.SetRuleLookup(func(id string) (rules.Rule, bool) {
-		rule, ok := ruleById()[id]
-		return rule.Rule, ok
-	})
-}
-
 // NewConfig creates a new configuration with default values, then
 // applies the given options in order.
 func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {
-	return model.NewConfig(checks, GetCheckLevels(), opts...)
+	return model.NewConfig(checks, rulesById(), opts...)
 }
 
 // NewApiChange creates a new ApiChange

@@ -21,7 +21,7 @@ func TestAllOfDisclaimerOnRemovedBranchesOnly(t *testing.T) {
 	require.Len(t, ids, 16)
 
 	for _, id := range ids {
-		got := ApiChange{Id: id}.WithAllOfDisclaimers(true, nil).Disclaimers
+		got := ApiChange{Id: id}.WithRule(rulesById()[id]).WithAllOfDisclaimers(true, nil).Disclaimers
 		if strings.HasSuffix(id, "-all-of-removed") {
 			require.Equal(t, []Disclaimer{DisclaimerAllOfNotFlattened}, got, id)
 		} else {
@@ -36,7 +36,7 @@ func TestAllOfDisclaimerOnRemovedBranchesOnly(t *testing.T) {
 func TestExemptFromAllOfDisclaimerOnAllOfRulesOnly(t *testing.T) {
 	exempt := 0
 	for _, rule := range GetAllRules() {
-		if len(ApiChange{Id: rule.Id}.WithAllOfDisclaimers(true, nil).Disclaimers) == 0 {
+		if len(ApiChange{Id: rule.Id}.WithRule(&rule.Rule).WithAllOfDisclaimers(true, nil).Disclaimers) == 0 {
 			require.Contains(t, rule.Id, "-all-of-")
 			exempt++
 		}

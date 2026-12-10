@@ -168,7 +168,7 @@ func claimedByTransition(schemaDiff *diff.SchemaDiff, ruleId string) bool {
 	if schemaDiff == nil {
 		return false
 	}
-	rule, ok := ruleById()[ruleId]
+	rule, ok := rulesById()[ruleId]
 	if !ok {
 		return false
 	}

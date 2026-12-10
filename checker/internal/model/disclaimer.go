@@ -64,9 +64,8 @@ func capByDisclaimers(config *Config, changes Changes) Changes {
 //
 // A change of a rule that is exempt never gets a disclaimer (see
 // exemptFromAllOfDisclaimer).
-func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID string) []Disclaimer {
-	rule, _ := ruleLookup(changeID)
-	if exemptFromAllOfDisclaimer(rule) {
+func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, rule *rules.Rule) []Disclaimer {
+	if rule != nil && exemptFromAllOfDisclaimer(*rule) {
 		return nil
 	}
 	if schemaDiff != nil && (schemaHasAllOf(schemaDiff.Base) || schemaHasAllOf(schemaDiff.Revision)) {

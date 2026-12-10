@@ -1,6 +1,10 @@
 package model
 
-import "log"
+import (
+	"log"
+
+	"github.com/oasdiff/oasdiff/checker/rules"
+)
 
 type Config struct {
 	Checks              BackwardCompatibilityChecks
@@ -8,8 +12,11 @@ type Config struct {
 	MinSunsetStableDays uint
 	LogLevels           map[string]Level
 	overriddenLevels    map[string]bool
-	Attributes          []string
-	StabilityLevel      StabilityLevel
+	// rules are the rules by id. A change takes its rule from here when it is
+	// built, so that judging it later needs no registry.
+	rules          map[string]*rules.Rule
+	Attributes     []string
+	StabilityLevel StabilityLevel
 }
 
 const (
@@ -22,12 +29,13 @@ const (
 // applied. Use the With* constructors below to obtain Options.
 type Option func(*Config)
 
-// NewConfig creates a new configuration with default values and the level
-// of every rule, then applies the given options in order.
-func NewConfig(checks BackwardCompatibilityChecks, levels map[string]Level, opts ...Option) *Config {
+// NewConfig creates a new configuration with default values, the rules by id
+// and the level of each, then applies the given options in order.
+func NewConfig(checks BackwardCompatibilityChecks, rulesById map[string]*rules.Rule, opts ...Option) *Config {
 	c := &Config{
 		Checks:              checks,
-		LogLevels:           levels,
+		LogLevels:           levelsOf(rulesById),
+		rules:               rulesById,
 		MinSunsetBetaDays:   DefaultBetaDeprecationDays,
 		MinSunsetStableDays: DefaultStableDeprecationDays,
 		StabilityLevel:      DefaultStabilityLevel,
@@ -36,6 +44,16 @@ func NewConfig(checks BackwardCompatibilityChecks, levels map[string]Level, opts
 		opt(c)
 	}
 	return c
+}
+
+// levelsOf returns the level each rule states, in a map of its own: an option
+// can override a level.
+func levelsOf(rulesById map[string]*rules.Rule) map[string]Level {
+	levels := make(map[string]Level, len(rulesById))
+	for id, rule := range rulesById {
+		levels[id] = rule.Level
+	}
+	return levels
 }
 
 // WithSeverityLevels overrides per-check log levels from the given map.
