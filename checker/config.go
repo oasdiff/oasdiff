@@ -1,6 +1,10 @@
 package checker
 
-import "log"
+import (
+	"log"
+
+	"github.com/oasdiff/oasdiff/checker/rules"
+)
 
 type Config struct {
 	Checks              BackwardCompatibilityChecks
@@ -8,8 +12,11 @@ type Config struct {
 	MinSunsetStableDays uint
 	LogLevels           map[string]Level
 	overriddenLevels    map[string]bool
-	Attributes          []string
-	StabilityLevel      StabilityLevel
+	// rules are the rules by id. A change takes its rule from here when it is
+	// built, so that judging it later needs no registry.
+	rules          map[string]*rules.Rule
+	Attributes     []string
+	StabilityLevel StabilityLevel
 }
 
 const (
@@ -28,6 +35,7 @@ func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {
 	c := &Config{
 		Checks:              checks,
 		LogLevels:           GetCheckLevels(),
+		rules:               rulesById(),
 		MinSunsetBetaDays:   DefaultBetaDeprecationDays,
 		MinSunsetStableDays: DefaultStableDeprecationDays,
 		StabilityLevel:      DefaultStabilityLevel,

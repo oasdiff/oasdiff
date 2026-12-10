@@ -6,6 +6,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -42,6 +43,9 @@ type ApiChange struct {
 	// that alter how its rule is judged. adjustLevel applies them.
 	adjustments adjust.List
 
+	// rule is the rule of the change, or nil if its id has none.
+	rule *rules.Rule
+
 	// levelSetByUser is set for a change whose level the caller set with
 	// --severity-levels. The adjustments do not apply to it.
 	levelSetByUser bool
@@ -60,6 +64,7 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 		CommonChange: CommonChange{
 			Attributes: getAttributes(config, operation),
 		},
+		rule:           config.rules[id],
 		levelSetByUser: config.overriddenLevels[id],
 	}
 	// The checks do not know that they run on a webhook: its operations
@@ -121,11 +126,10 @@ func (c ApiChange) levelAtLocation() (Level, []string) {
 	if c.levelSetByUser || len(c.adjustments) == 0 {
 		return c.Level, nil
 	}
-	rule, ok := ruleById()[c.Id]
-	if !ok {
+	if c.rule == nil {
 		return c.Level, nil
 	}
-	return c.adjustments.Apply(rule.Rule)
+	return c.adjustments.Apply(*c.rule)
 }
 
 // WithDisclaimers is additive and drops duplicates: a change can gather the
@@ -142,7 +146,7 @@ func (c ApiChange) WithDisclaimers(disclaimers []Disclaimer) ApiChange {
 // WithAllOfDisclaimers adds the allOf disclaimers for this change, taking the
 // change ID from c so it is written once at the call site.
 func (c ApiChange) WithAllOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff) ApiChange {
-	return c.WithDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.Id))
+	return c.WithDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.rule))
 }
 
 // WithDetails returns a copy of the ApiChange with Details set
