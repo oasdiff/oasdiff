@@ -40,7 +40,7 @@ type ApiChange struct {
 	sharedSchema *SharedSchema
 
 	// adjustments are the facts about the place the change was found at
-	// that alter how its rule is judged. AdjustLevel applies them.
+	// that alter how its rule is judged. adjustLevel applies them.
 	adjustments adjust.List
 
 	// rule is the rule of the change, or nil if its id has none.
@@ -113,11 +113,11 @@ func (c ApiChange) WithoutAdjustment(adjustment adjust.Adjustment) ApiChange {
 	return c
 }
 
-// AdjustLevel sets the level to what the severity law derives for the
+// adjustLevel sets the level to what the severity law derives for the
 // change's rule at the place the change was found at, if an adjustment
 // changed it. Otherwise the level stays as it is: the rule's stated level
 // can deviate from the law.
-func (c ApiChange) AdjustLevel() ApiChange {
+func (c ApiChange) adjustLevel() ApiChange {
 	if level, comments := c.levelAtLocation(); len(comments) > 0 {
 		c.Level = level
 	}

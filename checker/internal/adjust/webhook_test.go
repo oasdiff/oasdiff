@@ -65,3 +65,14 @@ func TestWebhook_UnknownEffectOtherThanRemoval(t *testing.T) {
 	require.Equal(t, rules.WARN, level)
 	require.Empty(t, comments)
 }
+
+// A rule on neither side of the wire, such as the removal of a webhook, is
+// judged the same in a webhook.
+func TestWebhook_KeepsUnsidedRules(t *testing.T) {
+	unsided := rules.Rule{Direction: rules.DirectionNone, Kind: rules.KindExistence, Effect: rules.EffectNarrows, Level: rules.ERR}
+
+	level, comments := adjust.List{adjust.Webhook{}}.Apply(unsided)
+
+	require.Equal(t, rules.ERR, level)
+	require.Empty(t, comments)
+}
