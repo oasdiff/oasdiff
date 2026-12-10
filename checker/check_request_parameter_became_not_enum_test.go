@@ -42,12 +42,8 @@ func TestRequestParameterEnumValueUpdated_EnumRemovedEntirely(t *testing.T) {
 	require.Empty(t, checkChanges(t, checker.RequestParameterEnumValueUpdatedCheck, enumRemovedEntirelyBase, enumRemovedEntirelyRevision))
 }
 
-// adding an enum keyword to a parameter is reported by request-parameter-became-enum, not as added values;
-// a parameter property has no became-enum rule outside headers, so its added values are still listed
+// adding an enum keyword to a parameter or a property of one is one narrowing change,
+// not one added value per enum entry
 func TestRequestParameterEnumValueUpdated_EnumAddedEntirely(t *testing.T) {
-	changes := checkChanges(t, checker.RequestParameterEnumValueUpdatedCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase)
-	require.Len(t, changes, 2)
-	for _, c := range changes {
-		require.Equal(t, checker.RequestParameterPropertyEnumValueAddedId, c.GetId())
-	}
+	require.Empty(t, checkChanges(t, checker.RequestParameterEnumValueUpdatedCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase))
 }

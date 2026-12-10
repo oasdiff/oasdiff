@@ -78,6 +78,7 @@ request-parameter-property-removed: a propriedade %s do parâmetro de requisiç�
 new-required-request-parameter-property: adicionada a nova propriedade obrigatória %s ao parâmetro de requisição %s %s
 new-optional-request-parameter-property: adicionada a nova propriedade opcional %s ao parâmetro de requisição %s %s
 request-parameter-property-became-required: a propriedade %s do parâmetro de requisição %s %s tornou-se obrigatória
+request-parameter-property-became-enum: a propriedade %s do parâmetro de requisição %s %s foi restrita a uma lista de valores enum
 request-parameter-enum-value-removed: valor %s do enum removido do parâmetro de requisição do tipo %s e nome %s
 request-parameter-enum-value-added: valor %s do enum adicionado ao parâmetro de requisição do tipo %s e nome %s
 request-parameter-became-not-enum: restrição enum removida do parâmetro de requisição do tipo %s e nome %s
@@ -525,6 +526,7 @@ request-parameter-property-removed-description: propriedade do parâmetro de req
 new-required-request-parameter-property-description: propriedade obrigatória adicionada ao parâmetro de requisição
 new-optional-request-parameter-property-description: propriedade opcional adicionada ao parâmetro de requisição
 request-parameter-property-became-required-description: a propriedade do parâmetro de requisição tornou-se obrigatória
+request-parameter-property-became-enum-description: propriedade do parâmetro de requisição restrita a enum
 request-parameter-became-optional-description: parâmetro da requisição tornou-se opcional
 request-parameter-became-required-description: parâmetro da requisição tornou-se obrigatório
 request-parameter-default-value-added-description: valor padrão do parâmetro da requisição definido
