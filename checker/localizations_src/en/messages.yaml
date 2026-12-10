@@ -379,7 +379,7 @@ write-only-comment: "The property is write-only, so it never appears in response
 negated-comment: "The schema is under `not`, which reverses the effect of the change."
 request-additional-properties-false-comment: "The object has `additionalProperties: false`, so a request that still sends the property is rejected."
 response-additional-properties-false-comment: "The object had `additionalProperties: false`, so a client that validates the response rejects the new property."
-webhook-comment: "The operation is a webhook: the API sends its request and the subscriber receives it, so the request is judged as a response and the responses as a request."
+webhook-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request."
 removed-required-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it."
 removed-optional-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it."
 required-in-requests-comment: "In OpenAPI 3.1 and later, required applies to a read-only property in requests too, so clients already send it and this change cannot invalidate a request."
