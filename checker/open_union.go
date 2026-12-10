@@ -3,11 +3,9 @@ package checker
 import (
 	"math"
 	"slices"
-	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
-	"github.com/oasdiff/oasdiff/checker/metaschema"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -49,22 +47,10 @@ func anyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value 
 	})
 }
 
-// nonNarrowingKeywords are the schema keywords, other than annotations and
-// extensions, that do not narrow the set of accepted values: default and
-// deprecated describe the value, readOnly says where it appears, nullable
-// adds null, and $comment is a comment.
-var nonNarrowingKeywords = map[string]bool{
-	"default": true, "deprecated": true, "readOnly": true, "nullable": true, "$comment": true,
-}
-
-// narrows reports whether a schema keyword may narrow the set of accepted
-// values. An unfamiliar keyword is taken to narrow.
-func narrows(keyword string) bool {
-	return !metaschema.IsAnnotation(keyword) && !nonNarrowingKeywords[keyword] && !strings.HasPrefix(keyword, "x-")
-}
-
 // acceptsEveryValueOfType reports whether schema accepts any value of value's
-// JSON type. Only a schema whose one keyword that narrows is type qualifies.
+// JSON type: it validates the same as a schema with its type alone, and the
+// type permits the value. Annotations such as a description, and extensions,
+// are ignored.
 func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 	if schema == nil {
 		return false
@@ -72,18 +58,10 @@ func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 	if schema.Always != nil {
 		return *schema.Always
 	}
-	fields, err := schema.MarshalYAML()
-	if err != nil {
+	typeOnly := &openapi3.SchemaRef{Value: &openapi3.Schema{Type: schema.Type}}
+	config := diff.NewConfig(diff.WithExcludeElements([]string{diff.ExcludeExtensionsOption}))
+	if !diff.SchemaRefsValidationEquivalent(config, typeOnly, &openapi3.SchemaRef{Value: schema}) {
 		return false
-	}
-	keywords, ok := fields.(map[string]any)
-	if !ok {
-		return false
-	}
-	for keyword := range keywords {
-		if keyword != "type" && narrows(keyword) {
-			return false
-		}
 	}
 	return slices.ContainsFunc(jsonTypes(value), schema.Type.Permits)
 }
