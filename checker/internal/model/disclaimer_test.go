@@ -1,4 +1,4 @@
-package checker
+package model_test
 
 import (
 	"regexp"
@@ -9,12 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func allDisclaimers(t *testing.T) []Disclaimer {
+func allDisclaimers(t *testing.T) []model.Disclaimer {
 	t.Helper()
 
-	unnamed := Disclaimer(0).String()
-	var all []Disclaimer
-	for d := Disclaimer(1); d.String() != unnamed; d++ {
+	unnamed := model.Disclaimer(0).String()
+	var all []model.Disclaimer
+	for d := model.Disclaimer(1); d.String() != unnamed; d++ {
 		all = append(all, d)
 	}
 	require.NotEmpty(t, all)
@@ -38,7 +38,7 @@ func TestDisclaimerNames(t *testing.T) {
 // a bare identifier.
 func TestDisclaimersAreLocalized(t *testing.T) {
 	for _, lang := range localizations.GetSupportedLanguages() {
-		localizer := NewLocalizer(lang)
+		localizer := model.NewLocalizer(lang)
 		for _, d := range allDisclaimers(t) {
 			key := model.CommentId(d.String())
 			require.NotEqualf(t, key, localizer(key), "disclaimer %q has no %s text", d, lang)
