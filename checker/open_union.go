@@ -3,7 +3,6 @@ package checker
 import (
 	"math"
 	"slices"
-	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
@@ -48,17 +47,10 @@ func anyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value 
 	})
 }
 
-// nonNarrowingKeywords are the schema keywords that do not narrow the set of
-// accepted values.
-var nonNarrowingKeywords = map[string]bool{
-	"title": true, "description": true, "default": true, "example": true, "examples": true,
-	"deprecated": true, "readOnly": true, "nullable": true,
-	"externalDocs": true, "xml": true, "$comment": true,
-}
-
 // acceptsEveryValueOfType reports whether schema accepts any value of value's
-// JSON type. Only a schema with no keyword other than type and
-// nonNarrowingKeywords qualifies, so an unfamiliar keyword is taken to narrow.
+// JSON type: it validates the same as a schema with its type alone, and the
+// type permits the value. Annotations such as a description, and extensions,
+// are ignored.
 func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 	if schema == nil {
 		return false
@@ -66,18 +58,10 @@ func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 	if schema.Always != nil {
 		return *schema.Always
 	}
-	fields, err := schema.MarshalYAML()
-	if err != nil {
+	typeOnly := &openapi3.SchemaRef{Value: &openapi3.Schema{Type: schema.Type}}
+	config := diff.NewConfig(diff.WithExcludeElements([]string{diff.ExcludeExtensionsOption}))
+	if !diff.SchemaRefsValidationEquivalent(config, typeOnly, &openapi3.SchemaRef{Value: schema}) {
 		return false
-	}
-	keywords, ok := fields.(map[string]any)
-	if !ok {
-		return false
-	}
-	for keyword := range keywords {
-		if keyword != "type" && !nonNarrowingKeywords[keyword] && !strings.HasPrefix(keyword, "x-") {
-			return false
-		}
 	}
 	return slices.ContainsFunc(jsonTypes(value), schema.Type.Permits)
 }
