@@ -16,6 +16,9 @@ const WebhookCommentId = "webhook-comment"
 // are left as they are: those keywords are relative to the API, which owns
 // the data, not to the HTTP message (OpenAPI 3.1.1, "Validating readOnly and
 // writeOnly"), so swapping the sides alone would get several of them wrong.
+//
+// A rule whose effect is unknown stays a warning on either side. Removal
+// settles the removal of a request element.
 type Webhook struct{}
 
 func (Webhook) adjust(rule rules.Rule, j judgment) judgment {

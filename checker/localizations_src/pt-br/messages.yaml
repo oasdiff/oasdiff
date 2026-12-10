@@ -368,6 +368,8 @@ negated-comment: "O esquema está sob `not`, o que inverte o efeito da mudança.
 request-additional-properties-false-comment: "O objeto tem `additionalProperties: false`, portanto uma requisição que ainda envia a propriedade é rejeitada."
 response-additional-properties-false-comment: "O objeto tinha `additionalProperties: false`, portanto um cliente que valida a resposta rejeita a nova propriedade."
 webhook-comment: "A operação é um webhook: a API envia a requisição e o assinante a recebe, então a requisição é avaliada como uma resposta e as respostas como uma requisição."
+removed-required-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era obrigatório, então um consumidor pode depender dele."
+removed-optional-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era opcional, então nenhum consumidor podia depender dele."
 required-in-requests-comment: "No OpenAPI 3.1 e posteriores, required também se aplica nas requisições a uma propriedade somente leitura, então os clientes já a enviam e esta mudança não pode invalidar uma requisição."
 response-property-all-of-added: "%s foi adicionado à lista `allOf` da propriedade de resposta %s para o status %s"
 response-property-all-of-removed: "%s foi removido da lista `allOf` da propriedade de resposta %s para o status %s"

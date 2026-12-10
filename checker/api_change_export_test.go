@@ -16,3 +16,9 @@ func (c ApiChange) WithoutSchemaDiffs() ApiChange {
 func (c ApiChange) WithGuard(guard Guard) ApiChange {
 	return c.withAdjustments(adjust.List{adjust.Guard(guard)})
 }
+
+// WithRemoval records on an expected change that the element it removes from
+// a request was required in the base, or optional.
+func (c ApiChange) WithRemoval(required bool) ApiChange {
+	return c.withAdjustments(removal(required))
+}

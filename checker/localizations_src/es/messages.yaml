@@ -379,6 +379,8 @@ negated-comment: "El esquema está bajo `not`, lo que invierte el efecto del cam
 request-additional-properties-false-comment: "El objeto tiene `additionalProperties: false`, por lo que una solicitud que aún envía la propiedad es rechazada."
 response-additional-properties-false-comment: "El objeto tenía `additionalProperties: false`, por lo que un cliente que valida la respuesta rechaza la nueva propiedad."
 webhook-comment: "La operación es un webhook: la API envía su solicitud y el suscriptor la recibe, por lo que la solicitud se evalúa como una respuesta y las respuestas como una solicitud."
+removed-required-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe. El elemento eliminado era obligatorio, por lo que un consumidor puede depender de él."
+removed-optional-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe. El elemento eliminado era opcional, por lo que ningún consumidor podía depender de él."
 required-in-requests-comment: "En OpenAPI 3.1 y posteriores, required se aplica también en las solicitudes a una propiedad de solo lectura, así que los clientes ya la envían y este cambio no puede invalidar una solicitud."
 response-property-all-of-added: "%s fue agregado a la lista `allOf` de la propiedad de respuesta %s para el estado %s"
 response-property-all-of-removed: "%s fue removido de la lista `allOf` de la propiedad de respuesta %s para el estado %s"
