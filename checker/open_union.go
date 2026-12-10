@@ -48,16 +48,17 @@ func anyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value 
 	})
 }
 
-// annotations are the schema keywords that do not constrain a value.
-var annotations = map[string]bool{
+// nonNarrowingKeywords are the schema keywords that do not narrow the set of
+// accepted values.
+var nonNarrowingKeywords = map[string]bool{
 	"title": true, "description": true, "default": true, "example": true, "examples": true,
 	"deprecated": true, "readOnly": true, "nullable": true,
 	"externalDocs": true, "xml": true, "$comment": true,
 }
 
 // acceptsEveryValueOfType reports whether schema accepts any value of value's
-// JSON type. Only a schema with no keyword other than type and annotations
-// qualifies, so an unfamiliar keyword is taken to constrain.
+// JSON type. Only a schema with no keyword other than type and
+// nonNarrowingKeywords qualifies, so an unfamiliar keyword is taken to narrow.
 func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 	if schema == nil {
 		return false
@@ -74,7 +75,7 @@ func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 		return false
 	}
 	for keyword := range keywords {
-		if keyword != "type" && !annotations[keyword] && !strings.HasPrefix(keyword, "x-") {
+		if keyword != "type" && !nonNarrowingKeywords[keyword] && !strings.HasPrefix(keyword, "x-") {
 			return false
 		}
 	}
