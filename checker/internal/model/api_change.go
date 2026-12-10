@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"slices"
@@ -30,7 +30,7 @@ type ApiChange struct {
 	// root is the payload or parameter schema the walk started from, and
 	// propertyPath the path from it the change is reported at, kept so that a
 	// change below a schema several properties reach can list the others (see
-	// attachSharedSchemas).
+	// AttachSharedSchemas).
 	root         *diff.SchemaDiff
 	propertyPath string
 
@@ -39,7 +39,7 @@ type ApiChange struct {
 	sharedSchema *SharedSchema
 
 	// adjustments are the facts about the place the change was found at
-	// that alter how its rule is judged. adjustLevel applies them.
+	// that alter how its rule is judged. AdjustLevel applies them.
 	adjustments adjust.List
 
 	// levelSetByUser is set for a change whose level the caller set with
@@ -51,7 +51,7 @@ type ApiChange struct {
 func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
 	change := ApiChange{
 		Id:          id,
-		Level:       config.getLogLevel(id),
+		Level:       config.LevelOf(id),
 		Args:        args,
 		Comment:     comment,
 		OperationId: operation.OperationID,
@@ -64,7 +64,7 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 	}
 	// The checks do not know that they run on a webhook: its operations
 	// reach them as paths whose name has this prefix.
-	if strings.HasPrefix(path, webhookPathPrefix) {
+	if strings.HasPrefix(path, WebhookPathPrefix) {
 		change.adjustments = change.adjustments.With(adjust.Webhook{})
 	}
 	return change
@@ -79,6 +79,11 @@ func (a ApiChange) WithSchema(root *diff.SchemaDiff, schemaDiff *diff.SchemaDiff
 	return a
 }
 
+// Schema is the node the change was computed from, or nil.
+func (a ApiChange) Schema() *diff.SchemaDiff {
+	return a.schema
+}
+
 // WithSources returns a copy of the ApiChange with BaseSource and RevisionSource populated
 func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	a.BaseSource = baseSource
@@ -86,28 +91,28 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	return a
 }
 
-// withAdjustments adds facts about the place the change was found at that
+// WithAdjustments adds facts about the place the change was found at that
 // alter how its rule is judged. It is additive and drops duplicates, like
 // WithDisclaimers. The code that finds a fact decides whether it holds.
-func (c ApiChange) withAdjustments(adjustments adjust.List) ApiChange {
+func (c ApiChange) WithAdjustments(adjustments adjust.List) ApiChange {
 	for _, adjustment := range adjustments {
 		c.adjustments = c.adjustments.With(adjustment)
 	}
 	return c
 }
 
-// withoutAdjustment removes a fact, so it neither changes the level nor adds
+// WithoutAdjustment removes a fact, so it neither changes the level nor adds
 // its comment.
-func (c ApiChange) withoutAdjustment(adjustment adjust.Adjustment) ApiChange {
+func (c ApiChange) WithoutAdjustment(adjustment adjust.Adjustment) ApiChange {
 	c.adjustments = c.adjustments.Without(adjustment)
 	return c
 }
 
-// adjustLevel sets the level to what the severity law derives for the
+// AdjustLevel sets the level to what the severity law derives for the
 // change's rule at the place the change was found at, if an adjustment
 // changed it. Otherwise the level stays as it is: the rule's stated level
 // can deviate from the law.
-func (c ApiChange) adjustLevel() ApiChange {
+func (c ApiChange) AdjustLevel() ApiChange {
 	if level, comments := c.levelAtLocation(); len(comments) > 0 {
 		c.Level = level
 	}
@@ -121,11 +126,11 @@ func (c ApiChange) levelAtLocation() (Level, []string) {
 	if c.levelSetByUser || len(c.adjustments) == 0 {
 		return c.Level, nil
 	}
-	rule, ok := ruleById()[c.Id]
+	rule, ok := ruleLookup(c.Id)
 	if !ok {
 		return c.Level, nil
 	}
-	return c.adjustments.Apply(rule.Rule)
+	return c.adjustments.Apply(rule)
 }
 
 // WithDisclaimers is additive and drops duplicates: a change can gather the
@@ -224,7 +229,7 @@ func (c ApiChange) GetComment(l Localizer) string {
 		parts = append(parts, l(c.Comment))
 	}
 	for _, d := range c.Disclaimers {
-		parts = append(parts, l(commentId(d.String())))
+		parts = append(parts, l(CommentId(d.String())))
 	}
 	for _, id := range locationComments {
 		parts = append(parts, l(id))
@@ -235,7 +240,7 @@ func (c ApiChange) GetComment(l Localizer) string {
 // getDetailsSuffix takes the format applied to the message arguments, so a
 // value in the details looks the same as one in the message.
 func (c ApiChange) getDetailsSuffix(l Localizer, format ArgFormat) string {
-	details := combineDetails(c.Details, c.sharedSchema.detail(l, format))
+	details := CombineDetails(c.Details, c.sharedSchema.detail(l, format))
 	if details == "" {
 		return ""
 	}

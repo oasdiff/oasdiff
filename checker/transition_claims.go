@@ -150,7 +150,7 @@ var transitions = []transition{
 func dropClaimed(changes Changes) Changes {
 	return slices.DeleteFunc(changes, func(change Change) bool {
 		apiChange, ok := change.(ApiChange)
-		return ok && claimedByTransition(apiChange.schema, apiChange.Id)
+		return ok && claimedByTransition(apiChange.Schema(), apiChange.Id)
 	})
 }
 

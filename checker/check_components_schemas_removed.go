@@ -28,7 +28,7 @@ func APIComponentsSchemaRemovedCheck(diffReport *diff.Diff, operationsSources di
 		}
 		result = append(result, ComponentChange{
 			Id:        APISchemasRemovedId,
-			Level:     config.getLogLevel(APISchemasRemovedId),
+			Level:     config.LevelOf(APISchemasRemovedId),
 			Args:      []any{deletedSchema},
 			Component: ComponentSchemas,
 		}.WithSources(baseSource, nil))

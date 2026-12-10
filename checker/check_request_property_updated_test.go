@@ -110,7 +110,7 @@ func TestRequiredRequestPropertyRemoved(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/products",
 		OperationId: "addProduct",
-	}.WithRemoval(true), errs)
+	}.WithAdjustments(checker.Removal(true)), errs)
 }
 
 // adding a new required request property with a default value

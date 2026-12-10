@@ -26,7 +26,7 @@ func TestResponsePropertyPatternChanged(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardReadOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)), errs)
 	require.Equal(t, "the `data/created` response's property pattern was changed from `^[a-z]+$` to `^(?:([a-z]+-)*([a-z]+)?)$` for the status `200`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
@@ -48,7 +48,7 @@ func TestResponsePropertyPatternAdded(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardReadOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)), errs)
 	require.Equal(t, "the `data/created` response's property pattern `^[a-z]+$` was added for the status `200`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
@@ -70,6 +70,6 @@ func TestResponsePropertyPatternRemoved(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardReadOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)), errs)
 	require.Equal(t, "the `data/created` response's property pattern `^[a-z]+$` was removed for the status `200`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }

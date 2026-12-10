@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"cmp"
@@ -58,8 +58,8 @@ func CompareChanges(a, b Change) int {
 		return c
 	}
 	for i, arg := range a.GetArgs() {
-		ia := interfaceToString(arg)
-		ja := interfaceToString(b.GetArgs()[i])
+		ia := InterfaceToString(arg)
+		ja := InterfaceToString(b.GetArgs()[i])
 		if c := cmp.Compare(ia, ja); c != 0 {
 			return c
 		}

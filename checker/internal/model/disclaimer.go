@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"slices"
@@ -6,6 +6,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/metaschema"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -36,18 +37,18 @@ var disclaimerCeilings = map[Disclaimer]Level{
 	// Every change under an unflattened allOf is doubtful in the same way, so
 	// the ceiling applies to all of them: warning states the doubt, which is
 	// what the severity rule reserves warning for.
-	DisclaimerAllOfNotFlattened: WARN,
+	DisclaimerAllOfNotFlattened: rules.WARN,
 }
 
 // A level the caller set is not lowered.
-func capByDisclaimers(config *Config, changes Changes) Changes {
+func CapByDisclaimers(config *Config, changes Changes) Changes {
 	for i, change := range changes {
 		apiChange, ok := change.(ApiChange)
 		if !ok || config.overriddenLevels[apiChange.Id] {
 			continue
 		}
 		for _, d := range apiChange.Disclaimers {
-			if ceiling := disclaimerCeilings[d]; ceiling != NONE && apiChange.Level > ceiling {
+			if ceiling := disclaimerCeilings[d]; ceiling != rules.NONE && apiChange.Level > ceiling {
 				apiChange.Level = ceiling
 			}
 		}
@@ -64,7 +65,8 @@ func capByDisclaimers(config *Config, changes Changes) Changes {
 // A change of a rule that is exempt never gets a disclaimer (see
 // exemptFromAllOfDisclaimer).
 func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID string) []Disclaimer {
-	if exemptFromAllOfDisclaimer(ruleById()[changeID]) {
+	rule, _ := ruleLookup(changeID)
+	if exemptFromAllOfDisclaimer(rule) {
 		return nil
 	}
 	if schemaDiff != nil && (schemaHasAllOf(schemaDiff.Base) || schemaHasAllOf(schemaDiff.Revision)) {
@@ -83,11 +85,11 @@ func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID str
 // does that: an added branch drops nothing, and an annotation-only branch
 // never constrained anything. The rule's location claims and effect say
 // which it is.
-func exemptFromAllOfDisclaimer(rule BackwardCompatibilityRule) bool {
+func exemptFromAllOfDisclaimer(rule rules.Rule) bool {
 	if !slices.ContainsFunc(rule.Locations, onAllOfList) {
 		return false
 	}
-	removesConstraint := slices.Contains(rule.Actions(), metaschema.ActionRemove) && rule.Effect != EffectNone
+	removesConstraint := slices.Contains(rule.Actions(), metaschema.ActionRemove) && rule.Effect != rules.EffectNone
 	return !removesConstraint
 }
 

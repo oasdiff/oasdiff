@@ -21,7 +21,7 @@ type paramPropertyInfo struct {
 func (p paramPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.propertyDiff, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, p.propertyDiff).
-		withAdjustments(propertyAdjustments(p.Property, p.propertyDiff))
+		WithAdjustments(propertyAdjustments(p.Property, p.propertyDiff))
 }
 
 // paramAddedOrRemovedPropertyInfo is what paramInfo.walkAddedProperties and
@@ -37,5 +37,5 @@ type paramAddedOrRemovedPropertyInfo struct {
 func (p paramAddedOrRemovedPropertyInfo) newChange(id string, args []any, comment string) ApiChange {
 	return p.paramInfo.newChange(id, args, comment).WithSchema(p.paramDiff.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		withAdjustments(propertyAdjustments(p.Property, nil))
+		WithAdjustments(propertyAdjustments(p.Property, nil))
 }

@@ -382,7 +382,7 @@ func TestBreaking_ReqBodyDeleteRequiredProperty2(t *testing.T) {
 		Args:      []any{"roleAssignments/items/role"},
 		Operation: "POST",
 		Path:      "/api/roleMappings",
-	}.WithRemoval(false), requireChange(t, errs, checker.RequestPropertyRemovedId))
+	}.WithAdjustments(checker.Removal(false)), requireChange(t, errs, checker.RequestPropertyRemovedId))
 }
 
 // adding a new required property in response body is not breaking

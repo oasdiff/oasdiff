@@ -50,7 +50,7 @@ func TestResponseWriteOnlyPropertyEnumValueAdded(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardWriteOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardWriteOnly)), errs)
 }
 
 // adding an enum value that a sibling anyOf branch already accepted

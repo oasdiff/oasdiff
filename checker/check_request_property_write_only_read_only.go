@@ -87,7 +87,7 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 					id,
 					[]any{propName},
 					comment,
-				).withoutAdjustment(adjust.Guard(GuardReadOnly)).WithSources(propBaseSource, propRevisionSource))
+				).WithoutAdjustment(adjust.Guard(GuardReadOnly)).WithSources(propBaseSource, propRevisionSource))
 			}
 		})
 	})

@@ -25,7 +25,7 @@ func WebhookUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operation
 		}
 		result = append(result, ComponentChange{
 			Id:        WebhookAddedId,
-			Level:     config.getLogLevel(WebhookAddedId),
+			Level:     config.LevelOf(WebhookAddedId),
 			Args:      []any{addedWebhook},
 			Component: ComponentWebhooks,
 		}.WithSources(nil, revisionSource))
@@ -38,7 +38,7 @@ func WebhookUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operation
 		}
 		result = append(result, ComponentChange{
 			Id:        WebhookRemovedId,
-			Level:     config.getLogLevel(WebhookRemovedId),
+			Level:     config.LevelOf(WebhookRemovedId),
 			Args:      []any{deletedWebhook},
 			Component: ComponentWebhooks,
 		}.WithSources(baseSource, nil))

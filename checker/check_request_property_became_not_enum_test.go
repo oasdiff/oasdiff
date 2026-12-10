@@ -24,7 +24,7 @@ func TestRequestPropertyBecameNotEnum(t *testing.T) {
 			Operation:   "POST",
 			Path:        "/pets",
 			OperationId: "createPet",
-		}.WithGuard(checker.GuardReadOnly),
+		}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)),
 	}, changes)
 	texts := []string{}
 	for _, c := range changes {

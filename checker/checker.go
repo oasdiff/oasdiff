@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -44,11 +45,11 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 
 	// First, so a change a transition explains counts toward nothing below.
 	result = dropClaimed(result)
-	result = attachSharedSchemas(result)
+	result = model.AttachSharedSchemas(result)
 
 	// Runs before anything that reads a change's level.
-	result = result.adjustLevels()
-	result = capByDisclaimers(config, result)
+	result = result.AdjustLevels()
+	result = model.CapByDisclaimers(config, result)
 
 	filteredResult := make(Changes, 0)
 	for _, change := range result {
@@ -61,7 +62,7 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 	return filteredResult
 }
 
-const webhookPathPrefix = "webhook:"
+const webhookPathPrefix = model.WebhookPathPrefix
 
 // withWebhookOperations returns a copy of pathsDiff whose Modified also holds the modified webhooks, with a "webhook:" prefix.
 // This allows all existing path/operation checker rules to apply to webhooks without code duplication.

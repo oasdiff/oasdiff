@@ -49,7 +49,7 @@ func checkGlobalSecurity(diffReport *diff.Diff, config *Config) Changes {
 	// inherits the list, so the rule's level applies.
 	newChange := func(id string, args []any) SecurityChange {
 		if securityContext == nil {
-			return SecurityChange{Id: id, Level: config.getLogLevel(id), Args: args}
+			return SecurityChange{Id: id, Level: config.LevelOf(id), Args: args}
 		}
 		return SecurityChange{Id: id, Level: INFO, Args: args, Comment: APIGlobalSecurityNotInheritedCommentId}
 	}

@@ -1,4 +1,4 @@
-package checker
+package model
 
 import "log"
 
@@ -22,12 +22,12 @@ const (
 // applied. Use the With* constructors below to obtain Options.
 type Option func(*Config)
 
-// NewConfig creates a new configuration with default values, then
-// applies the given options in order.
-func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {
+// NewConfig creates a new configuration with default values and the level
+// of every rule, then applies the given options in order.
+func NewConfig(checks BackwardCompatibilityChecks, levels map[string]Level, opts ...Option) *Config {
 	c := &Config{
 		Checks:              checks,
-		LogLevels:           GetCheckLevels(),
+		LogLevels:           levels,
 		MinSunsetBetaDays:   DefaultBetaDeprecationDays,
 		MinSunsetStableDays: DefaultStableDeprecationDays,
 		StabilityLevel:      DefaultStabilityLevel,
@@ -86,7 +86,7 @@ func WithStabilityLevel(level string) Option {
 	}
 }
 
-func (config *Config) getLogLevel(checkId string) Level {
+func (config *Config) LevelOf(checkId string) Level {
 	level, ok := config.LogLevels[checkId]
 
 	if !ok {

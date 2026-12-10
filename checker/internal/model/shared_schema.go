@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"strings"
@@ -49,7 +49,7 @@ func (s *SharedSchema) detail(l Localizer, format ArgFormat) string {
 	if others := s.Properties[1:]; len(others) > 0 {
 		listed := make([]string, len(others))
 		for i, other := range formattedValues(toAny(others), format) {
-			listed[i] = interfaceToString(other)
+			listed[i] = InterfaceToString(other)
 		}
 		list := strings.Join(listed, ", ")
 		switch more := s.Count - len(s.Properties); {
@@ -76,11 +76,11 @@ func toAny(values []string) []any {
 	return result
 }
 
-// attachSharedSchemas handles a schema that several properties of the same
+// AttachSharedSchemas handles a schema that several properties of the same
 // payload reference. The walk goes into such a schema only through its first
 // reference, so a change inside it is found once, at one property. This names
 // the schema on the change and lists the other properties it is at.
-func attachSharedSchemas(changes Changes) Changes {
+func AttachSharedSchemas(changes Changes) Changes {
 	references := referencesByRoot{}
 	for i, change := range changes {
 		changes[i] = attachSharedSchema(change, references)

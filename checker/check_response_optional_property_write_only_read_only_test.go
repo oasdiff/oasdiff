@@ -27,7 +27,7 @@ func TestResponseOptionalPropertyBecameWriteOnly(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardWriteOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardWriteOnly)), errs)
 }
 
 // changing optional response property to not write-only
@@ -71,7 +71,7 @@ func TestResponseOptionalPropertyBecameReadOnly(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardReadOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)), errs)
 }
 
 // changing optional response property to not read-only

@@ -49,7 +49,7 @@ handled separately by WebhookUpdatedCheck since PathsDiff.Added/Deleted require 
 openapi3.Paths objects that don't contain webhooks.
 
 A webhook reverses the roles of an operation: the API provider sends the request and the API
-consumer receives it. ApiChange.adjustLevel therefore derives the level of a change in a webhook with the
+consumer receives it. ApiChange.AdjustLevel therefore derives the level of a change in a webhook with the
 request and response sides swapped (see internal/adjust).
 
 # Localization

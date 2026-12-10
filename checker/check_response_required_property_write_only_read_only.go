@@ -42,7 +42,7 @@ func ResponseRequiredPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 					id,
 					[]any{propName, info.responseStatus},
 					"",
-				).withoutAdjustment(adjust.Guard(GuardWriteOnly)).WithSources(propBaseSource, propRevisionSource))
+				).WithoutAdjustment(adjust.Guard(GuardWriteOnly)).WithSources(propBaseSource, propRevisionSource))
 			}
 
 			if readOnlyDiff := p.propertyDiff.ReadOnlyDiff; readOnlyDiff != nil {
