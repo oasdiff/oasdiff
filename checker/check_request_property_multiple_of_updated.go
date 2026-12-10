@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"strconv"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -41,30 +42,30 @@ func isIntegerMultiple(a, b float64) bool {
 func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if multipleOfDiff := info.schemaDiff.MultipleOfDiff; multipleOfDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "multipleOf")
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if multipleOfDiff := info.SchemaDiff.MultipleOfDiff; multipleOfDiff != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.From == nil:
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMultipleOfSetId,
 					[]any{multipleOfDiff.To},
 					boundSetComment,
 				).WithSources(nil, revisionSource))
 			case multipleOfDiff.To == nil:
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMultipleOfUnsetId,
 					[]any{multipleOfDiff.From},
 					"",
 				).WithSources(baseSource, revisionSource))
 			case isIntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMultipleOfGeneralizedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
 					RequestBodyMultipleOfGeneralizedCommentId,
 				).WithSources(baseSource, revisionSource))
 			default:
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMultipleOfChangedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
 					"",
@@ -72,35 +73,35 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			multipleOfDiff := p.propertyDiff.MultipleOfDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			multipleOfDiff := p.PropertyDiff.MultipleOfDiff
 			if multipleOfDiff == nil {
 				return
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "multipleOf")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.From == nil:
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyMultipleOfSetId,
 					[]any{propName, multipleOfDiff.To},
 					boundSetComment,
 				).WithSources(nil, propRevisionSource))
 			case multipleOfDiff.To == nil:
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyMultipleOfUnsetId,
 					[]any{propName, multipleOfDiff.From},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			case isIntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyMultipleOfGeneralizedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To},
 					RequestPropertyMultipleOfGeneralizedCommentId,
 				).WithSources(propBaseSource, propRevisionSource))
 			default:
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyMultipleOfChangedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To},
 					"",

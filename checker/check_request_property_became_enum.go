@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -12,14 +13,14 @@ const (
 func RequestPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if enumDiff := p.propertyDiff.EnumDiff; enumDiff == nil || !enumDiff.EnumAdded {
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if enumDiff := p.PropertyDiff.EnumDiff; enumDiff == nil || !enumDiff.EnumAdded {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "enum")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "enum")
+			result = append(result, p.NewChange(
 				RequestPropertyBecameEnumId,
 				[]any{p.FullName()},
 				"",

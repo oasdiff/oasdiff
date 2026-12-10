@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -28,7 +29,7 @@ func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.Oper
 			if methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
 				if responseDiff.HeadersDiffIgnoringCase == nil {
 					continue

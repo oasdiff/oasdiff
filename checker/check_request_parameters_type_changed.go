@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/nullability"
@@ -94,13 +95,13 @@ func itemAcceptsBaseScalarValues(base, item *openapi3.Schema) bool {
 
 func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "type")
-		schemaDiff := p.paramDiff.SchemaDiff
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "type")
+		schemaDiff := p.ParamDiff.SchemaDiff
 		typeDiff := schemaDiff.TypeDiff
 		formatDiff := schemaDiff.FormatDiff
 
@@ -115,7 +116,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 			// on purpose from the property-level check below, which cannot tell
 			// how an object parameter is serialized and therefore forks three ways.
 			if typeOrFormatBreaking(typeDiff, formatDiff, false, schemaDiff.Revision.Type) {
-				if isParameterScalarToFormExplodeArray(p.paramDiff, typeDiff) {
+				if isParameterScalarToFormExplodeArray(p.ParamDiff, typeDiff) {
 					// The type change would otherwise be breaking; explain why
 					// widening to a form/explode array is safe so the verdict is
 					// not surprising.
@@ -125,17 +126,17 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 				}
 			}
 
-			result = append(result, p.newChange(
+			result = append(result, p.NewChange(
 				id,
-				[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
+				[]any{p.Location, p.ParamName, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 				comment,
 			).WithSources(baseSource, revisionSource))
 		}
 
-		p.walkProperties(func(prop paramPropertyInfo) {
+		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "type")
-			schemaDiff := prop.propertyDiff
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff, "type")
+			schemaDiff := prop.PropertyDiff
 			typeDiff := schemaDiff.TypeDiff
 			formatDiff := schemaDiff.FormatDiff
 
@@ -143,9 +144,9 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 
 				id, comment := checkRequestParameterPropertyTypeChanged(typeDiff, formatDiff, schemaDiff)
 
-				result = append(result, prop.newChange(
+				result = append(result, prop.NewChange(
 					id,
-					[]any{p.location, p.name, getTypeFormatDimension(schemaDiff), prop.FullName(), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
+					[]any{p.Location, p.ParamName, getTypeFormatDimension(schemaDiff), prop.FullName(), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}

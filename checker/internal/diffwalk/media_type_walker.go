@@ -1,4 +1,4 @@
-package checker
+package diffwalk
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/model"
@@ -23,28 +23,28 @@ const itemSchemaDetail = "(item schema)"
 // schemas: the body schema, then the OpenAPI 3.2 itemSchema. Checks built on
 // the walkers cover streamed items without knowing about them, which is what
 // keeps the two in step as checks are added.
-func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, info mediaTypeInfo, processor func(info mediaTypeInfo)) {
-	mediaTypeDetails := info.mediaTypeDetails
+func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, info MediaTypeInfo, processor func(info MediaTypeInfo)) {
+	mediaTypeDetails := info.MediaTypeDetails
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.SchemaDiff) {
-		info.schemaDiff = mediaTypeDiff.SchemaDiff
+		info.SchemaDiff = mediaTypeDiff.SchemaDiff
 		processor(info)
 	}
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.ItemSchemaDiff) {
-		info.schemaDiff = mediaTypeDiff.ItemSchemaDiff
-		info.mediaTypeDetails = model.CombineDetails(mediaTypeDetails, itemSchemaDetail)
+		info.SchemaDiff = mediaTypeDiff.ItemSchemaDiff
+		info.MediaTypeDetails = model.CombineDetails(mediaTypeDetails, itemSchemaDetail)
 		processor(info)
 	}
 }
 
-// walkModifiedRequestBodySchemas invokes processor for each modified
+// ModifiedRequestBodySchemas invokes processor for each modified
 // request-body media type.
-func walkModifiedRequestBodySchemas(
+func ModifiedRequestBodySchemas(
 	diffReport *diff.Diff,
 	operationsSources diff.OperationsSourcesMap,
-	config *Config,
-	processor func(info mediaTypeInfo),
+	config *model.Config,
+	processor func(info MediaTypeInfo),
 ) {
 	if diffReport == nil || diffReport.PathsDiff == nil {
 		return
@@ -62,27 +62,27 @@ func walkModifiedRequestBodySchemas(
 			}
 			modifiedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified
 			for mediaType, mediaTypeDiff := range modifiedMediaTypes {
-				walkMediaTypeSchemas(mediaTypeDiff, mediaTypeInfo{
-					path:              path,
-					method:            method,
-					methodDiff:        methodDiff,
-					mediaType:         mediaType,
-					mediaTypeDetails:  formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
-					config:            config,
-					operationsSources: operationsSources,
+				walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
+					OperationPath:     path,
+					Method:            method,
+					MethodDiff:        methodDiff,
+					MediaType:         mediaType,
+					MediaTypeDetails:  formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
+					Config:            config,
+					OperationsSources: operationsSources,
 				}, processor)
 			}
 		}
 	}
 }
 
-// walkModifiedResponseSchemas mirrors walkModifiedRequestBodySchemas for
-// response bodies, setting responseStatus on the info it passes.
-func walkModifiedResponseSchemas(
+// ModifiedResponseSchemas mirrors ModifiedRequestBodySchemas for
+// response bodies, setting ResponseStatus on the info it passes.
+func ModifiedResponseSchemas(
 	diffReport *diff.Diff,
 	operationsSources diff.OperationsSourcesMap,
-	config *Config,
-	processor func(info mediaTypeInfo),
+	config *model.Config,
+	processor func(info MediaTypeInfo),
 ) {
 	if diffReport == nil || diffReport.PathsDiff == nil {
 		return
@@ -102,15 +102,15 @@ func walkModifiedResponseSchemas(
 				}
 				modifiedMediaTypes := responseDiff.ContentDiff.MediaTypeModified
 				for mediaType, mediaTypeDiff := range modifiedMediaTypes {
-					walkMediaTypeSchemas(mediaTypeDiff, mediaTypeInfo{
-						path:              path,
-						method:            method,
-						responseStatus:    responseStatus,
-						methodDiff:        methodDiff,
-						mediaType:         mediaType,
-						mediaTypeDetails:  formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
-						config:            config,
-						operationsSources: operationsSources,
+					walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
+						OperationPath:     path,
+						Method:            method,
+						ResponseStatus:    responseStatus,
+						MethodDiff:        methodDiff,
+						MediaType:         mediaType,
+						MediaTypeDetails:  formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
+						Config:            config,
+						OperationsSources: operationsSources,
 					}, processor)
 				}
 			}

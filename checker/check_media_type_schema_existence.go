@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -56,7 +57,7 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 		}
 		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
 
-			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 
 			if methodDiff.RequestBodyDiff != nil && methodDiff.RequestBodyDiff.ContentDiff != nil {
 				for mediaType, mediaTypeDiff := range methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified {

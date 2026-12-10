@@ -3,6 +3,7 @@ package checker
 import (
 	"strings"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -19,26 +20,26 @@ const (
 func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.DependentRequiredDiff != nil {
-			depReqDiff := info.schemaDiff.DependentRequiredDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "dependentRequired")
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if info.SchemaDiff.DependentRequiredDiff != nil {
+			depReqDiff := info.SchemaDiff.DependentRequiredDiff
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyDependentRequiredAddedId,
 					[]any{key, strings.Join(values, ", ")},
 					"",
 				).WithSources(nil, revisionSource))
 			}
 			for key, values := range depReqDiff.Deleted {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyDependentRequiredRemovedId,
 					[]any{key, strings.Join(values, ", ")},
 					"",
 				).WithSources(baseSource, nil))
 			}
 			for key, stringsDiff := range depReqDiff.Modified {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyDependentRequiredChangedId,
 					[]any{key, formatDependentRequiredModification(stringsDiff)},
 					"",
@@ -46,29 +47,29 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.DependentRequiredDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.DependentRequiredDiff == nil {
 				return
 			}
-			depReqDiff := p.propertyDiff.DependentRequiredDiff
+			depReqDiff := p.PropertyDiff.DependentRequiredDiff
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "dependentRequired")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyDependentRequiredAddedId,
 					[]any{propName, key, strings.Join(values, ", ")},
 					"",
 				).WithSources(nil, propRevisionSource))
 			}
 			for key, values := range depReqDiff.Deleted {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyDependentRequiredRemovedId,
 					[]any{propName, key, strings.Join(values, ", ")},
 					"",
 				).WithSources(propBaseSource, nil))
 			}
 			for key, stringsDiff := range depReqDiff.Modified {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyDependentRequiredChangedId,
 					[]any{propName, key, formatDependentRequiredModification(stringsDiff)},
 					"",

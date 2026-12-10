@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -32,39 +33,39 @@ var (
 // singleSchemaKeywordChanges reports each of keywords that was added to or
 // removed from the body schema of one media type and from its modified
 // properties. The ids are <direction>-<body|property>-<idName>-<added|removed>.
-func singleSchemaKeywordChanges(info mediaTypeInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
+func singleSchemaKeywordChanges(info diffwalk.MediaTypeInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
 	result := bodySingleSchemaKeywordChanges(info, direction, keywords...)
 
-	info.walkProperties(func(p mediaTypePropertyInfo) {
+	info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 		result = append(result, propertySingleSchemaKeywordChanges(p, direction, keywords...)...)
 	})
 
 	return result
 }
 
-func bodySingleSchemaKeywordChanges(info mediaTypeInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
+func bodySingleSchemaKeywordChanges(info diffwalk.MediaTypeInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
 	var args []any
 	if direction == DirectionResponse {
-		args = []any{info.responseStatus}
+		args = []any{info.ResponseStatus}
 	}
-	return nodeSingleSchemaKeywordChanges(info, info.schemaDiff, direction, "body", args, info.newChange, keywords)
+	return nodeSingleSchemaKeywordChanges(info, info.SchemaDiff, direction, "body", args, info.NewChange, keywords)
 }
 
-func propertySingleSchemaKeywordChanges(p mediaTypePropertyInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
+func propertySingleSchemaKeywordChanges(p diffwalk.MediaTypePropertyInfo, direction Direction, keywords ...singleSchemaKeyword) Changes {
 	args := []any{p.FullName()}
 	if direction == DirectionResponse {
-		args = append(args, p.responseStatus)
+		args = append(args, p.ResponseStatus)
 	}
-	return nodeSingleSchemaKeywordChanges(p.mediaTypeInfo, p.propertyDiff, direction, "property", args, p.newChange, keywords)
+	return nodeSingleSchemaKeywordChanges(p.MediaTypeInfo, p.PropertyDiff, direction, "property", args, p.NewChange, keywords)
 }
 
 func nodeSingleSchemaKeywordChanges(
-	info mediaTypeInfo,
+	info diffwalk.MediaTypeInfo,
 	schemaDiff *diff.SchemaDiff,
 	direction Direction,
 	scope string,
 	args []any,
-	newChange newChangeFunc,
+	newChange diffwalk.NewChangeFunc,
 	keywords []singleSchemaKeyword,
 ) Changes {
 	result := make(Changes, 0)
@@ -73,7 +74,7 @@ func nodeSingleSchemaKeywordChanges(
 		if keywordDiff == nil {
 			continue
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(info.operationsSources, info.methodDiff, schemaDiff, keyword.keyword)
+		baseSource, revisionSource := location.SchemaFieldSources(info.OperationsSources, info.MethodDiff, schemaDiff, keyword.keyword)
 		if keywordDiff.SchemaAdded {
 			result = append(result, newChange(boundRuleId(direction, scope, keyword.idName, "added"), args, "").
 				WithSources(nil, revisionSource))

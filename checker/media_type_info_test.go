@@ -11,7 +11,7 @@ import (
 // A single-valued sub-schema (here: an array property's `items`) that exists
 // in the base but not the revision produces a sub-schema diff with a nil
 // Revision. The property-level checks read the Revision schema (ReadOnly,
-// constraints, ...), so walkProperties must not hand them a one-sided diff.
+// constraints, ...), so WalkProperties must not hand them a one-sided diff.
 // Regression: this used to panic with a nil pointer dereference, crashing the
 // whole process for any spec pair that removed a sub-schema on one side.
 func TestWalkPropertiesSkipsOneSidedSubSchemaDiff(t *testing.T) {

@@ -3,6 +3,7 @@ package checker
 import (
 	"fmt"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
@@ -15,13 +16,13 @@ const (
 func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			for _, enumVal := range values.DeletedEnumValues(p.propertyDiff) {
-				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.methodDiff, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
-				result = append(result, p.newChange(
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			for _, enumVal := range values.DeletedEnumValues(p.PropertyDiff) {
+				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.MethodDiff, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				result = append(result, p.NewChange(
 					ResponsePropertyEnumValueRemovedId,
-					[]any{enumVal, p.FullName(), info.responseStatus},
+					[]any{enumVal, p.FullName(), info.ResponseStatus},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}

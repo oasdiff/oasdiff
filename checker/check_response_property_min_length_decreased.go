@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,19 +14,19 @@ const (
 func ResponsePropertyMinLengthDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minLengthDiff := info.schemaDiff.MinLengthDiff; minLengthDiff != nil &&
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if minLengthDiff := info.SchemaDiff.MinLengthDiff; minLengthDiff != nil &&
 			!uintBoundUnset(minLengthDiff) && isDecreasedValue(minLengthDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minLength")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minLength")
+			result = append(result, info.NewChange(
 				ResponseBodyMinLengthDecreasedId,
 				[]any{minLengthDiff.From, minLengthDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			minLengthDiff := p.propertyDiff.MinLengthDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minLengthDiff := p.PropertyDiff.MinLengthDiff
 			if minLengthDiff == nil || uintBoundUnset(minLengthDiff) {
 				return
 			}
@@ -33,10 +34,10 @@ func ResponsePropertyMinLengthDecreasedCheck(diffReport *diff.Diff, operationsSo
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minLength")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minLength")
+			result = append(result, p.NewChange(
 				ResponsePropertyMinLengthDecreasedId,
-				[]any{p.FullName(), minLengthDiff.From, minLengthDiff.To, info.responseStatus},
+				[]any{p.FullName(), minLengthDiff.From, minLengthDiff.To, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

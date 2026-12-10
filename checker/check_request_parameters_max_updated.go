@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -14,8 +15,8 @@ const (
 
 func RequestParameterMaxUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
 		for _, entry := range []struct {
@@ -24,8 +25,8 @@ func RequestParameterMaxUpdatedCheck(diffReport *diff.Diff, operationsSources di
 			increasedId string
 			field       string
 		}{
-			{p.paramDiff.SchemaDiff.MaxDiff, RequestParameterMaxDecreasedId, RequestParameterMaxIncreasedId, "maximum"},
-			{p.paramDiff.SchemaDiff.ExclusiveMaxDiff, RequestParameterExclusiveMaxDecreasedId, RequestParameterExclusiveMaxIncreasedId, "exclusiveMaximum"},
+			{p.ParamDiff.SchemaDiff.MaxDiff, RequestParameterMaxDecreasedId, RequestParameterMaxIncreasedId, "maximum"},
+			{p.ParamDiff.SchemaDiff.ExclusiveMaxDiff, RequestParameterExclusiveMaxDecreasedId, RequestParameterExclusiveMaxIncreasedId, "exclusiveMaximum"},
 		} {
 			if entry.diff == nil || entry.diff.From == nil || entry.diff.To == nil {
 				continue
@@ -39,10 +40,10 @@ func RequestParameterMaxUpdatedCheck(diffReport *diff.Diff, operationsSources di
 			if !isDecreasedValue(entry.diff) {
 				id = entry.increasedId
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, entry.field)
-			result = append(result, p.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, entry.field)
+			result = append(result, p.NewChange(
 				id,
-				[]any{p.location, p.name, entry.diff.From, entry.diff.To},
+				[]any{p.Location, p.ParamName, entry.diff.From, entry.diff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}

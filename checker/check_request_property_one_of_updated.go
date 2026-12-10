@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,35 +16,35 @@ const (
 func RequestPropertyOneOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 
-		if info.schemaDiff.OneOfDiff != nil {
-			if added := info.schemaDiff.OneOfDiff.Added; len(added) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.methodDiff, info.schemaDiff, "oneOf", -1, added[0].Index)
-				result = append(result, info.newChange(RequestBodyOneOfAddedId, []any{added.String()}, "").
+		if info.SchemaDiff.OneOfDiff != nil {
+			if added := info.SchemaDiff.OneOfDiff.Added; len(added) > 0 {
+				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "oneOf", -1, added[0].Index)
+				result = append(result, info.NewChange(RequestBodyOneOfAddedId, []any{added.String()}, "").
 					WithSources(baseSource, revisionSource))
 			}
-			if deleted := info.schemaDiff.OneOfDiff.Deleted; len(deleted) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.methodDiff, info.schemaDiff, "oneOf", deleted[0].Index, -1)
-				result = append(result, info.newChange(RequestBodyOneOfRemovedId, []any{deleted.String()}, "").
+			if deleted := info.SchemaDiff.OneOfDiff.Deleted; len(deleted) > 0 {
+				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "oneOf", deleted[0].Index, -1)
+				result = append(result, info.NewChange(RequestBodyOneOfRemovedId, []any{deleted.String()}, "").
 					WithSources(baseSource, revisionSource))
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.OneOfDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.OneOfDiff == nil {
 				return
 			}
 			propName := p.FullName()
 
-			if added := p.propertyDiff.OneOfDiff.Added; len(added) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.methodDiff, p.propertyDiff, "oneOf", -1, added[0].Index)
-				result = append(result, p.newChange(RequestPropertyOneOfAddedId, []any{added.String(), propName}, "").
+			if added := p.PropertyDiff.OneOfDiff.Added; len(added) > 0 {
+				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "oneOf", -1, added[0].Index)
+				result = append(result, p.NewChange(RequestPropertyOneOfAddedId, []any{added.String(), propName}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
-			if deleted := p.propertyDiff.OneOfDiff.Deleted; len(deleted) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.methodDiff, p.propertyDiff, "oneOf", deleted[0].Index, -1)
-				result = append(result, p.newChange(RequestPropertyOneOfRemovedId, []any{deleted.String(), propName}, "").
+			if deleted := p.PropertyDiff.OneOfDiff.Deleted; len(deleted) > 0 {
+				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "oneOf", deleted[0].Index, -1)
+				result = append(result, p.NewChange(RequestPropertyOneOfRemovedId, []any{deleted.String(), propName}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 		})

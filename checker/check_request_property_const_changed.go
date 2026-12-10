@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -17,54 +18,54 @@ const (
 func RequestPropertyConstChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.ConstDiff != nil {
-			constDiff := info.schemaDiff.ConstDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "const")
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if info.SchemaDiff.ConstDiff != nil {
+			constDiff := info.SchemaDiff.ConstDiff
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "const")
 
 			if constDiff.From == nil {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyConstAddedId,
-					[]any{info.mediaType, constDiff.To},
+					[]any{info.MediaType, constDiff.To},
 					"",
 				).WithSources(nil, revisionSource))
 			} else if constDiff.To == nil {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyConstRemovedId,
-					[]any{info.mediaType, constDiff.From},
+					[]any{info.MediaType, constDiff.From},
 					"",
 				).WithSources(baseSource, nil))
 			} else {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyConstChangedId,
-					[]any{info.mediaType, constDiff.From, constDiff.To},
+					[]any{info.MediaType, constDiff.From, constDiff.To},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff == nil || p.propertyDiff.ConstDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff == nil || p.PropertyDiff.ConstDiff == nil {
 				return
 			}
 
-			constDiff := p.propertyDiff.ConstDiff
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "const")
+			constDiff := p.PropertyDiff.ConstDiff
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "const")
 
 			if constDiff.From == nil {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyConstAddedId,
 					[]any{p.Name, constDiff.To},
 					"",
 				).WithSources(nil, propRevisionSource))
 			} else if constDiff.To == nil {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyConstRemovedId,
 					[]any{p.Name, constDiff.From},
 					"",
 				).WithSources(propBaseSource, nil))
 			} else {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyConstChangedId,
 					[]any{p.Name, constDiff.From, constDiff.To},
 					"",

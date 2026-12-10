@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -23,26 +24,26 @@ const (
 func RequestDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		bodyBaseSource, bodyRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "discriminator")
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		bodyBaseSource, bodyRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "discriminator")
 		appendBodyResultItem := func(messageId string, a ...any) {
-			result = append(result, info.newChange(messageId, a, "").
+			result = append(result, info.NewChange(messageId, a, "").
 				WithSources(bodyBaseSource, bodyRevisionSource))
 		}
 
 		processDiscriminatorDiffForRequest(
-			info.schemaDiff.DiscriminatorDiff,
+			info.SchemaDiff.DiscriminatorDiff,
 			"",
 			appendBodyResultItem)
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "discriminator")
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "discriminator")
 			appendPropResultItem := func(messageId string, a ...any) {
-				result = append(result, p.newChange(messageId, a, "").
+				result = append(result, p.NewChange(messageId, a, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 			processDiscriminatorDiffForRequest(
-				p.propertyDiff.DiscriminatorDiff,
+				p.PropertyDiff.DiscriminatorDiff,
 				p.FullName(),
 				appendPropResultItem)
 		})

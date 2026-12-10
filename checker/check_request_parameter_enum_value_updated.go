@@ -3,6 +3,7 @@ package checker
 import (
 	"fmt"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
@@ -17,29 +18,29 @@ const (
 
 func RequestParameterEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
 
 		result = append(result, checkParameterEnumDiff(
-			p.opInfo,
-			p.newChange,
-			p.paramDiff.SchemaDiff,
+			p.OpInfo,
+			p.NewChange,
+			p.ParamDiff.SchemaDiff,
 			RequestParameterEnumValueRemovedId,
 			RequestParameterEnumValueAddedId,
-			func(enumVal any) []any { return []any{enumVal, p.location, p.name} },
+			func(enumVal any) []any { return []any{enumVal, p.Location, p.ParamName} },
 		)...)
 
-		p.walkProperties(func(prop paramPropertyInfo) {
+		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
 			result = append(result, checkParameterEnumDiff(
-				p.opInfo,
-				prop.newChange,
-				prop.propertyDiff,
+				p.OpInfo,
+				prop.NewChange,
+				prop.PropertyDiff,
 				RequestParameterPropertyEnumValueRemovedId,
 				RequestParameterPropertyEnumValueAddedId,
 				func(enumVal any) []any {
-					return []any{enumVal, prop.FullName(), p.location, p.name}
+					return []any{enumVal, prop.FullName(), p.Location, p.ParamName}
 				},
 			)...)
 		})
@@ -48,8 +49,8 @@ func RequestParameterEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSour
 }
 
 func checkParameterEnumDiff(
-	opInfo opInfo,
-	newChange newChangeFunc,
+	opInfo diffwalk.OpInfo,
+	newChange diffwalk.NewChangeFunc,
 	schemaDiff *diff.SchemaDiff,
 	removedId, addedId string,
 	makeArgs func(enumVal any) []any,
@@ -61,7 +62,7 @@ func checkParameterEnumDiff(
 	}
 
 	for _, enumVal := range values.DeletedEnumValues(schemaDiff) {
-		baseSource, revisionSource := location.SchemaDeletedItemSources(opInfo.operationsSources, opInfo.operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
+		baseSource, revisionSource := location.SchemaDeletedItemSources(opInfo.OperationsSources, opInfo.Operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 		result = append(result, newChange(
 			removedId,
 			makeArgs(enumVal),
@@ -70,7 +71,7 @@ func checkParameterEnumDiff(
 	}
 
 	for _, enumVal := range values.AddedEnumValues(schemaDiff) {
-		baseSource, revisionSource := location.SchemaAddedItemSources(opInfo.operationsSources, opInfo.operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
+		baseSource, revisionSource := location.SchemaAddedItemSources(opInfo.OperationsSources, opInfo.Operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 		result = append(result, newChange(
 			addedId,
 			makeArgs(enumVal),

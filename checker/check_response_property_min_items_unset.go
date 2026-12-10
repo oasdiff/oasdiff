@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,26 +14,26 @@ const (
 func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minItemsDiff := info.schemaDiff.MinItemsDiff; uintBoundUnset(minItemsDiff) {
-			baseSource, _ := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minItems")
-			result = append(result, info.newChange(
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if minItemsDiff := info.SchemaDiff.MinItemsDiff; uintBoundUnset(minItemsDiff) {
+			baseSource, _ := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minItems")
+			result = append(result, info.NewChange(
 				ResponseBodyMinItemsUnsetId,
 				[]any{minItemsDiff.From},
 				"",
 			).WithSources(baseSource, nil))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			minItemsDiff := p.propertyDiff.MinItemsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minItemsDiff := p.PropertyDiff.MinItemsDiff
 			if !uintBoundUnset(minItemsDiff) {
 				return
 			}
 
-			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minItems")
-			result = append(result, p.newChange(
+			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minItems")
+			result = append(result, p.NewChange(
 				ResponsePropertyMinItemsUnsetId,
-				[]any{p.FullName(), minItemsDiff.From, info.responseStatus},
+				[]any{p.FullName(), minItemsDiff.From, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, nil))
 		})

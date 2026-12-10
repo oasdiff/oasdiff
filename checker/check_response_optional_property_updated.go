@@ -3,6 +3,7 @@ package checker
 import (
 	"slices"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
@@ -18,8 +19,8 @@ const (
 func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkRemovedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
 			if object.RequiredInBase(prop.Property) {
 				// covered by response-required-property-removed
 				return
@@ -34,30 +35,30 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 			id := ResponseOptionalPropertyRemovedId
-			if prop.property.WriteOnly {
+			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyRemovedId
 			}
-			baseSource := location.PropertySource(operationsSources, info.methodDiff.Base, prop.property)
-			result = append(result, prop.newChange(
+			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			result = append(result, prop.NewChange(
 				id,
-				[]any{prop.FullName(), info.responseStatus},
+				[]any{prop.FullName(), info.ResponseStatus},
 				"",
 			).WithSources(baseSource, nil))
 		})
 
-		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
+		info.WalkAddedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
 			if object.RequiredInRevision(prop.Property) {
 				// covered by response-required-property-added
 				return
 			}
 			id := ResponseOptionalPropertyAddedId
-			if prop.property.WriteOnly {
+			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyAddedId
 			}
-			revisionSource := location.PropertySource(operationsSources, info.methodDiff.Revision, prop.property)
-			result = append(result, prop.newChange(
+			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
+			result = append(result, prop.NewChange(
 				id,
-				[]any{prop.FullName(), info.responseStatus},
+				[]any{prop.FullName(), info.ResponseStatus},
 				"",
 			).WithAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).WithSources(nil, revisionSource))
 		})

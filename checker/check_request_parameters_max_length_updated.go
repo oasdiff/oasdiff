@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -12,11 +13,11 @@ const (
 
 func RequestParameterMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
-		maxLengthDiff := p.paramDiff.SchemaDiff.MaxLengthDiff
+		maxLengthDiff := p.ParamDiff.SchemaDiff.MaxLengthDiff
 		if maxLengthDiff == nil {
 			return
 		}
@@ -30,10 +31,10 @@ func RequestParameterMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 			id = RequestParameterMaxLengthIncreasedId
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "maxLength")
-		result = append(result, p.newChange(
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "maxLength")
+		result = append(result, p.NewChange(
 			id,
-			[]any{p.location, p.name, maxLengthDiff.From, maxLengthDiff.To},
+			[]any{p.Location, p.ParamName, maxLengthDiff.From, maxLengthDiff.To},
 			"",
 		).WithSources(baseSource, revisionSource))
 	})

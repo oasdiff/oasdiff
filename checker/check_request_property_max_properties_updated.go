@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -16,19 +17,19 @@ const (
 func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxPropertiesDiff := info.schemaDiff.MaxPropsDiff; maxPropertiesDiff != nil &&
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if maxPropertiesDiff := info.SchemaDiff.MaxPropsDiff; maxPropertiesDiff != nil &&
 			maxPropertiesDiff.From != nil &&
 			maxPropertiesDiff.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maxProperties")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxProperties")
 			if isDecreasedValue(maxPropertiesDiff) {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMaxPropertiesDecreasedId,
 					[]any{maxPropertiesDiff.To},
 					"",
 				).WithSources(baseSource, revisionSource))
 			} else {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyMaxPropertiesIncreasedId,
 					[]any{maxPropertiesDiff.From, maxPropertiesDiff.To},
 					"",
@@ -36,8 +37,8 @@ func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsS
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			maxPropertiesDiff := p.propertyDiff.MaxPropsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			maxPropertiesDiff := p.PropertyDiff.MaxPropsDiff
 			if maxPropertiesDiff == nil {
 				return
 			}
@@ -47,23 +48,23 @@ func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsS
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maxProperties")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxProperties")
 
 			if isDecreasedValue(maxPropertiesDiff) {
 
 				id := RequestPropertyMaxPropertiesDecreasedId
 
-				if p.propertyDiff.Revision.ReadOnly {
+				if p.PropertyDiff.Revision.ReadOnly {
 					id = RequestReadOnlyPropertyMaxPropertiesDecreasedId
 				}
 
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					id,
 					[]any{propName, maxPropertiesDiff.To},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			} else {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyMaxPropertiesIncreasedId,
 					[]any{propName, maxPropertiesDiff.From, maxPropertiesDiff.To},
 					"",

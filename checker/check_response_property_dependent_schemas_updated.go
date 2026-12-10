@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,35 +16,35 @@ const (
 func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.DependentSchemasDiff != nil {
-			depSchemasDiff := info.schemaDiff.DependentSchemasDiff
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if info.SchemaDiff.DependentSchemasDiff != nil {
+			depSchemasDiff := info.SchemaDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Revision, depSchemasDiff.Revision, name)
-				result = append(result, info.newChange(ResponseBodyDependentSchemaAddedId, []any{name, info.responseStatus}, "").
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				result = append(result, info.NewChange(ResponseBodyDependentSchemaAddedId, []any{name, info.ResponseStatus}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Base, depSchemasDiff.Base, name)
-				result = append(result, info.newChange(ResponseBodyDependentSchemaRemovedId, []any{name, info.responseStatus}, "").
+				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				result = append(result, info.NewChange(ResponseBodyDependentSchemaRemovedId, []any{name, info.ResponseStatus}, "").
 					WithSources(baseSource, nil))
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.DependentSchemasDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.DependentSchemasDiff == nil {
 				return
 			}
 			propName := p.FullName()
-			depSchemasDiff := p.propertyDiff.DependentSchemasDiff
+			depSchemasDiff := p.PropertyDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Revision, depSchemasDiff.Revision, name)
-				result = append(result, p.newChange(ResponsePropertyDependentSchemaAddedId, []any{name, propName, info.responseStatus}, "").
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				result = append(result, p.NewChange(ResponsePropertyDependentSchemaAddedId, []any{name, propName, info.ResponseStatus}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Base, depSchemasDiff.Base, name)
-				result = append(result, p.newChange(ResponsePropertyDependentSchemaRemovedId, []any{name, propName, info.responseStatus}, "").
+				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				result = append(result, p.NewChange(ResponsePropertyDependentSchemaRemovedId, []any{name, propName, info.ResponseStatus}, "").
 					WithSources(baseSource, nil))
 			}
 		})

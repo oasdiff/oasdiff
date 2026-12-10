@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,35 +16,35 @@ const (
 func RequestPropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.PatternPropertiesDiff != nil {
-			patPropsDiff := info.schemaDiff.PatternPropertiesDiff
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if info.SchemaDiff.PatternPropertiesDiff != nil {
+			patPropsDiff := info.SchemaDiff.PatternPropertiesDiff
 			for _, pattern := range patPropsDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Revision, patPropsDiff.Revision, pattern)
-				result = append(result, info.newChange(RequestBodyPatternPropertyAddedId, []any{pattern}, "").
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, patPropsDiff.Revision, pattern)
+				result = append(result, info.NewChange(RequestBodyPatternPropertyAddedId, []any{pattern}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, pattern := range patPropsDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Base, patPropsDiff.Base, pattern)
-				result = append(result, info.newChange(RequestBodyPatternPropertyRemovedId, []any{pattern}, "").
+				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, patPropsDiff.Base, pattern)
+				result = append(result, info.NewChange(RequestBodyPatternPropertyRemovedId, []any{pattern}, "").
 					WithSources(baseSource, nil))
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.PatternPropertiesDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.PatternPropertiesDiff == nil {
 				return
 			}
 			propName := p.FullName()
-			patPropsDiff := p.propertyDiff.PatternPropertiesDiff
+			patPropsDiff := p.PropertyDiff.PatternPropertiesDiff
 			for _, pattern := range patPropsDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Revision, patPropsDiff.Revision, pattern)
-				result = append(result, p.newChange(RequestPropertyPatternPropertyAddedId, []any{pattern, propName}, "").
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, patPropsDiff.Revision, pattern)
+				result = append(result, p.NewChange(RequestPropertyPatternPropertyAddedId, []any{pattern, propName}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, pattern := range patPropsDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Base, patPropsDiff.Base, pattern)
-				result = append(result, p.newChange(RequestPropertyPatternPropertyRemovedId, []any{pattern, propName}, "").
+				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, patPropsDiff.Base, pattern)
+				result = append(result, p.NewChange(RequestPropertyPatternPropertyRemovedId, []any{pattern, propName}, "").
 					WithSources(baseSource, nil))
 			}
 		})

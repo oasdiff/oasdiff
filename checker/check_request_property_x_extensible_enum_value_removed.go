@@ -3,6 +3,7 @@ package checker
 import (
 	"slices"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/extension"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -15,22 +16,22 @@ const (
 func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.ExtensionsDiff == nil {
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.ExtensionsDiff == nil {
 				return
 			}
-			if p.propertyDiff.ExtensionsDiff.Modified == nil {
+			if p.PropertyDiff.ExtensionsDiff.Modified == nil {
 				return
 			}
-			if p.propertyDiff.ExtensionsDiff.Modified[diff.XExtensibleEnumExtension] == nil {
+			if p.PropertyDiff.ExtensionsDiff.Modified[diff.XExtensibleEnumExtension] == nil {
 				return
 			}
-			from, ok := p.propertyDiff.Base.Extensions[diff.XExtensibleEnumExtension].([]any)
+			from, ok := p.PropertyDiff.Base.Extensions[diff.XExtensibleEnumExtension].([]any)
 			if !ok {
 				return
 			}
-			to, ok := p.propertyDiff.Revision.Extensions[diff.XExtensibleEnumExtension].([]any)
+			to, ok := p.PropertyDiff.Revision.Extensions[diff.XExtensibleEnumExtension].([]any)
 			if !ok {
 				return
 			}
@@ -53,8 +54,8 @@ func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, oper
 			}
 
 			for _, enumVal := range deletedVals {
-				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.methodDiff, p.propertyDiff, diff.XExtensibleEnumExtension, enumVal)
-				result = append(result, p.newChange(
+				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.MethodDiff, p.PropertyDiff, diff.XExtensibleEnumExtension, enumVal)
+				result = append(result, p.NewChange(
 					RequestPropertyXExtensibleEnumValueRemovedId,
 					[]any{enumVal, p.FullName()},
 					"",

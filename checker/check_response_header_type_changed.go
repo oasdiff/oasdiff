@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -29,13 +30,13 @@ const (
 // string/date-time -> integer -- is breaking on the format axis.
 func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
+	diffwalk.ModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
 		// Only the simple schema serialization (the common case), where
 		// the value is text on the wire and non-strongly-typed. A header
 		// serialized via `content` (e.g. content: application/json)
 		// produces a ContentDiff, not a SchemaDiff, and would be
 		// strongly typed; that is a separate slice, not covered here.
-		schemaDiff := h.headerDiff.SchemaDiff
+		schemaDiff := h.HeaderDiff.SchemaDiff
 		if schemaDiff == nil || schemaDiff.Base == nil || schemaDiff.Revision == nil {
 			return
 		}
@@ -52,10 +53,10 @@ func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources dif
 		id, comment := responseTypeChangeId(typeDiff, formatDiff, false, ResponseHeaderTypeCompatibleCommentId, schemaDiff,
 			ResponseHeaderTypeSpecializedId, ResponseHeaderTypeCompatibleId, ResponseHeaderTypeGeneralizedId, ResponseHeaderTypeChangedId)
 
-		baseSource, revisionSource := location.HeaderSources(operationsSources, h.opInfo.operations, h.responseDiff, h.headerDiff)
-		result = append(result, h.newChange(
+		baseSource, revisionSource := location.HeaderSources(operationsSources, h.OpInfo.Operations, h.ResponseDiff, h.HeaderDiff)
+		result = append(result, h.NewChange(
 			id,
-			[]any{h.name, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff), h.responseStatus},
+			[]any{h.HeaderName, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff), h.ResponseStatus},
 			comment,
 		).WithSources(baseSource, revisionSource))
 	})

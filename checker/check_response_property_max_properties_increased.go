@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,21 +14,21 @@ const (
 func ResponsePropertyMaxPropertiesIncreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxPropertiesDiff := info.schemaDiff.MaxPropsDiff; maxPropertiesDiff != nil &&
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if maxPropertiesDiff := info.SchemaDiff.MaxPropsDiff; maxPropertiesDiff != nil &&
 			maxPropertiesDiff.From != nil &&
 			maxPropertiesDiff.To != nil &&
 			isIncreasedValue(maxPropertiesDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maxProperties")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxProperties")
+			result = append(result, info.NewChange(
 				ResponseBodyMaxPropertiesIncreasedId,
 				[]any{maxPropertiesDiff.From, maxPropertiesDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			maxPropertiesDiff := p.propertyDiff.MaxPropsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			maxPropertiesDiff := p.PropertyDiff.MaxPropsDiff
 			if maxPropertiesDiff == nil {
 				return
 			}
@@ -39,10 +40,10 @@ func ResponsePropertyMaxPropertiesIncreasedCheck(diffReport *diff.Diff, operatio
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maxProperties")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxProperties")
+			result = append(result, p.NewChange(
 				ResponsePropertyMaxPropertiesIncreasedId,
-				[]any{p.FullName(), maxPropertiesDiff.From, maxPropertiesDiff.To, info.responseStatus},
+				[]any{p.FullName(), maxPropertiesDiff.From, maxPropertiesDiff.To, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

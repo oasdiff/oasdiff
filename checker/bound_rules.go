@@ -3,6 +3,7 @@ package checker
 import (
 	"sync"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
@@ -259,21 +260,21 @@ func classifyBound(spec boundSpec, d *diff.SchemaDiff) (boundAction, []any, bool
 func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, boundChanges(info, DirectionRequest, operationsSources)...)
 	})
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, boundChanges(info, DirectionResponse, operationsSources)...)
 	})
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		result = append(result, boundSchemaChanges(p.paramDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.opInfo.operations,
-			func(values []any) []any { return append([]any{p.location, p.name}, values...) },
-			p.newChange)...)
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		result = append(result, boundSchemaChanges(p.ParamDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.OpInfo.Operations,
+			func(values []any) []any { return append([]any{p.Location, p.ParamName}, values...) },
+			p.NewChange)...)
 	})
-	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
-		result = append(result, boundSchemaChanges(h.headerDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.opInfo.operations,
-			func(values []any) []any { return append(append([]any{h.name}, values...), h.responseStatus) },
-			h.newChange)...)
+	diffwalk.ModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
+		result = append(result, boundSchemaChanges(h.HeaderDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.OpInfo.Operations,
+			func(values []any) []any { return append(append([]any{h.HeaderName}, values...), h.ResponseStatus) },
+			h.NewChange)...)
 	})
 
 	return result
@@ -282,21 +283,21 @@ func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesM
 // boundChanges reports the body-level and property-level cells of one media
 // type; properties go through p.newChange, so the read-only and write-only
 // guards attach as for every property check.
-func boundChanges(info mediaTypeInfo, direction Direction, operationsSources diff.OperationsSourcesMap) Changes {
-	result := boundSchemaChanges(info.schemaDiff, direction, "body", operationsSources, info.methodDiff,
+func boundChanges(info diffwalk.MediaTypeInfo, direction Direction, operationsSources diff.OperationsSourcesMap) Changes {
+	result := boundSchemaChanges(info.SchemaDiff, direction, "body", operationsSources, info.MethodDiff,
 		func(values []any) []any { return values },
-		info.newChange)
+		info.NewChange)
 
-	info.walkProperties(func(p mediaTypePropertyInfo) {
-		result = append(result, boundSchemaChanges(p.propertyDiff, direction, "property", operationsSources, info.methodDiff,
+	info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+		result = append(result, boundSchemaChanges(p.PropertyDiff, direction, "property", operationsSources, info.MethodDiff,
 			func(values []any) []any {
 				args := append([]any{p.FullName()}, values...)
 				if direction == DirectionResponse {
-					args = append(args, info.responseStatus)
+					args = append(args, info.ResponseStatus)
 				}
 				return args
 			},
-			p.newChange)...)
+			p.NewChange)...)
 	})
 
 	return result
@@ -312,7 +313,7 @@ func boundSchemaChanges(
 	operationsSources diff.OperationsSourcesMap,
 	operations location.Operations,
 	args func(values []any) []any,
-	newChange newChangeFunc,
+	newChange diffwalk.NewChangeFunc,
 ) Changes {
 	result := make(Changes, 0)
 	if schemaDiff == nil {

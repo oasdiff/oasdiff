@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,8 +14,8 @@ const (
 
 func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		param := p.paramDiff.Revision
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		param := p.ParamDiff.Revision
 		if param == nil {
 			return
 		}
@@ -27,8 +28,8 @@ func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, operationsSo
 		result = append(result, changes...)
 
 		// Check parameter properties
-		if p.paramDiff.SchemaDiff != nil {
-			p.walkProperties(func(prop paramPropertyInfo) {
+		if p.ParamDiff.SchemaDiff != nil {
+			p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
 				changes := checkParameterPropertyListOfTypesChange(
 					prop,
 					param,

@@ -1,4 +1,4 @@
-package checker
+package diffwalk
 
 // formatMediaTypeDetails returns media type context for messages.
 // Returns empty string if only one media type exists to keep messages concise.

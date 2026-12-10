@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -10,12 +11,12 @@ const (
 
 func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.location != "header" {
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.Location != "header" {
 			return
 		}
-		p.walkPropertiesBecameRequired(operationsSources, func(change requiredChange) {
-			result = append(result, change.newChange(RequestHeaderPropertyBecameRequiredId, []any{p.name, change.path}, ""))
+		walkPropertiesBecameRequired(p, operationsSources, func(change requiredChange) {
+			result = append(result, change.newChange(RequestHeaderPropertyBecameRequiredId, []any{p.ParamName, change.path}, ""))
 		})
 	})
 	return result

@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,35 +16,35 @@ const (
 func RequestPropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.DependentSchemasDiff != nil {
-			depSchemasDiff := info.schemaDiff.DependentSchemasDiff
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if info.SchemaDiff.DependentSchemasDiff != nil {
+			depSchemasDiff := info.SchemaDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Revision, depSchemasDiff.Revision, name)
-				result = append(result, info.newChange(RequestBodyDependentSchemaAddedId, []any{name}, "").
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				result = append(result, info.NewChange(RequestBodyDependentSchemaAddedId, []any{name}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Base, depSchemasDiff.Base, name)
-				result = append(result, info.newChange(RequestBodyDependentSchemaRemovedId, []any{name}, "").
+				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				result = append(result, info.NewChange(RequestBodyDependentSchemaRemovedId, []any{name}, "").
 					WithSources(baseSource, nil))
 			}
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if p.propertyDiff.DependentSchemasDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.DependentSchemasDiff == nil {
 				return
 			}
 			propName := p.FullName()
-			depSchemasDiff := p.propertyDiff.DependentSchemasDiff
+			depSchemasDiff := p.PropertyDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Revision, depSchemasDiff.Revision, name)
-				result = append(result, p.newChange(RequestPropertyDependentSchemaAddedId, []any{name, propName}, "").
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				result = append(result, p.NewChange(RequestPropertyDependentSchemaAddedId, []any{name, propName}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.methodDiff.Base, depSchemasDiff.Base, name)
-				result = append(result, p.newChange(RequestPropertyDependentSchemaRemovedId, []any{name, propName}, "").
+				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				result = append(result, p.NewChange(RequestPropertyDependentSchemaRemovedId, []any{name, propName}, "").
 					WithSources(baseSource, nil))
 			}
 		})

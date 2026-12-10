@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -11,11 +12,11 @@ const (
 
 func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
-		minItemsDiff := p.paramDiff.SchemaDiff.MinItemsDiff
+		minItemsDiff := p.ParamDiff.SchemaDiff.MinItemsDiff
 		if minItemsDiff == nil {
 			return
 		}
@@ -23,10 +24,10 @@ func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, operationsSources d
 			return
 		}
 
-		_, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "minItems")
-		result = append(result, p.newChange(
+		_, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "minItems")
+		result = append(result, p.NewChange(
 			RequestParameterMinItemsSetId,
-			[]any{p.location, p.name, minItemsDiff.To},
+			[]any{p.Location, p.ParamName, minItemsDiff.To},
 			boundSetComment,
 		).WithSources(nil, revisionSource))
 	})

@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -42,7 +43,7 @@ func checkRemovedPaths(pathsDiff *diff.PathsDiff, operationsSources diff.Operati
 				continue
 			}
 
-			opInfo := newOpInfo(config, op, operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfo(config, op, operationsSources, operation, path)
 			if change := checkAPIRemoval(opInfo, true); change != nil {
 				result = append(result, change)
 			}
@@ -63,7 +64,7 @@ func checkRemovedOperations(pathsDiff *diff.PathsDiff, operationsSources diff.Op
 			continue
 		}
 		for _, operation := range pathItem.OperationsDiff.Deleted {
-			opInfo := newOpInfo(config, pathItem.Base.GetOperation(operation), operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfo(config, pathItem.Base.GetOperation(operation), operationsSources, operation, path)
 			if change := checkAPIRemoval(opInfo, false); change != nil {
 				result = append(result, change)
 			}
@@ -73,8 +74,8 @@ func checkRemovedOperations(pathsDiff *diff.PathsDiff, operationsSources diff.Op
 	return result
 }
 
-func checkAPIRemoval(opInfo opInfo, isPath bool) Change {
-	id, extra, ok := deprecation.Removal(opInfo.operation.Deprecated, opInfo.operation.Extensions, deprecation.RemovalIds{
+func checkAPIRemoval(opInfo diffwalk.OpInfo, isPath bool) Change {
+	id, extra, ok := deprecation.Removal(opInfo.Operation.Deprecated, opInfo.Operation.Extensions, deprecation.RemovalIds{
 		Removed:         getWithoutDeprecationId(isPath),
 		WithDeprecation: getWithDeprecationId(isPath),
 		BeforeSunset:    getBeforeSunsetId(isPath),
@@ -84,7 +85,7 @@ func checkAPIRemoval(opInfo opInfo, isPath bool) Change {
 		return nil
 	}
 
-	baseSource := location.NewSourceFromOrigin(opInfo.operationsSources, opInfo.operation, opInfo.operation.Origin)
+	baseSource := location.NewSourceFromOrigin(opInfo.OperationsSources, opInfo.Operation, opInfo.Operation.Origin)
 	return opInfo.NewApiChange(id, extra, "").WithSources(baseSource, location.NewEmptySource())
 }
 

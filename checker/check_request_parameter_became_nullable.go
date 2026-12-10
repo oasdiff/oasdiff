@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,26 +14,26 @@ const (
 
 func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
 
-		if id, comment := nullabilityChangeId(nil, p.paramDiff.SchemaDiff, RequestParameterBecameNullableId, RequestParameterBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullabilitySources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff)
-			result = append(result, p.newChange(
+		if id, comment := nullabilityChangeId(nil, p.ParamDiff.SchemaDiff, RequestParameterBecameNullableId, RequestParameterBecameNotNullableId); id != "" {
+			baseSource, revisionSource := nullabilitySources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff)
+			result = append(result, p.NewChange(
 				id,
-				[]any{p.location, p.name},
+				[]any{p.Location, p.ParamName},
 				comment,
 			).WithSources(baseSource, revisionSource))
 		}
 
-		p.walkProperties(func(prop paramPropertyInfo) {
-			if id, comment := nullabilityChangeId(prop.Parent, prop.propertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
-				baseSource, revisionSource := nullabilitySources(operationsSources, p.opInfo.operations, prop.propertyDiff)
-				result = append(result, prop.newChange(
+		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
+			if id, comment := nullabilityChangeId(prop.Parent, prop.PropertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
+				baseSource, revisionSource := nullabilitySources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff)
+				result = append(result, prop.NewChange(
 					id,
-					[]any{prop.FullName(), p.location, p.name},
+					[]any{prop.FullName(), p.Location, p.ParamName},
 					comment,
 				).WithSources(baseSource, revisionSource))
 			}

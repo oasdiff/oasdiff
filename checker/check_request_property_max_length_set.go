@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -13,25 +14,25 @@ const (
 func RequestPropertyMaxLengthSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxLengthDiff := info.schemaDiff.MaxLengthDiff; maxLengthDiff != nil &&
+	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if maxLengthDiff := info.SchemaDiff.MaxLengthDiff; maxLengthDiff != nil &&
 			maxLengthDiff.From == nil && maxLengthDiff.To != nil {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "maxLength")
-			result = append(result, info.newChange(
+			_, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxLength")
+			result = append(result, info.NewChange(
 				RequestBodyMaxLengthSetId,
 				[]any{maxLengthDiff.To},
 				boundSetComment,
 			).WithSources(nil, revisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
-			maxLengthDiff := p.propertyDiff.MaxLengthDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			maxLengthDiff := p.PropertyDiff.MaxLengthDiff
 			if maxLengthDiff == nil || maxLengthDiff.From != nil || maxLengthDiff.To == nil {
 				return
 			}
 
-			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "maxLength")
-			result = append(result, p.newChange(
+			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxLength")
+			result = append(result, p.NewChange(
 				RequestPropertyMaxLengthSetId,
 				[]any{p.FullName(), maxLengthDiff.To},
 				boundSetComment,

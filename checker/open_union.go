@@ -3,6 +3,7 @@ package checker
 import (
 	"slices"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
@@ -18,7 +19,7 @@ import (
 // enum that grows into its sibling's values narrows the union. The walk
 // reports a shared enum schema once, for every place it is at, so it counts
 // as accepted only when every reference to it is such a branch.
-func (p mediaTypePropertyInfo) openUnionAccepted(value any, references func() schemawalk.References) bool {
+func openUnionAccepted(p diffwalk.MediaTypePropertyInfo, value any, references func() schemawalk.References) bool {
 	if p.Name != "" {
 		return false
 	}
@@ -27,6 +28,6 @@ func (p mediaTypePropertyInfo) openUnionAccepted(value any, references func() sc
 		parents = []*diff.SchemaDiff{p.Parent}
 	}
 	return !slices.ContainsFunc(parents, func(parent *diff.SchemaDiff) bool {
-		return !values.AnyOfSiblingAccepts(parent, p.propertyDiff, value)
+		return !values.AnyOfSiblingAccepts(parent, p.PropertyDiff, value)
 	})
 }

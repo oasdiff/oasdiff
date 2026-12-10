@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -17,11 +18,11 @@ const (
 
 func RequestParameterRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	walkOperationsParameters(diffReport, operationsSources, config, func(o operationParams) {
+	diffwalk.OperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Deleted {
 			for _, paramName := range paramItems {
 				param := o.BaseParameters.GetByInAndName(paramLocation, paramName)
-				if change, ok := checkParameterRemoval(o.opInfo, param); ok {
+				if change, ok := checkParameterRemoval(o.OpInfo, param); ok {
 					baseSource := location.ParameterSource(operationsSources, o.Base, param)
 					result = append(result, change.WithSources(baseSource, nil))
 				}
@@ -31,7 +32,7 @@ func RequestParameterRemovedCheck(diffReport *diff.Diff, operationsSources diff.
 	return result
 }
 
-func checkParameterRemoval(opInfo opInfo, param *openapi3.Parameter) (ApiChange, bool) {
+func checkParameterRemoval(opInfo diffwalk.OpInfo, param *openapi3.Parameter) (ApiChange, bool) {
 	id, extra, ok := deprecation.Removal(param.Deprecated, param.Extensions, deprecation.RemovalIds{
 		Removed:         RequestParameterRemovedId,
 		WithDeprecation: RequestParameterRemovedWithDeprecationId,

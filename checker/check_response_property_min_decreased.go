@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,45 +16,45 @@ const (
 func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minDiff := info.schemaDiff.MinDiff; minDiff != nil &&
+	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		if minDiff := info.SchemaDiff.MinDiff; minDiff != nil &&
 			minDiff.From != nil && minDiff.To != nil && isDecreasedValue(minDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "minimum")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minimum")
+			result = append(result, info.NewChange(
 				ResponseBodyMinDecreasedId,
 				[]any{minDiff.From, minDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
-		if exMinDiff := info.schemaDiff.ExclusiveMinDiff; exMinDiff != nil &&
+		if exMinDiff := info.SchemaDiff.ExclusiveMinDiff; exMinDiff != nil &&
 			exMinDiff.From != nil && exMinDiff.To != nil && isDecreasedValue(exMinDiff) {
-			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "exclusiveMinimum")
-			result = append(result, info.newChange(
+			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMinimum")
+			result = append(result, info.NewChange(
 				ResponseBodyExclusiveMinDecreasedId,
 				[]any{exMinDiff.From, exMinDiff.To},
 				"",
 			).WithSources(exBaseSource, exRevisionSource))
 		}
 
-		info.walkProperties(func(p mediaTypePropertyInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			propName := p.FullName()
 
-			if minDiff := p.propertyDiff.MinDiff; minDiff != nil &&
+			if minDiff := p.PropertyDiff.MinDiff; minDiff != nil &&
 				minDiff.To != nil && minDiff.From != nil && isDecreasedValue(minDiff) {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "minimum")
-				result = append(result, p.newChange(
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minimum")
+				result = append(result, p.NewChange(
 					ResponsePropertyMinDecreasedId,
-					[]any{propName, minDiff.From, minDiff.To, info.responseStatus},
+					[]any{propName, minDiff.From, minDiff.To, info.ResponseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}
 
-			if exMinDiff := p.propertyDiff.ExclusiveMinDiff; exMinDiff != nil &&
+			if exMinDiff := p.PropertyDiff.ExclusiveMinDiff; exMinDiff != nil &&
 				exMinDiff.To != nil && exMinDiff.From != nil && isDecreasedValue(exMinDiff) {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, p.propertyDiff, "exclusiveMinimum")
-				result = append(result, p.newChange(
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMinimum")
+				result = append(result, p.NewChange(
 					ResponsePropertyExclusiveMinDecreasedId,
-					[]any{propName, exMinDiff.From, exMinDiff.To, info.responseStatus},
+					[]any{propName, exMinDiff.From, exMinDiff.To, info.ResponseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

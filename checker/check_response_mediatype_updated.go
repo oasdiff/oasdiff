@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -26,7 +27,7 @@ func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff
 			if methodDiff.ResponsesDiff.Modified == nil {
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
+			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			for responseStatus, responsesDiff := range methodDiff.ResponsesDiff.Modified {
 				if responsesDiff.ContentDiff == nil {
 					continue
