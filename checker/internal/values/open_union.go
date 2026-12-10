@@ -19,15 +19,15 @@ func AnyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value 
 		return false
 	}
 	return slices.ContainsFunc(union.Base.AnyOf, func(sibling *openapi3.SchemaRef) bool {
-		return sibling != nil && AcceptsEveryValueOfType(sibling.Value, value)
+		return sibling != nil && acceptsEveryValueOfType(sibling.Value, value)
 	})
 }
 
-// AcceptsEveryValueOfType reports whether schema accepts any value of value's
+// acceptsEveryValueOfType reports whether schema accepts any value of value's
 // JSON type: it validates the same as a schema with its type alone, and the
 // type permits the value. Annotations such as a description, and extensions,
 // are ignored.
-func AcceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
+func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 	if schema == nil {
 		return false
 	}
