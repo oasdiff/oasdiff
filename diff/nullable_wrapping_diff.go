@@ -20,7 +20,7 @@ import (
 // Third member of the wrapping-recognition family, after ListOfTypesDiff
 // (scalar type sets) and OneOfWrappingDiff (object alternatives, a breaking
 // restructuring): this is the provably-safe wrapping shape those two don't
-// classify. See oasdiff/oasdiff#1088.
+// classify.
 type NullableWrappingDiff struct {
 	// NullabilityAdded is true when the base schema was wrapped (the revision
 	// accepts everything the base did, plus null).

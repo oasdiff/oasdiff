@@ -41,7 +41,7 @@ func Validate(spec *openapi3.T, source string) formatters.Findings {
 		return nil
 	}
 	// Non-nil empty so the formatters' nil guard renders `[]`, not empty
-	// bytes, for a valid spec with no findings (oasdiff #1045/#1046).
+	// bytes, for a valid spec with no findings.
 	findings := formatters.Findings{}
 	if verr := spec.Validate(context.Background(), openapi3.EnableMultiError()); verr != nil {
 		findings = mapKinErrors(source, verr)
@@ -187,9 +187,9 @@ func dedupePreferringComponents(in formatters.Findings) formatters.Findings {
 
 // pathOperationForKinError extracts the path template and HTTP method
 // from kin's typed context wrappers (PathValidationError and
-// OperationValidationError, added in getkin/kin-openapi #1183). Either
-// return value is "" when the error chain carries no such scope, e.g.
-// doc-root findings like info-version-required.
+// OperationValidationError). Either return value is "" when the error
+// chain carries no such scope, e.g. doc-root findings like
+// info-version-required.
 func pathOperationForKinError(err error) (path, operation string) {
 	if pve, ok := errors.AsType[*openapi3.PathValidationError](err); ok {
 		path = pve.Path
@@ -201,9 +201,9 @@ func pathOperationForKinError(err error) (path, operation string) {
 }
 
 // unwrapContext strips kin's structural context wrappers
-// (SectionValidationError / PathValidationError / OperationValidationError,
-// kin #1183) from the front of the chain. That section/path/operation
-// scope is captured in the Finding's typed fields, so Text should carry
+// (SectionValidationError / PathValidationError / OperationValidationError)
+// from the front of the chain. That section/path/operation scope is
+// captured in the Finding's typed fields, so Text should carry
 // only the underlying message, without the redundant "invalid <scope>:"
 // prefixes those wrappers add to Error().
 func unwrapContext(err error) error {
@@ -242,7 +242,7 @@ func unwrapContext(err error) error {
 // Doc-root findings without a natural section (e.g. *RequiredFieldError
 // {Field: "openapi"}) get the empty string.
 func sectionForKinError(err error) string {
-	// SectionValidationError (kin #1183) names the section directly and
+	// SectionValidationError names the section directly and
 	// authoritatively; prefer it over the cluster heuristics below, which
 	// predate it and only approximate (e.g. they miscount inline component
 	// schemas as "paths"). The cluster logic remains the fallback for

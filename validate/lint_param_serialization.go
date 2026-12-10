@@ -14,7 +14,7 @@ import (
 // is defined per type and arrays/objects serialize differently from scalars,
 // so for `type: [array, integer]` a server cannot tell whether ?token=5 is the
 // array ["5"] or the integer 5. Valid JSON Schema, under-specified for OpenAPI
-// serialization: an oasdiff-native SHOULD-level lint. See oasdiff/oasdiff#1055.
+// serialization: an oasdiff-native SHOULD-level lint.
 const AmbiguousParameterSerializationID = "ambiguous-parameter-serialization"
 
 // lintAmbiguousParamSerialization reports, at WARN, every parameter (query,

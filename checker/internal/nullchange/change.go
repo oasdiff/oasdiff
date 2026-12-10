@@ -13,14 +13,16 @@ func OnlyNullChanged(typeDiff *diff.StringsDiff) bool {
 
 // nullAddedToTypeArray reports whether "null" was added to a type array that
 // already constrained the type (OpenAPI 3.1 became nullable). baseType is the
-// base schema's type. See #1004.
+// base schema's type. A base with no type already accepted null, so it does
+// not become nullable.
 func nullAddedToTypeArray(typeDiff *diff.StringsDiff, baseType *openapi3.Types) bool {
 	return typeDiff != nil && nullability.AddedToTypes(typeDiff.Added, baseType.Slice())
 }
 
 // nullRemovedFromTypeArray reports whether "null" was removed from a type
 // array that still constrains the type (OpenAPI 3.1 became not-nullable).
-// revisionType is the revision schema's type. See #1004.
+// revisionType is the revision schema's type. A revision with no type still
+// accepts null, so removing the whole type does not make it not-nullable.
 func nullRemovedFromTypeArray(typeDiff *diff.StringsDiff, revisionType *openapi3.Types) bool {
 	return typeDiff != nil && nullability.RemovedFromTypes(typeDiff.Deleted, revisionType.Slice())
 }
