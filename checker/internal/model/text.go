@@ -11,8 +11,8 @@ func CommentId(id string) string {
 	return id + "-comment"
 }
 
-// InterfaceToString renders a message argument as text.
-func InterfaceToString(arg any) string {
+// interfaceToString renders a message argument as text.
+func interfaceToString(arg any) string {
 	if arg == nil {
 		return "undefined"
 	}

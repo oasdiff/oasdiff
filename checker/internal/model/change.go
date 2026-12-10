@@ -58,8 +58,8 @@ func CompareChanges(a, b Change) int {
 		return c
 	}
 	for i, arg := range a.GetArgs() {
-		ia := InterfaceToString(arg)
-		ja := InterfaceToString(b.GetArgs()[i])
+		ia := interfaceToString(arg)
+		ja := interfaceToString(b.GetArgs()[i])
 		if c := cmp.Compare(ia, ja); c != 0 {
 			return c
 		}

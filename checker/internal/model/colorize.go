@@ -49,7 +49,7 @@ func formattedValues(args []any, format ArgFormat) []any {
 
 	result := make([]any, len(args))
 	for i, arg := range args {
-		result[i] = format(InterfaceToString(arg))
+		result[i] = format(interfaceToString(arg))
 	}
 	return result
 }

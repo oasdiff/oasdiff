@@ -49,7 +49,7 @@ func (s *SharedSchema) detail(l Localizer, format ArgFormat) string {
 	if others := s.Properties[1:]; len(others) > 0 {
 		listed := make([]string, len(others))
 		for i, other := range formattedValues(toAny(others), format) {
-			listed[i] = InterfaceToString(other)
+			listed[i] = interfaceToString(other)
 		}
 		list := strings.Join(listed, ", ")
 		switch more := s.Count - len(s.Properties); {
