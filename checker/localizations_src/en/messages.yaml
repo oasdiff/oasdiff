@@ -94,6 +94,7 @@ request-parameter-property-removed: removed the property %s from the %s request 
 new-required-request-parameter-property: added the new required property %s to the %s request parameter %s
 new-optional-request-parameter-property: added the new optional property %s to the %s request parameter %s
 request-parameter-property-became-required: the property %s of the %s request parameter %s became required
+request-parameter-property-became-enum: the property %s of the %s request parameter %s was restricted to a list of enum values
 request-parameter-enum-value-removed: removed the enum value %s from the %s request parameter %s
 request-parameter-enum-value-added: added the new enum value %s to the %s request parameter %s
 request-parameter-became-not-enum: removed the enum constraint from the %s request parameter %s
@@ -379,7 +380,9 @@ write-only-comment: "The property is write-only, so it never appears in response
 negated-comment: "The schema is under `not`, which reverses the effect of the change."
 request-additional-properties-false-comment: "The object has `additionalProperties: false`, so a request that still sends the property is rejected."
 response-additional-properties-false-comment: "The object had `additionalProperties: false`, so a client that validates the response rejects the new property."
-webhook-comment: "The operation is a webhook: the API sends its request and the subscriber receives it, so the request is judged as a response and the responses as a request."
+webhook-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request."
+removed-required-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it."
+removed-optional-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it."
 required-in-requests-comment: "In OpenAPI 3.1 and later, required applies to a read-only property in requests too, so clients already send it and this change cannot invalidate a request."
 response-property-all-of-added: added %s to the %s response property `allOf` list for the response status %s
 response-property-all-of-removed: removed %s from the %s response property `allOf` list for the response status %s
@@ -538,6 +541,7 @@ request-parameter-property-removed-description: request parameter property remov
 new-required-request-parameter-property-description: required property added to request parameter
 new-optional-request-parameter-property-description: optional property added to request parameter
 request-parameter-property-became-required-description: request parameter property became required
+request-parameter-property-became-enum-description: request parameter property restricted to enum
 request-parameter-became-optional-description: request parameter became optional
 request-parameter-became-required-description: request parameter became required
 request-parameter-default-value-added-description: request parameter default value set

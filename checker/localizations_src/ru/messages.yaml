@@ -77,6 +77,7 @@ request-parameter-property-removed: удалено свойство %s пара�
 new-required-request-parameter-property: добавлено новое обязательное свойство %s параметра запроса %s %s
 new-optional-request-parameter-property: добавлено новое необязательное свойство %s параметра запроса %s %s
 request-parameter-property-became-required: свойство %s параметра запроса %s %s стало обязательным
+request-parameter-property-became-enum: свойство %s параметра запроса %s %s было ограничено списком значений перечисления
 request-parameter-enum-value-removed: удалено значение enum %s у %s параметра запроса %s
 request-parameter-enum-value-added: добавлено значение enum %s у %s параметра запроса %s
 request-parameter-became-not-enum: удалено ограничение enum у %s параметра запроса %s
@@ -353,7 +354,9 @@ write-only-comment: "Свойство доступно только для за�
 negated-comment: "Схема находится под `not`, что меняет эффект изменения на противоположный."
 request-additional-properties-false-comment: "У объекта задано `additionalProperties: false`, поэтому запрос, который по-прежнему отправляет это свойство, отклоняется."
 response-additional-properties-false-comment: "У объекта было задано `additionalProperties: false`, поэтому клиент, проверяющий ответ, отклоняет новое свойство."
-webhook-comment: "Операция является вебхуком: API отправляет запрос, а подписчик его получает, поэтому запрос оценивается как ответ, а ответы как запрос."
+webhook-comment: "Операция является вебхуком: провайдер API отправляет запрос, а потребитель API его получает, поэтому запрос оценивается как ответ, а ответы как запрос."
+removed-required-comment: "Операция является вебхуком: провайдер API отправляет запрос, а потребитель API его получает. Удалённый элемент был обязательным, поэтому потребитель может на него полагаться."
+removed-optional-comment: "Операция является вебхуком: провайдер API отправляет запрос, а потребитель API его получает. Удалённый элемент был необязательным, поэтому потребитель не мог на него полагаться."
 required-in-requests-comment: "В OpenAPI 3.1 и более поздних версиях required применяется к свойству только для чтения и в запросах, поэтому клиенты уже его отправляют, и это изменение не может сделать запрос недействительным."
 response-property-all-of-added: добавлено %s в список `allOf` свойства ответа %s для статуса ответа %s
 response-property-all-of-removed: удалён %s из списка `allOf` свойства ответа %s для статуса ответа %s
@@ -530,6 +533,7 @@ request-parameter-property-removed-description: удалено свойство 
 new-required-request-parameter-property-description: обязательное свойство добавлено к параметру запроса
 new-optional-request-parameter-property-description: необязательное свойство добавлено к параметру запроса
 request-parameter-property-became-required-description: свойство параметра запроса стало обязательным
+request-parameter-property-became-enum-description: свойство параметра запроса ограничено enum
 request-parameter-became-optional-description: параметр запроса стал необязательным
 request-parameter-became-required-description: параметр запроса стал обязательным
 request-parameter-default-value-added-description: установлено значение по умолчанию параметра запроса

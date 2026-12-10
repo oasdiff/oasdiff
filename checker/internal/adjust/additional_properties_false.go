@@ -19,9 +19,16 @@ const (
 // a client that validates it, which widens what the response may contain. On
 // an open object neither happens: the property is an extra key, accepted
 // before and after.
+//
+// In a webhook, whose sides the Webhook adjustment has reversed, neither
+// happens either: the API sends the request, so nobody sends the removed
+// property, and it receives the responses, so it accepts the added one.
 type AdditionalPropertiesFalse struct{}
 
 func (AdditionalPropertiesFalse) adjust(rule rules.Rule, j judgment) judgment {
+	if j.direction != rule.Direction {
+		return j
+	}
 	switch rule.Direction {
 	case rules.DirectionRequest:
 		j.effect = rules.EffectNarrows
@@ -39,5 +46,5 @@ func (AdditionalPropertiesFalse) commentId(rule rules.Rule) string {
 }
 
 func (AdditionalPropertiesFalse) precedence() precedence {
-	return adjustsEffect
+	return setsEffect
 }

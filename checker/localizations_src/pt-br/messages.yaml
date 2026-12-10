@@ -78,6 +78,7 @@ request-parameter-property-removed: a propriedade %s do parâmetro de requisiç�
 new-required-request-parameter-property: adicionada a nova propriedade obrigatória %s ao parâmetro de requisição %s %s
 new-optional-request-parameter-property: adicionada a nova propriedade opcional %s ao parâmetro de requisição %s %s
 request-parameter-property-became-required: a propriedade %s do parâmetro de requisição %s %s tornou-se obrigatória
+request-parameter-property-became-enum: a propriedade %s do parâmetro de requisição %s %s foi restrita a uma lista de valores enum
 request-parameter-enum-value-removed: valor %s do enum removido do parâmetro de requisição do tipo %s e nome %s
 request-parameter-enum-value-added: valor %s do enum adicionado ao parâmetro de requisição do tipo %s e nome %s
 request-parameter-became-not-enum: restrição enum removida do parâmetro de requisição do tipo %s e nome %s
@@ -367,7 +368,9 @@ write-only-comment: "A propriedade é somente escrita, portanto nunca aparece em
 negated-comment: "O esquema está sob `not`, o que inverte o efeito da mudança."
 request-additional-properties-false-comment: "O objeto tem `additionalProperties: false`, portanto uma requisição que ainda envia a propriedade é rejeitada."
 response-additional-properties-false-comment: "O objeto tinha `additionalProperties: false`, portanto um cliente que valida a resposta rejeita a nova propriedade."
-webhook-comment: "A operação é um webhook: a API envia a requisição e o assinante a recebe, então a requisição é avaliada como uma resposta e as respostas como uma requisição."
+webhook-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe, então a requisição é avaliada como uma resposta e as respostas como uma requisição."
+removed-required-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era obrigatório, então um consumidor pode depender dele."
+removed-optional-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era opcional, então nenhum consumidor podia depender dele."
 required-in-requests-comment: "No OpenAPI 3.1 e posteriores, required também se aplica nas requisições a uma propriedade somente leitura, então os clientes já a enviam e esta mudança não pode invalidar uma requisição."
 response-property-all-of-added: "%s foi adicionado à lista `allOf` da propriedade de resposta %s para o status %s"
 response-property-all-of-removed: "%s foi removido da lista `allOf` da propriedade de resposta %s para o status %s"
@@ -523,6 +526,7 @@ request-parameter-property-removed-description: propriedade do parâmetro de req
 new-required-request-parameter-property-description: propriedade obrigatória adicionada ao parâmetro de requisição
 new-optional-request-parameter-property-description: propriedade opcional adicionada ao parâmetro de requisição
 request-parameter-property-became-required-description: a propriedade do parâmetro de requisição tornou-se obrigatória
+request-parameter-property-became-enum-description: propriedade do parâmetro de requisição restrita a enum
 request-parameter-became-optional-description: parâmetro da requisição tornou-se opcional
 request-parameter-became-required-description: parâmetro da requisição tornou-se obrigatório
 request-parameter-default-value-added-description: valor padrão do parâmetro da requisição definido

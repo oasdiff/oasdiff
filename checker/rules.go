@@ -261,8 +261,9 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(RequestPropertyDiscriminatorMappingAddedId, INFO, RequestDiscriminatorUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.discriminator.mapping.*:add"),
 		newBackwardCompatibilityRule(RequestPropertyDiscriminatorMappingDeletedId, INFO, RequestDiscriminatorUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.discriminator.mapping.*:remove"),
 		newBackwardCompatibilityRule(RequestPropertyDiscriminatorMappingChangedId, INFO, RequestDiscriminatorUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNone, nil, "paths.*.*.requestBody.content.*.schema.discriminator.mapping.*:change"),
-		// RequestHeaderPropertyBecameEnumCheck
-		newBackwardCompatibilityRule(RequestHeaderPropertyBecameEnumId, ERR, RequestHeaderPropertyBecameEnumCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.enum:add"),
+		// RequestParameterPropertyBecameEnumCheck
+		newBackwardCompatibilityRule(RequestParameterPropertyBecameEnumId, ERR, RequestParameterPropertyBecameEnumCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.enum:add"),
+		newBackwardCompatibilityRule(RequestHeaderPropertyBecameEnumId, ERR, RequestParameterPropertyBecameEnumCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.enum:add"),
 		// RequestParameterPropertyUpdatedCheck
 		newBackwardCompatibilityRule(RequestParameterPropertyRemovedId, WARN, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectUnknown, nil, "paths.*.*.parameters.*.schema.properties.*:remove"),
 		newBackwardCompatibilityRule(NewRequiredRequestParameterPropertyId, ERR, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, nil, "paths.*.*.parameters.*.schema.properties.*:add"),

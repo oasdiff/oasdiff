@@ -78,6 +78,7 @@ request-parameter-property-removed: removida la propiedad %s del parámetro de s
 new-required-request-parameter-property: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s
 new-optional-request-parameter-property: agregada la nueva propiedad opcional %s al parámetro de solicitud %s %s
 request-parameter-property-became-required: la propiedad %s del parámetro de solicitud %s %s se volvió requerida
+request-parameter-property-became-enum: la propiedad %s del parámetro de solicitud %s %s fue restringida a una lista de valores enum
 request-parameter-enum-value-removed: removido el valor enum %s del parámetro %s de solicitud %s
 request-parameter-enum-value-added: agregado el nuevo valor enum %s al parámetro %s de solicitud %s
 request-parameter-became-not-enum: removida la restricción enum del parámetro %s de solicitud %s
@@ -378,7 +379,9 @@ write-only-comment: "La propiedad es de solo escritura, por lo que nunca aparece
 negated-comment: "El esquema está bajo `not`, lo que invierte el efecto del cambio."
 request-additional-properties-false-comment: "El objeto tiene `additionalProperties: false`, por lo que una solicitud que aún envía la propiedad es rechazada."
 response-additional-properties-false-comment: "El objeto tenía `additionalProperties: false`, por lo que un cliente que valida la respuesta rechaza la nueva propiedad."
-webhook-comment: "La operación es un webhook: la API envía su solicitud y el suscriptor la recibe, por lo que la solicitud se evalúa como una respuesta y las respuestas como una solicitud."
+webhook-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe, por lo que la solicitud se evalúa como una respuesta y las respuestas como una solicitud."
+removed-required-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe. El elemento eliminado era obligatorio, por lo que un consumidor puede depender de él."
+removed-optional-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe. El elemento eliminado era opcional, por lo que ningún consumidor podía depender de él."
 required-in-requests-comment: "En OpenAPI 3.1 y posteriores, required se aplica también en las solicitudes a una propiedad de solo lectura, así que los clientes ya la envían y este cambio no puede invalidar una solicitud."
 response-property-all-of-added: "%s fue agregado a la lista `allOf` de la propiedad de respuesta %s para el estado %s"
 response-property-all-of-removed: "%s fue removido de la lista `allOf` de la propiedad de respuesta %s para el estado %s"
@@ -535,6 +538,7 @@ request-parameter-property-removed-description: propiedad del parámetro de soli
 new-required-request-parameter-property-description: propiedad requerida agregada al parámetro de solicitud
 new-optional-request-parameter-property-description: propiedad opcional agregada al parámetro de solicitud
 request-parameter-property-became-required-description: la propiedad del parámetro de solicitud se volvió requerida
+request-parameter-property-became-enum-description: propiedad del parámetro de solicitud restringida a enum
 request-parameter-became-optional-description: parámetro de solicitud se volvió opcional
 request-parameter-became-required-description: parámetro de solicitud se volvió requerido
 request-parameter-default-value-added-description: valor por defecto del parámetro de solicitud establecido

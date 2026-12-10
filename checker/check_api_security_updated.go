@@ -2,6 +2,7 @@ package checker
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
@@ -186,7 +187,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 	// that changed with it.
 	if access.changed() {
 		if access.base {
-			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{securityAlternatives(*revisionSecurity)}, comment).WithSources(baseSource, revisionSource))
+			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{strings.Join(securityAlternatives(*revisionSecurity), " | ")}, comment).WithSources(baseSource, revisionSource))
 		}
 		return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessAddedId, nil, comment).WithSources(baseSource, revisionSource))
 	}

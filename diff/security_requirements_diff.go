@@ -77,16 +77,16 @@ func (a SecurityAlternative) String() string {
 			continue
 		}
 		slices.Sort(scopes)
-		parts[i] = fmt.Sprintf("%s: [%s]", scheme, strings.Join(scopes, ", "))
+		parts[i] = fmt.Sprintf("%s[%s]", scheme, strings.Join(scopes, ", "))
 	}
-	return strings.Join(parts, " AND ")
+	return strings.Join(parts, " & ")
 }
 
-// SchemeNames returns the alternative's scheme names, sorted and AND-joined
-// (e.g. "apiKey AND oauth"). It labels a scope modification, where the changed
+// SchemeNames returns the alternative's scheme names, sorted and joined with
+// " & " (e.g. "apiKey & oauth"). It labels a scope modification, where the changed
 // scopes are reported separately, so it omits the scopes that String() carries.
 func (a SecurityAlternative) SchemeNames() string {
-	return strings.Join(slices.Sorted(maps.Keys(a.Schemes)), " AND ")
+	return strings.Join(slices.Sorted(maps.Keys(a.Schemes)), " & ")
 }
 
 func newSecurityAlternative(index int, securityRequirement openapi3.SecurityRequirement) SecurityAlternative {
