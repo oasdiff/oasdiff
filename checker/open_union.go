@@ -7,6 +7,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/metaschema"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -48,17 +49,22 @@ func anyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value 
 	})
 }
 
-// nonNarrowingKeywords are the schema keywords that do not narrow the set of
-// accepted values.
+// nonNarrowingKeywords are the schema keywords, other than annotations and
+// extensions, that do not narrow the set of accepted values: default and
+// deprecated describe the value, readOnly says where it appears, nullable
+// adds null, and $comment is a comment.
 var nonNarrowingKeywords = map[string]bool{
-	"title": true, "description": true, "default": true, "example": true, "examples": true,
-	"deprecated": true, "readOnly": true, "nullable": true,
-	"externalDocs": true, "xml": true, "$comment": true,
+	"default": true, "deprecated": true, "readOnly": true, "nullable": true, "$comment": true,
+}
+
+// narrows reports whether a schema keyword may narrow the set of accepted
+// values. An unfamiliar keyword is taken to narrow.
+func narrows(keyword string) bool {
+	return !metaschema.IsAnnotation(keyword) && !nonNarrowingKeywords[keyword] && !strings.HasPrefix(keyword, "x-")
 }
 
 // acceptsEveryValueOfType reports whether schema accepts any value of value's
-// JSON type. Only a schema with no keyword other than type and
-// nonNarrowingKeywords qualifies, so an unfamiliar keyword is taken to narrow.
+// JSON type. Only a schema whose one keyword that narrows is type qualifies.
 func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 	if schema == nil {
 		return false
@@ -75,7 +81,7 @@ func acceptsEveryValueOfType(schema *openapi3.Schema, value any) bool {
 		return false
 	}
 	for keyword := range keywords {
-		if keyword != "type" && !nonNarrowingKeywords[keyword] && !strings.HasPrefix(keyword, "x-") {
+		if keyword != "type" && narrows(keyword) {
 			return false
 		}
 	}

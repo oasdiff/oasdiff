@@ -25,6 +25,12 @@ var annotationFields = map[string]bool{
 	"tags":           true,
 }
 
+// IsAnnotation reports whether a field is spec-defined metadata, which never
+// changes which payloads are valid.
+func IsAnnotation(field string) bool {
+	return annotationFields[field]
+}
+
 var (
 	textMarshalerType  = reflect.TypeFor[encoding.TextMarshaler]()
 	operationType      = reflect.TypeFor[openapi3.Operation]()
