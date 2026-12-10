@@ -4,7 +4,6 @@ import (
 	"sync"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -76,7 +75,7 @@ type boundAction struct {
 
 // boundSetComment explains the conservative verdict of setting a bound; the
 // generated and hand-written set checks share it.
-var boundSetComment = model.CommentId("bound-set")
+const boundSetComment = "bound-set-comment"
 
 var (
 	boundSet       = boundAction{"set", "set", boundSetComment}

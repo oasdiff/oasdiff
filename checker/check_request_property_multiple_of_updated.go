@@ -5,19 +5,20 @@ import (
 	"strconv"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 const (
-	RequestBodyMultipleOfSetId             = "request-body-multiple-of-set"
-	RequestPropertyMultipleOfSetId         = "request-property-multiple-of-set"
-	RequestBodyMultipleOfUnsetId           = "request-body-multiple-of-unset"
-	RequestPropertyMultipleOfUnsetId       = "request-property-multiple-of-unset"
-	RequestBodyMultipleOfChangedId         = "request-body-multiple-of-changed"
-	RequestPropertyMultipleOfChangedId     = "request-property-multiple-of-changed"
-	RequestBodyMultipleOfGeneralizedId     = "request-body-multiple-of-generalized"
-	RequestPropertyMultipleOfGeneralizedId = "request-property-multiple-of-generalized"
+	RequestBodyMultipleOfSetId                    = "request-body-multiple-of-set"
+	RequestPropertyMultipleOfSetId                = "request-property-multiple-of-set"
+	RequestBodyMultipleOfUnsetId                  = "request-body-multiple-of-unset"
+	RequestPropertyMultipleOfUnsetId              = "request-property-multiple-of-unset"
+	RequestBodyMultipleOfChangedId                = "request-body-multiple-of-changed"
+	RequestPropertyMultipleOfChangedId            = "request-property-multiple-of-changed"
+	RequestBodyMultipleOfGeneralizedId            = "request-body-multiple-of-generalized"
+	RequestBodyMultipleOfGeneralizedCommentId     = "request-body-multiple-of-generalized-comment"
+	RequestPropertyMultipleOfGeneralizedId        = "request-property-multiple-of-generalized"
+	RequestPropertyMultipleOfGeneralizedCommentId = "request-property-multiple-of-generalized-comment"
 )
 
 // isIntegerMultiple reports whether a is an integer multiple of b, in which
@@ -60,7 +61,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 				result = append(result, info.newChange(
 					RequestBodyMultipleOfGeneralizedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
-					model.CommentId(RequestBodyMultipleOfGeneralizedId),
+					RequestBodyMultipleOfGeneralizedCommentId,
 				).WithSources(baseSource, revisionSource))
 			default:
 				result = append(result, info.newChange(
@@ -96,7 +97,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 				result = append(result, p.newChange(
 					RequestPropertyMultipleOfGeneralizedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To},
-					model.CommentId(RequestPropertyMultipleOfGeneralizedId),
+					RequestPropertyMultipleOfGeneralizedCommentId,
 				).WithSources(propBaseSource, propRevisionSource))
 			default:
 				result = append(result, p.newChange(

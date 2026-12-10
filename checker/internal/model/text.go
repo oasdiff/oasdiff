@@ -7,7 +7,7 @@ import (
 
 // CommentId returns the id of the comment that belongs to a rule id or to a
 // disclaimer.
-func CommentId(id string) string {
+func commentId(id string) string {
 	return id + "-comment"
 }
 

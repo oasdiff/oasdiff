@@ -4,12 +4,12 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 const (
 	RequestParameterRemovedId                = "request-parameter-removed" // this is actually the "without deprecation" case but we leave it as is for backward compatibility
+	RequestParameterRemovedCommentId         = "request-parameter-removed-comment"
 	RequestParameterRemovedWithDeprecationId = "request-parameter-removed-with-deprecation"
 	RequestParameterSunsetParseId            = "request-parameter-sunset-parse"
 	ParameterRemovedBeforeSunsetId           = "request-parameter-removed-before-sunset"
@@ -44,7 +44,7 @@ func checkParameterRemoval(opInfo opInfo, param *openapi3.Parameter) (ApiChange,
 
 	comment := ""
 	if id == RequestParameterRemovedId {
-		comment = model.CommentId(RequestParameterRemovedId)
+		comment = RequestParameterRemovedCommentId
 	}
 	return opInfo.NewApiChange(id, append([]any{param.In, param.Name}, extra...), comment).
 		WithAdjustments(removal(param.Required)), true

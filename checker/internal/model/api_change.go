@@ -229,7 +229,7 @@ func (c ApiChange) GetComment(l Localizer) string {
 		parts = append(parts, l(c.Comment))
 	}
 	for _, d := range c.Disclaimers {
-		parts = append(parts, l(CommentId(d.String())))
+		parts = append(parts, l(commentId(d.String())))
 	}
 	for _, id := range locationComments {
 		parts = append(parts, l(id))

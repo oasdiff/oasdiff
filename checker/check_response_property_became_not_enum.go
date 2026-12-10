@@ -2,13 +2,13 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 const (
-	ResponsePropertyBecameNotEnumId = "response-property-became-not-enum"
+	ResponsePropertyBecameNotEnumId        = "response-property-became-not-enum"
+	ResponsePropertyBecameNotEnumCommentId = "response-property-became-not-enum-comment"
 )
 
 func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
@@ -24,7 +24,7 @@ func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 			result = append(result, p.newChange(
 				ResponsePropertyBecameNotEnumId,
 				[]any{p.FullName(), info.responseStatus},
-				model.CommentId(ResponsePropertyBecameNotEnumId),
+				ResponsePropertyBecameNotEnumCommentId,
 			).WithSources(baseSource, revisionSource))
 		})
 	})
