@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -59,7 +60,7 @@ func checkParameterEnumDiff(
 		return result
 	}
 
-	for _, enumVal := range deletedEnumValues(schemaDiff) {
+	for _, enumVal := range values.DeletedEnumValues(schemaDiff) {
 		baseSource, revisionSource := location.SchemaDeletedItemSources(opInfo.operationsSources, opInfo.operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 		result = append(result, newChange(
 			removedId,
@@ -68,7 +69,7 @@ func checkParameterEnumDiff(
 		).WithSources(baseSource, revisionSource))
 	}
 
-	for _, enumVal := range addedEnumValues(schemaDiff) {
+	for _, enumVal := range values.AddedEnumValues(schemaDiff) {
 		baseSource, revisionSource := location.SchemaAddedItemSources(opInfo.operationsSources, opInfo.operations, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 		result = append(result, newChange(
 			addedId,

@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,7 +14,7 @@ func ResponseMediaTypeBecameEnumCheck(diffReport *diff.Diff, operationsSources d
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if !becameEnum(info.schemaDiff) {
+		if !values.BecameEnum(info.schemaDiff) {
 			return
 		}
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "enum")

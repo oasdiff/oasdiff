@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -21,7 +22,7 @@ func RequestParameterPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSo
 		}
 
 		p.walkProperties(func(prop paramPropertyInfo) {
-			if !becameEnum(prop.propertyDiff) {
+			if !values.BecameEnum(prop.propertyDiff) {
 				return
 			}
 

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -20,7 +21,7 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		info.walkProperties(func(p mediaTypePropertyInfo) {
 			propName := p.FullName()
 
-			for _, enumVal := range deletedEnumValues(p.propertyDiff) {
+			for _, enumVal := range values.DeletedEnumValues(p.propertyDiff) {
 				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.methodDiff, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 
 				id := RequestPropertyEnumValueRemovedId
@@ -35,7 +36,7 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				).WithSources(baseSource, revisionSource))
 			}
 
-			for _, enumVal := range addedEnumValues(p.propertyDiff) {
+			for _, enumVal := range values.AddedEnumValues(p.propertyDiff) {
 				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.methodDiff, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.newChange(
 					RequestPropertyEnumValueAddedId,
