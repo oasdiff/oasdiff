@@ -169,9 +169,9 @@ func (c ApiChange) WithDetails(details string) ApiChange {
 	return c
 }
 
-// WithSharedSchema returns a copy of the ApiChange in a schema several
+// withSharedSchema returns a copy of the ApiChange in a schema several
 // properties of its payload reach.
-func (c ApiChange) WithSharedSchema(shared *SharedSchema) ApiChange {
+func (c ApiChange) withSharedSchema(shared *SharedSchema) ApiChange {
 	c.sharedSchema = shared
 	return c
 }
