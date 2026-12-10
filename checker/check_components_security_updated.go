@@ -208,14 +208,14 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 
 	// the name of a header is case-insensitive (RFC 9110, section 5.1)
 	if nameDiff := updatedSecurity.NameDiff; nameDiff != nil {
-		caseOnly := sentInHeader && strings.EqualFold(interfaceToString(nameDiff.From), interfaceToString(nameDiff.To))
+		caseOnly := sentInHeader && sameIgnoringCase(nameDiff.From, nameDiff.To)
 		if !caseOnly {
 			report(APIComponentsSecurityApiKeyNameUpdatedId, ERR, nameDiff)
 		}
 	}
 	report(APIComponentsSecurityApiKeyInUpdatedId, ERR, updatedSecurity.InDiff)
 	// HTTP authentication scheme names are case-insensitive (RFC 9110, section 11.1)
-	if schemeDiff := updatedSecurity.SchemeDiff; schemeDiff != nil && !strings.EqualFold(interfaceToString(schemeDiff.From), interfaceToString(schemeDiff.To)) {
+	if schemeDiff := updatedSecurity.SchemeDiff; schemeDiff != nil && !sameIgnoringCase(schemeDiff.From, schemeDiff.To) {
 		report(APIComponentsSecurityHttpSchemeUpdatedId, ERR, schemeDiff)
 	}
 	report(APIComponentsSecurityBearerFormatUpdatedId, INFO, updatedSecurity.BearerFormatDiff)
@@ -230,4 +230,15 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 	}
 
 	return result
+}
+
+// sameIgnoringCase reports whether two values of a diff are strings that are
+// equal when letter case is ignored.
+func sameIgnoringCase(from, to any) bool {
+	fromString, fromOk := from.(string)
+	toString, toOk := to.(string)
+	if !fromOk || !toOk {
+		return false
+	}
+	return strings.EqualFold(fromString, toString)
 }

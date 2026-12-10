@@ -42,7 +42,7 @@ func TestRequestParameterPropertyBecameEnum(t *testing.T) {
 			Operation:   "GET",
 			Path:        "/pets/{coords}",
 			OperationId: "listPets",
-		}.WithGuard(checker.GuardReadOnly),
+		}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)),
 		{
 			Id:          checker.RequestParameterPropertyBecameEnumId,
 			Args:        []any{"inner/kind", "query", "filter"},

@@ -1,4 +1,4 @@
-package checker
+package model
 
 // CommonChange is what every change type holds: where the change is on each
 // side, and the extensions the caller asked to carry along.

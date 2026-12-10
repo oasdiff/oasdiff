@@ -11,6 +11,7 @@ import (
 
 const (
 	ResponsePropertyEnumValueAddedId          = "response-property-enum-value-added"
+	ResponsePropertyEnumValueAddedCommentId   = "response-property-enum-value-added-comment"
 	ResponseWriteOnlyPropertyEnumValueAddedId = "response-write-only-property-enum-value-added"
 )
 
@@ -28,7 +29,7 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 		}
 		info.walkProperties(func(p mediaTypePropertyInfo) {
 			id := ResponsePropertyEnumValueAddedId
-			comment := commentId(ResponsePropertyEnumValueAddedId)
+			comment := ResponsePropertyEnumValueAddedCommentId
 
 			if p.propertyDiff.Revision.WriteOnly {
 				// Document write-only enum update

@@ -75,7 +75,7 @@ type boundAction struct {
 
 // boundSetComment explains the conservative verdict of setting a bound; the
 // generated and hand-written set checks share it.
-var boundSetComment = commentId("bound-set")
+const boundSetComment = "bound-set-comment"
 
 var (
 	boundSet       = boundAction{"set", "set", boundSetComment}

@@ -7,7 +7,8 @@ import (
 )
 
 const (
-	ResponsePropertyBecameNotEnumId = "response-property-became-not-enum"
+	ResponsePropertyBecameNotEnumId        = "response-property-became-not-enum"
+	ResponsePropertyBecameNotEnumCommentId = "response-property-became-not-enum-comment"
 )
 
 func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
@@ -23,7 +24,7 @@ func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 			result = append(result, p.newChange(
 				ResponsePropertyBecameNotEnumId,
 				[]any{p.FullName(), info.responseStatus},
-				commentId(ResponsePropertyBecameNotEnumId),
+				ResponsePropertyBecameNotEnumCommentId,
 			).WithSources(baseSource, revisionSource))
 		})
 	})

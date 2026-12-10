@@ -47,5 +47,5 @@ func TestResponseWriteOnlyPropertyEnumValueRemoved(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardWriteOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardWriteOnly)), errs)
 }

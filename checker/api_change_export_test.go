@@ -1,32 +1,32 @@
 package checker
 
-import "github.com/oasdiff/oasdiff/checker/internal/adjust"
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+)
 
 // WithoutSchemaDiffs clears the fields that point into the diff. A test in
 // checker_test cannot set them on its expected value, so it clears them on the
 // actual one before comparing.
-func (c ApiChange) WithoutSchemaDiffs() ApiChange {
-	c.schema, c.root, c.propertyPath = nil, nil, ""
-	return c
+func WithoutSchemaDiffs(c ApiChange) ApiChange {
+	return c.WithSchema(nil, nil, "")
 }
 
-// WithoutRule clears the rule of the change. A test in checker_test cannot set
-// it on its expected value, so it clears it on the actual one before
-// comparing.
-func (c ApiChange) WithoutRule() ApiChange {
-	c.rule = nil
-	return c
+// WithoutRule clears the rule of the change, which a test in checker_test
+// cannot set on its expected value either.
+func WithoutRule(c ApiChange) ApiChange {
+	return model.WithoutRule(c)
 }
 
-// WithGuard adds a guard to an expected change, the way the walk records one
-// for a readOnly or writeOnly property. A test in checker_test cannot set it
-// in a literal.
-func (c ApiChange) WithGuard(guard Guard) ApiChange {
-	return c.withAdjustments(adjust.List{adjust.Guard(guard)})
+// Guarded is the adjustment the walk records for a readOnly or writeOnly
+// property, for an expected change. A test in checker_test cannot set it in a
+// literal.
+func Guarded(guard Guard) adjust.List {
+	return adjust.List{adjust.Guard(guard)}
 }
 
-// WithRemoval records on an expected change that the element it removes from
-// a request was required in the base, or optional.
-func (c ApiChange) WithRemoval(required bool) ApiChange {
-	return c.withAdjustments(removal(required))
+// Removal is the adjustment of an expected change that removes an element
+// from a request: the element was required in the base, or optional.
+func Removal(required bool) adjust.List {
+	return removal(required)
 }

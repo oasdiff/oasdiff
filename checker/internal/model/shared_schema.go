@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"strings"
@@ -101,7 +101,7 @@ func attachSharedSchema(change Change, references referencesByRoot) Change {
 		return change
 	}
 
-	return apiChange.WithSharedSchema(&SharedSchema{Name: shared.Name, Properties: shared.Paths, Count: shared.Count, Cyclic: shared.Cyclic})
+	return apiChange.withSharedSchema(&SharedSchema{Name: shared.Name, Properties: shared.Paths, Count: shared.Count, Cyclic: shared.Cyclic})
 }
 
 // referencesByRoot builds the references of each root once, however many

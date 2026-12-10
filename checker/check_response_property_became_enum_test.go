@@ -24,7 +24,7 @@ func TestResponsePropertyBecameEnum(t *testing.T) {
 			Operation:   "POST",
 			Path:        "/pets",
 			OperationId: "createPet",
-		}.WithGuard(checker.GuardWriteOnly),
+		}.WithAdjustments(checker.Guarded(checker.GuardWriteOnly)),
 	}, changes)
 	for _, c := range changes {
 		require.Equal(t, checker.INFO, c.GetLevel())

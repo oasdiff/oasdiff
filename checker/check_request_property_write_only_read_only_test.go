@@ -27,7 +27,7 @@ func TestRequestOptionalPropertyBecameWriteOnly(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardWriteOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardWriteOnly)), errs)
 }
 
 // changing optional request property to not write-only
@@ -118,7 +118,7 @@ func TestRequestRequiredPropertyBecameWriteOnly(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardWriteOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardWriteOnly)), errs)
 }
 
 // changing required request property to not write-only

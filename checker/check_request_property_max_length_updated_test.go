@@ -106,7 +106,7 @@ func TestRequestReadOnlyPropertyMaxLengthDecreasedCheck(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/pets",
 		OperationId: "addPet",
-	}.WithGuard(checker.GuardReadOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)), errs)
 	require.Equal(t, "the `description` request read-only property's maxLength was decreased to `50`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 

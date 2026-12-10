@@ -8,17 +8,3 @@ func formatMediaTypeDetails(mediaType string, totalMediaTypes int) string {
 	}
 	return "(media type: " + mediaType + ")"
 }
-
-// combineDetails combines multiple detail strings, filtering out empty ones.
-func combineDetails(details ...string) string {
-	var result string
-	for _, d := range details {
-		if d != "" {
-			if result != "" {
-				result += " "
-			}
-			result += d
-		}
-	}
-	return result
-}

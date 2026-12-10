@@ -1,51 +1,12 @@
 package checker
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-func commentId(id string) string {
-	return id + "-comment"
-}
-
 func descriptionId(id string) string {
 	return id + "-description"
-}
-
-func interfaceToString(arg any) string {
-	if arg == nil {
-		return "undefined"
-	}
-
-	if argString, ok := arg.(string); ok {
-		return argString
-	}
-
-	if argStringList, ok := arg.([]string); ok {
-		return strings.Join(argStringList, ", ")
-	}
-
-	if argInt, ok := arg.(int); ok {
-		return fmt.Sprintf("%d", argInt)
-	}
-
-	if argUint64, ok := arg.(uint64); ok {
-		return fmt.Sprintf("%d", argUint64)
-	}
-
-	if argFloat64, ok := arg.(float64); ok {
-		return fmt.Sprintf("%.2f", argFloat64)
-	}
-
-	if argBool, ok := arg.(bool); ok {
-		return fmt.Sprintf("%t", argBool)
-	}
-
-	return fmt.Sprintf("%v", arg)
 }
 
 func IsIncreased(from any, to any) bool {

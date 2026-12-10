@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"log"
@@ -29,13 +29,13 @@ const (
 // applied. Use the With* constructors below to obtain Options.
 type Option func(*Config)
 
-// NewConfig creates a new configuration with default values, then
-// applies the given options in order.
-func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {
+// NewConfig creates a new configuration with default values, the rules by id
+// and the level of each, then applies the given options in order.
+func NewConfig(checks BackwardCompatibilityChecks, rulesById map[string]*rules.Rule, opts ...Option) *Config {
 	c := &Config{
 		Checks:              checks,
-		LogLevels:           GetCheckLevels(),
-		rules:               rulesById(),
+		LogLevels:           levelsOf(rulesById),
+		rules:               rulesById,
 		MinSunsetBetaDays:   DefaultBetaDeprecationDays,
 		MinSunsetStableDays: DefaultStableDeprecationDays,
 		StabilityLevel:      DefaultStabilityLevel,
@@ -44,6 +44,16 @@ func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {
 		opt(c)
 	}
 	return c
+}
+
+// levelsOf returns the level each rule states, in a map of its own: an option
+// can override a level.
+func levelsOf(rulesById map[string]*rules.Rule) map[string]Level {
+	levels := make(map[string]Level, len(rulesById))
+	for id, rule := range rulesById {
+		levels[id] = rule.Level
+	}
+	return levels
 }
 
 // WithSeverityLevels overrides per-check log levels from the given map.
@@ -94,7 +104,7 @@ func WithStabilityLevel(level string) Option {
 	}
 }
 
-func (config *Config) getLogLevel(checkId string) Level {
+func (config *Config) LevelOf(checkId string) Level {
 	level, ok := config.LogLevels[checkId]
 
 	if !ok {

@@ -7,7 +7,8 @@ import (
 )
 
 const (
-	ResponseMediaTypeBecameNotEnumId = "response-mediatype-became-not-enum"
+	ResponseMediaTypeBecameNotEnumId        = "response-mediatype-became-not-enum"
+	ResponseMediaTypeBecameNotEnumCommentId = "response-mediatype-became-not-enum-comment"
 )
 
 func ResponseMediaTypeBecameNotEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
@@ -18,7 +19,7 @@ func ResponseMediaTypeBecameNotEnumCheck(diffReport *diff.Diff, operationsSource
 			return
 		}
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.methodDiff, info.schemaDiff, "enum")
-		result = append(result, info.newChange(ResponseMediaTypeBecameNotEnumId, []any{info.mediaType, info.responseStatus}, commentId(ResponseMediaTypeBecameNotEnumId)).
+		result = append(result, info.newChange(ResponseMediaTypeBecameNotEnumId, []any{info.mediaType, info.responseStatus}, ResponseMediaTypeBecameNotEnumCommentId).
 			WithSources(baseSource, revisionSource))
 	})
 

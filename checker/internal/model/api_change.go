@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"slices"
@@ -55,7 +55,7 @@ type ApiChange struct {
 func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
 	change := ApiChange{
 		Id:          id,
-		Level:       config.getLogLevel(id),
+		Level:       config.LevelOf(id),
 		Args:        args,
 		Comment:     comment,
 		OperationId: operation.OperationID,
@@ -69,7 +69,7 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 	}
 	// The checks do not know that they run on a webhook: its operations
 	// reach them as paths whose name has this prefix.
-	if strings.HasPrefix(path, webhookPathPrefix) {
+	if strings.HasPrefix(path, WebhookPathPrefix) {
 		change.adjustments = change.adjustments.With(adjust.Webhook{})
 	}
 	return change
@@ -84,6 +84,11 @@ func (a ApiChange) WithSchema(root *diff.SchemaDiff, schemaDiff *diff.SchemaDiff
 	return a
 }
 
+// Schema is the node the change was computed from, or nil.
+func (a ApiChange) Schema() *diff.SchemaDiff {
+	return a.schema
+}
+
 // WithSources returns a copy of the ApiChange with BaseSource and RevisionSource populated
 func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	a.BaseSource = baseSource
@@ -91,19 +96,19 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	return a
 }
 
-// withAdjustments adds facts about the place the change was found at that
+// WithAdjustments adds facts about the place the change was found at that
 // alter how its rule is judged. It is additive and drops duplicates, like
-// WithDisclaimers. The code that finds a fact decides whether it holds.
-func (c ApiChange) withAdjustments(adjustments adjust.List) ApiChange {
+// withDisclaimers. The code that finds a fact decides whether it holds.
+func (c ApiChange) WithAdjustments(adjustments adjust.List) ApiChange {
 	for _, adjustment := range adjustments {
 		c.adjustments = c.adjustments.With(adjustment)
 	}
 	return c
 }
 
-// withoutAdjustment removes a fact, so it neither changes the level nor adds
+// WithoutAdjustment removes a fact, so it neither changes the level nor adds
 // its comment.
-func (c ApiChange) withoutAdjustment(adjustment adjust.Adjustment) ApiChange {
+func (c ApiChange) WithoutAdjustment(adjustment adjust.Adjustment) ApiChange {
 	c.adjustments = c.adjustments.Without(adjustment)
 	return c
 }
@@ -132,9 +137,18 @@ func (c ApiChange) levelAtLocation() (Level, []string) {
 	return c.adjustments.Apply(*c.rule)
 }
 
-// WithDisclaimers is additive and drops duplicates: a change can gather the
+// WithoutRule returns a copy of the change with no rule. It is a function and
+// not a method so that it is not part of the public type: a test outside this
+// package that compares a whole change with a literal needs it, and nothing
+// else does.
+func WithoutRule(c ApiChange) ApiChange {
+	c.rule = nil
+	return c
+}
+
+// withDisclaimers is additive and drops duplicates: a change can gather the
 // same condition from more than one place.
-func (c ApiChange) WithDisclaimers(disclaimers []Disclaimer) ApiChange {
+func (c ApiChange) withDisclaimers(disclaimers []Disclaimer) ApiChange {
 	for _, d := range disclaimers {
 		if !slices.Contains(c.Disclaimers, d) {
 			c.Disclaimers = append(c.Disclaimers, d)
@@ -146,7 +160,7 @@ func (c ApiChange) WithDisclaimers(disclaimers []Disclaimer) ApiChange {
 // WithAllOfDisclaimers adds the allOf disclaimers for this change, taking the
 // change ID from c so it is written once at the call site.
 func (c ApiChange) WithAllOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff) ApiChange {
-	return c.WithDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.rule))
+	return c.withDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.rule))
 }
 
 // WithDetails returns a copy of the ApiChange with Details set
@@ -155,9 +169,9 @@ func (c ApiChange) WithDetails(details string) ApiChange {
 	return c
 }
 
-// WithSharedSchema returns a copy of the ApiChange in a schema several
+// withSharedSchema returns a copy of the ApiChange in a schema several
 // properties of its payload reach.
-func (c ApiChange) WithSharedSchema(shared *SharedSchema) ApiChange {
+func (c ApiChange) withSharedSchema(shared *SharedSchema) ApiChange {
 	c.sharedSchema = shared
 	return c
 }
@@ -239,7 +253,7 @@ func (c ApiChange) GetComment(l Localizer) string {
 // getDetailsSuffix takes the format applied to the message arguments, so a
 // value in the details looks the same as one in the message.
 func (c ApiChange) getDetailsSuffix(l Localizer, format ArgFormat) string {
-	details := combineDetails(c.Details, c.sharedSchema.detail(l, format))
+	details := CombineDetails(c.Details, c.sharedSchema.detail(l, format))
 	if details == "" {
 		return ""
 	}

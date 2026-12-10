@@ -9,7 +9,8 @@ import (
 )
 
 const (
-	ResponseMediaTypeEnumValueAddedId = "response-mediatype-enum-value-added"
+	ResponseMediaTypeEnumValueAddedId        = "response-mediatype-enum-value-added"
+	ResponseMediaTypeEnumValueAddedCommentId = "response-mediatype-enum-value-added-comment"
 )
 
 func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
@@ -18,7 +19,7 @@ func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Diff, operationsSourc
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		for _, enumVal := range values.AddedEnumValues(info.schemaDiff) {
 			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.methodDiff, info.schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
-			result = append(result, info.newChange(ResponseMediaTypeEnumValueAddedId, []any{enumVal, info.mediaType, info.responseStatus}, commentId(ResponseMediaTypeEnumValueAddedId)).
+			result = append(result, info.newChange(ResponseMediaTypeEnumValueAddedId, []any{enumVal, info.mediaType, info.responseStatus}, ResponseMediaTypeEnumValueAddedCommentId).
 				WithSources(baseSource, revisionSource))
 		}
 	})

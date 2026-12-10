@@ -6,12 +6,14 @@ import (
 )
 
 const (
-	ResponseBodyMultipleOfUnsetId           = "response-body-multiple-of-unset"
-	ResponsePropertyMultipleOfUnsetId       = "response-property-multiple-of-unset"
-	ResponseBodyMultipleOfChangedId         = "response-body-multiple-of-changed"
-	ResponsePropertyMultipleOfChangedId     = "response-property-multiple-of-changed"
-	ResponseBodyMultipleOfSpecializedId     = "response-body-multiple-of-specialized"
-	ResponsePropertyMultipleOfSpecializedId = "response-property-multiple-of-specialized"
+	ResponseBodyMultipleOfUnsetId                  = "response-body-multiple-of-unset"
+	ResponsePropertyMultipleOfUnsetId              = "response-property-multiple-of-unset"
+	ResponseBodyMultipleOfChangedId                = "response-body-multiple-of-changed"
+	ResponsePropertyMultipleOfChangedId            = "response-property-multiple-of-changed"
+	ResponseBodyMultipleOfSpecializedId            = "response-body-multiple-of-specialized"
+	ResponseBodyMultipleOfSpecializedCommentId     = "response-body-multiple-of-specialized-comment"
+	ResponsePropertyMultipleOfSpecializedId        = "response-property-multiple-of-specialized"
+	ResponsePropertyMultipleOfSpecializedCommentId = "response-property-multiple-of-specialized-comment"
 )
 
 func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
@@ -31,7 +33,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 				result = append(result, info.newChange(
 					ResponseBodyMultipleOfSpecializedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
-					commentId(ResponseBodyMultipleOfSpecializedId),
+					ResponseBodyMultipleOfSpecializedCommentId,
 				).WithSources(baseSource, revisionSource))
 			default:
 				result = append(result, info.newChange(
@@ -61,7 +63,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 				result = append(result, p.newChange(
 					ResponsePropertyMultipleOfSpecializedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To, info.responseStatus},
-					commentId(ResponsePropertyMultipleOfSpecializedId),
+					ResponsePropertyMultipleOfSpecializedCommentId,
 				).WithSources(propBaseSource, propRevisionSource))
 			default:
 				result = append(result, p.newChange(

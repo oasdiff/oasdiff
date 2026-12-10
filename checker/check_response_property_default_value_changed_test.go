@@ -23,7 +23,7 @@ func TestResponsePropertyDefaultValueUpdatedCheck(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardReadOnly), {
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)), {
 		Id:          checker.ResponsePropertyDefaultValueChangedId,
 		Args:        []any{"enabled", false, true, "200"},
 		Operation:   "POST",
@@ -77,7 +77,7 @@ func TestResponsePropertyDefaultValueAddedCheck(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardReadOnly)}, errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly))}, errs)
 }
 
 // removing response body default value or response body property default value
@@ -105,5 +105,5 @@ func TestResponsePropertyDefaultValueRemovedCheck(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
-	}.WithGuard(checker.GuardReadOnly)}, errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly))}, errs)
 }

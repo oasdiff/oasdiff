@@ -70,9 +70,9 @@ func TestClaimedByTransition(t *testing.T) {
 	// A change keeps the last node recorded for it, and is claimed from that
 	// node: a property's own diff replaces the body's it was first given.
 	change := ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, &diff.SchemaDiff{}, "").WithSchema(nil, nullable, "")
-	require.True(t, claimedByTransition(change.schema, change.Id))
+	require.True(t, claimedByTransition(change.Schema(), change.Id))
 	change = ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, nullable, "").WithSchema(nil, nil, "")
-	require.False(t, claimedByTransition(change.schema, change.Id))
+	require.False(t, claimedByTransition(change.Schema(), change.Id))
 }
 
 // The claimed change goes, and the others pass through.

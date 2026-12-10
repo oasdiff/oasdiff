@@ -3,8 +3,11 @@ package formatters_test
 import (
 	"testing"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 )
 
@@ -95,23 +98,46 @@ func TestNewChanges_FingerprintNoArgs(t *testing.T) {
 	require.Len(t, got, 12)
 }
 
+// sharedSchemaChange returns a change in a schema that two properties of a
+// response reach: the fixture adds a property to it.
+func sharedSchemaChange(t *testing.T) checker.ApiChange {
+	t.Helper()
+	base, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/shared_schema_base.yaml"))
+	require.NoError(t, err)
+	revision, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/shared_schema_revision.yaml"))
+	require.NoError(t, err)
+	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	require.NoError(t, err)
+
+	config := checker.NewConfig(checker.BackwardCompatibilityChecks{checker.ResponseOptionalPropertyUpdatedCheck})
+	changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, sources, checker.INFO)
+	require.Len(t, changes, 1)
+	change := changes[0].(checker.ApiChange)
+	require.NotNil(t, change.GetSharedSchema())
+	return change
+}
+
+// withoutSharedSchema returns a change with the identity of the given one
+// and no shared schema.
+func withoutSharedSchema(change checker.ApiChange) checker.ApiChange {
+	return checker.ApiChange{Id: change.Id, Level: change.Level, Operation: change.Operation, Path: change.Path, Args: change.Args}
+}
+
 // A consumer gets every property a shared-schema change is at as a field,
 // without parsing the text.
 func TestNewChanges_SharedSchema(t *testing.T) {
-	shared := &checker.SharedSchema{Name: "Id", Properties: []string{"customerId", "userId"}}
-	change := checker.ApiChange{Id: "change_id", Level: checker.INFO, Operation: "GET", Path: "/orders"}
+	change := sharedSchemaChange(t)
 
-	changes := formatters.NewChanges(checker.Changes{change.WithSharedSchema(shared), change}, MockLocalizer)
+	changes := formatters.NewChanges(checker.Changes{change, withoutSharedSchema(change)}, MockLocalizer)
 
-	require.Equal(t, shared, changes[0].SharedSchema)
+	require.Equal(t, &checker.SharedSchema{Name: "Shared", Properties: []string{"left/extra", "right/extra"}, Count: 2}, changes[0].SharedSchema)
 	require.Nil(t, changes[1].SharedSchema)
 }
 
 // The shared schema is context for the reader, not part of the change's
 // identity, so attaching it leaves stored approvals matching.
 func TestNewChanges_SharedSchemaKeepsFingerprint(t *testing.T) {
-	change := checker.ApiChange{Id: "change_id", Level: checker.INFO, Operation: "GET", Path: "/orders", Args: []any{"customerId"}}
-	shared := &checker.SharedSchema{Name: "Id", Properties: []string{"customerId", "userId"}}
+	change := sharedSchemaChange(t)
 
-	require.Equal(t, fingerprintOf(change), fingerprintOf(change.WithSharedSchema(shared)))
+	require.Equal(t, fingerprintOf(withoutSharedSchema(change)), fingerprintOf(change))
 }

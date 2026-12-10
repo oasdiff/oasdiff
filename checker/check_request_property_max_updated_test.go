@@ -52,7 +52,7 @@ func TestRequestReadOnlyPropertyMaxDecreasedCheck(t *testing.T) {
 		Operation:   "POST",
 		Path:        "/pets",
 		OperationId: "addPet",
-	}.WithGuard(checker.GuardReadOnly), errs)
+	}.WithAdjustments(checker.Guarded(checker.GuardReadOnly)), errs)
 }
 
 // increasing request property maximum value

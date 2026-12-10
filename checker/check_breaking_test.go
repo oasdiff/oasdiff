@@ -152,7 +152,7 @@ func TestBreaking_HeaderParamRequiredEnabled(t *testing.T) {
 			Level:     checker.ERR,
 			Operation: "GET",
 			Path:      "/api/{domain}/{project}/install-command",
-		}, errs[0].(checker.ApiChange).WithoutRule())
+		}, checker.WithoutRule(errs[0].(checker.ApiChange)))
 	require.Equal(t, "the `header` request parameter `network-policies` became required", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 

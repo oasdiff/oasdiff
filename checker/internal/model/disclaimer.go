@@ -1,4 +1,4 @@
-package checker
+package model
 
 import (
 	"slices"
@@ -37,7 +37,7 @@ var disclaimerCeilings = map[Disclaimer]Level{
 	// Every change under an unflattened allOf is doubtful in the same way, so
 	// the ceiling applies to all of them: warning states the doubt, which is
 	// what the severity rule reserves warning for.
-	DisclaimerAllOfNotFlattened: WARN,
+	DisclaimerAllOfNotFlattened: rules.WARN,
 }
 
 // A level the caller set is not lowered.
@@ -48,7 +48,7 @@ func capByDisclaimers(config *Config, changes Changes) Changes {
 			continue
 		}
 		for _, d := range apiChange.Disclaimers {
-			if ceiling := disclaimerCeilings[d]; ceiling != NONE && apiChange.Level > ceiling {
+			if ceiling := disclaimerCeilings[d]; ceiling != rules.NONE && apiChange.Level > ceiling {
 				apiChange.Level = ceiling
 			}
 		}
@@ -88,7 +88,7 @@ func exemptFromAllOfDisclaimer(rule rules.Rule) bool {
 	if !slices.ContainsFunc(rule.Locations, onAllOfList) {
 		return false
 	}
-	removesConstraint := slices.Contains(rule.Actions(), metaschema.ActionRemove) && rule.Effect != EffectNone
+	removesConstraint := slices.Contains(rule.Actions(), metaschema.ActionRemove) && rule.Effect != rules.EffectNone
 	return !removesConstraint
 }
 
