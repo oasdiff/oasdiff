@@ -52,3 +52,36 @@ func TestResponseWriteOnlyPropertyEnumValueAdded(t *testing.T) {
 		OperationId: "createOneGroup",
 	}.WithGuard(checker.GuardWriteOnly), errs)
 }
+
+// adding an enum value that a sibling anyOf branch already accepted
+func TestResponsePropertyEnumValueAddedOpenUnion(t *testing.T) {
+	s1, err := open("../data/checker/response_property_enum_open_union_base.yaml")
+	require.NoError(t, err)
+	s2, err := open("../data/checker/response_property_enum_open_union_revision.yaml")
+	require.NoError(t, err)
+
+	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyEnumValueAddedCheck), d, osm, checker.INFO)
+
+	properties := make([]any, 0, len(errs))
+	for _, change := range errs {
+		apiChange, ok := change.(checker.ApiChange)
+		require.True(t, ok)
+		properties = append(properties, apiChange.Args[1])
+	}
+	// open, openInline, both twice properties, and numberAcceptsInt are not
+	// reported: a base sibling already accepted the added value wherever the
+	// enum is referenced.
+	require.ElementsMatch(t, []any{
+		"integerSibling/anyOf[#/components/schemas/IntegerSibling]",
+		"patternSibling/anyOf[#/components/schemas/PatternSibling]",
+		"formatSibling/anyOf[#/components/schemas/FormatSibling]",
+		"writeOnlySibling/anyOf[#/components/schemas/WriteOnlySibling]",
+		"oneOfSibling/oneOf[#/components/schemas/OneOfSibling]",
+		"openedInRevision/anyOf[#/components/schemas/OpenedInRevision]",
+		"shared1Open/anyOf[#/components/schemas/Shared]",
+		"mixed1Open/anyOf[#/components/schemas/Mixed]",
+		"integerRejectsFloat/anyOf[#/components/schemas/FloatEnum]",
+	}, properties)
+}
