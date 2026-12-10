@@ -61,6 +61,10 @@ const (
 	ColorInvalid = model.ColorInvalid
 )
 
+// webhookPathPrefix marks the path of a webhook operation. The model reads it
+// to know that a change was found in a webhook.
+const webhookPathPrefix = model.WebhookPathPrefix
+
 // NewConfig creates a new configuration with default values, then
 // applies the given options in order.
 func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {

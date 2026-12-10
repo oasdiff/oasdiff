@@ -60,8 +60,6 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 	return filteredResult
 }
 
-const webhookPathPrefix = model.WebhookPathPrefix
-
 // withWebhookOperations returns a copy of pathsDiff whose Modified also holds the modified webhooks, with a "webhook:" prefix.
 // This allows all existing path/operation checker rules to apply to webhooks without code duplication.
 // Only Modified webhooks are merged because each entry in Modified is self-contained with its own Base/Revision data.
