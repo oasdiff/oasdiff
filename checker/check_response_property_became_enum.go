@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -14,7 +15,7 @@ func ResponsePropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		info.walkProperties(func(p mediaTypePropertyInfo) {
-			if !becameEnum(p.propertyDiff) {
+			if !values.BecameEnum(p.propertyDiff) {
 				return
 			}
 

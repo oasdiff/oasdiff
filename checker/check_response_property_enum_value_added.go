@@ -5,6 +5,7 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -35,7 +36,7 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 				comment = ""
 			}
 
-			for _, enumVal := range addedEnumValues(p.propertyDiff) {
+			for _, enumVal := range values.AddedEnumValues(p.propertyDiff) {
 				if p.openUnionAccepted(enumVal, referencesOnce) {
 					continue
 				}

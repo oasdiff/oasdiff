@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -17,7 +18,7 @@ func RequestParameterBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 			return
 		}
 
-		if becameNotEnum(p.paramDiff.SchemaDiff) {
+		if values.BecameNotEnum(p.paramDiff.SchemaDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, p.paramDiff.SchemaDiff, "enum")
 			result = append(result, p.newChange(
 				RequestParameterBecameNotEnumId,
@@ -27,7 +28,7 @@ func RequestParameterBecameNotEnumCheck(diffReport *diff.Diff, operationsSources
 		}
 
 		p.walkProperties(func(prop paramPropertyInfo) {
-			if !becameNotEnum(prop.propertyDiff) {
+			if !values.BecameNotEnum(prop.propertyDiff) {
 				return
 			}
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.operations, prop.propertyDiff, "enum")
