@@ -2,10 +2,10 @@ package checker
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/security"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -109,7 +109,7 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 			opInfo := newOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
 			baseSource := location.SecuritySource(operationsSources, methodDiff.Base)
 			revisionSource := location.SecuritySource(operationsSources, methodDiff.Revision)
-			result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, methodDiff.Revision.Security, methodDiff.SecurityDiff, declaredAnonymousAccess(methodDiff), "")...)
+			result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, methodDiff.Revision.Security, methodDiff.SecurityDiff, security.DeclaredAnonymousAccess(methodDiff), "")...)
 		}
 	}
 
@@ -136,7 +136,7 @@ func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.Operat
 
 		baseSecurity := effectiveSecurity(pair.Base, &securityContext.Base)
 		revisionSecurity := effectiveSecurity(pair.Revision, &securityContext.Revision)
-		access := effectiveAnonymousAccess(baseSecurity, revisionSecurity)
+		access := security.EffectiveAnonymousAccess(baseSecurity, revisionSecurity)
 
 		comment := ""
 		if pair.Base.Security == nil && pair.Revision.Security == nil {
@@ -180,14 +180,14 @@ func effectiveSecurity(operation *openapi3.Operation, global *openapi3.SecurityR
 	return global
 }
 
-func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source, revisionSecurity *openapi3.SecurityRequirements, securityDiff *diff.SecurityRequirementsDiff, access anonymousAccess, comment string) Changes {
+func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source, revisionSecurity *openapi3.SecurityRequirements, securityDiff *diff.SecurityRequirementsDiff, access security.AnonymousAccess, comment string) Changes {
 	result := make(Changes, 0)
 
 	// The change in anonymous access accounts for every alternative and scope
 	// that changed with it.
-	if access.changed() {
-		if access.base {
-			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{strings.Join(securityAlternatives(*revisionSecurity), " | ")}, comment).WithSources(baseSource, revisionSource))
+	if access.Changed() {
+		if access.Base {
+			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{security.Alternatives(*revisionSecurity)}, comment).WithSources(baseSource, revisionSource))
 		}
 		return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessAddedId, nil, comment).WithSources(baseSource, revisionSource))
 	}
@@ -208,7 +208,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 		).WithSources(nil, revisionSource))
 	}
 
-	if !access.revisionAcceptsAll() {
+	if !access.RevisionAcceptsAll() {
 		for _, deletedSecurity := range securityDiff.Deleted {
 			if len(deletedSecurity.Schemes) == 0 {
 				continue
@@ -223,7 +223,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 
 	for _, updatedSecurity := range securityDiff.Modified {
 		for securitySchemeName, updatedSecuritySchemeScopes := range updatedSecurity.Scopes {
-			if !access.revisionAcceptsAll() {
+			if !access.RevisionAcceptsAll() {
 				for _, addedScope := range updatedSecuritySchemeScopes.Added {
 					result = append(result, opInfo.NewApiChange(
 						APISecurityScopeAddedId,
