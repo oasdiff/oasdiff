@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -22,7 +23,7 @@ func ResponseRequiredPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 				// removed properties processed by the ResponseRequiredPropertyUpdatedCheck check
 				return
 			}
-			if !requiredInBase(p.Property) {
+			if !object.RequiredInBase(p.Property) {
 				// skip non-required properties
 				return
 			}

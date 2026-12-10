@@ -5,6 +5,7 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -47,7 +48,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.property.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyRemovedId
 			}
-			if !requiredInBase(prop.Property) {
+			if !object.RequiredInBase(prop.Property) {
 				// Covered by response-optional-property-removed
 				return
 			}
@@ -87,7 +88,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.property.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyAddedId
 			}
-			if !requiredInRevision(prop.Property) {
+			if !object.RequiredInRevision(prop.Property) {
 				// Covered by response-optional-property-added
 				return
 			}

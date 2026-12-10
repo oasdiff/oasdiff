@@ -16,14 +16,14 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		info.walkRequiredChanges(operationsSources, func(change requiredChange) {
 			// a read-only property is not sent in a request
-			if change.revision.readOnly {
+			if change.revision.ReadOnly {
 				return
 			}
 			args := []any{change.path}
 			switch {
 			case !change.added:
 				result = append(result, change.newChange(RequestPropertyBecameOptionalId, args, ""))
-			case !change.revision.hasDefault:
+			case !change.revision.HasDefault:
 				result = append(result, change.newChange(RequestPropertyBecameRequiredId, args, ""))
 			default:
 				// The property has a default value, but a request that omits a

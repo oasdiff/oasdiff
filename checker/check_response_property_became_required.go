@@ -18,7 +18,7 @@ func ResponsePropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSource
 				return
 			}
 			id := ResponsePropertyBecameRequiredId
-			if change.base.writeOnly || change.revision.writeOnly {
+			if change.base.WriteOnly || change.revision.WriteOnly {
 				id = ResponseWriteOnlyPropertyBecameRequiredId
 			}
 			result = append(result, change.newChange(id, []any{change.path, info.responseStatus}, ""))

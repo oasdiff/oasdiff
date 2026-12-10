@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -31,9 +32,9 @@ func propertyAdjustments(property schemawalk.Property, propertyDiff *diff.Schema
 // additionalPropertiesFalse returns the adjustment for a property that was
 // removed from a request object, or added to a response object, if an object
 // with additionalProperties: false rejects it there (see
-// rejectedAsAdditional). direction is the side the check is on.
+// object.RejectedAsAdditional). direction is the side the check is on.
 func additionalPropertiesFalse(direction Direction, property schemawalk.Property) adjust.List {
-	if rejectedAsAdditional(direction, property) {
+	if object.RejectedAsAdditional(direction, property) {
 		return adjust.List{adjust.AdditionalPropertiesFalse{}}
 	}
 	return nil

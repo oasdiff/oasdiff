@@ -5,6 +5,7 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -83,7 +84,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				args,
 				"",
 			).withAdjustments(additionalPropertiesFalse(DirectionRequest, prop.Property)).
-				withAdjustments(removal(requiredInBase(prop.Property))).
+				withAdjustments(removal(object.RequiredInBase(prop.Property))).
 				WithSources(baseSource, nil))
 		})
 
@@ -95,7 +96,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			propName := prop.FullName()
 			revisionSource := location.PropertySource(operationsSources, info.methodDiff.Revision, prop.property)
 
-			if requiredInRevision(prop.Property) {
+			if object.RequiredInRevision(prop.Property) {
 				if prop.property.Default == nil {
 					result = append(result, prop.newChange(
 						NewRequiredRequestPropertyId,

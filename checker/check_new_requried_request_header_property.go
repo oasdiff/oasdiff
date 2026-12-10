@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -20,7 +21,7 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 			if prop.property.ReadOnly {
 				return
 			}
-			if !requiredInRevision(prop.Property) {
+			if !object.RequiredInRevision(prop.Property) {
 				return
 			}
 
