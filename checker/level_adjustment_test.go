@@ -263,3 +263,23 @@ func TestAdditionalPropertiesFalse_OverriddenLevelWins(t *testing.T) {
 	require.Equal(t, checker.WARN, changes["closed/y"].GetLevel())
 	require.Empty(t, changes["closed/y"].GetComment(checker.NewDefaultLocalizer()))
 }
+
+// Under `not` the effect of additionalProperties: false is reversed. A
+// property removed from the closed object makes the schema inside `not`
+// accept less, so the request accepts more. A property added to it makes the
+// schema inside `not` accept more, so the response may contain less.
+func TestAdditionalPropertiesFalse_UnderNot(t *testing.T) {
+	changes := changesBetween(t, allChecksConfig(),
+		"../data/checker/closed_object_under_not_base.yaml", "../data/checker/closed_object_under_not_revision.yaml")
+	l := checker.NewDefaultLocalizer()
+	negatedComment := " The schema is under `not`, which reverses the effect of the change."
+	require.Len(t, changes, 2)
+
+	removed := requireChange(t, changes, checker.RequestPropertyRemovedId)
+	require.Equal(t, checker.INFO, removed.GetLevel())
+	require.Equal(t, requestAdditionalPropertiesFalseComment+negatedComment, removed.GetComment(l))
+
+	added := requireChange(t, changes, checker.ResponseOptionalPropertyAddedId)
+	require.Equal(t, checker.INFO, added.GetLevel())
+	require.Equal(t, responseAdditionalPropertiesFalseComment+negatedComment, added.GetComment(l))
+}

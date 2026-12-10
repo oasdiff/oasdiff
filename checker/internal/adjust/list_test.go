@@ -53,3 +53,19 @@ func TestList_AdditionalPropertiesFalse(t *testing.T) {
 	require.Equal(t, rules.ERR, level)
 	require.Equal(t, []string{adjust.ResponseAdditionalPropertiesFalseCommentId}, comments)
 }
+
+// A change under `not` has the effect of additionalProperties: false
+// reversed, whichever of the two was found first.
+func TestList_AdditionalPropertiesFalseUnderNot(t *testing.T) {
+	removal := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown}
+	comments := []string{adjust.RequestAdditionalPropertiesFalseCommentId, adjust.NegatedCommentId}
+
+	for _, list := range []adjust.List{
+		adjust.List{}.With(adjust.AdditionalPropertiesFalse{}).With(adjust.Negation{}),
+		adjust.List{}.With(adjust.Negation{}).With(adjust.AdditionalPropertiesFalse{}),
+	} {
+		level, got := list.Apply(removal)
+		require.Equal(t, rules.INFO, level)
+		require.Equal(t, comments, got)
+	}
+}
