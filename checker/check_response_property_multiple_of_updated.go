@@ -20,7 +20,7 @@ const (
 func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if multipleOfDiff := info.SchemaDiff.MultipleOfDiff; multipleOfDiff != nil && multipleOfDiff.From != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "multipleOf")
 			switch {

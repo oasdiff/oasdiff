@@ -26,7 +26,7 @@ const (
 func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property, and the single
 		// emission point for the response side. Which one depends on whether an
 		// alternative still describes everything the base did: if none does, a

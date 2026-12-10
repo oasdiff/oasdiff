@@ -30,7 +30,7 @@ const (
 // string/date-time -> integer -- is breaking on the format axis.
 func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.ModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
+	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
 		// Only the simple schema serialization (the common case), where
 		// the value is text on the wire and non-strongly-typed. A header
 		// serialized via `content` (e.g. content: application/json)

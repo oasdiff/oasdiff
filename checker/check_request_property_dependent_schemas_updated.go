@@ -16,7 +16,7 @@ const (
 func RequestPropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.DependentSchemasDiff != nil {
 			depSchemasDiff := info.SchemaDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {

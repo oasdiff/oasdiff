@@ -44,12 +44,12 @@ var responsePropertyDeprecationIds = deprecation.Ids{
 
 // RequestPropertyDeprecationCheck detects deprecated properties in request bodies
 func RequestPropertyDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertyDeprecationCheck(diffwalk.ModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertyDeprecationIds)
+	return propertyDeprecationCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertyDeprecationIds)
 }
 
 // ResponsePropertyDeprecationCheck detects deprecated properties in response bodies
 func ResponsePropertyDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertyDeprecationCheck(diffwalk.ModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertyDeprecationIds)
+	return propertyDeprecationCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertyDeprecationIds)
 }
 
 // propertyDeprecationCheck reports where each property the walker reaches

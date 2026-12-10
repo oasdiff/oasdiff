@@ -20,7 +20,7 @@ const (
 func ResponsePropertyAllOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.AllOfDiff != nil {
 			added, annotationOnlyAdded := splitSubschemasByAnnotationOnly(info.SchemaDiff.AllOfDiff.Added, info.SchemaDiff.Revision.AllOf)
 			if len(added) > 0 {

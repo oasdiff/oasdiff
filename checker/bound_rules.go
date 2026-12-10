@@ -260,18 +260,18 @@ func classifyBound(spec boundSpec, d *diff.SchemaDiff) (boundAction, []any, bool
 func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, boundChanges(info, DirectionRequest, operationsSources)...)
 	})
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, boundChanges(info, DirectionResponse, operationsSources)...)
 	})
-	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
 		result = append(result, boundSchemaChanges(p.ParamDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.OpInfo.Operations,
 			func(values []any) []any { return append([]any{p.Location, p.ParamName}, values...) },
 			p.NewChange)...)
 	})
-	diffwalk.ModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
+	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
 		result = append(result, boundSchemaChanges(h.HeaderDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.OpInfo.Operations,
 			func(values []any) []any { return append(append([]any{h.HeaderName}, values...), h.ResponseStatus) },
 			h.NewChange)...)

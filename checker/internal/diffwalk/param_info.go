@@ -8,7 +8,7 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// ParamInfo is what ModifiedParameters hands its processor.
+// ParamInfo is what WalkModifiedParameters hands its processor.
 type ParamInfo struct {
 	OpInfo    OpInfo
 	Location  string

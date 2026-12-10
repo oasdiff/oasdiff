@@ -12,7 +12,7 @@ const (
 
 func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.ModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
+	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
 		requiredDiff := h.HeaderDiff.RequiredDiff
 		if requiredDiff == nil {
 			return

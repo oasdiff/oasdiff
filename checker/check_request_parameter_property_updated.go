@@ -21,7 +21,7 @@ const (
 // tell a new required property with a default value from one without.
 func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
 		baseSource, revisionSource := location.ParameterSources(operationsSources, p.OpInfo.Operations, p.ParamDiff)
 
 		p.WalkRemovedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {

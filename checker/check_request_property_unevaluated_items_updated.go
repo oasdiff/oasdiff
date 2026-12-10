@@ -16,7 +16,7 @@ const (
 func RequestPropertyUnevaluatedItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, singleSchemaKeywordChanges(info, DirectionRequest, unevaluatedItemsKeyword)...)
 	})
 

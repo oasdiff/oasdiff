@@ -15,7 +15,7 @@ const (
 func RequestPropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		opInfo := diffwalk.NewOpInfoFromDiff(config, info.MethodDiff, operationsSources, info.Method, info.OperationPath)
 
 		// Body-level

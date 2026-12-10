@@ -20,7 +20,7 @@ func RequestPropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSourc
 	if config == nil {
 		return result
 	}
-	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			checkPropertyStabilityChange(p,
 				RequestPropertyStabilityDecreasedId, RequestPropertyStabilityIncreasedId, &result)
@@ -36,7 +36,7 @@ func ResponsePropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSour
 	if config == nil {
 		return result
 	}
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			checkPropertyStabilityChange(p,
 				ResponsePropertyStabilityDecreasedId, ResponsePropertyStabilityIncreasedId, &result)

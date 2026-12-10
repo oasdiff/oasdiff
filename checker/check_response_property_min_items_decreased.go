@@ -14,7 +14,7 @@ const (
 func ResponsePropertyMinItemsDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minItemsDiff := info.SchemaDiff.MinItemsDiff; minItemsDiff != nil &&
 			!uintBoundUnset(minItemsDiff) && isDecreasedValue(minItemsDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minItems")

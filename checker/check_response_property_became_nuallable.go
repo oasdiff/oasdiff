@@ -15,7 +15,7 @@ const (
 func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if id, comment := nullabilityChangeId(nil, info.SchemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
 			baseSource, revisionSource := nullabilitySources(operationsSources, info.MethodDiff, info.SchemaDiff)
 			result = append(result, info.NewChange(id, nil, comment).

@@ -39,7 +39,7 @@ const (
 func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property. Which one depends on
 		// whether an alternative still accepts everything the base did: if none
 		// does, a previously valid payload matches nothing; if one does, the

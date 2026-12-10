@@ -24,7 +24,7 @@ var requestParameterSunsetChangeIds = deprecation.SunsetChangeIds{
 func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
 		if !p.ParamDiff.Revision.Deprecated {
 			return
 		}

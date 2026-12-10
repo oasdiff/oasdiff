@@ -35,12 +35,12 @@ var responsePropertySunsetChangeIds = deprecation.SunsetChangeIds{
 
 // RequestPropertySunsetChangedCheck detects changed sunset dates of deprecated properties in request bodies
 func RequestPropertySunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertySunsetChangedCheck(diffwalk.ModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertySunsetChangeIds)
+	return propertySunsetChangedCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertySunsetChangeIds)
 }
 
 // ResponsePropertySunsetChangedCheck detects changed sunset dates of deprecated properties in response bodies
 func ResponsePropertySunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertySunsetChangedCheck(diffwalk.ModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertySunsetChangeIds)
+	return propertySunsetChangedCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertySunsetChangeIds)
 }
 
 // propertySunsetChangedCheck reports a changed sunset date on each property

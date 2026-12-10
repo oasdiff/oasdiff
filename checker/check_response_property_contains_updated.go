@@ -24,7 +24,7 @@ const (
 func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, bodySingleSchemaKeywordChanges(info, DirectionResponse, containsKeyword)...)
 
 		if d := info.SchemaDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {

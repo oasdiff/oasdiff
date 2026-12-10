@@ -18,7 +18,7 @@ const (
 // server's output and is safe (info).
 func ResponseHeaderBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.ModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
+	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
 		if id, comment := nullabilityChangeId(nil, h.HeaderDiff.SchemaDiff, ResponseHeaderBecameNullableId, ResponseHeaderBecameNotNullableId); id != "" {
 			baseSource, revisionSource := location.HeaderSources(operationsSources, h.OpInfo.Operations, h.ResponseDiff, h.HeaderDiff)
 			result = append(result, h.NewChange(

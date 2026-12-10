@@ -14,7 +14,7 @@ const (
 func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if uniqueItemsDiff := info.SchemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil &&
 			uniqueItemsDiff.To == false {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "uniqueItems")

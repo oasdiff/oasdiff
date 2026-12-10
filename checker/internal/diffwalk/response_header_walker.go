@@ -5,9 +5,9 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// ModifiedResponseHeaders invokes processor for every modified header of
+// WalkModifiedResponseHeaders invokes processor for every modified header of
 // every modified response of every modified operation.
-func ModifiedResponseHeaders(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(h HeaderInfo)) {
+func WalkModifiedResponseHeaders(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(h HeaderInfo)) {
 	if diffReport.PathsDiff == nil {
 		return
 	}

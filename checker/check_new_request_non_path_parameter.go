@@ -13,7 +13,7 @@ const (
 
 func NewRequestNonPathParameterCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.OperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
+	diffwalk.WalkOperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Added {
 			if paramLocation == "path" {
 				// it is processed in the separate check NewRequestPathParameterCheck

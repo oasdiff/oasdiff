@@ -14,7 +14,7 @@ const (
 func RequestPropertyMinItemsIncreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minItemsDiff := info.SchemaDiff.MinItemsDiff; minItemsDiff != nil &&
 			!uintBoundSet(minItemsDiff) && isIncreasedValue(minItemsDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minItems")

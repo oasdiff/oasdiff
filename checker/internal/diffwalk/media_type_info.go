@@ -7,7 +7,7 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// MediaTypeInfo is what ModifiedRequestBodySchemas and ModifiedResponseSchemas
+// MediaTypeInfo is what WalkModifiedRequestBodySchemas and WalkModifiedResponseSchemas
 // hand their processors.
 //
 // ResponseStatus is empty for request bodies and carries the status code for

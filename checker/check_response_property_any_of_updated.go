@@ -16,7 +16,7 @@ const (
 func ResponsePropertyAnyOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.ModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.AnyOfDiff != nil {
 			if added := info.SchemaDiff.AnyOfDiff.Added; len(added) > 0 {
 				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "anyOf", -1, added[0].Index)

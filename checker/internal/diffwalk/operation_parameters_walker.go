@@ -5,10 +5,10 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// OperationsParameters invokes processor for every operation whose
+// WalkOperationsParameters invokes processor for every operation whose
 // parameters changed, comparing the parameters each operation has, its own and
 // its path item's, rather than each list where it is written.
-func OperationsParameters(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(o OperationParams)) {
+func WalkOperationsParameters(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(o OperationParams)) {
 	parametersContext := diffReport.ParametersContext
 	if parametersContext == nil {
 		return

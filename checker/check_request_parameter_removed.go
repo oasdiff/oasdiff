@@ -18,7 +18,7 @@ const (
 
 func RequestParameterRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.OperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
+	diffwalk.WalkOperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Deleted {
 			for _, paramName := range paramItems {
 				param := o.BaseParameters.GetByInAndName(paramLocation, paramName)

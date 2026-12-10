@@ -5,9 +5,9 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// ModifiedRequestBodySchemas invokes processor for each modified
+// WalkModifiedRequestBodySchemas invokes processor for each modified
 // request-body media type.
-func ModifiedRequestBodySchemas(
+func WalkModifiedRequestBodySchemas(
 	diffReport *diff.Diff,
 	operationsSources diff.OperationsSourcesMap,
 	config *model.Config,

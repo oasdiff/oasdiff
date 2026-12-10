@@ -5,9 +5,9 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// ModifiedResponseSchemas mirrors ModifiedRequestBodySchemas for
+// WalkModifiedResponseSchemas mirrors WalkModifiedRequestBodySchemas for
 // response bodies, setting ResponseStatus on the info it passes.
-func ModifiedResponseSchemas(
+func WalkModifiedResponseSchemas(
 	diffReport *diff.Diff,
 	operationsSources diff.OperationsSourcesMap,
 	config *model.Config,

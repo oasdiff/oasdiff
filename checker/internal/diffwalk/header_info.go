@@ -5,7 +5,7 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// HeaderInfo is what ModifiedResponseHeaders hands its processor.
+// HeaderInfo is what WalkModifiedResponseHeaders hands its processor.
 type HeaderInfo struct {
 	OpInfo         OpInfo
 	ResponseStatus string
