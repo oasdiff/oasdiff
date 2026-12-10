@@ -98,7 +98,7 @@ func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 
 // WithAdjustments adds facts about the place the change was found at that
 // alter how its rule is judged. It is additive and drops duplicates, like
-// WithDisclaimers. The code that finds a fact decides whether it holds.
+// withDisclaimers. The code that finds a fact decides whether it holds.
 func (c ApiChange) WithAdjustments(adjustments adjust.List) ApiChange {
 	for _, adjustment := range adjustments {
 		c.adjustments = c.adjustments.With(adjustment)
@@ -146,9 +146,9 @@ func WithoutRule(c ApiChange) ApiChange {
 	return c
 }
 
-// WithDisclaimers is additive and drops duplicates: a change can gather the
+// withDisclaimers is additive and drops duplicates: a change can gather the
 // same condition from more than one place.
-func (c ApiChange) WithDisclaimers(disclaimers []Disclaimer) ApiChange {
+func (c ApiChange) withDisclaimers(disclaimers []Disclaimer) ApiChange {
 	for _, d := range disclaimers {
 		if !slices.Contains(c.Disclaimers, d) {
 			c.Disclaimers = append(c.Disclaimers, d)
@@ -160,7 +160,7 @@ func (c ApiChange) WithDisclaimers(disclaimers []Disclaimer) ApiChange {
 // WithAllOfDisclaimers adds the allOf disclaimers for this change, taking the
 // change ID from c so it is written once at the call site.
 func (c ApiChange) WithAllOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff) ApiChange {
-	return c.WithDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.rule))
+	return c.withDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.rule))
 }
 
 // WithDetails returns a copy of the ApiChange with Details set
