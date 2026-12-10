@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -15,7 +16,7 @@ func RequestBodyEnumValueAddedCheck(diffReport *diff.Diff, operationsSources dif
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		for _, enumVal := range addedEnumValues(info.schemaDiff) {
+		for _, enumVal := range values.AddedEnumValues(info.schemaDiff) {
 			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.methodDiff, info.schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.newChange(RequestBodyEnumValueAddedId, []any{enumVal}, "").
 				WithSources(baseSource, revisionSource))
