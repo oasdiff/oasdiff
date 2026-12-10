@@ -328,10 +328,14 @@ func boundSchemaChanges(
 			continue
 		}
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, operations, schemaDiff, spec.keyword)
+		var level Level
+		if rule, ok := rulesById()[id]; ok {
+			level = rule.Level
+		}
 		result = append(result, newChange(
 			id,
 			args(values),
-			boundRuleComment(action, ruleById()[id].Level),
+			boundRuleComment(action, level),
 		).WithSources(baseSource, revisionSource))
 	}
 	return result

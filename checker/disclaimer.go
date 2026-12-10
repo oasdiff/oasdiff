@@ -6,6 +6,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/metaschema"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -63,8 +64,8 @@ func capByDisclaimers(config *Config, changes Changes) Changes {
 //
 // A change of a rule that is exempt never gets a disclaimer (see
 // exemptFromAllOfDisclaimer).
-func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID string) []Disclaimer {
-	if exemptFromAllOfDisclaimer(ruleById()[changeID]) {
+func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, rule *rules.Rule) []Disclaimer {
+	if rule != nil && exemptFromAllOfDisclaimer(*rule) {
 		return nil
 	}
 	if schemaDiff != nil && (schemaHasAllOf(schemaDiff.Base) || schemaHasAllOf(schemaDiff.Revision)) {
@@ -83,7 +84,7 @@ func allOfDisclaimers(underAllOf bool, schemaDiff *diff.SchemaDiff, changeID str
 // does that: an added branch drops nothing, and an annotation-only branch
 // never constrained anything. The rule's location claims and effect say
 // which it is.
-func exemptFromAllOfDisclaimer(rule BackwardCompatibilityRule) bool {
+func exemptFromAllOfDisclaimer(rule rules.Rule) bool {
 	if !slices.ContainsFunc(rule.Locations, onAllOfList) {
 		return false
 	}

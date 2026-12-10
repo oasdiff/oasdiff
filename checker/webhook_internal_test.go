@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/stretchr/testify/require"
 )
 
@@ -35,13 +36,13 @@ var webhookUnknownEffects = map[string]struct {
 // needsWebhookDecision reports whether swapping the sides alone does not
 // decide the rule's level in a webhook: a request rule whose effect is
 // unknown is a warning on either side.
-func needsWebhookDecision(rule BackwardCompatibilityRule) bool {
+func needsWebhookDecision(rule rules.Rule) bool {
 	return rule.Direction == DirectionRequest && rule.Effect == EffectUnknown && rule.Kind != KindMutability
 }
 
 func TestWebhookUnknownEffectDecisions(t *testing.T) {
 	for _, rule := range GetAllRules() {
-		if !needsWebhookDecision(rule) {
+		if !needsWebhookDecision(rule.Rule) {
 			continue
 		}
 		want, ok := webhookUnknownEffects[rule.Id]
@@ -50,6 +51,7 @@ func TestWebhookUnknownEffectDecisions(t *testing.T) {
 		require.Equal(t, want.level, level, "%s: %s", rule.Id, want.reason)
 	}
 	for id := range webhookUnknownEffects {
-		require.True(t, needsWebhookDecision(ruleById()[id]), "%s: stale webhookUnknownEffects entry", id)
+		rule, ok := rulesById()[id]
+		require.True(t, ok && needsWebhookDecision(*rule), "%s: stale webhookUnknownEffects entry", id)
 	}
 }

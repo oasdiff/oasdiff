@@ -10,6 +10,14 @@ func (c ApiChange) WithoutSchemaDiffs() ApiChange {
 	return c
 }
 
+// WithoutRule clears the rule of the change. A test in checker_test cannot set
+// it on its expected value, so it clears it on the actual one before
+// comparing.
+func (c ApiChange) WithoutRule() ApiChange {
+	c.rule = nil
+	return c
+}
+
 // WithGuard adds a guard to an expected change, the way the walk records one
 // for a readOnly or writeOnly property. A test in checker_test cannot set it
 // in a literal.

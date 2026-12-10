@@ -926,24 +926,24 @@ func handWrittenRules() BackwardCompatibilityRules {
 	}
 }
 
-// ruleById indexes the registered rules by id, computed once on first use.
+// rulesById indexes the registered rules by id, computed once on first use.
 // A function wrapping a sync.Once rather than an initialized package var:
-// the rule handlers reach this lookup through the claim, disclaimer and
-// adjustment paths, so a var initializer calling GetAllRules would be an
-// initialization cycle.
+// the rule handlers reach this index through the configuration they are given,
+// so a var initializer calling GetAllRules would be an initialization cycle.
 var (
-	ruleByIdOnce sync.Once
-	ruleByIdMap  map[string]BackwardCompatibilityRule
+	rulesByIdOnce sync.Once
+	rulesByIdMap  map[string]*rules.Rule
 )
 
-func ruleById() map[string]BackwardCompatibilityRule {
-	ruleByIdOnce.Do(func() {
-		ruleByIdMap = make(map[string]BackwardCompatibilityRule, len(GetAllRules()))
-		for _, rule := range GetAllRules() {
-			ruleByIdMap[rule.Id] = rule
+func rulesById() map[string]*rules.Rule {
+	rulesByIdOnce.Do(func() {
+		all := GetAllRules()
+		rulesByIdMap = make(map[string]*rules.Rule, len(all))
+		for _, rule := range all {
+			rulesByIdMap[rule.Id] = &rule.Rule
 		}
 	})
-	return ruleByIdMap
+	return rulesByIdMap
 }
 
 // GetCheckLevels gets levels for all backward compatibility checks
