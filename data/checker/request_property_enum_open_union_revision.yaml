@@ -1,0 +1,122 @@
+openapi: 3.1.0
+info:
+  title: Open unions
+  version: "1.0"
+paths:
+  /tasks:
+    post:
+      operationId: createTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                open:
+                  anyOf:
+                    - $ref: '#/components/schemas/Open'
+                    - type: string
+                openInline:
+                  anyOf:
+                    - type: string
+                      enum: [a, b, c]
+                    - type: string
+                      description: Any other value.
+                integerSibling:
+                  anyOf:
+                    - $ref: '#/components/schemas/IntegerSibling'
+                    - type: integer
+                patternSibling:
+                  anyOf:
+                    - $ref: '#/components/schemas/PatternSibling'
+                    - type: string
+                      pattern: '^x-'
+                formatSibling:
+                  anyOf:
+                    - $ref: '#/components/schemas/FormatSibling'
+                    - type: string
+                      format: uuid
+                writeOnlySibling:
+                  anyOf:
+                    - $ref: '#/components/schemas/WriteOnlySibling'
+                    - type: string
+                      writeOnly: true
+                oneOfSibling:
+                  oneOf:
+                    - $ref: '#/components/schemas/OneOfSibling'
+                    - type: string
+                openedInRevision:
+                  anyOf:
+                    - $ref: '#/components/schemas/OpenedInRevision'
+                    - type: string
+                shared1Open:
+                  anyOf:
+                    - $ref: '#/components/schemas/Shared'
+                    - type: string
+                shared2Direct:
+                  $ref: '#/components/schemas/Shared'
+                mixed1Open:
+                  anyOf:
+                    - $ref: '#/components/schemas/Mixed'
+                    - type: string
+                mixed2Closed:
+                  anyOf:
+                    - $ref: '#/components/schemas/Mixed'
+                    - type: integer
+                twice1Open:
+                  anyOf:
+                    - $ref: '#/components/schemas/Twice'
+                    - type: string
+                twice2Open:
+                  anyOf:
+                    - $ref: '#/components/schemas/Twice'
+                    - type: string
+                numberAcceptsInt:
+                  anyOf:
+                    - $ref: '#/components/schemas/IntEnum'
+                    - type: number
+                integerRejectsFloat:
+                  anyOf:
+                    - $ref: '#/components/schemas/FloatEnum'
+                    - type: integer
+      responses:
+        "200":
+          description: OK
+components:
+  schemas:
+    Open:
+      type: string
+      enum: [a, b, c]
+    IntegerSibling:
+      type: string
+      enum: [a, b, c]
+    PatternSibling:
+      type: string
+      enum: [a, b, c]
+    FormatSibling:
+      type: string
+      enum: [a, b, c]
+    WriteOnlySibling:
+      type: string
+      enum: [a, b, c]
+    OneOfSibling:
+      type: string
+      enum: [a, b, c]
+    OpenedInRevision:
+      type: string
+      enum: [a, b, c]
+    Shared:
+      type: string
+      enum: [a, b, c]
+    Mixed:
+      type: string
+      enum: [a, b, c]
+    Twice:
+      type: string
+      enum: [a, b, c]
+    IntEnum:
+      type: integer
+      enum: [1, 2, 3]
+    FloatEnum:
+      type: number
+      enum: [1.5, 2.5, 3.5]

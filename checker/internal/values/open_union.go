@@ -12,8 +12,8 @@ import (
 // OpenUnionAccepted reports whether every base union around an enum already
 // accepted value through another of its anyOf branches, as it does for
 // `anyOf: [{enum: [a, b]}, {type: string}]`. A client written against that
-// contract already handles any string, so adding the value to the enum does
-// not widen what the response can carry.
+// contract already handles any string, and a server already accepted any
+// string, so adding the value to the enum widens nothing.
 //
 // oneOf is left out: a value that matches two branches is invalid there, so an
 // enum that grows into its sibling's values narrows the union. The walk
@@ -23,6 +23,22 @@ import (
 // property is where the walk found the schema that has the enum, and
 // propertyDiff is the diff of that schema.
 func OpenUnionAccepted(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, references func() schemawalk.References) bool {
+	return everyUnionAccepts(property, propertyDiff, value, references, func(union *diff.SchemaDiff) *openapi3.Schema { return union.Base })
+}
+
+// OpenUnionStillAccepts is OpenUnionAccepted for a value removed from the
+// enum: every revision union around it still accepts value through another
+// of its anyOf branches. A request carrying the value stays valid and a
+// response may still carry it, so removing it from the enum narrows nothing.
+// The revision decides because it is the schema the server validates with
+// after the change.
+func OpenUnionStillAccepts(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, references func() schemawalk.References) bool {
+	return everyUnionAccepts(property, propertyDiff, value, references, func(union *diff.SchemaDiff) *openapi3.Schema { return union.Revision })
+}
+
+// everyUnionAccepts reports whether every union around the enum accepts value
+// through a sibling anyOf branch, in the schema side picks from the union.
+func everyUnionAccepts(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, references func() schemawalk.References, side func(*diff.SchemaDiff) *openapi3.Schema) bool {
 	if property.Name != "" {
 		return false
 	}
@@ -31,21 +47,21 @@ func OpenUnionAccepted(property schemawalk.Property, propertyDiff *diff.SchemaDi
 		parents = []*diff.SchemaDiff{property.Parent}
 	}
 	return !slices.ContainsFunc(parents, func(parent *diff.SchemaDiff) bool {
-		return !anyOfSiblingAccepts(parent, propertyDiff, value)
+		return !anyOfSiblingAccepts(parent, propertyDiff, value, side)
 	})
 }
 
 // anyOfSiblingAccepts reports whether branch is an anyOf branch of union and
-// union's base already accepted value through any of its branches. The
-// branch itself never qualifies: it has an enum keyword.
-func anyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value any) bool {
-	if union == nil || union.AnyOfDiff == nil || union.Base == nil {
+// the schema side picks from union accepts value through any of its branches.
+// The branch itself never qualifies: it has an enum keyword.
+func anyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value any, side func(*diff.SchemaDiff) *openapi3.Schema) bool {
+	if union == nil || union.AnyOfDiff == nil || side(union) == nil {
 		return false
 	}
 	if !slices.ContainsFunc(union.AnyOfDiff.Modified, func(m *diff.ModifiedSubschema) bool { return m.Diff == branch }) {
 		return false
 	}
-	return slices.ContainsFunc(union.Base.AnyOf, func(sibling *openapi3.SchemaRef) bool {
+	return slices.ContainsFunc(side(union).AnyOf, func(sibling *openapi3.SchemaRef) bool {
 		return sibling != nil && acceptsEveryValueOfType(sibling.Value, value)
 	})
 }
