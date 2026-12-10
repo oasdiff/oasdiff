@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -21,7 +22,7 @@ func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 				// removed properties processed by the ResponseOptionalPropertyUpdatedCheck check
 				return
 			}
-			if requiredInBase(p.Property) {
+			if object.RequiredInBase(p.Property) {
 				// skip required properties — checked at ResponseRequiredPropertyWriteOnlyReadOnlyCheck
 				return
 			}

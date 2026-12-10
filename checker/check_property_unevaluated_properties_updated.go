@@ -1,6 +1,9 @@
 package checker
 
-import "github.com/oasdiff/oasdiff/diff"
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/object"
+	"github.com/oasdiff/oasdiff/diff"
+)
 
 const (
 	RequestBodyUnevaluatedPropertiesAddedId        = "request-body-unevaluated-properties-added"
@@ -29,7 +32,7 @@ func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, ope
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		result = append(result, extraKeysUnevaluatedProperties.changes(info,
+		result = append(result, extraKeysChanges(object.UnevaluatedProperties, info,
 			extraKeysIds{
 				narrowed: RequestBodyUnevaluatedPropertiesNarrowedId,
 				widened:  RequestBodyUnevaluatedPropertiesWidenedId,
@@ -55,7 +58,7 @@ func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, op
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		result = append(result, extraKeysUnevaluatedProperties.changes(info,
+		result = append(result, extraKeysChanges(object.UnevaluatedProperties, info,
 			extraKeysIds{
 				narrowed: ResponseBodyUnevaluatedPropertiesNarrowedId,
 				widened:  ResponseBodyUnevaluatedPropertiesWidenedId,

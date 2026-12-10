@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -19,7 +20,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
 		info.walkRemovedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
-			if requiredInBase(prop.Property) {
+			if object.RequiredInBase(prop.Property) {
 				// covered by response-required-property-removed
 				return
 			}
@@ -45,7 +46,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		})
 
 		info.walkAddedProperties(func(prop mediaTypeAddedOrRemovedPropertyInfo) {
-			if requiredInRevision(prop.Property) {
+			if object.RequiredInRevision(prop.Property) {
 				// covered by response-required-property-added
 				return
 			}

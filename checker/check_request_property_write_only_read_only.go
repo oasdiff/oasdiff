@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/oasversion"
 )
@@ -32,8 +33,8 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 			}
 			// a property added to or removed from required is reported by
 			// RequestPropertyRequiredUpdatedCheck
-			requiredOnBothSides := requiredInBase(p.Property) &&
-				requiredInRevision(p.Property)
+			requiredOnBothSides := object.RequiredInBase(p.Property) &&
+				object.RequiredInRevision(p.Property)
 			propName := p.FullName()
 
 			if writeOnlyDiff := p.propertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {

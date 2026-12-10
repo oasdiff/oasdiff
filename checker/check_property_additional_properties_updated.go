@@ -1,6 +1,9 @@
 package checker
 
-import "github.com/oasdiff/oasdiff/diff"
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/object"
+	"github.com/oasdiff/oasdiff/diff"
+)
 
 const (
 	RequestBodyAdditionalPropertiesNarrowedId     = "request-body-additional-properties-narrowed"
@@ -18,7 +21,7 @@ func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, oper
 	result := make(Changes, 0)
 
 	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		result = append(result, extraKeysAdditionalProperties.changes(info,
+		result = append(result, extraKeysChanges(object.AdditionalProperties, info,
 			extraKeysIds{narrowed: RequestBodyAdditionalPropertiesNarrowedId, widened: RequestBodyAdditionalPropertiesWidenedId},
 			extraKeysIds{narrowed: RequestPropertyAdditionalPropertiesNarrowedId, widened: RequestPropertyAdditionalPropertiesWidenedId},
 		)...)
@@ -31,7 +34,7 @@ func ResponsePropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, ope
 	result := make(Changes, 0)
 
 	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		result = append(result, extraKeysAdditionalProperties.changes(info,
+		result = append(result, extraKeysChanges(object.AdditionalProperties, info,
 			extraKeysIds{narrowed: ResponseBodyAdditionalPropertiesNarrowedId, widened: ResponseBodyAdditionalPropertiesWidenedId},
 			extraKeysIds{narrowed: ResponsePropertyAdditionalPropertiesNarrowedId, widened: ResponsePropertyAdditionalPropertiesWidenedId},
 			info.responseStatus)...)

@@ -134,7 +134,7 @@ func TestWebhookPolarityAllOfRequired(t *testing.T) {
 }
 
 // A property is required if the object it belongs to requires it, through
-// any of its allOf branches (requiredInBase). A oneOf variant's own
+// any of its allOf branches (object.RequiredInBase). A oneOf variant's own
 // requirement says nothing about another variant: Post requires its value,
 // which Courier's removed value does not make required.
 //
