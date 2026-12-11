@@ -7,6 +7,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -43,18 +44,18 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 			continue
 		}
 		for operation, methodDiff := range pathDiff.OperationsDiff.Modified {
-			if _, err := getStabilityLevel(pathDiff.Base.GetOperation(operation).Extensions); err != nil {
+			if _, err := stability.Level(pathDiff.Base.GetOperation(operation).Extensions); err != nil {
 				baseSource := location.StabilityFieldSource(operationsSources, methodDiff.Base, methodDiff.Base.Origin)
 				result = append(result, getAPIInvalidStabilityLevel(config, methodDiff.Base, operationsSources, operation, path, err).WithSources(baseSource, nil))
 			}
-			if _, err := getStabilityLevel(pathDiff.Revision.GetOperation(operation).Extensions); err != nil {
+			if _, err := stability.Level(pathDiff.Revision.GetOperation(operation).Extensions); err != nil {
 				revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
 				result = append(result, getAPIInvalidStabilityLevel(config, methodDiff.Revision, operationsSources, operation, path, err).WithSources(nil, revisionSource))
 			}
 		}
 		for _, operation := range pathDiff.OperationsDiff.Deleted {
 			operationItem := pathDiff.Base.GetOperation(operation)
-			if _, err := getStabilityLevel(operationItem.Extensions); err != nil {
+			if _, err := stability.Level(operationItem.Extensions); err != nil {
 				baseSource := location.StabilityFieldSource(operationsSources, operationItem, operationItem.Origin)
 				result = append(result, getAPIInvalidStabilityLevel(config, operationItem, operationsSources, operation, path, err).WithSources(baseSource, nil))
 			}
@@ -65,7 +66,7 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 	for _, path := range diffReport.PathsDiff.Deleted {
 		pathVal := diffReport.PathsDiff.Base.Value(path)
 		for operation, operationItem := range pathVal.Operations() {
-			if _, err := getStabilityLevel(pathVal.GetOperation(operation).Extensions); err != nil {
+			if _, err := stability.Level(pathVal.GetOperation(operation).Extensions); err != nil {
 				baseSource := location.StabilityFieldSource(operationsSources, operationItem, operationItem.Origin)
 				result = append(result, getAPIInvalidStabilityLevel(config, operationItem, operationsSources, operation, path, err).WithSources(baseSource, nil))
 			}
@@ -84,17 +85,17 @@ func checkStabilityLevelChanged(config *Config, diffReport *diff.Diff, operation
 			continue
 		}
 		for operation, methodDiff := range pathDiff.OperationsDiff.Modified {
-			baseStability, err := getStabilityLevel(pathDiff.Base.GetOperation(operation).Extensions)
+			baseStability, err := stability.Level(pathDiff.Base.GetOperation(operation).Extensions)
 			if err != nil {
 				continue // already reported by checkInvalidStabilityLevels
 			}
-			revisionStability, err := getStabilityLevel(pathDiff.Revision.GetOperation(operation).Extensions)
+			revisionStability, err := stability.Level(pathDiff.Revision.GetOperation(operation).Extensions)
 			if err != nil {
 				continue // already reported by checkInvalidStabilityLevels
 			}
 
-			baseLabel := normalizedStability(baseStability)
-			revisionLabel := normalizedStability(revisionStability)
+			baseLabel := stability.Normalized(baseStability)
+			revisionLabel := stability.Normalized(revisionStability)
 			baseLevel := ParseStabilityLevel(baseLabel)
 			revisionLevel := ParseStabilityLevel(revisionLabel)
 
@@ -143,7 +144,7 @@ func withoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDiff) *
 	// A deleted item whose stability level does not parse is left out: it is
 	// reported by checkInvalidStabilityLevels.
 	included := func(operation *openapi3.Operation) bool {
-		stability, err := getStabilityLevel(operation.Extensions)
+		stability, err := stability.Level(operation.Extensions)
 		return err == nil && config.StabilityLevel.IsIncluded(stability)
 	}
 
@@ -200,20 +201,18 @@ func filterContextsBelowStabilityThreshold(config *Config, diffReport *diff.Diff
 
 // An operation whose stability level does not parse counts as in scope.
 func belowStabilityThreshold(config *Config, operation *openapi3.Operation) bool {
-	stability, err := getStabilityLevel(operation.Extensions)
+	stability, err := stability.Level(operation.Extensions)
 	if err != nil {
 		return false
 	}
 	return !config.StabilityLevel.IsIncluded(stability)
 }
 
-// normalizedStability returns StabilityStable for an empty label, otherwise the label itself.
-
 func getAPIInvalidStabilityLevel(config *Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method string, path string, err error) ApiChange {
 	return NewApiChange(
 		APIInvalidStabilityLevelId,
 		config,
-		[]any{stabilityValue(err), StabilityDraft, StabilityAlpha, StabilityBeta, StabilityStable},
+		[]any{stability.Value(err), StabilityDraft, StabilityAlpha, StabilityBeta, StabilityStable},
 		"",
 		operationsSources,
 		operation,

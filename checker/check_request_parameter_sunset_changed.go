@@ -4,6 +4,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -31,7 +32,7 @@ func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources
 
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := deprecationDays(config, p.OpInfo.Operation.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, p.OpInfo.Operation.Extensions)
 
 		id, extra, comment, ok := deprecation.SunsetChange(p.ParamDiff.ExtensionsDiff, p.ParamDiff.Base.Extensions, p.ParamDiff.Revision.Extensions, days, daysKnown, requestParameterSunsetChangeIds)
 		if !ok {
