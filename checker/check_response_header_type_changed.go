@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/typeformat"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -56,7 +57,7 @@ func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources dif
 		baseSource, revisionSource := location.HeaderSources(operationsSources, h.OpInfo.Operations, h.ResponseDiff, h.HeaderDiff)
 		result = append(result, h.NewChange(
 			id,
-			[]any{h.HeaderName, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff), h.ResponseStatus},
+			[]any{h.HeaderName, typeformat.Dimension(schemaDiff), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff), h.ResponseStatus},
 			comment,
 		).WithSources(baseSource, revisionSource))
 	})

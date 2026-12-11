@@ -4,6 +4,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/typeformat"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/nullability"
 )
@@ -128,7 +129,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 
 			result = append(result, p.NewChange(
 				id,
-				[]any{p.Location, p.ParamName, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
+				[]any{p.Location, p.ParamName, typeformat.Dimension(schemaDiff), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},
 				comment,
 			).WithSources(baseSource, revisionSource))
 		}
@@ -146,7 +147,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 
 				result = append(result, prop.NewChange(
 					id,
-					[]any{p.Location, p.ParamName, getTypeFormatDimension(schemaDiff), prop.FullName(), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
+					[]any{p.Location, p.ParamName, typeformat.Dimension(schemaDiff), prop.FullName(), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}
