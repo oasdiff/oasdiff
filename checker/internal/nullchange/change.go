@@ -1,4 +1,4 @@
-package checker
+package nullchange
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
@@ -6,8 +6,8 @@ import (
 	"github.com/oasdiff/oasdiff/internal/nullability"
 )
 
-// isNullTypeChange returns true if the only change in a type list is adding or removing "null"
-func isNullTypeChange(typeDiff *diff.StringsDiff) bool {
+// OnlyNullChanged returns true if the only change in a type list is adding or removing "null"
+func OnlyNullChanged(typeDiff *diff.StringsDiff) bool {
 	return typeDiff != nil && nullability.OnlyNullChanged(typeDiff.Added, typeDiff.Deleted)
 }
 
@@ -25,14 +25,14 @@ func nullRemovedFromTypeArray(typeDiff *diff.StringsDiff, revisionType *openapi3
 	return typeDiff != nil && nullability.RemovedFromTypes(typeDiff.Deleted, revisionType.Slice())
 }
 
-// nullabilityChangeId returns the rule id and comment reporting the schema
+// ChangeId returns the rule id and comment reporting the schema
 // diff's nullability transition, or "" when nullability did not change.
 // parent is the schema diff d sits under, or nil at the root of a walk.
-func nullabilityChangeId(parent *diff.SchemaDiff, d *diff.SchemaDiff, nullableId, notNullableId string) (string, string) {
+func ChangeId(parent *diff.SchemaDiff, d *diff.SchemaDiff, nullableId, notNullableId string) (string, string) {
 	if branchOfComposition(parent, d) {
 		return "", ""
 	}
-	transition, comment := nullabilityChange(d)
+	transition, comment := change(d)
 	switch transition {
 	case nullability.BecameNullable:
 		return nullableId, comment
@@ -42,13 +42,13 @@ func nullabilityChangeId(parent *diff.SchemaDiff, d *diff.SchemaDiff, nullableId
 	return "", comment
 }
 
-// nullabilityChange reports a schema's nullability transition and the comment
+// change reports a schema's nullability transition and the comment
 // to report it with. The nullable keyword (OpenAPI 3.0) and a "null" entry
 // added to or removed from the type array (OpenAPI 3.1) are read as written.
 // A schema with a oneOf or anyOf on either side, which includes one wrapped in
 // oneOf: [{type: "null"}, <schema>], is decided by whether it accepted null
 // before and after (composedNullability).
-func nullabilityChange(d *diff.SchemaDiff) (nullability.Transition, string) {
+func change(d *diff.SchemaDiff) (nullability.Transition, string) {
 	// A schema present on one side only is not a nullability transition (and
 	// the type-array checks below read both sides).
 	if d == nil || d.Base == nil || d.Revision == nil {

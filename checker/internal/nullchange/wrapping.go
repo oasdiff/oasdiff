@@ -1,4 +1,4 @@
-package checker
+package nullchange
 
 import "github.com/oasdiff/oasdiff/diff"
 

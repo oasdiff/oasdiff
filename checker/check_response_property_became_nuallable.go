@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -16,15 +17,15 @@ func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		if id, comment := nullabilityChangeId(nil, info.SchemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullabilitySources(operationsSources, info.MethodDiff, info.SchemaDiff)
+		if id, comment := nullchange.ChangeId(nil, info.SchemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
+			baseSource, revisionSource := nullchange.Sources(operationsSources, info.MethodDiff, info.SchemaDiff)
 			result = append(result, info.NewChange(id, nil, comment).
 				WithSources(baseSource, revisionSource))
 		}
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			if id, comment := nullabilityChangeId(p.Parent, p.PropertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
-				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.MethodDiff, p.PropertyDiff)
+			if id, comment := nullchange.ChangeId(p.Parent, p.PropertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
+				propBaseSource, propRevisionSource := nullchange.Sources(operationsSources, info.MethodDiff, p.PropertyDiff)
 				result = append(result, p.NewChange(
 					id,
 					[]any{p.FullName(), info.ResponseStatus},

@@ -1,4 +1,4 @@
-package checker
+package nullchange
 
 import (
 	"slices"
@@ -8,13 +8,13 @@ import (
 	"github.com/oasdiff/oasdiff/internal/nullability"
 )
 
-// ComposedNullabilityOneOfCommentId explains a verdict the branch alone
+// OneOfCommentId explains a verdict the branch alone
 // contradicts: the branch gained null and the property stopped accepting it.
-const ComposedNullabilityOneOfCommentId = "composed-nullability-one-of-comment"
+const OneOfCommentId = "composed-nullability-one-of-comment"
 
-// ComposedNullabilityUntypedBranchCommentId explains a oneOf that rejects
+// UntypedBranchCommentId explains a oneOf that rejects
 // null because one of its branches has no type.
-const ComposedNullabilityUntypedBranchCommentId = "composed-nullability-untyped-branch-comment"
+const UntypedBranchCommentId = "composed-nullability-untyped-branch-comment"
 
 // A oneOf or anyOf decides whether the schema holding it accepts null (see
 // nullability.ComposedAccepts), so that schema is where the transition is
@@ -54,9 +54,9 @@ func composedNullabilityComment(base, revision *openapi3.Schema) string {
 			continue
 		}
 		if hasUntypedBranch(schema.OneOf) {
-			return ComposedNullabilityUntypedBranchCommentId
+			return UntypedBranchCommentId
 		}
-		return ComposedNullabilityOneOfCommentId
+		return OneOfCommentId
 	}
 	return ""
 }

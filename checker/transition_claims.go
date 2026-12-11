@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -140,7 +141,7 @@ var transitions = []transition{
 	{
 		name:        TransitionNullOnlyTypeChange,
 		description: "null was added to or removed from the type set with no other type or format change, the OpenAPI 3.1 type: [string, \"null\"] form",
-		present:     func(d *diff.SchemaDiff) bool { return isNullTypeChange(d.TypeDiff) && d.FormatDiff.Empty() },
+		present:     func(d *diff.SchemaDiff) bool { return nullchange.OnlyNullChanged(d.TypeDiff) && d.FormatDiff.Empty() },
 		claims:      map[Kind]bool{KindType: true},
 	},
 }
