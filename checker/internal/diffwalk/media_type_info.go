@@ -4,6 +4,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,6 +14,8 @@ import (
 // ResponseStatus is empty for request bodies and carries the status code for
 // responses.
 type MediaTypeInfo struct {
+	// direction is the side of the wire the schema is on.
+	direction        rules.Direction
 	OperationPath    string
 	Method           string
 	ResponseStatus   string
@@ -67,21 +70,22 @@ func (info MediaTypeInfo) WalkProperties(processor func(p MediaTypePropertyInfo)
 // WalkAddedProperties invokes processor for every property added under
 // info.SchemaDiff.
 func (info MediaTypeInfo) WalkAddedProperties(processor func(p MediaTypeAddedOrRemovedPropertyInfo)) {
-	schemawalk.AddedProperties(info.SchemaDiff, info.addedOrRemovedProperty(processor))
+	schemawalk.AddedProperties(info.SchemaDiff, info.addedOrRemovedProperty(false, processor))
 }
 
 // WalkRemovedProperties invokes processor for every property removed under
 // info.SchemaDiff.
 func (info MediaTypeInfo) WalkRemovedProperties(processor func(p MediaTypeAddedOrRemovedPropertyInfo)) {
-	schemawalk.DeletedProperties(info.SchemaDiff, info.addedOrRemovedProperty(processor))
+	schemawalk.DeletedProperties(info.SchemaDiff, info.addedOrRemovedProperty(true, processor))
 }
 
-func (info MediaTypeInfo) addedOrRemovedProperty(processor func(p MediaTypeAddedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
+func (info MediaTypeInfo) addedOrRemovedProperty(removed bool, processor func(p MediaTypeAddedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
 	return func(property schemawalk.Property, schema *openapi3.Schema) {
 		processor(MediaTypeAddedOrRemovedPropertyInfo{
 			MediaTypeInfo: info,
 			Property:      property,
 			Schema:        schema,
+			removed:       removed,
 		})
 	}
 }

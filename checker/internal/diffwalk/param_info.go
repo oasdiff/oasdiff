@@ -42,21 +42,22 @@ func (p ParamInfo) WalkProperties(processor func(prop ParamPropertyInfo)) {
 // WalkAddedProperties invokes processor for every property added under the
 // parameter's schema.
 func (p ParamInfo) WalkAddedProperties(processor func(prop ParamAddedOrRemovedPropertyInfo)) {
-	schemawalk.AddedProperties(p.ParamDiff.SchemaDiff, p.addedOrRemovedProperty(processor))
+	schemawalk.AddedProperties(p.ParamDiff.SchemaDiff, p.addedOrRemovedProperty(false, processor))
 }
 
 // WalkRemovedProperties invokes processor for every property removed under
 // the parameter's schema.
 func (p ParamInfo) WalkRemovedProperties(processor func(prop ParamAddedOrRemovedPropertyInfo)) {
-	schemawalk.DeletedProperties(p.ParamDiff.SchemaDiff, p.addedOrRemovedProperty(processor))
+	schemawalk.DeletedProperties(p.ParamDiff.SchemaDiff, p.addedOrRemovedProperty(true, processor))
 }
 
-func (p ParamInfo) addedOrRemovedProperty(processor func(prop ParamAddedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
+func (p ParamInfo) addedOrRemovedProperty(removed bool, processor func(prop ParamAddedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
 	return func(property schemawalk.Property, schema *openapi3.Schema) {
 		processor(ParamAddedOrRemovedPropertyInfo{
 			ParamInfo: p,
 			Property:  property,
 			Schema:    schema,
+			removed:   removed,
 		})
 	}
 }

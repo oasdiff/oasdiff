@@ -2,6 +2,7 @@ package diffwalk
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
@@ -25,6 +26,26 @@ func PropertyAdjustments(property schemawalk.Property, propertyDiff *diff.Schema
 		if propertyDiff.Revision.WriteOnly {
 			result = result.With(adjust.Guard(rules.GuardWriteOnly))
 		}
+	}
+	return result
+}
+
+// addedOrRemovedAdjustments returns the facts about a property that was added
+// or removed, on the given side of the wire, that alter how the change is
+// judged. Beside those of PropertyAdjustments:
+//
+//   - a property removed from a request is a removal, with whether the base
+//     required it;
+//   - a property removed from a request object, or added to a response object,
+//     that an object with additionalProperties: false rejects there (see
+//     object.RejectedAsAdditional).
+func addedOrRemovedAdjustments(direction rules.Direction, property schemawalk.Property, removed bool) adjust.List {
+	result := PropertyAdjustments(property, nil)
+	if removed && direction == rules.DirectionRequest {
+		result = result.With(adjust.Removal{Required: object.RequiredInBase(property)})
+	}
+	if removed == (direction == rules.DirectionRequest) && object.RejectedAsAdditional(direction, property) {
+		result = result.With(adjust.AdditionalPropertiesFalse{})
 	}
 	return result
 }
