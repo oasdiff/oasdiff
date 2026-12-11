@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/colorize"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -30,7 +31,7 @@ type (
 
 	Localizer = model.Localizer
 	ArgFormat = model.ArgFormat
-	ColorMode = model.ColorMode
+	ColorMode = colorize.ColorMode
 )
 
 const (
@@ -55,10 +56,10 @@ const (
 	SharedSchemaDetailAlsoMoreId   = model.SharedSchemaDetailAlsoMoreId
 	SharedSchemaDetailAlsoCyclicId = model.SharedSchemaDetailAlsoCyclicId
 
-	ColorAlways  = model.ColorAlways
-	ColorNever   = model.ColorNever
-	ColorAuto    = model.ColorAuto
-	ColorInvalid = model.ColorInvalid
+	ColorAlways  = colorize.ColorAlways
+	ColorNever   = colorize.ColorNever
+	ColorAuto    = colorize.ColorAuto
+	ColorInvalid = colorize.ColorInvalid
 )
 
 // webhookPathPrefix marks the path of a webhook operation. The model reads it
@@ -97,20 +98,20 @@ func Quoted(arg string) string {
 }
 
 func GetSupportedColorValues() []string {
-	return model.GetSupportedColorValues()
+	return colorize.GetSupportedColorValues()
 }
 
 func NewColorMode(color string) (ColorMode, error) {
-	return model.NewColorMode(color)
+	return colorize.NewColorMode(color)
 }
 
 func IsColorEnabled(colorMode ColorMode) bool {
-	return model.IsColorEnabled(colorMode)
+	return colorize.IsColorEnabled(colorMode)
 }
 
 // SetPipedOutput overrides piped-output auto-detection; see colorize.
 func SetPipedOutput(val *bool) *bool {
-	return model.SetPipedOutput(val)
+	return colorize.SetPipedOutput(val)
 }
 
 // ParseStabilityLevel converts a stability string to a StabilityLevel.
