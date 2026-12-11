@@ -12,7 +12,7 @@ import "github.com/getkin/kin-openapi/openapi3"
 // meaning, so it pairs subschemas by $ref name, content and title. Under it,
 // swapping two prefixItems entries pairs each with its identical twin on the
 // other side and reports no change, when every position it touches now
-// validates against a different schema (#1180).
+// validates against a different schema.
 func getPrefixItemsDiff(config *Config, state *state, schemaRefs1, schemaRefs2 openapi3.SchemaRefs) (*SubschemasDiff, error) {
 	if len(schemaRefs1) == 0 && len(schemaRefs2) == 0 {
 		return nil, nil

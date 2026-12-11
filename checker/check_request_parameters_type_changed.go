@@ -71,7 +71,7 @@ func isParameterScalarToFormExplodeArray(paramDiff *diff.ParameterDiff, typeDiff
 //     scalar-to-scalar ["string","integer"] -> string change is already treated.
 //   - Value constraints: the item must not add or tighten a non-type constraint,
 //     which could reject a value valid under the base (e.g. a `pattern` that
-//     rejects "5", #1024). With the type removed (compared above), the diff
+//     rejects "5"). With the type removed (compared above), the diff
 //     engine's validation-equivalence check covers every remaining keyword
 //     (including `const` and the 3.1 conditionals) centrally, ignoring
 //     annotation-only differences such as description.

@@ -88,7 +88,7 @@ type state struct {
 	// flattenSchemas, mapping each to the result Value being populated
 	// for that call. Re-entry with an in-flight schema short-circuits
 	// to that result Value, which breaks recursion through cyclic
-	// Properties / Items / Contains / PropertyNames sub-schemas (#890).
+	// Properties / Items / Contains / PropertyNames sub-schemas.
 	flattening map[*openapi3.Schema]*openapi3.Schema
 
 	// replaced maps a result value the in-flight guard replaced
@@ -299,7 +299,8 @@ func mergeInternal(state *state, base *openapi3.SchemaRef) (*openapi3.SchemaRef,
 	// nothing to combine, loses them. For the 3.1 keywords that is not a
 	// neutral loss: without unevaluatedProperties a closed schema becomes open,
 	// and without the conditionals a validation branch disappears. A subschema
-	// carrying one of them still loses it, which is #878.
+	// carrying one of them still loses it, since only the outer schema's value
+	// is copied.
 	result.Value.Example = base.Value.Example
 	result.Value.Deprecated = base.Value.Deprecated
 	result.Value.AllowEmptyValue = base.Value.AllowEmptyValue
@@ -502,7 +503,7 @@ func splitInFlight(state *state, schemas openapi3.SchemaRefs) ([]*openapi3.Schem
 // recursion. A set that is one such schema merges to that in-flight value; a
 // set that also carries other schemas keeps their constraints as a residual
 // allOf of the anchors and the merge of the rest, unflattened at this node
-// but complete (#1242). Every anchor edge joins state.anchored so
+// but complete. Every anchor edge joins state.anchored so
 // nameAnchoredCycles can give it a $ref.
 func anchorInFlight(state *state, result *openapi3.SchemaRef, schemas openapi3.SchemaRefs) (bool, error) {
 	anchors, rest := splitInFlight(state, schemas)

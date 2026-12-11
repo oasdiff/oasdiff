@@ -26,7 +26,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 
-			// A property that moved into a oneOf wrapping (#702) was not
+			// A property that moved into a oneOf wrapping was not
 			// removed from the contract, so the raw "property removed"
 			// finding is a false positive. Suppress it; the breaking nature
 			// of the wrapping is reported once per body as
