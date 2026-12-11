@@ -4,6 +4,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -38,7 +39,7 @@ func checkRemovedPaths(pathsDiff *diff.PathsDiff, operationsSources diff.Operati
 
 		for operation := range pathsDiff.Base.Value(path).Operations() {
 			op := pathsDiff.Base.Value(path).GetOperation(operation)
-			stability, err := getStabilityLevel(op.Extensions)
+			stability, err := stability.Level(op.Extensions)
 			if err != nil || stability == StabilityAlpha || stability == StabilityDraft {
 				continue
 			}

@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -42,7 +43,7 @@ func APISunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.Operati
 
 			// an unparseable stability level is reported in CheckBackwardCompatibility,
 			// and only the grace period depends on it
-			days, daysKnown := deprecationDays(config, opRevision.Extensions)
+			days, daysKnown := stability.DeprecationDays(config, opRevision.Extensions)
 			opBase := pathItem.Base.GetOperation(operation)
 
 			id, args, comment, ok := deprecation.SunsetChange(methodDiff.ExtensionsDiff, opBase.Extensions, opRevision.Extensions, days, daysKnown, apiSunsetChangeIds)
