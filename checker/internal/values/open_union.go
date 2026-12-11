@@ -5,13 +5,40 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// AnyOfSiblingAccepts reports whether branch is an anyOf branch of union and
+// OpenUnionAccepted reports whether every base union around an enum already
+// accepted value through another of its anyOf branches, as it does for
+// `anyOf: [{enum: [a, b]}, {type: string}]`. A client written against that
+// contract already handles any string, so adding the value to the enum does
+// not widen what the response can carry.
+//
+// oneOf is left out: a value that matches two branches is invalid there, so an
+// enum that grows into its sibling's values narrows the union. The walk
+// reports a shared enum schema once, for every place it is at, so it counts
+// as accepted only when every reference to it is such a branch.
+//
+// property is where the walk found the schema that has the enum, and
+// propertyDiff is the diff of that schema.
+func OpenUnionAccepted(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, references func() schemawalk.References) bool {
+	if property.Name != "" {
+		return false
+	}
+	parents, shared := references().Parents(property.FullName())
+	if !shared {
+		parents = []*diff.SchemaDiff{property.Parent}
+	}
+	return !slices.ContainsFunc(parents, func(parent *diff.SchemaDiff) bool {
+		return !anyOfSiblingAccepts(parent, propertyDiff, value)
+	})
+}
+
+// anyOfSiblingAccepts reports whether branch is an anyOf branch of union and
 // union's base already accepted value through any of its branches. The
 // branch itself never qualifies: it has an enum keyword.
-func AnyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value any) bool {
+func anyOfSiblingAccepts(union *diff.SchemaDiff, branch *diff.SchemaDiff, value any) bool {
 	if union == nil || union.AnyOfDiff == nil || union.Base == nil {
 		return false
 	}
