@@ -28,5 +28,5 @@ func Guarded(guard Guard) adjust.List {
 // Removal is the adjustment of an expected change that removes an element
 // from a request: the element was required in the base, or optional.
 func Removal(required bool) adjust.List {
-	return removal(required)
+	return adjust.List{adjust.Removal{Required: required}}
 }
