@@ -1,4 +1,4 @@
-package checker
+package nullchange
 
 import (
 	"slices"
@@ -9,8 +9,8 @@ import (
 	"github.com/oasdiff/oasdiff/internal/nullability"
 )
 
-// nullabilitySources locates a nullability transition in the base and the
-// revision spec. Each form nullabilityChange recognizes declares nullability
+// Sources locates a nullability transition in the base and the
+// revision spec. Each form that change recognizes declares nullability
 // under a different keyword, so the keyword looked up follows the form:
 //
 //   - the nullable keyword: nullable
@@ -22,7 +22,7 @@ import (
 //     keyword when no single branch changed
 //
 // A side that does not have the keyword is located at the schema itself.
-func nullabilitySources(operationsSources diff.OperationsSourcesMap, operationItem location.Operations, d *diff.SchemaDiff) (*Source, *Source) {
+func Sources(operationsSources diff.OperationsSourcesMap, operationItem location.Operations, d *diff.SchemaDiff) (*location.Source, *location.Source) {
 	if d == nil || !hasOrigin(d.Base) && !hasOrigin(d.Revision) {
 		return location.SchemaFieldSources(operationsSources, operationItem, d, "nullable")
 	}
@@ -39,23 +39,23 @@ func nullabilitySources(operationsSources diff.OperationsSourcesMap, operationIt
 		keywords = []string{"type", "oneOf"}
 	default:
 		if branch := branchThatChangedNullability(d); branch != nil {
-			return nullabilitySources(operationsSources, operationItem, branch)
+			return Sources(operationsSources, operationItem, branch)
 		}
 		keywords = []string{"oneOf", "anyOf"}
 	}
 
 	base, revision := operationItem.BaseAndRevision()
-	return nullabilitySource(operationsSources, base, d.Base, keywords),
-		nullabilitySource(operationsSources, revision, d.Revision, keywords)
+	return source(operationsSources, base, d.Base, keywords),
+		source(operationsSources, revision, d.Revision, keywords)
 }
 
 func hasOrigin(schema *openapi3.Schema) bool {
 	return schema != nil && schema.Origin != nil
 }
 
-// nullabilitySource locates the first of the keywords the schema has, and for
+// source locates the first of the keywords the schema has, and for
 // type, the "null" entry of the type array when there is one.
-func nullabilitySource(operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, schema *openapi3.Schema, keywords []string) *Source {
+func source(operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, schema *openapi3.Schema, keywords []string) *location.Source {
 	if operation == nil || !hasOrigin(schema) {
 		return nil
 	}
@@ -81,7 +81,7 @@ func branchThatChangedNullability(d *diff.SchemaDiff) *diff.SchemaDiff {
 			if modified == nil {
 				continue
 			}
-			if transition, _ := nullabilityChange(modified.Diff); transition == nullability.Unchanged {
+			if transition, _ := change(modified.Diff); transition == nullability.Unchanged {
 				continue
 			}
 			if result != nil {

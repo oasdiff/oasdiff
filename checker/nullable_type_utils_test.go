@@ -9,7 +9,7 @@ import (
 
 // The response side reports became-not-nullable for the type-array form
 // (type: [string, "null"] to type: string), the same as the request side;
-// before the nullabilityChange classifier unified the four emission blocks,
+// before one classifier unified the four emission blocks,
 // this case was silent (the transition claimed the raw type change and no
 // response reporter fired).
 func TestResponseTypeArrayBecameNotNullable(t *testing.T) {

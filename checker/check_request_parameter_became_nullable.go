@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -19,8 +20,8 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 			return
 		}
 
-		if id, comment := nullabilityChangeId(nil, p.ParamDiff.SchemaDiff, RequestParameterBecameNullableId, RequestParameterBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullabilitySources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff)
+		if id, comment := nullchange.ChangeId(nil, p.ParamDiff.SchemaDiff, RequestParameterBecameNullableId, RequestParameterBecameNotNullableId); id != "" {
+			baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff)
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName},
@@ -29,8 +30,8 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 		}
 
 		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
-			if id, comment := nullabilityChangeId(prop.Parent, prop.PropertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
-				baseSource, revisionSource := nullabilitySources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff)
+			if id, comment := nullchange.ChangeId(prop.Parent, prop.PropertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
+				baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff)
 				result = append(result, prop.NewChange(
 					id,
 					[]any{prop.FullName(), p.Location, p.ParamName},

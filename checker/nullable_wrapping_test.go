@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/stretchr/testify/require"
 )
@@ -168,7 +169,7 @@ func TestNullableWrapping_UntypedSchemaStopsAcceptingNull(t *testing.T) {
 	change := wrappedRefChange(t, untyped, untyped)
 	require.NotNil(t, change)
 	require.Equal(t, checker.RequestPropertyBecomeNotNullableId, change.Id)
-	require.Equal(t, checker.ComposedNullabilityUntypedBranchCommentId, change.Comment)
+	require.Equal(t, nullchange.UntypedBranchCommentId, change.Comment)
 }
 
 // Giving the wrapped schema a type afterwards is what makes the property
@@ -187,7 +188,7 @@ func TestNullableWrapping_TypingTheBranchMakesItNullable(t *testing.T) {
 	change := wrappedRefChange(t, wrapped, unedited)
 	require.NotNil(t, change)
 	require.Equal(t, checker.RequestPropertyBecomeNullableId, change.Id)
-	require.Equal(t, checker.ComposedNullabilityUntypedBranchCommentId, change.Comment)
+	require.Equal(t, nullchange.UntypedBranchCommentId, change.Comment)
 }
 
 // What a wrapped schema with an if accepts is not decided, and the wrapping

@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
@@ -53,7 +54,7 @@ func TestOneOfNullBranch_RequestPropertyStopsAcceptingNull(t *testing.T) {
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.RequestPropertyBecomeNotNullableId,
 		Args:        []any{"address"},
-		Comment:     checker.ComposedNullabilityOneOfCommentId,
+		Comment:     nullchange.OneOfCommentId,
 		Operation:   "POST",
 		Path:        "/products",
 		OperationId: "addProduct",
@@ -71,7 +72,7 @@ func TestOneOfNullBranch_RequestPropertyAcceptsNullAgain(t *testing.T) {
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.RequestPropertyBecomeNullableId,
 		Args:        []any{"address"},
-		Comment:     checker.ComposedNullabilityOneOfCommentId,
+		Comment:     nullchange.OneOfCommentId,
 		Operation:   "POST",
 		Path:        "/products",
 		OperationId: "addProduct",
@@ -89,7 +90,7 @@ func TestOneOfNullBranch_ResponsePropertyStopsReturningNull(t *testing.T) {
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.ResponsePropertyBecameNotNullableId,
 		Args:        []any{"address", "200"},
-		Comment:     checker.ComposedNullabilityOneOfCommentId,
+		Comment:     nullchange.OneOfCommentId,
 		Operation:   "POST",
 		Path:        "/products",
 		OperationId: "addProduct",
@@ -107,7 +108,7 @@ func TestOneOfNullBranch_ResponsePropertyReturnsNullAgain(t *testing.T) {
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.ResponsePropertyBecameNullableId,
 		Args:        []any{"address", "200"},
-		Comment:     checker.ComposedNullabilityOneOfCommentId,
+		Comment:     nullchange.OneOfCommentId,
 		Operation:   "POST",
 		Path:        "/products",
 		OperationId: "addProduct",
@@ -193,7 +194,7 @@ func requestNullabilityAfter(t *testing.T, edit func(branch *openapi3.Schema)) c
 var requestPropertyStoppedAcceptingNull = checker.ApiChange{
 	Id:          checker.RequestPropertyBecomeNotNullableId,
 	Args:        []any{"address"},
-	Comment:     checker.ComposedNullabilityOneOfCommentId,
+	Comment:     nullchange.OneOfCommentId,
 	Operation:   "POST",
 	Path:        "/products",
 	OperationId: "addProduct",
@@ -202,7 +203,7 @@ var requestPropertyStoppedAcceptingNull = checker.ApiChange{
 // untypedBranch is the change carrying the comment for a oneOf that rejects
 // null because a branch has no type.
 func untypedBranch(change checker.ApiChange) checker.ApiChange {
-	change.Comment = checker.ComposedNullabilityUntypedBranchCommentId
+	change.Comment = nullchange.UntypedBranchCommentId
 	return change
 }
 
@@ -273,7 +274,7 @@ func TestOneOfNullableBranch_OpenAPI30UntypedBranchAcceptsNull(t *testing.T) {
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.RequestPropertyBecomeNullableId,
 		Args:        []any{"address"},
-		Comment:     checker.ComposedNullabilityUntypedBranchCommentId,
+		Comment:     nullchange.UntypedBranchCommentId,
 		Operation:   "POST",
 		Path:        "/products",
 		OperationId: "addProduct",
