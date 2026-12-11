@@ -3,6 +3,7 @@ package checker
 import (
 	"testing"
 
+	"github.com/oasdiff/oasdiff/checker/internal/transition"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/stretchr/testify/require"
 )
@@ -12,9 +13,9 @@ import (
 // rule names must be a recognized one.
 func TestTransitionReportersRegistered(t *testing.T) {
 	recognized := map[string]bool{}
-	for _, tr := range transitions {
-		recognized[tr.name] = true
-		require.NotEmpty(t, reportedBy(tr.name), "no rule reports the transition %q", tr.name)
+	for _, tr := range transition.All() {
+		recognized[tr.Name] = true
+		require.NotEmpty(t, reportedBy(tr.Name), "no rule reports the transition %q", tr.Name)
 	}
 	for _, rule := range GetAllRules() {
 		for _, name := range rule.Transitions {
@@ -23,7 +24,13 @@ func TestTransitionReportersRegistered(t *testing.T) {
 	}
 }
 
+// The pairing of the registered rules with the transitions: a rule's kind and
+// the transitions it reports decide whether a transition claims its changes.
 func TestClaimedByTransition(t *testing.T) {
+	claimedByTransition := func(schemaDiff *diff.SchemaDiff, ruleId string) bool {
+		return transition.Claimed(schemaDiff, *rulesById()[ruleId])
+	}
+
 	nullable := &diff.SchemaDiff{NullableWrappingDiff: &diff.NullableWrappingDiff{NullabilityAdded: true}}
 	listOfTypes := &diff.SchemaDiff{ListOfTypesDiff: &diff.ListOfTypesDiff{Added: []string{"integer"}}}
 	nullTypeOnly := &diff.SchemaDiff{TypeDiff: &diff.StringsDiff{Added: []string{"null"}}}
@@ -64,27 +71,5 @@ func TestClaimedByTransition(t *testing.T) {
 
 	// Missing plumbing never claims: over-reporting, not a lost finding.
 	require.False(t, claimedByTransition(nil, RequestPropertyEnumValueRemovedId), "no schema node")
-	require.False(t, claimedByTransition(nullable, "no-such-rule"), "unregistered id")
 	require.False(t, claimedByTransition(&diff.SchemaDiff{}, RequestPropertyTypeChangedId), "no transition present")
-
-	// A change keeps the last node recorded for it, and is claimed from that
-	// node: a property's own diff replaces the body's it was first given.
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, &diff.SchemaDiff{}, "").WithSchema(nil, nullable, "")
-	require.True(t, claimedByTransition(change.Schema(), change.Id))
-	change = ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, nullable, "").WithSchema(nil, nil, "")
-	require.False(t, claimedByTransition(change.Schema(), change.Id))
-}
-
-// The claimed change goes, and the others pass through.
-func TestDropClaimed(t *testing.T) {
-	nullable := &diff.SchemaDiff{NullableWrappingDiff: &diff.NullableWrappingDiff{NullabilityAdded: true}}
-	claimed := ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, nullable, "")
-	kept := ApiChange{Id: RequestParameterBecameNullableId}.WithSchema(nil, nullable, "")
-	component := ComponentChange{Id: APIComponentsSecurityComponentOauthUrlUpdatedId}
-
-	result := dropClaimed(Changes{claimed, kept, component})
-
-	require.Len(t, result, 2)
-	require.Equal(t, RequestParameterBecameNullableId, result[0].GetId())
-	require.Equal(t, component, result[1])
 }

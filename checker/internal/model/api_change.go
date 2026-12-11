@@ -26,7 +26,7 @@ type ApiChange struct {
 
 	// schema is the node the change was computed from, kept so that a
 	// recognized transition there can claim the change (see
-	// transition_claims.go).
+	// the transition package).
 	schema *diff.SchemaDiff
 	// root is the payload or parameter schema the walk started from, and
 	// propertyPath the path from it the change is reported at, kept so that a
@@ -82,11 +82,6 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 func (a ApiChange) WithSchema(root *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, propertyPath string) ApiChange {
 	a.root, a.schema, a.propertyPath = root, schemaDiff, propertyPath
 	return a
-}
-
-// Schema is the node the change was computed from, or nil.
-func (a ApiChange) Schema() *diff.SchemaDiff {
-	return a.schema
 }
 
 // WithSources returns a copy of the ApiChange with BaseSource and RevisionSource populated
