@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -15,7 +16,7 @@ func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, operationsSources di
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		if minItemsDiff := info.SchemaDiff.MinItemsDiff; uintBoundSet(minItemsDiff) {
+		if minItemsDiff := info.SchemaDiff.MinItemsDiff; bound.UintSet(minItemsDiff) {
 			_, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minItems")
 			result = append(result, info.NewChange(
 				RequestBodyMinItemsSetId,
@@ -26,7 +27,7 @@ func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, operationsSources di
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			minItemsDiff := p.PropertyDiff.MinItemsDiff
-			if !uintBoundSet(minItemsDiff) {
+			if !bound.UintSet(minItemsDiff) {
 				return
 			}
 

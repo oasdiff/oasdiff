@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -26,7 +27,7 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 		if maxDiff := info.SchemaDiff.MaxDiff; maxDiff != nil &&
 			maxDiff.From != nil && maxDiff.To != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maximum")
-			if isDecreasedValue(maxDiff) {
+			if bound.Decreased(maxDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyMaxDecreasedId,
 					[]any{maxDiff.To},
@@ -42,9 +43,9 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 		}
 		if exMaxDiff := info.SchemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
 			exMaxDiff.From != nil && exMaxDiff.To != nil &&
-			(isIncreasedValue(exMaxDiff) || isDecreasedValue(exMaxDiff)) {
+			(bound.Increased(exMaxDiff) || bound.Decreased(exMaxDiff)) {
 			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMaximum")
-			if isDecreasedValue(exMaxDiff) {
+			if bound.Decreased(exMaxDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyExclusiveMaxDecreasedId,
 					[]any{exMaxDiff.To},
@@ -65,7 +66,7 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 			if maxDiff := p.PropertyDiff.MaxDiff; maxDiff != nil &&
 				maxDiff.From != nil && maxDiff.To != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maximum")
-				if isDecreasedValue(maxDiff) {
+				if bound.Decreased(maxDiff) {
 					id := RequestPropertyMaxDecreasedId
 					if p.PropertyDiff.Revision.ReadOnly {
 						id = RequestReadOnlyPropertyMaxDecreasedId
@@ -86,9 +87,9 @@ func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, operationsSources d
 
 			if exMaxDiff := p.PropertyDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
 				exMaxDiff.From != nil && exMaxDiff.To != nil &&
-				(isIncreasedValue(exMaxDiff) || isDecreasedValue(exMaxDiff)) {
+				(bound.Increased(exMaxDiff) || bound.Decreased(exMaxDiff)) {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMaximum")
-				if isDecreasedValue(exMaxDiff) {
+				if bound.Decreased(exMaxDiff) {
 					id := RequestPropertyExclusiveMaxDecreasedId
 					if p.PropertyDiff.Revision.ReadOnly {
 						id = RequestReadOnlyPropertyExclusiveMaxDecreasedId

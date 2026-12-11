@@ -9,53 +9,6 @@ func descriptionId(id string) string {
 	return id + "-description"
 }
 
-func IsIncreased(from any, to any) bool {
-	fromUint64, ok := from.(uint64)
-	toUint64, okTo := to.(uint64)
-	if ok && okTo {
-		return fromUint64 < toUint64
-	}
-	fromFloat64, ok := from.(float64)
-	toFloat64, okTo := to.(float64)
-	if ok && okTo {
-		return fromFloat64 < toFloat64
-	}
-	return false
-}
-
-// minItems is a value keyword whose zero is the absent constraint: minItems: 0
-// requires nothing, so the diff reports absence as 0 rather than nil, and
-// setting or unsetting the bound is a transition to or from zero.
-func uintBoundSet(d *diff.ValueDiff) bool {
-	return d != nil && d.From == uint64(0) && d.To != uint64(0)
-}
-
-func uintBoundUnset(d *diff.ValueDiff) bool {
-	return d != nil && d.From != uint64(0) && d.To == uint64(0)
-}
-
-func isIncreasedValue(diff *diff.ValueDiff) bool {
-	return IsIncreased(diff.From, diff.To)
-}
-
-func isDecreasedValue(diff *diff.ValueDiff) bool {
-	return IsDecreased(diff.From, diff.To)
-}
-
-func IsDecreased(from any, to any) bool {
-	fromUint64, ok := from.(uint64)
-	toUint64, okTo := to.(uint64)
-	if ok && okTo {
-		return fromUint64 > toUint64
-	}
-	fromFloat64, ok := from.(float64)
-	toFloat64, okTo := to.(float64)
-	if ok && okTo {
-		return fromFloat64 > toFloat64
-	}
-	return false
-}
-
 // splitSubschemasByAnnotationOnly partitions subschemas into two disjoint
 // sets according to whether the body at Subschema.Index in schemaRefs
 // carries a validation-significant keyword.

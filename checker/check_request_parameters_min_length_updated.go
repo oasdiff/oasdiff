@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -21,14 +22,14 @@ func RequestParameterMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 		if minLengthDiff == nil {
 			return
 		}
-		if uintBoundSet(minLengthDiff) || uintBoundUnset(minLengthDiff) {
+		if bound.UintSet(minLengthDiff) || bound.UintUnset(minLengthDiff) {
 			return
 		}
 
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "minLength")
 
 		id := RequestParameterMinLengthIncreasedId
-		if isDecreasedValue(minLengthDiff) {
+		if bound.Decreased(minLengthDiff) {
 			id = RequestParameterMinLengthDecreasedId
 		}
 

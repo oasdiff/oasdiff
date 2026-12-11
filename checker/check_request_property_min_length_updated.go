@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -18,10 +19,10 @@ func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minLengthDiff := info.SchemaDiff.MinLengthDiff; minLengthDiff != nil &&
-			!uintBoundSet(minLengthDiff) && !uintBoundUnset(minLengthDiff) {
+			!bound.UintSet(minLengthDiff) && !bound.UintUnset(minLengthDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minLength")
 			id := RequestBodyMinLengthDecreasedId
-			if isIncreasedValue(minLengthDiff) {
+			if bound.Increased(minLengthDiff) {
 				id = RequestBodyMinLengthIncreasedId
 			}
 			result = append(result, info.NewChange(
@@ -33,14 +34,14 @@ func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSourc
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			minLengthDiff := p.PropertyDiff.MinLengthDiff
-			if minLengthDiff == nil || uintBoundSet(minLengthDiff) || uintBoundUnset(minLengthDiff) {
+			if minLengthDiff == nil || bound.UintSet(minLengthDiff) || bound.UintUnset(minLengthDiff) {
 				return
 			}
 
 			propName := p.FullName()
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minLength")
 			id := RequestPropertyMinLengthIncreasedId
-			if isDecreasedValue(minLengthDiff) {
+			if bound.Decreased(minLengthDiff) {
 				id = RequestPropertyMinLengthDecreasedId
 			}
 			result = append(result, p.NewChange(

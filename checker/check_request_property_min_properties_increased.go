@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -16,7 +17,7 @@ func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operation
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minPropertiesDiff := info.SchemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
-			!uintBoundSet(minPropertiesDiff) && isIncreasedValue(minPropertiesDiff) {
+			!bound.UintSet(minPropertiesDiff) && bound.Increased(minPropertiesDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minProperties")
 			result = append(result, info.NewChange(
 				RequestBodyMinPropertiesIncreasedId,
@@ -27,10 +28,10 @@ func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operation
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			minPropertiesDiff := p.PropertyDiff.MinPropsDiff
-			if minPropertiesDiff == nil || uintBoundSet(minPropertiesDiff) {
+			if minPropertiesDiff == nil || bound.UintSet(minPropertiesDiff) {
 				return
 			}
-			if !isIncreasedValue(minPropertiesDiff) {
+			if !bound.Increased(minPropertiesDiff) {
 				return
 			}
 

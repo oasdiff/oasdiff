@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -16,7 +17,7 @@ func ResponsePropertyMinItemsDecreasedCheck(diffReport *diff.Diff, operationsSou
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minItemsDiff := info.SchemaDiff.MinItemsDiff; minItemsDiff != nil &&
-			!uintBoundUnset(minItemsDiff) && isDecreasedValue(minItemsDiff) {
+			!bound.UintUnset(minItemsDiff) && bound.Decreased(minItemsDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minItems")
 			result = append(result, info.NewChange(
 				ResponseBodyMinItemsDecreasedId,
@@ -27,10 +28,10 @@ func ResponsePropertyMinItemsDecreasedCheck(diffReport *diff.Diff, operationsSou
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			minItemsDiff := p.PropertyDiff.MinItemsDiff
-			if minItemsDiff == nil || uintBoundUnset(minItemsDiff) {
+			if minItemsDiff == nil || bound.UintUnset(minItemsDiff) {
 				return
 			}
-			if !isDecreasedValue(minItemsDiff) {
+			if !bound.Decreased(minItemsDiff) {
 				return
 			}
 

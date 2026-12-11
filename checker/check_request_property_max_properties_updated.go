@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -22,7 +23,7 @@ func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsS
 			maxPropertiesDiff.From != nil &&
 			maxPropertiesDiff.To != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxProperties")
-			if isDecreasedValue(maxPropertiesDiff) {
+			if bound.Decreased(maxPropertiesDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyMaxPropertiesDecreasedId,
 					[]any{maxPropertiesDiff.To},
@@ -50,7 +51,7 @@ func RequestPropertyMaxPropertiesUpdatedCheck(diffReport *diff.Diff, operationsS
 			propName := p.FullName()
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxProperties")
 
-			if isDecreasedValue(maxPropertiesDiff) {
+			if bound.Decreased(maxPropertiesDiff) {
 
 				id := RequestPropertyMaxPropertiesDecreasedId
 

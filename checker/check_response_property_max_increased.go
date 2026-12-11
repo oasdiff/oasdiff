@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -18,7 +19,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if maxDiff := info.SchemaDiff.MaxDiff; maxDiff != nil &&
-			maxDiff.From != nil && maxDiff.To != nil && isIncreasedValue(maxDiff) {
+			maxDiff.From != nil && maxDiff.To != nil && bound.Increased(maxDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maximum")
 			result = append(result, info.NewChange(
 				ResponseBodyMaxIncreasedId,
@@ -27,7 +28,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 			).WithSources(baseSource, revisionSource))
 		}
 		if exMaxDiff := info.SchemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
-			exMaxDiff.From != nil && exMaxDiff.To != nil && isIncreasedValue(exMaxDiff) {
+			exMaxDiff.From != nil && exMaxDiff.To != nil && bound.Increased(exMaxDiff) {
 			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMaximum")
 			result = append(result, info.NewChange(
 				ResponseBodyExclusiveMaxIncreasedId,
@@ -40,7 +41,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 			propName := p.FullName()
 
 			if maxDiff := p.PropertyDiff.MaxDiff; maxDiff != nil &&
-				maxDiff.To != nil && maxDiff.From != nil && isIncreasedValue(maxDiff) {
+				maxDiff.To != nil && maxDiff.From != nil && bound.Increased(maxDiff) {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maximum")
 				result = append(result, p.NewChange(
 					ResponsePropertyMaxIncreasedId,
@@ -50,7 +51,7 @@ func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources 
 			}
 
 			if exMaxDiff := p.PropertyDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
-				exMaxDiff.To != nil && exMaxDiff.From != nil && isIncreasedValue(exMaxDiff) {
+				exMaxDiff.To != nil && exMaxDiff.From != nil && bound.Increased(exMaxDiff) {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMaximum")
 				result = append(result, p.NewChange(
 					ResponsePropertyExclusiveMaxIncreasedId,
