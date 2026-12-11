@@ -6,10 +6,8 @@ import (
 )
 
 const (
-	RequestParameterListOfTypesWidenedId          = "request-parameter-list-of-types-widened"
-	RequestParameterListOfTypesNarrowedId         = "request-parameter-list-of-types-narrowed"
-	RequestParameterPropertyListOfTypesWidenedId  = "request-parameter-property-list-of-types-widened"
-	RequestParameterPropertyListOfTypesNarrowedId = "request-parameter-property-list-of-types-narrowed"
+	RequestParameterListOfTypesWidenedId  = "request-parameter-list-of-types-widened"
+	RequestParameterListOfTypesNarrowedId = "request-parameter-list-of-types-narrowed"
 )
 
 func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
@@ -20,23 +18,7 @@ func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, operationsSo
 			return
 		}
 
-		// Check parameter schema
-		changes := checkParameterListOfTypesChange(
-			p,
-			param,
-		)
-		result = append(result, changes...)
-
-		// Check parameter properties
-		if p.ParamDiff.SchemaDiff != nil {
-			p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
-				changes := checkParameterPropertyListOfTypesChange(
-					prop,
-					param,
-				)
-				result = append(result, changes...)
-			})
-		}
+		result = append(result, checkParameterListOfTypesChange(p, param)...)
 	})
 	return result
 }

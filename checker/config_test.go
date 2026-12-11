@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	numOfChecks = 163
+	numOfChecks = 168
 	numOfIds    = 813
 )
 
