@@ -5,7 +5,7 @@ import "github.com/oasdiff/oasdiff/diff"
 // isNullableWrapping reports that a schema was made nullable by the oneOf
 // wrapping (see diff.NullableWrappingDiff). Used by the transition's
 // reporters (the became-nullable checks) to decide emission; all other checks
-// are covered by the claim filter (see transition_claims.go).
+// are covered by the claim filter (see checker/internal/transition).
 func isNullableWrapping(schemaDiff *diff.SchemaDiff) bool {
 	return schemaDiff != nil && schemaDiff.NullableWrappingDiff != nil && schemaDiff.NullableWrappingDiff.NullabilityAdded
 }

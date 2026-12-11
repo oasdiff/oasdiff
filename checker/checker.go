@@ -18,7 +18,7 @@ func CheckBackwardCompatibility(config *Config, diffReport *diff.Diff, operation
 // CheckBackwardCompatibilityUntilLevel runs the checks and returns the changes
 // with level equal or higher than the given level. Changes claimed by a
 // recognized schema transition are dropped, so each transition is reported
-// only by its own finding (see transition_claims.go).
+// only by its own finding (see checker/internal/transition).
 // It does not modify the caller's diffReport: the pipeline works on a shallow
 // copy and replaces the parts it filters or extends with copies.
 func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, level Level) Changes {
@@ -42,9 +42,6 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 		errs := check(diffReport, operationsSources, config)
 		result = append(result, errs...)
 	}
-
-	// First, so a change a transition explains counts toward nothing below.
-	result = dropClaimed(result)
 
 	// Runs before anything that reads a change's level.
 	result = model.Finalize(config, result)
