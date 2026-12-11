@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/checker/internal/typeformat"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
@@ -427,7 +428,7 @@ func TestRequestBodyTypeLooselyTypedCompatible(t *testing.T) {
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.RequestBodyTypeCompatibleId,
 		Args:        []any{"type", "object", "string"},
-		Comment:     checker.TypeChangeLooselyTypedCommentId,
+		Comment:     typeformat.LooselyTypedCommentId,
 		Operation:   "POST",
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
