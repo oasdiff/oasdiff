@@ -1,16 +1,17 @@
-package checker_test
+package model_test
 
 import (
 	"testing"
 
-	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/stretchr/testify/require"
 )
 
-var componentChange = checker.ComponentChange{
+var componentChange = model.ComponentChange{
 	Id:        "change_id",
 	Comment:   "comment",
-	Level:     checker.ERR,
+	Level:     rules.ERR,
 	Component: "component",
 }
 

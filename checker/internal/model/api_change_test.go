@@ -1,22 +1,23 @@
-package checker_test
+package model_test
 
 import (
 	"testing"
 
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/stretchr/testify/require"
 )
 
-var apiChange = checker.ApiChange{
+var apiChange = model.ApiChange{
 	Id:          "change_id",
 	Args:        []any{},
 	Comment:     "comment_id",
-	Level:       checker.ERR,
+	Level:       rules.ERR,
 	Operation:   "GET",
 	OperationId: "123",
 	Path:        "/test",
-	CommonChange: checker.CommonChange{
+	CommonChange: model.CommonChange{
 		BaseSource:     location.NewSource("base.yaml", 10, 5),
 		RevisionSource: location.NewSource("revision.yaml", 12, 7),
 	},
@@ -26,7 +27,7 @@ func TestApiChange(t *testing.T) {
 	require.Equal(t, "paths", apiChange.GetSection())
 	require.Equal(t, "change_id", apiChange.GetId())
 	require.Equal(t, "comment", apiChange.GetComment(MockLocalizer))
-	require.Equal(t, checker.ERR, apiChange.GetLevel())
+	require.Equal(t, rules.ERR, apiChange.GetLevel())
 	require.Equal(t, "GET", apiChange.GetOperation())
 	require.Equal(t, "123", apiChange.GetOperationId())
 	require.Equal(t, "/test", apiChange.GetPath())
@@ -67,14 +68,14 @@ func TestApiChangeWithSources_DirectConstruction(t *testing.T) {
 	baseSource := location.NewSource("base.yaml", 10, 5)
 	revisionSource := location.NewSource("revision.yaml", 12, 7)
 
-	change := checker.ApiChange{
+	change := model.ApiChange{
 		Id:        "test-id",
 		Args:      []any{"arg1"},
 		Comment:   "test comment",
-		Level:     checker.INFO,
+		Level:     rules.INFO,
 		Operation: "GET",
 		Path:      "/test",
-		CommonChange: checker.CommonChange{
+		CommonChange: model.CommonChange{
 			BaseSource:     baseSource,
 			RevisionSource: revisionSource,
 		},
