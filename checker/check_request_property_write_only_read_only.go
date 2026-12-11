@@ -34,8 +34,8 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 			}
 			// a property added to or removed from required is reported by
 			// RequestPropertyRequiredUpdatedCheck
-			requiredOnBothSides := object.RequiredInBase(p.Property) &&
-				object.RequiredInRevision(p.Property)
+			requiredOnBothSides := object.RequiredInBase(p.References(), p.Property) &&
+				object.RequiredInRevision(p.References(), p.Property)
 			propName := p.FullName()
 
 			if writeOnlyDiff := p.PropertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {

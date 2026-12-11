@@ -12,10 +12,11 @@ func WalkModifiedParameters(diffReport *diff.Diff, operationsSources diff.Operat
 		for location, params := range o.ParametersDiff.Modified {
 			for name, paramDiff := range params {
 				processor(ParamInfo{
-					OpInfo:    o.OpInfo,
-					Location:  location,
-					ParamName: name,
-					ParamDiff: paramDiff,
+					OpInfo:     o.OpInfo,
+					Location:   location,
+					ParamName:  name,
+					ParamDiff:  paramDiff,
+					references: &lazyReferences{},
 				})
 			}
 		}

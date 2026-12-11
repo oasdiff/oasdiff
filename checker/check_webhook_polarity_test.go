@@ -138,13 +138,14 @@ func TestWebhookPolarityAllOfRequired(t *testing.T) {
 // requirement says nothing about another variant: Post requires its value,
 // which Courier's removed value does not make required.
 //
-// Two removals are judged optional although a consumer may rely on the
-// property, and are recorded here until requiredness follows them:
-//   - a shared schema is reported once, through the reference the walk
-//     reaches first: Address is reported at billing, which leaves line2
-//     optional, while shipping requires it;
-//   - the oneOf and anyOf variants of the object are not read: one of
-//     Parcel's variants requires weight.
+// A shared schema is reported once, through the reference the walk reaches
+// first, and is required if any reference requires it: Address is reported at
+// billing, which leaves line2 optional, while shipping requires it.
+//
+// One removal is judged optional although a consumer may rely on the
+// property, and is recorded here until requiredness follows it: the oneOf and
+// anyOf variants of the object are not read, and one of Parcel's variants
+// requires weight.
 func TestWebhookPolarityRequiredAcrossCompositions(t *testing.T) {
 	changes := webhookGuardsChanges(t)
 	for _, tc := range []struct {
@@ -152,8 +153,9 @@ func TestWebhookPolarityRequiredAcrossCompositions(t *testing.T) {
 		level checker.Level
 	}{
 		{"`carrier/oneOf[#/components/schemas/Courier]/value`", checker.INFO},
-		// known gaps: a consumer may rely on these
-		{"`billing/allOf[#/components/schemas/Address]/line2`", checker.INFO},
+		// required through shipping; the allOf disclaimer caps the error
+		{"`billing/allOf[#/components/schemas/Address]/line2`", checker.WARN},
+		// known gap: a consumer may rely on this
 		{"`parcel/weight`", checker.INFO},
 	} {
 		require.Equal(t, tc.level, changeAt(t, changes, checker.RequestPropertyRemovedId, "webhook:shipmentSent", tc.text).GetLevel(), tc.text)

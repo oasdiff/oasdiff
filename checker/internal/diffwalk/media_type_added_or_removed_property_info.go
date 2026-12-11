@@ -25,5 +25,5 @@ type MediaTypeAddedOrRemovedPropertyInfo struct {
 func (p MediaTypeAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.MediaTypeInfo.NewChange(id, args, comment).WithSchema(p.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithAdjustments(addedOrRemovedAdjustments(p.direction, p.Property, p.removed))
+		WithAdjustments(addedOrRemovedAdjustments(p.direction, p.References, p.Property, p.removed))
 }

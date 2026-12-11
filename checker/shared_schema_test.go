@@ -182,3 +182,13 @@ func TestSchemaUsedOnceHasNoSharedSchema(t *testing.T) {
 	require.Len(t, changes, 1)
 	require.Nil(t, changes[0].(checker.ApiChange).GetSharedSchema())
 }
+
+// Address is referenced by billing and by shipping, and only shipping
+// requires line2. The walk reports a change in Address once, at billing, and
+// the property counts as required because one of the references requires it.
+func TestSharedSchemaRequiredByAnotherReference(t *testing.T) {
+	removed := sharedSchemaChanges(t, "shared_schema_required_by_another_reference", checker.ResponseRequiredPropertyUpdatedCheck)
+	require.Len(t, removed, 1)
+	require.Equal(t, checker.ResponseRequiredPropertyRemovedId, removed[0].GetId())
+	require.Empty(t, sharedSchemaChanges(t, "shared_schema_required_by_another_reference", checker.ResponseOptionalPropertyUpdatedCheck))
+}

@@ -14,12 +14,21 @@ type ParamInfo struct {
 	Location  string
 	ParamName string
 	ParamDiff *diff.ParameterDiff
+	// references are those of the parameter's schema, shared by every
+	// property under it.
+	references *lazyReferences
 }
 
 // NewChange returns a change to the parameter's own schema.
 func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.OpInfo.NewApiChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
+}
+
+// References returns the schemas under the parameter's schema that several
+// references name (see schemawalk.References).
+func (p ParamInfo) References() schemawalk.References {
+	return p.references.of(p.ParamDiff.SchemaDiff)
 }
 
 // WalkProperties invokes processor for every modified property under the

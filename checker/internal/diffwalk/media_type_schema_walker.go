@@ -28,11 +28,13 @@ func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, info MediaTypeInfo,
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.SchemaDiff) {
 		info.SchemaDiff = mediaTypeDiff.SchemaDiff
+		info.references = &lazyReferences{}
 		processor(info)
 	}
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.ItemSchemaDiff) {
 		info.SchemaDiff = mediaTypeDiff.ItemSchemaDiff
+		info.references = &lazyReferences{}
 		info.MediaTypeDetails = model.CombineDetails(mediaTypeDetails, itemSchemaDetail)
 		processor(info)
 	}

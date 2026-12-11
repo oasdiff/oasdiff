@@ -21,7 +21,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkRemovedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
-			if object.RequiredInBase(prop.Property) {
+			if object.RequiredInBase(prop.References(), prop.Property) {
 				// covered by response-required-property-removed
 				return
 			}
@@ -47,7 +47,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		})
 
 		info.WalkAddedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
-			if object.RequiredInRevision(prop.Property) {
+			if object.RequiredInRevision(prop.References(), prop.Property) {
 				// covered by response-required-property-added
 				return
 			}
