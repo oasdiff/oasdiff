@@ -15,24 +15,24 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		walkRequiredChanges(info, operationsSources, func(change requiredChange) {
+		info.WalkRequiredChanges(operationsSources, func(change diffwalk.RequiredChange) {
 			// a read-only property is not sent in a request
-			if change.revision.ReadOnly {
+			if change.Revision.ReadOnly {
 				return
 			}
-			args := []any{change.path}
+			args := []any{change.Path}
 			switch {
-			case !change.added:
-				result = append(result, change.newChange(RequestPropertyBecameOptionalId, args, ""))
-			case !change.revision.HasDefault:
-				result = append(result, change.newChange(RequestPropertyBecameRequiredId, args, ""))
+			case !change.Added:
+				result = append(result, change.NewChange(RequestPropertyBecameOptionalId, args, ""))
+			case !change.Revision.HasDefault:
+				result = append(result, change.NewChange(RequestPropertyBecameRequiredId, args, ""))
 			default:
 				// The property has a default value, but a request that omits a
 				// required property is still invalid under the new contract (the
 				// default is a server-side fallback, not a validity rule). So this
 				// is breaking, same as the no-default case, with a comment
 				// explaining why the default does not make it safe.
-				result = append(result, change.newChange(RequestPropertyBecameRequiredWithDefaultId, args, RequiredRequestPropertyWithDefaultCommentId))
+				result = append(result, change.NewChange(RequestPropertyBecameRequiredWithDefaultId, args, RequiredRequestPropertyWithDefaultCommentId))
 			}
 		})
 	})
