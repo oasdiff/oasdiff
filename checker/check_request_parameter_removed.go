@@ -2,6 +2,7 @@ package checker
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
@@ -48,5 +49,5 @@ func checkParameterRemoval(opInfo diffwalk.OpInfo, param *openapi3.Parameter) (A
 		comment = RequestParameterRemovedCommentId
 	}
 	return opInfo.NewApiChange(id, append([]any{param.In, param.Name}, extra...), comment).
-		WithAdjustments(removal(param.Required)), true
+		WithAdjustments(adjust.List{adjust.Removal{Required: param.Required}}), true
 }
