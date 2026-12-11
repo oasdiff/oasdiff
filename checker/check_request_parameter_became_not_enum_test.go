@@ -9,7 +9,9 @@ import (
 
 // removing the enum keyword from a request parameter, or from a property of one, accepts every value accepted before
 func TestRequestParameterBecameNotEnum(t *testing.T) {
-	changes := checkChanges(t, checker.RequestParameterBecameNotEnumCheck, enumRemovedEntirelyBase, enumRemovedEntirelyRevision)
+	changes := append(
+		checkChanges(t, checker.RequestParameterBecameNotEnumCheck, enumRemovedEntirelyBase, enumRemovedEntirelyRevision),
+		checkChanges(t, checker.RequestParameterPropertyBecameNotEnumCheck, enumRemovedEntirelyBase, enumRemovedEntirelyRevision)...)
 	requireApiChanges(t, []checker.ApiChange{
 		{
 			Id:          checker.RequestParameterBecameNotEnumId,
@@ -35,15 +37,18 @@ func TestRequestParameterBecameNotEnum(t *testing.T) {
 
 func TestRequestParameterBecameNotEnum_EnumAdded(t *testing.T) {
 	require.Empty(t, checkChanges(t, checker.RequestParameterBecameNotEnumCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase))
+	require.Empty(t, checkChanges(t, checker.RequestParameterPropertyBecameNotEnumCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase))
 }
 
 // removing the enum keyword is one change, not one removed value per enum entry
 func TestRequestParameterEnumValueUpdated_EnumRemovedEntirely(t *testing.T) {
 	require.Empty(t, checkChanges(t, checker.RequestParameterEnumValueUpdatedCheck, enumRemovedEntirelyBase, enumRemovedEntirelyRevision))
+	require.Empty(t, checkChanges(t, checker.RequestParameterPropertyEnumValueUpdatedCheck, enumRemovedEntirelyBase, enumRemovedEntirelyRevision))
 }
 
 // adding an enum keyword to a parameter or a property of one is one narrowing change,
 // not one added value per enum entry
 func TestRequestParameterEnumValueUpdated_EnumAddedEntirely(t *testing.T) {
 	require.Empty(t, checkChanges(t, checker.RequestParameterEnumValueUpdatedCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase))
+	require.Empty(t, checkChanges(t, checker.RequestParameterPropertyEnumValueUpdatedCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase))
 }

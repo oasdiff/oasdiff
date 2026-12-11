@@ -753,7 +753,7 @@ func TestListOfTypesUncoveredPaths(t *testing.T) {
 		require.NoError(t, err)
 
 		errs := checker.CheckBackwardCompatibilityUntilLevel(
-			singleCheckConfig(checker.RequestParameterListOfTypesChangedCheck),
+			singleCheckConfig(checker.RequestParameterPropertyListOfTypesChangedCheck),
 			d, osm, checker.INFO)
 
 		// Should find parameter property changes (narrowing - removing types from parameter property)
@@ -924,7 +924,7 @@ func TestListOfTypesRemainingUncoveredLines(t *testing.T) {
 		require.NoError(t, err)
 
 		errs := checker.CheckBackwardCompatibilityUntilLevel(
-			singleCheckConfig(checker.RequestParameterListOfTypesChangedCheck),
+			singleCheckConfig(checker.RequestParameterPropertyListOfTypesChangedCheck),
 			d, osm, checker.INFO)
 
 		// Should find parameter property widening
