@@ -5,6 +5,7 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/rules"
 )
 
 // ParamAddedOrRemovedPropertyInfo is what ParamInfo.WalkAddedProperties and
@@ -15,10 +16,13 @@ type ParamAddedOrRemovedPropertyInfo struct {
 	ParamInfo
 	schemawalk.Property
 	Schema *openapi3.Schema
+	// removed is set for a property that was removed, and not for one that
+	// was added.
+	removed bool
 }
 
 func (p ParamAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.ParamInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithAdjustments(PropertyAdjustments(p.Property, nil))
+		WithAdjustments(addedOrRemovedAdjustments(rules.DirectionRequest, p.Property, p.removed))
 }

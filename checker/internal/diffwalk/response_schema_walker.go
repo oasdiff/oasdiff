@@ -2,6 +2,7 @@ package diffwalk
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -32,6 +33,7 @@ func WalkModifiedResponseSchemas(
 				modifiedMediaTypes := responseDiff.ContentDiff.MediaTypeModified
 				for mediaType, mediaTypeDiff := range modifiedMediaTypes {
 					walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
+						direction:         rules.DirectionResponse,
 						OperationPath:     path,
 						Method:            method,
 						ResponseStatus:    responseStatus,

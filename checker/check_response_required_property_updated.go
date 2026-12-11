@@ -99,7 +99,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},
 				"",
-			).WithAdjustments(additionalPropertiesFalse(DirectionResponse, prop.Property)).WithSources(nil, revisionSource))
+			).WithSources(nil, revisionSource))
 		})
 	})
 
