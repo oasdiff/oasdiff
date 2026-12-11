@@ -1,4 +1,4 @@
-package checker
+package security
 
 import (
 	"net/url"
@@ -6,13 +6,13 @@ import (
 	"strings"
 )
 
-// sameURL reports whether two URLs name the same resource under the
+// SameURL reports whether two URLs name the same resource under the
 // normalizations of RFC 3986, section 6.2.2 and 6.2.3: the scheme, the host
 // and percent-encoding hex digits are case-insensitive, a percent-encoded
 // unreserved character equals the character, and an http or https URL may
 // omit its default port and an empty path. The path, query and fragment are
 // otherwise compared as written.
-func sameURL(from, to any) bool {
+func SameURL(from, to any) bool {
 	fromURL, fromOk := from.(string)
 	toURL, toOk := to.(string)
 	if !fromOk || !toOk {
