@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -55,21 +56,21 @@ func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId 
 	// An unparseable x-stability-level on a property is reported here: unlike
 	// the endpoint case, checkInvalidStabilityLevels does not descend into
 	// property schemas, so there is no other backstop for it.
-	baseStability, err := getStabilityLevel(p.PropertyDiff.Base.Extensions)
+	baseStability, err := stability.Level(p.PropertyDiff.Base.Extensions)
 	if err != nil {
 		baseSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Base.Origin)
 		*result = append(*result, getAPIInvalidStabilityLevel(p.Config, op, p.OperationsSources, p.Method, p.OperationPath, err).WithSources(baseSource, nil))
 		return
 	}
-	revisionStability, err := getStabilityLevel(p.PropertyDiff.Revision.Extensions)
+	revisionStability, err := stability.Level(p.PropertyDiff.Revision.Extensions)
 	if err != nil {
 		revisionSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Revision.Origin)
 		*result = append(*result, getAPIInvalidStabilityLevel(p.Config, op, p.OperationsSources, p.Method, p.OperationPath, err).WithSources(nil, revisionSource))
 		return
 	}
 
-	baseLabel := normalizedStability(baseStability)
-	revisionLabel := normalizedStability(revisionStability)
+	baseLabel := stability.Normalized(baseStability)
+	revisionLabel := stability.Normalized(revisionStability)
 	baseLevel := ParseStabilityLevel(baseLabel)
 	revisionLevel := ParseStabilityLevel(revisionLabel)
 

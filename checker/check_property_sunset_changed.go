@@ -4,6 +4,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -59,7 +60,7 @@ func propertySunsetChangedCheck(
 	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := deprecationDays(config, info.MethodDiff.Revision.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, info.MethodDiff.Revision.Extensions)
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			// a property deprecated or reactivated in this change is reported by

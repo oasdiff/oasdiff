@@ -5,6 +5,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -67,7 +68,7 @@ func propertyDeprecationCheck(
 	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		op := info.MethodDiff.Revision
 
-		days, ok := deprecationDays(config, op.Extensions)
+		days, ok := stability.DeprecationDays(config, op.Extensions)
 		if !ok {
 			// handled in CheckBackwardCompatibility
 			return
