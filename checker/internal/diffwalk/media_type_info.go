@@ -14,6 +14,8 @@ import (
 // ResponseStatus is empty for request bodies and carries the status code for
 // responses.
 type MediaTypeInfo struct {
+	// references are those of SchemaDiff, shared by every property under it.
+	references *lazyReferences
 	// direction is the side of the wire the schema is on.
 	direction        rules.Direction
 	OperationPath    string
@@ -46,6 +48,12 @@ func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model
 		info.OperationPath,
 	).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
 		WithAllOfDisclaimers(false, info.SchemaDiff)
+}
+
+// References returns the schemas under info.SchemaDiff that several
+// references name (see schemawalk.References).
+func (info MediaTypeInfo) References() schemawalk.References {
+	return info.references.of(info.SchemaDiff)
 }
 
 // WalkProperties invokes processor for every modified property under

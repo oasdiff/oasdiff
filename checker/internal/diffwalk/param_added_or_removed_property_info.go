@@ -24,5 +24,5 @@ type ParamAddedOrRemovedPropertyInfo struct {
 func (p ParamAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.ParamInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithAdjustments(addedOrRemovedAdjustments(rules.DirectionRequest, p.Property, p.removed))
+		WithAdjustments(addedOrRemovedAdjustments(rules.DirectionRequest, p.References, p.Property, p.removed))
 }

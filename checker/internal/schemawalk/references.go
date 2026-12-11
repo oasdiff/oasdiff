@@ -19,6 +19,10 @@ type References struct {
 	// counted holds the number of paths through each shared schema, filled in
 	// as changes ask.
 	counted map[*sharedSchema]counted
+	// arrivals holds, for every schema, the property the walk reached it as,
+	// once per reference to it. The first is the one the walk continued
+	// through.
+	arrivals map[*diff.SchemaDiff][]Property
 }
 
 type sharedSchema struct {
@@ -26,22 +30,20 @@ type sharedSchema struct {
 	// paths reach the schema, one per reference, in walk order. The first is
 	// the one a walk continues through.
 	paths []string
-	// parents are the schemas holding each reference, in the order of paths.
-	parents []*diff.SchemaDiff
 }
 
 // NewReferences walks a payload or parameter schema and records the schemas
 // inside it that are referenced more than once.
 func NewReferences(root *diff.SchemaDiff) References {
 	reaches := map[walkVisit][]string{}
-	parents := map[walkVisit][]*diff.SchemaDiff{}
+	arrivals := map[*diff.SchemaDiff][]Property{}
 	var order []walkVisit
-	walker{arrive: func(path string, visit walkVisit, parentDiff *diff.SchemaDiff) {
+	walker{arrive: func(property Property, visit walkVisit) {
 		if _, ok := reaches[visit]; !ok {
 			order = append(order, visit)
 		}
-		reaches[visit] = append(reaches[visit], path)
-		parents[visit] = append(parents[visit], parentDiff)
+		reaches[visit] = append(reaches[visit], property.FullName())
+		arrivals[visit.schemaDiff] = append(arrivals[visit.schemaDiff], property)
 	}}.run(root)
 
 	// A name for each schema that has one, at the path the walk took to it.
@@ -54,13 +56,13 @@ func NewReferences(root *diff.SchemaDiff) References {
 		}
 	}
 
-	result := References{byPath: map[string]*sharedSchema{}, counted: map[*sharedSchema]counted{}}
+	result := References{byPath: map[string]*sharedSchema{}, counted: map[*sharedSchema]counted{}, arrivals: arrivals}
 	for _, visit := range order {
 		paths := reaches[visit]
 		if len(paths) < 2 {
 			continue
 		}
-		result.shared = append(result.shared, sharedSchema{name: sharedSchemaName(names, paths[0]), paths: paths, parents: parents[visit]})
+		result.shared = append(result.shared, sharedSchema{name: sharedSchemaName(names, paths[0]), paths: paths})
 	}
 	for i := range result.shared {
 		if _, ok := result.byPath[result.shared[i].paths[0]]; !ok {
@@ -239,12 +241,45 @@ func componentName(schemaDiff *diff.SchemaDiff) string {
 	return schemaDiff.BaseComponent
 }
 
-// Parents returns the schemas that reference the schema the walk reached first
-// at path, one per reference, and false when only one schema references it.
-func (r References) Parents(path string) ([]*diff.SchemaDiff, bool) {
-	s, ok := r.byPath[path]
-	if !ok {
-		return nil, false
+// Parents returns the schemas that hold a reference to schemaDiff, one per
+// reference.
+func (r References) Parents(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
+	arrivals := r.arrivals[schemaDiff]
+	parents := make([]*diff.SchemaDiff, len(arrivals))
+	for i, arrival := range arrivals {
+		parents[i] = arrival.Parent
 	}
-	return s.parents, true
+	return parents
+}
+
+// Objects returns every schema that describes the whole object that
+// schemaDiff describes a part of, one per way the walk can reach schemaDiff.
+// That is schemaDiff itself where it is referenced as it is, and, where it is
+// an allOf branch, each object of the schema whose allOf lists it.
+//
+// The walk reaches a schema that several references name through the first
+// only, so what the walk knows at a property is the object around that one
+// reference (Property.Object). Another reference can put the same schema in
+// another object, which requires other properties.
+func (r References) Objects(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
+	var objects []*diff.SchemaDiff
+	r.addObjects(schemaDiff, map[*diff.SchemaDiff]bool{}, &objects)
+	return objects
+}
+
+// addObjects adds the objects of schemaDiff that are not in objects yet.
+// visiting ends the walk where an allOf lists a schema that lists it back.
+func (r References) addObjects(schemaDiff *diff.SchemaDiff, visiting map[*diff.SchemaDiff]bool, objects *[]*diff.SchemaDiff) {
+	if visiting[schemaDiff] {
+		return
+	}
+	visiting[schemaDiff] = true
+	for _, arrival := range r.arrivals[schemaDiff] {
+		if arrival.AllOfRoot != nil {
+			// an allOf branch: its Parent is the schema whose allOf lists it
+			r.addObjects(arrival.Parent, visiting, objects)
+		} else if !slices.Contains(*objects, schemaDiff) {
+			*objects = append(*objects, schemaDiff)
+		}
+	}
 }

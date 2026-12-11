@@ -95,3 +95,60 @@ func TestReferences_SchemaReachedOnce(t *testing.T) {
 	_, ok := references.At("a", 10)
 	require.False(t, ok)
 }
+
+func allOf(branches ...*diff.SchemaDiff) *diff.SchemaDiff {
+	result := &diff.SchemaDiff{AllOfDiff: &diff.SubschemasDiff{}}
+	for _, branch := range branches {
+		result.AllOfDiff.Modified = append(result.AllOfDiff.Modified, &diff.ModifiedSubschema{Diff: branch})
+	}
+	return result
+}
+
+// A schema that is referenced as it is describes its own object.
+func TestReferences_ObjectsOfASchemaReferencedAsItIs(t *testing.T) {
+	shared := &diff.SchemaDiff{}
+	references := schemawalk.NewReferences(properties(map[string]*diff.SchemaDiff{"a": shared, "b": shared}))
+
+	require.Equal(t, []*diff.SchemaDiff{shared}, references.Objects(shared))
+}
+
+// A schema that two schemas list in their allOf is a part of both objects.
+func TestReferences_ObjectsOfAnAllOfBranch(t *testing.T) {
+	address := &diff.SchemaDiff{}
+	billing, shipping := allOf(address), allOf(address)
+	references := schemawalk.NewReferences(properties(map[string]*diff.SchemaDiff{"billing": billing, "shipping": shipping}))
+
+	require.Equal(t, []*diff.SchemaDiff{billing, shipping}, references.Objects(address))
+}
+
+// The walk goes below a shared schema once, so a branch of a branch is
+// reached through one reference only. Its objects still include those of the
+// other references to the branch that lists it.
+func TestReferences_ObjectsOfABranchOfASharedBranch(t *testing.T) {
+	inner := &diff.SchemaDiff{}
+	middle := allOf(inner)
+	first, second := allOf(middle), allOf(middle)
+	references := schemawalk.NewReferences(properties(map[string]*diff.SchemaDiff{"first": first, "second": second}))
+
+	require.Equal(t, []*diff.SchemaDiff{first, second}, references.Objects(inner))
+}
+
+// A schema referenced as it is and as an allOf branch is a part of its own
+// object and of the one that lists it.
+func TestReferences_ObjectsOfASchemaUsedBothWays(t *testing.T) {
+	address := &diff.SchemaDiff{}
+	extended := allOf(address)
+	references := schemawalk.NewReferences(properties(map[string]*diff.SchemaDiff{"a": address, "b": extended}))
+
+	require.Equal(t, []*diff.SchemaDiff{address, extended}, references.Objects(address))
+}
+
+// Each reference to a schema has the schema that holds it.
+func TestReferences_Parents(t *testing.T) {
+	shared := &diff.SchemaDiff{}
+	root := properties(map[string]*diff.SchemaDiff{"a": shared, "b": shared})
+	references := schemawalk.NewReferences(root)
+
+	require.Equal(t, []*diff.SchemaDiff{root, root}, references.Parents(shared))
+	require.Equal(t, []*diff.SchemaDiff{nil}, references.Parents(root))
+}

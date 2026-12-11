@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/diff"
 )
 
 // Property is what an object schema says about one of its properties,
@@ -64,16 +65,35 @@ func Lookup(schema *openapi3.Schema, changed *openapi3.Schema, name string) (pro
 	return property
 }
 
-// RequiredInBase reports whether the base object requires property. The
-// required list that names it can be in any allOf branch of the object, not
-// only in the schema that declares the property.
-func RequiredInBase(property schemawalk.Property) bool {
-	return requiredBy(property.Object.Base, property.Name)
+// RequiredInBase reports whether the base requires property in an object it
+// belongs to. The required list that names it can be in any allOf branch of
+// the object, not only in the schema that declares the property. Where
+// several references name the schema that declares the property, each can put
+// it in another object, and the property counts as required if any of them
+// requires it: a change to it then reaches a place that requires it.
+func RequiredInBase(references schemawalk.References, property schemawalk.Property) bool {
+	return slices.ContainsFunc(objectsOf(references, property), func(object *diff.SchemaDiff) bool {
+		return requiredBy(object.Base, property.Name)
+	})
 }
 
 // RequiredInRevision is RequiredInBase for the revision.
-func RequiredInRevision(property schemawalk.Property) bool {
-	return requiredBy(property.Object.Revision, property.Name)
+func RequiredInRevision(references schemawalk.References, property schemawalk.Property) bool {
+	return slices.ContainsFunc(objectsOf(references, property), func(object *diff.SchemaDiff) bool {
+		return requiredBy(object.Revision, property.Name)
+	})
+}
+
+// objectsOf returns the objects the property belongs to: the one the walk
+// reached it in, and the ones the other references to its schema put it in.
+func objectsOf(references schemawalk.References, property schemawalk.Property) []*diff.SchemaDiff {
+	objects := []*diff.SchemaDiff{property.Object}
+	for _, object := range references.Objects(property.Parent) {
+		if !slices.Contains(objects, object) {
+			objects = append(objects, object)
+		}
+	}
+	return objects
 }
 
 func requiredBy(object *openapi3.Schema, name string) bool {
