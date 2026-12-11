@@ -5,6 +5,7 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -19,10 +20,21 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSourc
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+		var references *schemawalk.References
+		referencesOnce := func() schemawalk.References {
+			if references == nil {
+				r := schemawalk.NewReferences(info.SchemaDiff)
+				references = &r
+			}
+			return *references
+		}
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			propName := p.FullName()
 
 			for _, enumVal := range values.DeletedEnumValues(p.PropertyDiff) {
+				if values.OpenUnionStillAccepts(p.Property, p.PropertyDiff, enumVal, referencesOnce) {
+					continue
+				}
 				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.MethodDiff, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 
 				id := RequestPropertyEnumValueRemovedId
@@ -38,6 +50,9 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			}
 
 			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
+				if values.OpenUnionAccepted(p.Property, p.PropertyDiff, enumVal, referencesOnce) {
+					continue
+				}
 				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.MethodDiff, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.NewChange(
 					RequestPropertyEnumValueAddedId,
