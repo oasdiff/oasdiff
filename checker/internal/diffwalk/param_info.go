@@ -60,3 +60,28 @@ func (p ParamInfo) addedOrRemovedProperty(processor func(prop ParamAddedOrRemove
 		})
 	}
 }
+
+// WalkPropertiesBecameRequired invokes processor for every property of the
+// parameter's schema or of a schema under it that became required. A
+// read-only property is skipped: a parameter is sent in a request, and a
+// read-only property is not.
+func (p ParamInfo) WalkPropertiesBecameRequired(operationsSources diff.OperationsSourcesMap, processor func(change RequiredChange)) {
+	becameRequired := func(change RequiredChange) {
+		if !change.Added || change.Revision.ReadOnly {
+			return
+		}
+		processor(change)
+	}
+
+	root := p.ParamDiff.SchemaDiff
+	// the parameter's schema itself: its properties are named without a path
+	reportRequiredChanges(operationsSources, p.OpInfo.Operations, root, schemawalk.Property{}, p.NewChange, becameRequired)
+	p.WalkProperties(func(prop ParamPropertyInfo) {
+		reportRequiredChanges(operationsSources, p.OpInfo.Operations, prop.PropertyDiff, prop.Property, prop.NewChange, func(change RequiredChange) {
+			// The walk is at the schema that lists the property as required,
+			// and the change is about the property, so it is recorded there.
+			change.NewChange = change.NewChange.WithSchema(root, change.SchemaDiff, change.Path)
+			becameRequired(change)
+		})
+	})
+}
