@@ -14,15 +14,15 @@ func ResponsePropertyBecameOptionalCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		walkRequiredChanges(info, operationsSources, func(change requiredChange) {
-			if change.added {
+		info.WalkRequiredChanges(operationsSources, func(change diffwalk.RequiredChange) {
+			if change.Added {
 				return
 			}
 			id := ResponsePropertyBecameOptionalId
-			if change.base.WriteOnly || change.revision.WriteOnly {
+			if change.Base.WriteOnly || change.Revision.WriteOnly {
 				id = ResponseWriteOnlyPropertyBecameOptionalId
 			}
-			result = append(result, change.newChange(id, []any{change.path, info.ResponseStatus}, ""))
+			result = append(result, change.NewChange(id, []any{change.Path, info.ResponseStatus}, ""))
 		})
 	})
 

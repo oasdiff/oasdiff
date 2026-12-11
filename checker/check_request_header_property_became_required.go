@@ -15,8 +15,8 @@ func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsS
 		if p.Location != "header" {
 			return
 		}
-		walkPropertiesBecameRequired(p, operationsSources, func(change requiredChange) {
-			result = append(result, change.newChange(RequestHeaderPropertyBecameRequiredId, []any{p.ParamName, change.path}, ""))
+		p.WalkPropertiesBecameRequired(operationsSources, func(change diffwalk.RequiredChange) {
+			result = append(result, change.NewChange(RequestHeaderPropertyBecameRequiredId, []any{p.ParamName, change.Path}, ""))
 		})
 	})
 	return result
