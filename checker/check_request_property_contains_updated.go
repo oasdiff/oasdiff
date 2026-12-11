@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -29,11 +30,11 @@ func RequestPropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSource
 
 		if d := info.SchemaDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minContains")
-			if isIncreasedValue(d) {
+			if bound.Increased(d) {
 				result = append(result, info.NewChange(RequestBodyMinContainsIncreasedId, []any{d.From, d.To}, "").
 					WithSources(baseSource, revisionSource))
 			}
-			if isDecreasedValue(d) {
+			if bound.Decreased(d) {
 				result = append(result, info.NewChange(RequestBodyMinContainsDecreasedId, []any{d.From, d.To}, "").
 					WithSources(baseSource, revisionSource))
 			}
@@ -41,11 +42,11 @@ func RequestPropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSource
 
 		if d := info.SchemaDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxContains")
-			if isIncreasedValue(d) {
+			if bound.Increased(d) {
 				result = append(result, info.NewChange(RequestBodyMaxContainsIncreasedId, []any{d.From, d.To}, "").
 					WithSources(baseSource, revisionSource))
 			}
-			if isDecreasedValue(d) {
+			if bound.Decreased(d) {
 				result = append(result, info.NewChange(RequestBodyMaxContainsDecreasedId, []any{d.From, d.To}, "").
 					WithSources(baseSource, revisionSource))
 			}
@@ -58,11 +59,11 @@ func RequestPropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSource
 
 			if d := p.PropertyDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minContains")
-				if isIncreasedValue(d) {
+				if bound.Increased(d) {
 					result = append(result, p.NewChange(RequestPropertyMinContainsIncreasedId, []any{propName, d.From, d.To}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}
-				if isDecreasedValue(d) {
+				if bound.Decreased(d) {
 					result = append(result, p.NewChange(RequestPropertyMinContainsDecreasedId, []any{propName, d.From, d.To}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}
@@ -70,11 +71,11 @@ func RequestPropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSource
 
 			if d := p.PropertyDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxContains")
-				if isIncreasedValue(d) {
+				if bound.Increased(d) {
 					result = append(result, p.NewChange(RequestPropertyMaxContainsIncreasedId, []any{propName, d.From, d.To}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}
-				if isDecreasedValue(d) {
+				if bound.Decreased(d) {
 					result = append(result, p.NewChange(RequestPropertyMaxContainsDecreasedId, []any{propName, d.From, d.To}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}

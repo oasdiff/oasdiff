@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -26,7 +27,7 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 		if minDiff := info.SchemaDiff.MinDiff; minDiff != nil &&
 			minDiff.From != nil && minDiff.To != nil {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minimum")
-			if isIncreasedValue(minDiff) {
+			if bound.Increased(minDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyMinIncreasedId,
 					[]any{minDiff.To},
@@ -42,9 +43,9 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 		}
 		if exMinDiff := info.SchemaDiff.ExclusiveMinDiff; exMinDiff != nil &&
 			exMinDiff.From != nil && exMinDiff.To != nil &&
-			(isIncreasedValue(exMinDiff) || isDecreasedValue(exMinDiff)) {
+			(bound.Increased(exMinDiff) || bound.Decreased(exMinDiff)) {
 			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMinimum")
-			if isIncreasedValue(exMinDiff) {
+			if bound.Increased(exMinDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyExclusiveMinIncreasedId,
 					[]any{exMinDiff.To},
@@ -65,7 +66,7 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 			if minDiff := p.PropertyDiff.MinDiff; minDiff != nil &&
 				minDiff.From != nil && minDiff.To != nil {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minimum")
-				if isIncreasedValue(minDiff) {
+				if bound.Increased(minDiff) {
 					id := RequestPropertyMinIncreasedId
 					if p.PropertyDiff.Revision.ReadOnly {
 						id = RequestReadOnlyPropertyMinIncreasedId
@@ -86,9 +87,9 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 
 			if exMinDiff := p.PropertyDiff.ExclusiveMinDiff; exMinDiff != nil &&
 				exMinDiff.From != nil && exMinDiff.To != nil &&
-				(isIncreasedValue(exMinDiff) || isDecreasedValue(exMinDiff)) {
+				(bound.Increased(exMinDiff) || bound.Decreased(exMinDiff)) {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMinimum")
-				if isIncreasedValue(exMinDiff) {
+				if bound.Increased(exMinDiff) {
 					id := RequestPropertyExclusiveMinIncreasedId
 					if p.PropertyDiff.Revision.ReadOnly {
 						id = RequestReadOnlyPropertyExclusiveMinIncreasedId

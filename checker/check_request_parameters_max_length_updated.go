@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -27,7 +28,7 @@ func RequestParameterMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 		}
 
 		id := RequestParameterMaxLengthDecreasedId
-		if !isDecreasedValue(maxLengthDiff) {
+		if !bound.Decreased(maxLengthDiff) {
 			id = RequestParameterMaxLengthIncreasedId
 		}
 

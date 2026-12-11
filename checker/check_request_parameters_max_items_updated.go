@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -36,7 +37,7 @@ func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "maxItems")
 
 		id := RequestParameterMaxItemsDecreasedId
-		if isIncreasedValue(maxItemsDiff) {
+		if bound.Increased(maxItemsDiff) {
 			id = RequestParameterMaxItemsIncreasedId
 		}
 

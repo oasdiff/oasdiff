@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -33,11 +34,11 @@ func RequestParameterMinUpdatedCheck(diffReport *diff.Diff, operationsSources di
 			}
 			// an incomparable pair (the 3.0 boolean form of an exclusive
 			// bound, or a boolean-to-number rewrite) is not an increase
-			if !isIncreasedValue(entry.diff) && !isDecreasedValue(entry.diff) {
+			if !bound.Increased(entry.diff) && !bound.Decreased(entry.diff) {
 				continue
 			}
 			id := entry.increasedId
-			if !isIncreasedValue(entry.diff) {
+			if !bound.Increased(entry.diff) {
 				id = entry.decreasedId
 			}
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, entry.field)

@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -20,7 +21,7 @@ func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, operationsSources d
 		if minItemsDiff == nil {
 			return
 		}
-		if !uintBoundSet(minItemsDiff) {
+		if !bound.UintSet(minItemsDiff) {
 			return
 		}
 

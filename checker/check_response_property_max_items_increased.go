@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -18,7 +19,7 @@ func ResponsePropertyMaxItemsIncreasedCheck(diffReport *diff.Diff, operationsSou
 		if maxItemsDiff := info.SchemaDiff.MaxItemsDiff; maxItemsDiff != nil &&
 			maxItemsDiff.From != nil &&
 			maxItemsDiff.To != nil &&
-			isIncreasedValue(maxItemsDiff) {
+			bound.Increased(maxItemsDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxItems")
 			result = append(result, info.NewChange(
 				ResponseBodyMaxItemsIncreasedId,
@@ -36,7 +37,7 @@ func ResponsePropertyMaxItemsIncreasedCheck(diffReport *diff.Diff, operationsSou
 				maxItemsDiff.From == nil {
 				return
 			}
-			if !isIncreasedValue(maxItemsDiff) {
+			if !bound.Increased(maxItemsDiff) {
 				return
 			}
 
