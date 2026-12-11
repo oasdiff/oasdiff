@@ -4,6 +4,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -31,7 +32,7 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 			return
 		}
 
-		days, ok := deprecationDays(config, p.OpInfo.Operation.Extensions)
+		days, ok := stability.DeprecationDays(config, p.OpInfo.Operation.Extensions)
 		if !ok && deprecation.NowDeprecated(p.ParamDiff.DeprecatedDiff) {
 			// handled in CheckBackwardCompatibility
 			return

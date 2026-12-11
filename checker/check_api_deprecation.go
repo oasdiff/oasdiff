@@ -8,6 +8,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -24,7 +25,7 @@ const (
 // formatDeprecationDetails formats optional deprecation details (stability level only)
 // Returns empty string if stability is not set or invalid, otherwise returns formatted string like "(stability: X)"
 func formatDeprecationDetails(extensions map[string]any) string {
-	stability, err := getStabilityLevel(extensions)
+	stability, err := stability.Level(extensions)
 	if err != nil || stability == "" {
 		return ""
 	}
@@ -37,7 +38,7 @@ func formatDeprecationDetailsWithSunset(sunset civil.Date, extensions map[string
 	var parts []string
 	parts = append(parts, fmt.Sprintf("sunset: %s", sunset.String()))
 
-	stability, err := getStabilityLevel(extensions)
+	stability, err := stability.Level(extensions)
 	if err == nil && stability != "" {
 		parts = append(parts, fmt.Sprintf("stability: %s", stability))
 	}
@@ -71,7 +72,7 @@ func APIDeprecationCheck(diffReport *diff.Diff, operationsSources diff.Operation
 
 			op := pathItem.Revision.GetOperation(operation)
 
-			days, ok := deprecationDays(config, op.Extensions)
+			days, ok := stability.DeprecationDays(config, op.Extensions)
 			if !ok && deprecation.NowDeprecated(methodDiff.DeprecatedDiff) {
 				// handled in CheckBackwardCompatibility
 				continue
