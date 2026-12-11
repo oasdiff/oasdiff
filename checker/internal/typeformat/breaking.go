@@ -1,4 +1,4 @@
-package checker
+package typeformat
 
 import (
 	"slices"
@@ -8,11 +8,11 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// TypeChangeLooselyTypedCommentId explains the surprising "compatible" verdict:
+// LooselyTypedCommentId explains the surprising "compatible" verdict:
 // a type change that is safe only because the media type isn't strongly typed.
-const TypeChangeLooselyTypedCommentId = "type-change-loosely-typed-comment"
+const LooselyTypedCommentId = "type-change-loosely-typed-comment"
 
-// requestTypeFormatBreaking reports whether a request type/format change is
+// RequestBreaking reports whether a request type/format change is
 // breaking. Requests are contravariant, so the change is evaluated toward the
 // revision type.
 //
@@ -22,14 +22,14 @@ const TypeChangeLooselyTypedCommentId = "type-change-loosely-typed-comment"
 // widening. We detect it from the full type sets and drop the type axis; the
 // format axis is evaluated independently, so a co-occurring breaking format
 // change is still reported.
-func requestTypeFormatBreaking(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, schemaDiff *diff.SchemaDiff) bool {
-	if typeSetWidened(typeDiff, schemaDiff) {
+func RequestBreaking(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, schemaDiff *diff.SchemaDiff) bool {
+	if TypeSetWidened(typeDiff, schemaDiff) {
 		typeDiff = nil
 	}
 	return typeFormatBreaking(typeDiff, formatDiff, stronglyTyped, schemaDiff.Revision.Type)
 }
 
-// responseTypeFormatBreaking reports whether a response type/format change is
+// ResponseBreaking reports whether a response type/format change is
 // breaking. Responses are covariant, so it is the same check with the
 // base/revision direction reversed: the diffs are reversed and the change is
 // evaluated toward the base type.
@@ -37,17 +37,17 @@ func requestTypeFormatBreaking(typeDiff *diff.StringsDiff, formatDiff *diff.Valu
 // The mirror of the request widening case: a type-set narrowing (the revision
 // returns only types the base could) is backward compatible on the type axis,
 // and is detected and dropped the same way.
-func responseTypeFormatBreaking(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, schemaDiff *diff.SchemaDiff) bool {
+func ResponseBreaking(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, schemaDiff *diff.SchemaDiff) bool {
 	if typeSetNarrowed(typeDiff, schemaDiff) {
 		typeDiff = nil
 	}
 	return typeFormatBreaking(typeDiff.Reverse(), formatDiff.Reverse(), stronglyTyped, schemaDiff.Base.Type)
 }
 
-// typeSetWidened reports whether the change added types (base is contained in
+// TypeSetWidened reports whether the change added types (base is contained in
 // revision). Safe for a request (accepts more), breaking for a response (may
 // return more); the caller decides which.
-func typeSetWidened(typeDiff *diff.StringsDiff, schemaDiff *diff.SchemaDiff) bool {
+func TypeSetWidened(typeDiff *diff.StringsDiff, schemaDiff *diff.SchemaDiff) bool {
 	return typeDiff != nil && isTypeSetSubset(getBaseType(schemaDiff), getRevisionType(schemaDiff))
 }
 
@@ -63,16 +63,16 @@ func bothTypesConcrete(schemaDiff *diff.SchemaDiff) bool {
 	return len(getBaseType(schemaDiff)) > 0 && len(getRevisionType(schemaDiff)) > 0
 }
 
-// isRequestLooseTypeSwap reports a concrete type swap that is not a genuine
+// RequestLooseTypeSwap reports a concrete type swap that is not a genuine
 // widening. Its caller reaches it only when the change is non-breaking, so the
 // swap is safe only because the media type isn't strongly typed.
-func isRequestLooseTypeSwap(typeDiff *diff.StringsDiff, schemaDiff *diff.SchemaDiff) bool {
-	return !typeDiff.Empty() && bothTypesConcrete(schemaDiff) && !typeSetWidened(typeDiff, schemaDiff)
+func RequestLooseTypeSwap(typeDiff *diff.StringsDiff, schemaDiff *diff.SchemaDiff) bool {
+	return !typeDiff.Empty() && bothTypesConcrete(schemaDiff) && !TypeSetWidened(typeDiff, schemaDiff)
 }
 
-// isResponseLooseTypeSwap is the response mirror: a concrete swap that is not a
+// ResponseLooseTypeSwap is the response mirror: a concrete swap that is not a
 // genuine narrowing.
-func isResponseLooseTypeSwap(typeDiff *diff.StringsDiff, schemaDiff *diff.SchemaDiff) bool {
+func ResponseLooseTypeSwap(typeDiff *diff.StringsDiff, schemaDiff *diff.SchemaDiff) bool {
 	return !typeDiff.Empty() && bothTypesConcrete(schemaDiff) && !typeSetNarrowed(typeDiff, schemaDiff)
 }
 
@@ -99,7 +99,7 @@ func isTypeSetSubset(sub, super []string) bool {
 // isSubtype reports whether every value of type sub is also a valid value of
 // type super: the same type, or "integer" within "number" (every integer is a
 // number). This is the single source of the type-compatibility lattice, shared
-// by isTypeContained (diff-shaped) and typeCoveredBy (set-membership).
+// by TypeContained (diff-shaped) and typeCoveredBy (set-membership).
 func isSubtype(sub, super string) bool {
 	return sub == super || (sub == "integer" && super == "number")
 }
@@ -120,27 +120,27 @@ func typeFormatBreaking(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, 
 	if typeDiff != nil && len(toType.Slice()) == 0 {
 		return false
 	}
-	return typeOrFormatBreaking(typeDiff, formatDiff, stronglyTyped, toType)
+	return Breaking(typeDiff, formatDiff, stronglyTyped, toType)
 }
 
-// typeOrFormatBreaking reports whether a type change or a format change is
+// Breaking reports whether a type change or a format change is
 // breaking, evaluating the two axes independently toward toType: the change is
 // breaking if either the type or the format is breaking on its own. It does not
 // treat a removed type constraint specially; callers that need that go through
 // typeFormatBreaking.
-// stronglyTyped reflects the media type (see isStronglyTyped); callers that
+// stronglyTyped reflects the media type (see StronglyTyped); callers that
 // can't resolve it (request parameters) pass it explicitly.
-func typeOrFormatBreaking(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, toType *openapi3.Types) bool {
-	typeBreaking := typeDiff != nil && !isTypeContained(typeDiff.Added, typeDiff.Deleted, stronglyTyped)
+func Breaking(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, toType *openapi3.Types) bool {
+	typeBreaking := typeDiff != nil && !TypeContained(typeDiff.Added, typeDiff.Deleted, stronglyTyped)
 	formatBreaking := formatDiff != nil && !isFormatContained(toType, formatDiff.To, formatDiff.From)
 	return typeBreaking || formatBreaking
 }
 
 /*
-isTypeContained checks if type2 is contained in type1
+TypeContained checks if type2 is contained in type1
 note that we don't support multiple types currenty
 */
-func isTypeContained(to, from []string, stronglyTyped bool) bool {
+func TypeContained(to, from []string, stronglyTyped bool) bool {
 
 	// from (the old type) is a subtype of to (the new type): the new type still
 	// accepts every value the old one did. Added and Deleted are disjoint, so
@@ -158,11 +158,11 @@ func isTypeContained(to, from []string, stronglyTyped bool) bool {
 }
 
 /*
-isStronglyTyped checks if the media type is strongly typed, for example:
+StronglyTyped checks if the media type is strongly typed, for example:
 in text format, all numbers can also be interpreted as strings (1 can be a number or a string)
 but in json, a number (1) is not the same as a string ("1")
 */
-func isStronglyTyped(mediaType string) bool {
+func StronglyTyped(mediaType string) bool {
 	return isJsonMediaType(mediaType)
 }
 
