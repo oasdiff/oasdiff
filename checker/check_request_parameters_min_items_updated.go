@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -21,7 +22,7 @@ func RequestParameterMinItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		if minItemsDiff == nil {
 			return
 		}
-		if uintBoundSet(minItemsDiff) || uintBoundUnset(minItemsDiff) {
+		if bound.UintSet(minItemsDiff) || bound.UintUnset(minItemsDiff) {
 			// reported by request-parameter-min-items-set and -unset
 			return
 		}
@@ -29,7 +30,7 @@ func RequestParameterMinItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "minItems")
 
 		id := RequestParameterMinItemsIncreasedId
-		if !isIncreasedValue(minItemsDiff) {
+		if !bound.Increased(minItemsDiff) {
 			id = RequestParameterMinItemsDecreasedId
 		}
 

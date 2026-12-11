@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -18,7 +19,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minDiff := info.SchemaDiff.MinDiff; minDiff != nil &&
-			minDiff.From != nil && minDiff.To != nil && isDecreasedValue(minDiff) {
+			minDiff.From != nil && minDiff.To != nil && bound.Decreased(minDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minimum")
 			result = append(result, info.NewChange(
 				ResponseBodyMinDecreasedId,
@@ -27,7 +28,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 			).WithSources(baseSource, revisionSource))
 		}
 		if exMinDiff := info.SchemaDiff.ExclusiveMinDiff; exMinDiff != nil &&
-			exMinDiff.From != nil && exMinDiff.To != nil && isDecreasedValue(exMinDiff) {
+			exMinDiff.From != nil && exMinDiff.To != nil && bound.Decreased(exMinDiff) {
 			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMinimum")
 			result = append(result, info.NewChange(
 				ResponseBodyExclusiveMinDecreasedId,
@@ -40,7 +41,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 			propName := p.FullName()
 
 			if minDiff := p.PropertyDiff.MinDiff; minDiff != nil &&
-				minDiff.To != nil && minDiff.From != nil && isDecreasedValue(minDiff) {
+				minDiff.To != nil && minDiff.From != nil && bound.Decreased(minDiff) {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minimum")
 				result = append(result, p.NewChange(
 					ResponsePropertyMinDecreasedId,
@@ -50,7 +51,7 @@ func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, operationsSources 
 			}
 
 			if exMinDiff := p.PropertyDiff.ExclusiveMinDiff; exMinDiff != nil &&
-				exMinDiff.To != nil && exMinDiff.From != nil && isDecreasedValue(exMinDiff) {
+				exMinDiff.To != nil && exMinDiff.From != nil && bound.Decreased(exMinDiff) {
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMinimum")
 				result = append(result, p.NewChange(
 					ResponsePropertyExclusiveMinDecreasedId,
