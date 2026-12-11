@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/security"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -64,7 +65,7 @@ func checkOAuthFlowUpdates(flowDiff *diff.OAuthFlowDiff, updatedSecurityName, fl
 	result := make(Changes, 0)
 
 	urlChange := func(id string, urlDiff *diff.ValueDiff) {
-		if urlDiff == nil || sameURL(urlDiff.From, urlDiff.To) {
+		if urlDiff == nil || security.SameURL(urlDiff.From, urlDiff.To) {
 			return
 		}
 		result = append(result, ComponentChange{
@@ -219,7 +220,7 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 		report(APIComponentsSecurityHttpSchemeUpdatedId, ERR, schemeDiff)
 	}
 	report(APIComponentsSecurityBearerFormatUpdatedId, INFO, updatedSecurity.BearerFormatDiff)
-	if urlDiff := updatedSecurity.OpenIDConnectURLDiff; urlDiff != nil && !sameURL(urlDiff.From, urlDiff.To) {
+	if urlDiff := updatedSecurity.OpenIDConnectURLDiff; urlDiff != nil && !security.SameURL(urlDiff.From, urlDiff.To) {
 		result = append(result, ComponentChange{
 			Id:        APIComponentsSecurityOpenIdConnectUrlUpdatedId,
 			Level:     WARN,
