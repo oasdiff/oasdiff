@@ -29,6 +29,8 @@ When shared schemas are nested, the finding names the one closest to the change:
 
 The shared schema does not change the change's fingerprint, which is computed from its arguments and not from its text.
 
+The one finding stands for every place the schema is at, so a property of a shared schema counts as required if any of those places requires it. Say `billing` and `shipping` both use `Address` in an `allOf`, and only `shipping` adds `required: [line2]`. Removing `line2` from `Address` is reported once, at `billing`, as the removal of a required property.
+
 Three things stay separate, and each still gets its own line:
 
 - **Each check.** Every check reports on its own, so a shared schema that both added a property and gained a `pattern` produces one `response-optional-property-added` and one `response-property-pattern-added`.
