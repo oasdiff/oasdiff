@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/typeformat"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -48,7 +49,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, schemaDiff, "type")
 			result = append(result, info.NewChange(
 				id,
-				[]any{getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff)},
+				[]any{typeformat.Dimension(schemaDiff), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},
 				comment,
 			).WithSources(baseSource, revisionSource))
 		}
@@ -68,7 +69,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "type")
 				result = append(result, p.NewChange(
 					id,
-					[]any{p.FullName(), getTypeFormatDimension(propSchemaDiff), getBaseTypeFormat(propSchemaDiff), getRevisionTypeFormat(propSchemaDiff)},
+					[]any{p.FullName(), typeformat.Dimension(propSchemaDiff), typeformat.Base(propSchemaDiff), typeformat.Revision(propSchemaDiff)},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}

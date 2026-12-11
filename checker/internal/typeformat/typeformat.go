@@ -1,4 +1,4 @@
-package checker
+package typeformat
 
 import (
 	"strings"
@@ -7,12 +7,12 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// getTypeFormatDimension names what changed in a type/format change, for the
+// Dimension names what changed in a type/format change, for the
 // message: "type" when only the type changed, "format" when only the format
 // changed, and "type/format" when both did. It is passed as a message argument
 // so a type-only change does not read "the type/format was changed" when no
 // format was involved.
-func getTypeFormatDimension(schemaDiff *diff.SchemaDiff) string {
+func Dimension(schemaDiff *diff.SchemaDiff) string {
 	typeChanged := !schemaDiff.TypeDiff.Empty()
 	formatChanged := !schemaDiff.FormatDiff.Empty()
 	switch {
@@ -29,36 +29,38 @@ func getTypeFormatDimension(schemaDiff *diff.SchemaDiff) string {
 	}
 }
 
-func getBaseTypeFormat(schemaDiff *diff.SchemaDiff) string {
-	return typeFormatValue(schemaDiff.Base, getTypeFormatDimension(schemaDiff))
+// Base renders the base side of a type/format change (see value).
+func Base(schemaDiff *diff.SchemaDiff) string {
+	return value(schemaDiff.Base, Dimension(schemaDiff))
 }
 
-func getRevisionTypeFormat(schemaDiff *diff.SchemaDiff) string {
-	return typeFormatValue(schemaDiff.Revision, getTypeFormatDimension(schemaDiff))
+// Revision renders the revision side of a type/format change (see value).
+func Revision(schemaDiff *diff.SchemaDiff) string {
+	return value(schemaDiff.Revision, Dimension(schemaDiff))
 }
 
-// typeFormatValue renders the side of a type/format change so the value agrees
-// with the changed dimension (see getTypeFormatDimension): just the type for a
+// value renders the side of a type/format change so the value agrees
+// with the changed dimension (see Dimension): just the type for a
 // "type" change, just the format for a "format" change, and the combined
 // "type/format" when both changed. Without this a format-only change would read
 // "the format was changed from `string/uuid` to `string`", forcing the reader to
 // spot the missing "/uuid".
-func typeFormatValue(s *openapi3.Schema, dimension string) string {
+func value(s *openapi3.Schema, dimension string) string {
 	switch dimension {
 	case "format":
-		return formatString(s)
+		return formatOnly(s)
 	case "type":
-		return typeString(s)
+		return typeOnly(s)
 	default:
-		return typeFormatString(s)
+		return typeAndFormat(s)
 	}
 }
 
-// typeString renders a schema's type (without format): the type names joined by
+// typeOnly renders a schema's type (without format): the type names joined by
 // ", " (so a nullable ["string","null"] reads "string, null"), with an array's
 // item type shown inline ("array<string>") so a bare "array" does not hide what
 // the array holds, and "any" when no type constraint is set.
-func typeString(s *openapi3.Schema) string {
+func typeOnly(s *openapi3.Schema) string {
 	if s == nil {
 		return "any"
 	}
@@ -66,7 +68,7 @@ func typeString(s *openapi3.Schema) string {
 	parts := make([]string, 0, len(s.Type.Slice()))
 	for _, t := range s.Type.Slice() {
 		if t == "array" && s.Items != nil && s.Items.Value != nil {
-			parts = append(parts, "array<"+typeFormatString(s.Items.Value)+">")
+			parts = append(parts, "array<"+typeAndFormat(s.Items.Value)+">")
 		} else {
 			parts = append(parts, t)
 		}
@@ -78,24 +80,24 @@ func typeString(s *openapi3.Schema) string {
 	return strings.Join(parts, ", ")
 }
 
-// formatString renders a schema's format, or "none" when no format is set (so a
+// formatOnly renders a schema's format, or "none" when no format is set (so a
 // removed format reads "generalized from `uuid` to `none`" rather than "to “").
-func formatString(s *openapi3.Schema) string {
+func formatOnly(s *openapi3.Schema) string {
 	if s == nil || s.Format == "" {
 		return "none"
 	}
 	return s.Format
 }
 
-// typeFormatString renders type and format together ("string",
+// typeAndFormat renders type and format together ("string",
 // "string/date-time", "array<string>, null"), appending "/format" only when a
 // format is set so there is no "string/" noise from an empty format.
-func typeFormatString(s *openapi3.Schema) string {
+func typeAndFormat(s *openapi3.Schema) string {
 	if s == nil {
 		return ""
 	}
 
-	t := typeString(s)
+	t := typeOnly(s)
 	if s.Format == "" {
 		return t
 	}
