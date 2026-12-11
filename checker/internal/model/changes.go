@@ -1,5 +1,11 @@
 package model
 
+import (
+	"slices"
+
+	"github.com/oasdiff/oasdiff/checker/internal/transition"
+)
+
 type Changes []Change
 
 func (changes Changes) HasLevelOrHigher(level Level) bool {
@@ -30,4 +36,13 @@ func (changes Changes) adjustLevels() Changes {
 		}
 	}
 	return changes
+}
+
+// dropClaimed removes the changes a recognized transition explains, which the
+// transition reports instead. A change with no rule is never claimed.
+func (changes Changes) dropClaimed() Changes {
+	return slices.DeleteFunc(changes, func(change Change) bool {
+		apiChange, ok := change.(ApiChange)
+		return ok && apiChange.rule != nil && transition.Claimed(apiChange.schema, *apiChange.rule)
+	})
 }

@@ -1,17 +1,18 @@
-package checker_test
+package model_test
 
 import (
 	"testing"
 
-	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/stretchr/testify/require"
 )
 
-func infoChange(baseSource, revisionSource *checker.Source) checker.InfoChange {
-	return checker.InfoChange{
+func infoChange(baseSource, revisionSource *model.Source) model.InfoChange {
+	return model.InfoChange{
 		Id:    "api-version-changed",
 		Args:  []any{"1.0.0", "2.0.0"},
-		Level: checker.INFO,
+		Level: rules.INFO,
 	}.WithSources(baseSource, revisionSource)
 }
 
@@ -26,8 +27,8 @@ func TestInfoChange_Subject(t *testing.T) {
 
 // WithSources keeps each side's location, and either side may be absent.
 func TestInfoChange_WithSources(t *testing.T) {
-	base := &checker.Source{File: "base.yaml", Line: 4, Column: 3}
-	revision := &checker.Source{File: "revision.yaml", Line: 9, Column: 5, EndLine: 9, EndColumn: 20}
+	base := &model.Source{File: "base.yaml", Line: 4, Column: 3}
+	revision := &model.Source{File: "revision.yaml", Line: 9, Column: 5, EndLine: 9, EndColumn: 20}
 
 	both := infoChange(base, revision)
 	require.Equal(t, base, both.GetBaseSource())
@@ -46,5 +47,5 @@ func TestInfoChange_WithSources(t *testing.T) {
 func TestInfoChange_Text(t *testing.T) {
 	require.Equal(t,
 		"the API version changed from `1.0.0` to `2.0.0`",
-		infoChange(nil, nil).GetUncolorizedText(checker.NewDefaultLocalizer()))
+		infoChange(nil, nil).GetUncolorizedText(model.NewDefaultLocalizer()))
 }
