@@ -23,13 +23,13 @@ const (
 //     looseComment explains this verdict.
 //   - generalized (info): otherwise (a genuine widening, or a safe format change).
 //
-// stronglyTyped is the location's strong-typing (isStronglyTyped for a media
+// stronglyTyped is the location's strong-typing (typeformat.StronglyTyped for a media
 // type; false for a text location such as a scalar parameter or header).
 func requestTypeChangeId(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, looseComment string, schemaDiff *diff.SchemaDiff, generalizedId, compatibleId, changedId string) (id, comment string) {
-	if requestTypeFormatBreaking(typeDiff, formatDiff, stronglyTyped, schemaDiff) {
+	if typeformat.RequestBreaking(typeDiff, formatDiff, stronglyTyped, schemaDiff) {
 		return changedId, ""
 	}
-	if isRequestLooseTypeSwap(typeDiff, schemaDiff) {
+	if typeformat.RequestLooseTypeSwap(typeDiff, schemaDiff) {
 		return compatibleId, looseComment
 	}
 	return generalizedId, ""
@@ -44,7 +44,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 		formatDiff := schemaDiff.FormatDiff
 
 		if !typeDiff.Empty() || !formatDiff.Empty() {
-			id, comment := requestTypeChangeId(typeDiff, formatDiff, isStronglyTyped(info.MediaType), TypeChangeLooselyTypedCommentId, schemaDiff,
+			id, comment := requestTypeChangeId(typeDiff, formatDiff, typeformat.StronglyTyped(info.MediaType), typeformat.LooselyTypedCommentId, schemaDiff,
 				RequestBodyTypeGeneralizedId, RequestBodyTypeCompatibleId, RequestBodyTypeChangedId)
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, schemaDiff, "type")
 			result = append(result, info.NewChange(
@@ -64,7 +64,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 			propFormatDiff := propSchemaDiff.FormatDiff
 
 			if !propTypeDiff.Empty() || !propFormatDiff.Empty() {
-				id, comment := requestTypeChangeId(propTypeDiff, propFormatDiff, isStronglyTyped(info.MediaType), TypeChangeLooselyTypedCommentId, propSchemaDiff,
+				id, comment := requestTypeChangeId(propTypeDiff, propFormatDiff, typeformat.StronglyTyped(info.MediaType), typeformat.LooselyTypedCommentId, propSchemaDiff,
 					RequestPropertyTypeGeneralizedId, RequestPropertyTypeCompatibleId, RequestPropertyTypeChangedId)
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "type")
 				result = append(result, p.NewChange(
