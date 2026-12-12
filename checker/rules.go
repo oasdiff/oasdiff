@@ -73,6 +73,11 @@ type BackwardCompatibilityRule struct {
 	Handler BackwardCompatibilityCheck
 }
 
+// descriptionId returns the id of the localized description of a rule.
+func descriptionId(id string) string {
+	return id + "-description"
+}
+
 func newBackwardCompatibilityRule(id string, level Level, handler BackwardCompatibilityCheck,
 	direction Direction,
 	area Area,

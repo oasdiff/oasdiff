@@ -27,16 +27,16 @@ const (
 //   - generalized (error): the returned type set widened (integer -> number).
 //   - changed (error): a genuinely incompatible change (string -> integer).
 //
-// stronglyTyped is the location's strong-typing (isStronglyTyped for a media
+// stronglyTyped is the location's strong-typing (typeformat.StronglyTyped for a media
 // type; false for a text location such as a response header).
 func responseTypeChangeId(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, stronglyTyped bool, looseComment string, schemaDiff *diff.SchemaDiff, specializedId, compatibleId, generalizedId, changedId string) (id, comment string) {
-	if responseTypeFormatBreaking(typeDiff, formatDiff, stronglyTyped, schemaDiff) {
-		if typeSetWidened(typeDiff, schemaDiff) {
+	if typeformat.ResponseBreaking(typeDiff, formatDiff, stronglyTyped, schemaDiff) {
+		if typeformat.TypeSetWidened(typeDiff, schemaDiff) {
 			return generalizedId, ""
 		}
 		return changedId, ""
 	}
-	if isResponseLooseTypeSwap(typeDiff, schemaDiff) {
+	if typeformat.ResponseLooseTypeSwap(typeDiff, schemaDiff) {
 		return compatibleId, looseComment
 	}
 	return specializedId, ""
@@ -51,7 +51,7 @@ func ResponsePropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 		formatDiff := schemaDiff.FormatDiff
 
 		if !typeDiff.Empty() || !formatDiff.Empty() {
-			id, comment := responseTypeChangeId(typeDiff, formatDiff, isStronglyTyped(info.MediaType), TypeChangeLooselyTypedCommentId, schemaDiff,
+			id, comment := responseTypeChangeId(typeDiff, formatDiff, typeformat.StronglyTyped(info.MediaType), typeformat.LooselyTypedCommentId, schemaDiff,
 				ResponseBodyTypeSpecializedId, ResponseBodyTypeCompatibleId, ResponseBodyTypeGeneralizedId, ResponseBodyTypeChangedId)
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, schemaDiff, "type")
 			result = append(result, info.NewChange(
@@ -71,7 +71,7 @@ func ResponsePropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 			propFormatDiff := propSchemaDiff.FormatDiff
 
 			if !propTypeDiff.Empty() || !propFormatDiff.Empty() {
-				id, comment := responseTypeChangeId(propTypeDiff, propFormatDiff, isStronglyTyped(info.MediaType), TypeChangeLooselyTypedCommentId, propSchemaDiff,
+				id, comment := responseTypeChangeId(propTypeDiff, propFormatDiff, typeformat.StronglyTyped(info.MediaType), typeformat.LooselyTypedCommentId, propSchemaDiff,
 					ResponsePropertyTypeSpecializedId, ResponsePropertyTypeCompatibleId, ResponsePropertyTypeGeneralizedId, ResponsePropertyTypeChangedId)
 				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "type")
 				result = append(result, p.NewChange(

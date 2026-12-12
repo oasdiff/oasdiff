@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -30,7 +31,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 					[]any{multipleOfDiff.From},
 					"",
 				).WithSources(baseSource, revisionSource))
-			case isIntegerMultiple(multipleOfDiff.To.(float64), multipleOfDiff.From.(float64)):
+			case bound.IntegerMultiple(multipleOfDiff.To.(float64), multipleOfDiff.From.(float64)):
 				result = append(result, info.NewChange(
 					ResponseBodyMultipleOfSpecializedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
@@ -60,7 +61,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 					[]any{propName, multipleOfDiff.From, info.ResponseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
-			case isIntegerMultiple(multipleOfDiff.To.(float64), multipleOfDiff.From.(float64)):
+			case bound.IntegerMultiple(multipleOfDiff.To.(float64), multipleOfDiff.From.(float64)):
 				result = append(result, p.NewChange(
 					ResponsePropertyMultipleOfSpecializedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To, info.ResponseStatus},

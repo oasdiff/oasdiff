@@ -1,9 +1,7 @@
 package checker
 
 import (
-	"math/big"
-	"strconv"
-
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -21,23 +19,6 @@ const (
 	RequestPropertyMultipleOfGeneralizedId        = "request-property-multiple-of-generalized"
 	RequestPropertyMultipleOfGeneralizedCommentId = "request-property-multiple-of-generalized-comment"
 )
-
-// isIntegerMultiple reports whether a is an integer multiple of b, in which
-// case every multiple of a is also a multiple of b. The comparison is exact:
-// each value is read back as the decimal it round-trips to, so 0.3 over 0.1
-// is the rational 3 rather than a float slightly below it, and a ratio that
-// is merely close to an integer is not one.
-func isIntegerMultiple(a, b float64) bool {
-	if b == 0 {
-		return false
-	}
-	ratioA, okA := new(big.Rat).SetString(strconv.FormatFloat(a, 'g', -1, 64))
-	ratioB, okB := new(big.Rat).SetString(strconv.FormatFloat(b, 'g', -1, 64))
-	if !okA || !okB {
-		return false
-	}
-	return new(big.Rat).Quo(ratioA, ratioB).IsInt()
-}
 
 func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
@@ -58,7 +39,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 					[]any{multipleOfDiff.From},
 					"",
 				).WithSources(baseSource, revisionSource))
-			case isIntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
+			case bound.IntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
 				result = append(result, info.NewChange(
 					RequestBodyMultipleOfGeneralizedId,
 					[]any{multipleOfDiff.From, multipleOfDiff.To},
@@ -94,7 +75,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 					[]any{propName, multipleOfDiff.From},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
-			case isIntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
+			case bound.IntegerMultiple(multipleOfDiff.From.(float64), multipleOfDiff.To.(float64)):
 				result = append(result, p.NewChange(
 					RequestPropertyMultipleOfGeneralizedId,
 					[]any{propName, multipleOfDiff.From, multipleOfDiff.To},

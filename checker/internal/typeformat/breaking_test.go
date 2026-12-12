@@ -1,4 +1,4 @@
-package checker
+package typeformat
 
 import (
 	"testing"
@@ -16,7 +16,7 @@ func breaking(t *testing.T, typeDiff *diff.StringsDiff, formatDiff *diff.ValueDi
 		mediaType = "application/json"
 	}
 
-	require.True(t, typeOrFormatBreaking(typeDiff, formatDiff, isStronglyTyped(mediaType), revisionTypes), "typeOrFormatBreaking failed")
+	require.True(t, Breaking(typeDiff, formatDiff, StronglyTyped(mediaType), revisionTypes), "Breaking failed")
 }
 
 func notBreaking(t *testing.T, typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, isJson bool, revisionTypes *openapi3.Types) {
@@ -26,7 +26,7 @@ func notBreaking(t *testing.T, typeDiff *diff.StringsDiff, formatDiff *diff.Valu
 	if isJson {
 		mediaType = "application/json"
 	}
-	require.False(t, typeOrFormatBreaking(typeDiff, formatDiff, isStronglyTyped(mediaType), revisionTypes), "typeOrFormatBreaking failed")
+	require.False(t, Breaking(typeDiff, formatDiff, StronglyTyped(mediaType), revisionTypes), "Breaking failed")
 }
 
 func TestStringtoInt(t *testing.T) {
@@ -164,7 +164,7 @@ func TestFormatRemovedWithTypeChangeNotBreaking(t *testing.T) {
 
 // Removing the type constraint from a request body is a non-breaking
 // generalization: the server then accepts any value. This holds even for a
-// strongly-typed (JSON) media type, where isTypeContained alone would not grant
+// strongly-typed (JSON) media type, where TypeContained alone would not grant
 // it.
 func TestRequestTypeConstraintRemovedNotBreaking(t *testing.T) {
 	typeDiff := &diff.StringsDiff{
@@ -175,7 +175,7 @@ func TestRequestTypeConstraintRemovedNotBreaking(t *testing.T) {
 		Revision: &openapi3.Schema{},
 		TypeDiff: typeDiff,
 	}
-	require.False(t, requestTypeFormatBreaking(typeDiff, nil, isStronglyTyped("application/json"), schemaDiff))
+	require.False(t, RequestBreaking(typeDiff, nil, StronglyTyped("application/json"), schemaDiff))
 }
 
 // Adding a type constraint to a response body where there was none is a
@@ -191,7 +191,7 @@ func TestResponseTypeConstraintAddedNotBreaking(t *testing.T) {
 		Revision: &openapi3.Schema{Type: &openapi3.Types{"object"}},
 		TypeDiff: typeDiff,
 	}
-	require.False(t, responseTypeFormatBreaking(typeDiff, nil, isStronglyTyped("application/json"), schemaDiff))
+	require.False(t, ResponseBreaking(typeDiff, nil, StronglyTyped("application/json"), schemaDiff))
 }
 
 func TestIsJsonMediaType(t *testing.T) {

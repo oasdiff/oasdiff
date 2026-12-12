@@ -1,4 +1,4 @@
-package checker_test
+package diff_test
 
 import (
 	"fmt"

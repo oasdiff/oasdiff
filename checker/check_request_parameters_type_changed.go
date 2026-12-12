@@ -65,7 +65,7 @@ func isParameterScalarToFormExplodeArray(paramDiff *diff.ParameterDiff, typeDiff
 //
 //   - Type: the item's type must contain the base scalar's type(s). Query and
 //     cookie parameters are weakly typed (every value is a string on the wire),
-//     so isTypeContained applies the "anything is accepted as a string" rule and
+//     so typeformat.TypeContained applies the "anything is accepted as a string" rule and
 //     the integer-within-number lattice. This is what makes, for example,
 //     ["string","integer"] -> array<string> safe, consistent with how the
 //     scalar-to-scalar ["string","integer"] -> string change is already treated.
@@ -80,7 +80,7 @@ func itemAcceptsBaseScalarValues(base, item *openapi3.Schema) bool {
 		return false
 	}
 
-	if !isTypeContained(nullability.WithoutNull(item.Type.Slice()), nullability.WithoutNull(base.Type.Slice()), false) {
+	if !typeformat.TypeContained(nullability.WithoutNull(item.Type.Slice()), nullability.WithoutNull(base.Type.Slice()), false) {
 		return false
 	}
 
@@ -116,7 +116,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 			// generalized/changed verdict with stronglyTyped=false. This differs
 			// on purpose from the property-level check below, which cannot tell
 			// how an object parameter is serialized and therefore forks three ways.
-			if typeOrFormatBreaking(typeDiff, formatDiff, false, schemaDiff.Revision.Type) {
+			if typeformat.Breaking(typeDiff, formatDiff, false, schemaDiff.Revision.Type) {
 				if isParameterScalarToFormExplodeArray(p.ParamDiff, typeDiff) {
 					// The type change would otherwise be breaking; explain why
 					// widening to a form/explode array is safe so the verdict is
@@ -179,8 +179,8 @@ disagree we can't be sure it's breaking and report a warning.
 func checkRequestParameterPropertyTypeChanged(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, schemaDiff *diff.SchemaDiff) (string, string) {
 
 	// since we don't know if the object is strogly-typed or not, we check both
-	stronglyTyped := typeOrFormatBreaking(typeDiff, formatDiff, true, schemaDiff.Revision.Type)
-	nonStronglyTyped := typeOrFormatBreaking(typeDiff, formatDiff, false, schemaDiff.Revision.Type)
+	stronglyTyped := typeformat.Breaking(typeDiff, formatDiff, true, schemaDiff.Revision.Type)
+	nonStronglyTyped := typeformat.Breaking(typeDiff, formatDiff, false, schemaDiff.Revision.Type)
 
 	// if strongly-typed and non-strongly-typed don't agree, it's a warning since we can't be sure that it's breaking
 	if stronglyTyped != nonStronglyTyped {
