@@ -15,7 +15,7 @@ import (
 // responses.
 type MediaTypeInfo struct {
 	// references are those of SchemaDiff, shared by every property under it.
-	references *lazyReferences
+	references func() schemawalk.References
 	// direction is the side of the wire the schema is on.
 	direction        rules.Direction
 	OperationPath    string
@@ -53,7 +53,7 @@ func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model
 // References returns the schemas under info.SchemaDiff that several
 // references name (see schemawalk.References).
 func (info MediaTypeInfo) References() schemawalk.References {
-	return info.references.of(info.SchemaDiff)
+	return info.references()
 }
 
 // WalkProperties invokes processor for every modified property under

@@ -16,7 +16,7 @@ func WalkModifiedParameters(diffReport *diff.Diff, operationsSources diff.Operat
 					Location:   location,
 					ParamName:  name,
 					ParamDiff:  paramDiff,
-					references: &lazyReferences{},
+					references: lazyReferences(paramDiff.SchemaDiff),
 				})
 			}
 		}
