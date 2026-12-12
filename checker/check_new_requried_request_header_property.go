@@ -22,7 +22,7 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 			if prop.Schema.ReadOnly {
 				return
 			}
-			if !object.RequiredInRevision(prop.References(), prop.Property) {
+			if !object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				return
 			}
 

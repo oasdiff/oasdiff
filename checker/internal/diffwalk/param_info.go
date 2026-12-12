@@ -14,9 +14,9 @@ type ParamInfo struct {
 	Location  string
 	ParamName string
 	ParamDiff *diff.ParameterDiff
-	// references are those of the parameter's schema, shared by every
-	// property under it.
-	references func() schemawalk.References
+	// referrers holds the references to the schemas under the parameter's
+	// schema, shared by every property under it.
+	referrers func() schemawalk.Referrers
 }
 
 // NewChange returns a change to the parameter's own schema.
@@ -25,10 +25,10 @@ func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiCha
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
 }
 
-// References returns the schemas under the parameter's schema that several
-// references name (see schemawalk.References).
-func (p ParamInfo) References() schemawalk.References {
-	return p.references()
+// Referrers returns the references to every schema under the parameter's
+// schema (see schemawalk.Referrers).
+func (p ParamInfo) Referrers() schemawalk.Referrers {
+	return p.referrers()
 }
 
 // WalkProperties invokes processor for every modified property under the

@@ -81,22 +81,22 @@ func toAny(values []string) []any {
 // reference, so a change inside it is found once, at one property. This names
 // the schema on the change and lists the other properties it is at.
 func attachSharedSchemas(changes Changes) Changes {
-	references := referencesByRoot{}
+	sharedPaths := sharedPathsByRoot{}
 	for i, change := range changes {
-		changes[i] = attachSharedSchema(change, references)
+		changes[i] = attachSharedSchema(change, sharedPaths)
 	}
 	return changes
 }
 
 // attachSharedSchema returns the change with its shared schema, or unchanged
 // if it is in none.
-func attachSharedSchema(change Change, references referencesByRoot) Change {
+func attachSharedSchema(change Change, sharedPaths sharedPathsByRoot) Change {
 	apiChange, ok := change.(ApiChange)
 	if !ok || apiChange.root == nil || apiChange.propertyPath == "" {
 		return change
 	}
 
-	shared, ok := references.of(apiChange.root).At(apiChange.propertyPath, sharedSchemaProperties)
+	shared, ok := sharedPaths.of(apiChange.root).At(apiChange.propertyPath, sharedSchemaProperties)
 	if !ok {
 		return change
 	}
@@ -104,15 +104,15 @@ func attachSharedSchema(change Change, references referencesByRoot) Change {
 	return apiChange.withSharedSchema(&SharedSchema{Name: shared.Name, Properties: shared.Paths, Count: shared.Count, Cyclic: shared.Cyclic})
 }
 
-// referencesByRoot builds the references of each root once, however many
+// sharedPathsByRoot builds the shared paths of each root once, however many
 // changes below it ask.
-type referencesByRoot map[*diff.SchemaDiff]schemawalk.References
+type sharedPathsByRoot map[*diff.SchemaDiff]schemawalk.SharedPaths
 
-func (r referencesByRoot) of(root *diff.SchemaDiff) schemawalk.References {
-	references, ok := r[root]
+func (r sharedPathsByRoot) of(root *diff.SchemaDiff) schemawalk.SharedPaths {
+	sharedPaths, ok := r[root]
 	if !ok {
-		references = schemawalk.NewReferences(root)
-		r[root] = references
+		sharedPaths = schemawalk.NewSharedPaths(root)
+		r[root] = sharedPaths
 	}
-	return references
+	return sharedPaths
 }

@@ -9,20 +9,17 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// References records the schemas inside a payload or parameter schema that
-// are referenced more than once. The walk goes into such a schema only through
-// its first reference, so this is where the other references are kept.
-type References struct {
+// SharedPaths records the schemas inside a payload or parameter schema that
+// are referenced more than once, by the paths that reach them. The walk goes
+// into such a schema only through its first reference, so this is where the
+// paths through the other references are found.
+type SharedPaths struct {
 	shared []sharedSchema
 	// byPath finds a shared schema by the path the walk reached it at first.
 	byPath map[string]*sharedSchema
 	// counted holds the number of paths through each shared schema, filled in
 	// as changes ask.
 	counted map[*sharedSchema]counted
-	// arrivals holds, for every schema, the property the walk reached it as,
-	// once per reference to it. The first is the one the walk continued
-	// through.
-	arrivals map[*diff.SchemaDiff][]Property
 }
 
 type sharedSchema struct {
@@ -32,18 +29,16 @@ type sharedSchema struct {
 	paths []string
 }
 
-// NewReferences walks a payload or parameter schema and records the schemas
+// NewSharedPaths walks a payload or parameter schema and records the schemas
 // inside it that are referenced more than once.
-func NewReferences(root *diff.SchemaDiff) References {
+func NewSharedPaths(root *diff.SchemaDiff) SharedPaths {
 	reaches := map[walkVisit][]string{}
-	arrivals := map[*diff.SchemaDiff][]Property{}
 	var order []walkVisit
 	walker{arrive: func(property Property, visit walkVisit) {
 		if _, ok := reaches[visit]; !ok {
 			order = append(order, visit)
 		}
 		reaches[visit] = append(reaches[visit], property.FullName())
-		arrivals[visit.schemaDiff] = append(arrivals[visit.schemaDiff], property)
 	}}.run(root)
 
 	// A name for each schema that has one, at the path the walk took to it.
@@ -56,7 +51,7 @@ func NewReferences(root *diff.SchemaDiff) References {
 		}
 	}
 
-	result := References{byPath: map[string]*sharedSchema{}, counted: map[*sharedSchema]counted{}, arrivals: arrivals}
+	result := SharedPaths{byPath: map[string]*sharedSchema{}, counted: map[*sharedSchema]counted{}}
 	for _, visit := range order {
 		paths := reaches[visit]
 		if len(paths) < 2 {
@@ -72,20 +67,6 @@ func NewReferences(root *diff.SchemaDiff) References {
 	return result
 }
 
-// Shared describes the paths a change reaches through shared schemas.
-type Shared struct {
-	// Name is the name of the innermost shared schema the change is in or
-	// below, empty for a schema with none.
-	Name string
-	// Paths are the first paths the change is at, in walk order, the given
-	// path first.
-	Paths []string
-	// Count is the number of paths the change is at. It is zero when Cyclic.
-	Count int
-	// Cyclic is set when a cycle makes the number of paths unbounded.
-	Cyclic bool
-}
-
 // At describes the paths a change reported at path is at, listing at most
 // limit of them. It reports false when the change is in no shared schema.
 //
@@ -94,7 +75,7 @@ type Shared struct {
 // found by substituting each recorded reference for the first, at every shared
 // schema around the path. Counting adds up the references instead of listing
 // the paths, which can multiply into millions.
-func (r References) At(path string, limit int) (Shared, bool) {
+func (r SharedPaths) At(path string, limit int) (Shared, bool) {
 	found := r.enclosing(path, false)
 	if found == nil {
 		return Shared{}, false
@@ -121,7 +102,7 @@ func (r References) At(path string, limit int) (Shared, bool) {
 
 // enclosing returns the innermost shared schema that path is in or below. When
 // strict is set, a schema reached at path itself does not count.
-func (r References) enclosing(path string, strict bool) *sharedSchema {
+func (r SharedPaths) enclosing(path string, strict bool) *sharedSchema {
 	if strict {
 		if path == "" {
 			return nil
@@ -137,7 +118,7 @@ func (r References) enclosing(path string, strict bool) *sharedSchema {
 
 // pathsAt yields every path that path stands for, in walk order. Through a
 // cycle there is no end to them, so a caller stops when it has enough.
-func (r References) pathsAt(path string, strict bool) iter.Seq[string] {
+func (r SharedPaths) pathsAt(path string, strict bool) iter.Seq[string] {
 	return func(yield func(string) bool) {
 		r.yieldPathsAt(path, strict, "", yield)
 	}
@@ -147,7 +128,7 @@ func (r References) pathsAt(path string, strict bool) iter.Seq[string] {
 // returns false once yield does. It passes yield down rather than ranging over
 // a nested iterator, so each path goes to the caller in one call however deep
 // the shared schemas nest.
-func (r References) yieldPathsAt(path string, strict bool, below string, yield func(string) bool) bool {
+func (r SharedPaths) yieldPathsAt(path string, strict bool, below string, yield func(string) bool) bool {
 	s := r.enclosing(path, strict)
 	if s == nil {
 		return yield(joinPath(path, below))
@@ -176,7 +157,7 @@ type counted struct {
 // countAt is the number of paths path stands for, and false when a cycle makes
 // it unbounded. visiting holds the shared schemas being counted further up. A
 // count too large for an int is capped at math.MaxInt.
-func (r References) countAt(path string, strict bool, visiting map[*sharedSchema]bool) (int, bool) {
+func (r SharedPaths) countAt(path string, strict bool, visiting map[*sharedSchema]bool) (int, bool) {
 	s := r.enclosing(path, strict)
 	if s == nil {
 		return 1, true
@@ -239,47 +220,4 @@ func componentName(schemaDiff *diff.SchemaDiff) string {
 		return schemaDiff.RevisionComponent
 	}
 	return schemaDiff.BaseComponent
-}
-
-// Parents returns the schemas that hold a reference to schemaDiff, one per
-// reference.
-func (r References) Parents(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
-	arrivals := r.arrivals[schemaDiff]
-	parents := make([]*diff.SchemaDiff, len(arrivals))
-	for i, arrival := range arrivals {
-		parents[i] = arrival.Parent
-	}
-	return parents
-}
-
-// Objects returns every schema that describes the whole object that
-// schemaDiff describes a part of, one per way the walk can reach schemaDiff.
-// That is schemaDiff itself where it is referenced as it is, and, where it is
-// an allOf branch, each object of the schema whose allOf lists it.
-//
-// The walk reaches a schema that several references name through the first
-// only, so what the walk knows at a property is the object around that one
-// reference (Property.Object). Another reference can put the same schema in
-// another object, which requires other properties.
-func (r References) Objects(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
-	var objects []*diff.SchemaDiff
-	r.addObjects(schemaDiff, map[*diff.SchemaDiff]bool{}, &objects)
-	return objects
-}
-
-// addObjects adds the objects of schemaDiff that are not in objects yet.
-// visiting ends the walk where an allOf lists a schema that lists it back.
-func (r References) addObjects(schemaDiff *diff.SchemaDiff, visiting map[*diff.SchemaDiff]bool, objects *[]*diff.SchemaDiff) {
-	if visiting[schemaDiff] {
-		return
-	}
-	visiting[schemaDiff] = true
-	for _, arrival := range r.arrivals[schemaDiff] {
-		if arrival.AllOfRoot != nil {
-			// an allOf branch: its Parent is the schema whose allOf lists it
-			r.addObjects(arrival.Parent, visiting, objects)
-		} else if !slices.Contains(*objects, schemaDiff) {
-			*objects = append(*objects, schemaDiff)
-		}
-	}
 }
