@@ -24,7 +24,7 @@ func ResponseRequiredPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 				// removed properties processed by the ResponseRequiredPropertyUpdatedCheck check
 				return
 			}
-			if !object.RequiredInBase(p.Property) {
+			if !object.RequiredInBase(p.References(), p.Property) {
 				// skip non-required properties
 				return
 			}

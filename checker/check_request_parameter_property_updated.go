@@ -40,7 +40,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 			id := NewOptionalRequestParameterPropertyId
-			if object.RequiredInRevision(prop.Property) {
+			if object.RequiredInRevision(prop.References(), prop.Property) {
 				if p.Location == "header" {
 					// Reported as new-required-request-header-property.
 					return

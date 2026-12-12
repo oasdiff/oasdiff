@@ -49,7 +49,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyRemovedId
 			}
-			if !object.RequiredInBase(prop.Property) {
+			if !object.RequiredInBase(prop.References(), prop.Property) {
 				// Covered by response-optional-property-removed
 				return
 			}
@@ -89,7 +89,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyAddedId
 			}
-			if !object.RequiredInRevision(prop.Property) {
+			if !object.RequiredInRevision(prop.References(), prop.Property) {
 				// Covered by response-optional-property-added
 				return
 			}

@@ -26,11 +26,7 @@ func OpenUnionAccepted(property schemawalk.Property, propertyDiff *diff.SchemaDi
 	if property.Name != "" {
 		return false
 	}
-	parents, shared := references().Parents(property.FullName())
-	if !shared {
-		parents = []*diff.SchemaDiff{property.Parent}
-	}
-	return !slices.ContainsFunc(parents, func(parent *diff.SchemaDiff) bool {
+	return !slices.ContainsFunc(references().Parents(propertyDiff), func(parent *diff.SchemaDiff) bool {
 		return !anyOfSiblingAccepts(parent, propertyDiff, value)
 	})
 }
