@@ -14,8 +14,6 @@ type ParamInfo struct {
 	Location  string
 	ParamName string
 	ParamDiff *diff.ParameterDiff
-	// referrers holds the references to the schemas under the parameter's
-	// schema, shared by every property under it.
 	referrers func() schemawalk.Referrers
 }
 

@@ -14,19 +14,15 @@ import (
 // ResponseStatus is empty for request bodies and carries the status code for
 // responses.
 type MediaTypeInfo struct {
-	// referrers holds the references to the schemas under SchemaDiff, shared
-	// by every property under it.
-	referrers func() schemawalk.Referrers
-	// direction is the side of the wire the schema is on.
-	direction        rules.Direction
-	OperationPath    string
-	Method           string
-	ResponseStatus   string
-	MethodDiff       *diff.MethodDiff
-	MediaType        string
-	MediaTypeDetails string
-	SchemaDiff       *diff.SchemaDiff
-
+	referrers         func() schemawalk.Referrers
+	direction         rules.Direction
+	OperationPath     string
+	Method            string
+	ResponseStatus    string
+	MethodDiff        *diff.MethodDiff
+	MediaType         string
+	MediaTypeDetails  string
+	SchemaDiff        *diff.SchemaDiff
 	Config            *model.Config
 	OperationsSources diff.OperationsSourcesMap
 }
