@@ -2,6 +2,7 @@ package schemawalk
 
 import (
 	"slices"
+	"sync"
 
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -24,6 +25,12 @@ func NewReferrers(root *diff.SchemaDiff) Referrers {
 		arrivals[visit.schemaDiff] = append(arrivals[visit.schemaDiff], property)
 	}}.run(root)
 	return Referrers{arrivals: arrivals}
+}
+
+// LazyReferrers returns a function that builds the Referrers of root the
+// first time it is called, and once: building them walks the whole schema.
+func LazyReferrers(root *diff.SchemaDiff) func() Referrers {
+	return sync.OnceValue(func() Referrers { return NewReferrers(root) })
 }
 
 // Parents returns the schemas that hold a reference to schemaDiff, one per

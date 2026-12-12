@@ -64,3 +64,17 @@ func TestReferrers_Parents(t *testing.T) {
 	require.Equal(t, []*diff.SchemaDiff{root, root}, referrers.Parents(shared))
 	require.Equal(t, []*diff.SchemaDiff{nil}, referrers.Parents(root))
 }
+
+// The function builds the referrers on the first call and returns the same
+// ones after it.
+func TestLazyReferrers(t *testing.T) {
+	shared := &diff.SchemaDiff{}
+	root := properties(map[string]*diff.SchemaDiff{"a": shared, "b": shared})
+	referrers := schemawalk.LazyReferrers(root)
+
+	require.Equal(t, []*diff.SchemaDiff{root, root}, referrers().Parents(shared))
+
+	// a reference added after the first call is not picked up
+	root.PropertiesDiff.Modified["c"] = shared
+	require.Equal(t, []*diff.SchemaDiff{root, root}, referrers().Parents(shared))
+}

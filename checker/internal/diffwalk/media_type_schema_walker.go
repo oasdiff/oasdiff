@@ -2,6 +2,7 @@ package diffwalk
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -28,13 +29,13 @@ func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, info MediaTypeInfo,
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.SchemaDiff) {
 		info.SchemaDiff = mediaTypeDiff.SchemaDiff
-		info.referrers = lazyReferrers(info.SchemaDiff)
+		info.referrers = schemawalk.LazyReferrers(info.SchemaDiff)
 		processor(info)
 	}
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.ItemSchemaDiff) {
 		info.SchemaDiff = mediaTypeDiff.ItemSchemaDiff
-		info.referrers = lazyReferrers(info.SchemaDiff)
+		info.referrers = schemawalk.LazyReferrers(info.SchemaDiff)
 		info.MediaTypeDetails = model.CombineDetails(mediaTypeDetails, itemSchemaDetail)
 		processor(info)
 	}
