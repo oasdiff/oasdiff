@@ -40,7 +40,7 @@ func TestSharedPaths_AtStopsAtTheSegment(t *testing.T) {
 // A change in a shared schema inside another shared schema is at every
 // combination of their paths, and the name is the inner schema's.
 func TestSharedPaths_AtNested(t *testing.T) {
-	inner := &diff.SchemaDiff{}
+	inner := properties(map[string]*diff.SchemaDiff{"z": {}})
 	inner.RevisionComponent = "Inner"
 	outer := properties(map[string]*diff.SchemaDiff{"x": inner, "y": inner})
 	sharedPaths := schemawalk.NewSharedPaths(properties(map[string]*diff.SchemaDiff{"a": outer, "b": outer}))
@@ -52,7 +52,7 @@ func TestSharedPaths_AtNested(t *testing.T) {
 
 // Listing stops at the limit; the count still covers every path.
 func TestSharedPaths_AtLimit(t *testing.T) {
-	inner := &diff.SchemaDiff{}
+	inner := properties(map[string]*diff.SchemaDiff{"z": {}})
 	outer := properties(map[string]*diff.SchemaDiff{"x": inner, "y": inner})
 	sharedPaths := schemawalk.NewSharedPaths(properties(map[string]*diff.SchemaDiff{"a": outer, "b": outer}))
 
