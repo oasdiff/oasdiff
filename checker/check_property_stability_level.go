@@ -51,7 +51,7 @@ func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId 
 		return
 	}
 
-	op := p.MethodDiff.Revision
+	op := p.OpInfo.Operation
 
 	// An unparseable x-stability-level on a property is reported here: unlike
 	// the endpoint case, checkInvalidStabilityLevels does not descend into

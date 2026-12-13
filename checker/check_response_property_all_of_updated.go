@@ -24,24 +24,24 @@ func ResponsePropertyAllOfUpdatedCheck(diffReport *diff.Diff, operationsSources 
 		if info.SchemaDiff.AllOfDiff != nil {
 			added, annotationOnlyAdded := splitSubschemasByAnnotationOnly(info.SchemaDiff.AllOfDiff.Added, info.SchemaDiff.Revision.AllOf)
 			if len(added) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "allOf", -1, added[0].Index)
+				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "allOf", -1, added[0].Index)
 				result = append(result, info.NewChange(ResponseBodyAllOfAddedId, []any{added.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
 			if len(annotationOnlyAdded) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "allOf", -1, annotationOnlyAdded[0].Index)
+				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "allOf", -1, annotationOnlyAdded[0].Index)
 				result = append(result, info.NewChange(ResponseBodyAllOfAddedAnnotationOnlyId, []any{annotationOnlyAdded.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
 
 			deleted, annotationOnlyDeleted := splitSubschemasByAnnotationOnly(info.SchemaDiff.AllOfDiff.Deleted, info.SchemaDiff.Base.AllOf)
 			if len(deleted) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "allOf", deleted[0].Index, -1)
+				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "allOf", deleted[0].Index, -1)
 				result = append(result, info.NewChange(ResponseBodyAllOfRemovedId, []any{deleted.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
 			if len(annotationOnlyDeleted) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "allOf", annotationOnlyDeleted[0].Index, -1)
+				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "allOf", annotationOnlyDeleted[0].Index, -1)
 				result = append(result, info.NewChange(ResponseBodyAllOfRemovedAnnotationOnlyId, []any{annotationOnlyDeleted.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
@@ -55,24 +55,24 @@ func ResponsePropertyAllOfUpdatedCheck(diffReport *diff.Diff, operationsSources 
 
 			added, annotationOnlyAdded := splitSubschemasByAnnotationOnly(p.PropertyDiff.AllOfDiff.Added, p.PropertyDiff.Revision.AllOf)
 			if len(added) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "allOf", -1, added[0].Index)
+				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "allOf", -1, added[0].Index)
 				result = append(result, p.NewChange(ResponsePropertyAllOfAddedId, []any{added.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 			if len(annotationOnlyAdded) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "allOf", -1, annotationOnlyAdded[0].Index)
+				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "allOf", -1, annotationOnlyAdded[0].Index)
 				result = append(result, p.NewChange(ResponsePropertyAllOfAddedAnnotationOnlyId, []any{annotationOnlyAdded.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 
 			deleted, annotationOnlyDeleted := splitSubschemasByAnnotationOnly(p.PropertyDiff.AllOfDiff.Deleted, p.PropertyDiff.Base.AllOf)
 			if len(deleted) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "allOf", deleted[0].Index, -1)
+				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "allOf", deleted[0].Index, -1)
 				result = append(result, p.NewChange(ResponsePropertyAllOfRemovedId, []any{deleted.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 			if len(annotationOnlyDeleted) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "allOf", annotationOnlyDeleted[0].Index, -1)
+				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "allOf", annotationOnlyDeleted[0].Index, -1)
 				result = append(result, p.NewChange(ResponsePropertyAllOfRemovedAnnotationOnlyId, []any{annotationOnlyDeleted.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}

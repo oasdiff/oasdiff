@@ -20,12 +20,12 @@ func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operati
 		if info.SchemaDiff.DependentSchemasDiff != nil {
 			depSchemasDiff := info.SchemaDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, depSchemasDiff.Revision, name)
 				result = append(result, info.NewChange(ResponseBodyDependentSchemaAddedId, []any{name, info.ResponseStatus}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				baseSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.BaseOperation(), depSchemasDiff.Base, name)
 				result = append(result, info.NewChange(ResponseBodyDependentSchemaRemovedId, []any{name, info.ResponseStatus}, "").
 					WithSources(baseSource, nil))
 			}
@@ -38,12 +38,12 @@ func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operati
 			propName := p.FullName()
 			depSchemasDiff := p.PropertyDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, depSchemasDiff.Revision, name)
 				result = append(result, p.NewChange(ResponsePropertyDependentSchemaAddedId, []any{name, propName, info.ResponseStatus}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				baseSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.BaseOperation(), depSchemasDiff.Base, name)
 				result = append(result, p.NewChange(ResponsePropertyDependentSchemaRemovedId, []any{name, propName, info.ResponseStatus}, "").
 					WithSources(baseSource, nil))
 			}
