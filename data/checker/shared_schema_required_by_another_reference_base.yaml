@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: a shared schema that one of its references requires a property of
+  version: 1.0.0
+paths:
+  /orders:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  billing:
+                    allOf:
+                      - $ref: '#/components/schemas/Address'
+                  shipping:
+                    allOf:
+                      - $ref: '#/components/schemas/Address'
+                      - required: [line2]
+components:
+  schemas:
+    Address:
+      type: object
+      properties:
+        line1:
+          type: string
+        line2:
+          type: string

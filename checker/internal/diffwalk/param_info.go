@@ -14,12 +14,19 @@ type ParamInfo struct {
 	Location  string
 	ParamName string
 	ParamDiff *diff.ParameterDiff
+	referrers func() schemawalk.Referrers
 }
 
 // NewChange returns a change to the parameter's own schema.
 func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.OpInfo.NewApiChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
+}
+
+// Referrers returns the references to every schema under the parameter's
+// schema (see schemawalk.Referrers).
+func (p ParamInfo) Referrers() schemawalk.Referrers {
+	return p.referrers()
 }
 
 // WalkProperties invokes processor for every modified property under the

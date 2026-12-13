@@ -14,16 +14,15 @@ import (
 // ResponseStatus is empty for request bodies and carries the status code for
 // responses.
 type MediaTypeInfo struct {
-	// direction is the side of the wire the schema is on.
-	direction        rules.Direction
-	OperationPath    string
-	Method           string
-	ResponseStatus   string
-	MethodDiff       *diff.MethodDiff
-	MediaType        string
-	MediaTypeDetails string
-	SchemaDiff       *diff.SchemaDiff
-
+	referrers         func() schemawalk.Referrers
+	direction         rules.Direction
+	OperationPath     string
+	Method            string
+	ResponseStatus    string
+	MethodDiff        *diff.MethodDiff
+	MediaType         string
+	MediaTypeDetails  string
+	SchemaDiff        *diff.SchemaDiff
 	Config            *model.Config
 	OperationsSources diff.OperationsSourcesMap
 }
@@ -46,6 +45,12 @@ func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model
 		info.OperationPath,
 	).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
 		WithAllOfDisclaimers(false, info.SchemaDiff)
+}
+
+// Referrers returns the references to every schema under info.SchemaDiff
+// (see schemawalk.Referrers).
+func (info MediaTypeInfo) Referrers() schemawalk.Referrers {
+	return info.referrers()
 }
 
 // WalkProperties invokes processor for every modified property under

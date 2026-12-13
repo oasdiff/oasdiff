@@ -12,21 +12,22 @@ import (
 // walker recurses over a schema diff's sub-schemas once, so that a walk
 // using it supplies only the part that differs: what it emits, and where.
 type walker struct {
-	// enter is called for every sub-schema the walk reaches, and not for the
-	// schema it started from.
+	// arrive is called every time the walk reaches a schema: once per
+	// reference for a schema that several references reach, and once for the
+	// schema the walk started from.
+	arrive func(property Property, visit walkVisit)
+	// enter is called the first time the walk reaches a sub-schema: once for
+	// a schema that several references reach, through the first of them. It
+	// is not called for the schema the walk started from.
 	enter func(property Property, schemaDiff *diff.SchemaDiff)
 	// added and deleted are called for every property a schema added or
 	// removed.
 	added   func(property Property, added *openapi3.Schema)
 	deleted func(property Property, deleted *openapi3.Schema)
-	// A schema that several references reach is walked once, through the
-	// first: walking it once per reference would multiply at every level of a
-	// nested spec. NewReferences records the others.
+	// seen holds the schemas the walk went into. The walk goes into a schema
+	// once: going into it once per reference would multiply at every level
+	// of a nested spec.
 	seen map[walkVisit]struct{}
-	// arrive is called every time the walk reaches a schema, with the path it
-	// took and the schema it came from, including when the schema was already
-	// visited and the walk does not go into it again.
-	arrive func(path string, visit walkVisit, parentDiff *diff.SchemaDiff)
 }
 
 type walkVisit struct {
@@ -53,7 +54,7 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 
 	visit := walkVisit{schemaDiff: schemaDiff, underAllOf: property.UnderAllOf, negated: property.Negated}
 	if w.arrive != nil {
-		w.arrive(path, visit, property.Parent)
+		w.arrive(property, visit)
 	}
 	if _, ok := w.seen[visit]; ok {
 		return
