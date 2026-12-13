@@ -22,8 +22,7 @@ type RequiredChange struct {
 // schemaDiff, which the walk found at property. newChange returns a change at
 // schemaDiff.
 func reportRequiredChanges(
-	operationsSources diff.OperationsSourcesMap,
-	operations location.Operations,
+	opInfo OpInfo,
 	schemaDiff *diff.SchemaDiff,
 	property schemawalk.Property,
 	newChange NewChangeFunc,
@@ -44,9 +43,9 @@ func reportRequiredChanges(
 			if !relevant {
 				continue
 			}
-			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, operations, schemaDiff, "required", name)
+			baseSource, revisionSource := location.SchemaAddedItemSources(opInfo.OperationsSources, opInfo.Operations, schemaDiff, "required", name)
 			if !added {
-				baseSource, revisionSource = location.SchemaDeletedItemSources(operationsSources, operations, schemaDiff, "required", name)
+				baseSource, revisionSource = location.SchemaDeletedItemSources(opInfo.OperationsSources, opInfo.Operations, schemaDiff, "required", name)
 			}
 			processor(RequiredChange{
 				Added:      added,

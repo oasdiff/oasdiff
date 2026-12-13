@@ -86,8 +86,8 @@ func (info MediaTypeInfo) addedOrRemovedProperty(removed bool, processor func(p 
 // or of a schema under it that became required or optional.
 func (info MediaTypeInfo) WalkRequiredChanges(processor func(change RequiredChange)) {
 	// the body schema itself: its properties are named without a path
-	reportRequiredChanges(info.OpInfo.OperationsSources, info.OpInfo.Operations, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
+	reportRequiredChanges(info.OpInfo, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
 	info.WalkProperties(func(p MediaTypePropertyInfo) {
-		reportRequiredChanges(info.OpInfo.OperationsSources, info.OpInfo.Operations, p.PropertyDiff, p.Property, p.NewChange, processor)
+		reportRequiredChanges(info.OpInfo, p.PropertyDiff, p.Property, p.NewChange, processor)
 	})
 }
