@@ -34,12 +34,12 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 			}
 			// a property added to or removed from required is reported by
 			// RequestPropertyRequiredUpdatedCheck
-			requiredOnBothSides := object.RequiredInBase(p.Property) &&
-				object.RequiredInRevision(p.Property)
+			requiredOnBothSides := object.RequiredInBase(p.Referrers(), p.Property) &&
+				object.RequiredInRevision(p.Referrers(), p.Property)
 			propName := p.FullName()
 
 			if writeOnlyDiff := p.PropertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "writeOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "writeOnly")
 				var id string
 				if requiredOnBothSides {
 					id = RequestRequiredPropertyBecameNonWriteOnlyCheckId
@@ -60,7 +60,7 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 			}
 
 			if readOnlyDiff := p.PropertyDiff.ReadOnlyDiff; readOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "readOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "readOnly")
 				var id, comment string
 				if requiredOnBothSides {
 					id = RequestRequiredPropertyBecameNonReadOnlyCheckId

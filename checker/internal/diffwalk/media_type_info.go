@@ -14,18 +14,13 @@ import (
 // ResponseStatus is empty for request bodies and carries the status code for
 // responses.
 type MediaTypeInfo struct {
-	// direction is the side of the wire the schema is on.
+	OpInfo           OpInfo
+	referrers        func() schemawalk.Referrers
 	direction        rules.Direction
-	OperationPath    string
-	Method           string
 	ResponseStatus   string
-	MethodDiff       *diff.MethodDiff
 	MediaType        string
 	MediaTypeDetails string
 	SchemaDiff       *diff.SchemaDiff
-
-	Config            *model.Config
-	OperationsSources diff.OperationsSourcesMap
 }
 
 // NewChange returns an model.ApiChange with info's plumbing pre-filled, for the
@@ -35,17 +30,14 @@ type MediaTypeInfo struct {
 // pass it: each check ID's args shape is fixed at the localization layer, so
 // the check owns that decision.
 func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return model.NewApiChange(
-		id,
-		info.Config,
-		args,
-		comment,
-		info.OperationsSources,
-		info.MethodDiff.Revision,
-		info.Method,
-		info.OperationPath,
-	).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
+	return info.OpInfo.NewApiChange(id, args, comment).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
 		WithAllOfDisclaimers(false, info.SchemaDiff)
+}
+
+// Referrers returns the references to every schema under info.SchemaDiff
+// (see schemawalk.Referrers).
+func (info MediaTypeInfo) Referrers() schemawalk.Referrers {
+	return info.referrers()
 }
 
 // WalkProperties invokes processor for every modified property under
@@ -94,8 +86,8 @@ func (info MediaTypeInfo) addedOrRemovedProperty(removed bool, processor func(p 
 // or of a schema under it that became required or optional.
 func (info MediaTypeInfo) WalkRequiredChanges(operationsSources diff.OperationsSourcesMap, processor func(change RequiredChange)) {
 	// the body schema itself: its properties are named without a path
-	reportRequiredChanges(operationsSources, info.MethodDiff, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
+	reportRequiredChanges(operationsSources, info.OpInfo.Operations, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
 	info.WalkProperties(func(p MediaTypePropertyInfo) {
-		reportRequiredChanges(operationsSources, info.MethodDiff, p.PropertyDiff, p.Property, p.NewChange, processor)
+		reportRequiredChanges(operationsSources, info.OpInfo.Operations, p.PropertyDiff, p.Property, p.NewChange, processor)
 	})
 }

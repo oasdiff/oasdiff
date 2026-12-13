@@ -7,10 +7,8 @@ import (
 )
 
 const (
-	RequestParameterBecameNullableId            = "request-parameter-became-nullable"
-	RequestParameterBecameNotNullableId         = "request-parameter-became-not-nullable"
-	RequestParameterPropertyBecameNullableId    = "request-parameter-property-became-nullable"
-	RequestParameterPropertyBecameNotNullableId = "request-parameter-property-became-not-nullable"
+	RequestParameterBecameNullableId    = "request-parameter-became-nullable"
+	RequestParameterBecameNotNullableId = "request-parameter-became-not-nullable"
 )
 
 func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
@@ -28,17 +26,6 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 				comment,
 			).WithSources(baseSource, revisionSource))
 		}
-
-		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
-			if id, comment := nullchange.ChangeId(prop.Parent, prop.PropertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
-				baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff)
-				result = append(result, prop.NewChange(
-					id,
-					[]any{prop.FullName(), p.Location, p.ParamName},
-					comment,
-				).WithSources(baseSource, revisionSource))
-			}
-		})
 	})
 	return result
 }

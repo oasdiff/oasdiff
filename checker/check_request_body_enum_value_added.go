@@ -18,7 +18,7 @@ func RequestBodyEnumValueAddedCheck(diffReport *diff.Diff, operationsSources dif
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		for _, enumVal := range values.AddedEnumValues(info.SchemaDiff) {
-			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.MethodDiff, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
+			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.NewChange(RequestBodyEnumValueAddedId, []any{enumVal}, "").
 				WithSources(baseSource, revisionSource))
 		}

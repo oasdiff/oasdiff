@@ -49,7 +49,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyRemovedId
 			}
-			if !object.RequiredInBase(prop.Property) {
+			if !object.RequiredInBase(prop.Referrers(), prop.Property) {
 				// Covered by response-optional-property-removed
 				return
 			}
@@ -77,7 +77,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id, args = stageId, append(args, extra...)
 			}
 
-			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			baseSource := location.PropertySource(operationsSources, info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				args,
@@ -89,12 +89,12 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyAddedId
 			}
-			if !object.RequiredInRevision(prop.Property) {
+			if !object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				// Covered by response-optional-property-added
 				return
 			}
 
-			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
+			revisionSource := location.PropertySource(operationsSources, info.OpInfo.Operation, prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},

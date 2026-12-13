@@ -20,12 +20,12 @@ func RequestPropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operati
 		if info.SchemaDiff.PatternPropertiesDiff != nil {
 			patPropsDiff := info.SchemaDiff.PatternPropertiesDiff
 			for _, pattern := range patPropsDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, patPropsDiff.Revision, pattern)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, patPropsDiff.Revision, pattern)
 				result = append(result, info.NewChange(RequestBodyPatternPropertyAddedId, []any{pattern}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, pattern := range patPropsDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, patPropsDiff.Base, pattern)
+				baseSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.BaseOperation(), patPropsDiff.Base, pattern)
 				result = append(result, info.NewChange(RequestBodyPatternPropertyRemovedId, []any{pattern}, "").
 					WithSources(baseSource, nil))
 			}
@@ -38,12 +38,12 @@ func RequestPropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operati
 			propName := p.FullName()
 			patPropsDiff := p.PropertyDiff.PatternPropertiesDiff
 			for _, pattern := range patPropsDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, patPropsDiff.Revision, pattern)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, patPropsDiff.Revision, pattern)
 				result = append(result, p.NewChange(RequestPropertyPatternPropertyAddedId, []any{pattern, propName}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, pattern := range patPropsDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, patPropsDiff.Base, pattern)
+				baseSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.BaseOperation(), patPropsDiff.Base, pattern)
 				result = append(result, p.NewChange(RequestPropertyPatternPropertyRemovedId, []any{pattern, propName}, "").
 					WithSources(baseSource, nil))
 			}

@@ -87,20 +87,20 @@ func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSour
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if id := falseSchemaChangeId(info.SchemaDiff, RequestBodySchemaBecameFalseId, RequestBodySchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "type")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "type")
 			result = append(result, info.NewChange(id, nil, "").
 				WithSources(baseSource, revisionSource))
 		}
 
 		if id := falseItemsChangeId(info.SchemaDiff, RequestPropertySchemaBecameFalseId, RequestPropertySchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "items")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "items")
 			result = append(result, info.NewChange(id, []any{"items"}, "").
 				WithSources(baseSource, revisionSource))
 		}
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if id := falseSchemaChangeId(p.PropertyDiff, RequestPropertySchemaBecameFalseId, RequestPropertySchemaBecameNotFalseId); id != "" {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "type")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "type")
 				result = append(result, p.NewChange(
 					id,
 					[]any{p.FullName()},
@@ -108,7 +108,7 @@ func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSour
 				).WithSources(propBaseSource, propRevisionSource))
 			}
 			if id := falseItemsChangeId(p.PropertyDiff, RequestPropertySchemaBecameFalseId, RequestPropertySchemaBecameNotFalseId); id != "" {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "items")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "items")
 				result = append(result, p.NewChange(
 					id,
 					[]any{p.ChildName("items")},
@@ -126,20 +126,20 @@ func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if id := falseSchemaChangeId(info.SchemaDiff, ResponseBodySchemaBecameFalseId, ResponseBodySchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "type")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "type")
 			result = append(result, info.NewChange(id, nil, falseSchemaComment(id)).
 				WithSources(baseSource, revisionSource))
 		}
 
 		if id := falseItemsChangeId(info.SchemaDiff, ResponsePropertySchemaBecameFalseId, ResponsePropertySchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "items")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "items")
 			result = append(result, info.NewChange(id, []any{"items", info.ResponseStatus}, falseSchemaComment(id)).
 				WithSources(baseSource, revisionSource))
 		}
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if id := falseSchemaChangeId(p.PropertyDiff, ResponsePropertySchemaBecameFalseId, ResponsePropertySchemaBecameNotFalseId); id != "" {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "type")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "type")
 				result = append(result, p.NewChange(
 					id,
 					[]any{p.FullName(), info.ResponseStatus},
@@ -147,7 +147,7 @@ func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, operationsSou
 				).WithSources(propBaseSource, propRevisionSource))
 			}
 			if id := falseItemsChangeId(p.PropertyDiff, ResponsePropertySchemaBecameFalseId, ResponsePropertySchemaBecameNotFalseId); id != "" {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "items")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "items")
 				result = append(result, p.NewChange(
 					id,
 					[]any{p.ChildName("items"), info.ResponseStatus},

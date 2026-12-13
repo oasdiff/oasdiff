@@ -18,7 +18,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if value, ok := minimumBound.WasSet(info.SchemaDiff); ok {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minimum")
+			_, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "minimum")
 			result = append(result, info.NewChange(
 				RequestBodyMinSetId,
 				[]any{value},
@@ -26,7 +26,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 			).WithSources(nil, revisionSource))
 		}
 		if value, ok := exclusiveMinimumBound.WasSet(info.SchemaDiff); ok {
-			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "exclusiveMinimum")
+			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "exclusiveMinimum")
 			result = append(result, info.NewChange(
 				RequestBodyExclusiveMinSetId,
 				[]any{value},
@@ -38,7 +38,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 			propName := p.FullName()
 
 			if value, ok := minimumBound.WasSet(p.PropertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minimum")
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "minimum")
 				result = append(result, p.NewChange(
 					RequestPropertyMinSetId,
 					[]any{propName, value},
@@ -47,7 +47,7 @@ func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.Op
 			}
 
 			if value, ok := exclusiveMinimumBound.WasSet(p.PropertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "exclusiveMinimum")
+				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "exclusiveMinimum")
 				result = append(result, p.NewChange(
 					RequestPropertyExclusiveMinSetId,
 					[]any{propName, value},

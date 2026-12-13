@@ -284,12 +284,12 @@ func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesM
 // type; properties go through p.newChange, so the read-only and write-only
 // guards attach as for every property check.
 func boundChanges(info diffwalk.MediaTypeInfo, direction Direction, operationsSources diff.OperationsSourcesMap) Changes {
-	result := boundSchemaChanges(info.SchemaDiff, direction, "body", operationsSources, info.MethodDiff,
+	result := boundSchemaChanges(info.SchemaDiff, direction, "body", operationsSources, info.OpInfo.Operations,
 		func(values []any) []any { return values },
 		info.NewChange)
 
 	info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-		result = append(result, boundSchemaChanges(p.PropertyDiff, direction, "property", operationsSources, info.MethodDiff,
+		result = append(result, boundSchemaChanges(p.PropertyDiff, direction, "property", operationsSources, info.OpInfo.Operations,
 			func(values []any) []any {
 				args := append([]any{p.FullName()}, values...)
 				if direction == DirectionResponse {

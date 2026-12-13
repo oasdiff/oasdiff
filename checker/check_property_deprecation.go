@@ -66,7 +66,7 @@ func propertyDeprecationCheck(
 	result := make(Changes, 0)
 
 	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		op := info.MethodDiff.Revision
+		op := info.OpInfo.Operation
 
 		days, ok := stability.DeprecationDays(config, op.Extensions)
 		if !ok {
@@ -86,7 +86,7 @@ func propertyDeprecationCheck(
 				// A finding about the sunset date points at x-sunset, not at deprecated.
 				field = diff.SunsetExtension
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, field)
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, field)
 
 			propName := p.FullName()
 			change := p.NewChange(stage.Id, append([]any{propName}, stage.Args...), "").
