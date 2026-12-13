@@ -14,17 +14,14 @@ import (
 // ResponseStatus is empty for request bodies and carries the status code for
 // responses.
 type MediaTypeInfo struct {
-	referrers         func() schemawalk.Referrers
-	direction         rules.Direction
-	OperationPath     string
-	Method            string
-	ResponseStatus    string
-	MethodDiff        *diff.MethodDiff
-	MediaType         string
-	MediaTypeDetails  string
-	SchemaDiff        *diff.SchemaDiff
-	Config            *model.Config
-	OperationsSources diff.OperationsSourcesMap
+	OpInfo           OpInfo
+	referrers        func() schemawalk.Referrers
+	direction        rules.Direction
+	ResponseStatus   string
+	MethodDiff       *diff.MethodDiff
+	MediaType        string
+	MediaTypeDetails string
+	SchemaDiff       *diff.SchemaDiff
 }
 
 // NewChange returns an model.ApiChange with info's plumbing pre-filled, for the
@@ -34,16 +31,7 @@ type MediaTypeInfo struct {
 // pass it: each check ID's args shape is fixed at the localization layer, so
 // the check owns that decision.
 func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return model.NewApiChange(
-		id,
-		info.Config,
-		args,
-		comment,
-		info.OperationsSources,
-		info.MethodDiff.Revision,
-		info.Method,
-		info.OperationPath,
-	).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
+	return info.OpInfo.NewApiChange(id, args, comment).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
 		WithAllOfDisclaimers(false, info.SchemaDiff)
 }
 

@@ -58,14 +58,14 @@ func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId 
 	// property schemas, so there is no other backstop for it.
 	baseStability, err := stability.Level(p.PropertyDiff.Base.Extensions)
 	if err != nil {
-		baseSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Base.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.Config, op, p.OperationsSources, p.Method, p.OperationPath, err).WithSources(baseSource, nil))
+		baseSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Base.Origin)
+		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo.Config, op, p.OpInfo.OperationsSources, p.OpInfo.Method, p.OpInfo.Path, err).WithSources(baseSource, nil))
 		return
 	}
 	revisionStability, err := stability.Level(p.PropertyDiff.Revision.Extensions)
 	if err != nil {
-		revisionSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Revision.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.Config, op, p.OperationsSources, p.Method, p.OperationPath, err).WithSources(nil, revisionSource))
+		revisionSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Revision.Origin)
+		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo.Config, op, p.OpInfo.OperationsSources, p.OpInfo.Method, p.OpInfo.Path, err).WithSources(nil, revisionSource))
 		return
 	}
 
@@ -81,7 +81,7 @@ func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId 
 	// Gate on the base stability (the level the property is leaving), consistent
 	// with the endpoint-level check, so a destabilization from a tracked level is
 	// reported rather than dropped.
-	if !p.Config.StabilityLevel.IsIncluded(baseLabel) {
+	if !p.OpInfo.Config.StabilityLevel.IsIncluded(baseLabel) {
 		return
 	}
 
@@ -90,8 +90,8 @@ func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId 
 		changeId = decreasedId
 	}
 
-	baseSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Base.Origin)
-	revisionSource := location.StabilityFieldSource(p.OperationsSources, op, p.PropertyDiff.Revision.Origin)
+	baseSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Base.Origin)
+	revisionSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Revision.Origin)
 
 	*result = append(*result, p.NewChange(
 		changeId,
