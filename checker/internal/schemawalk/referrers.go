@@ -7,24 +7,20 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// Referrers records, for every schema inside a payload or parameter schema,
-// the references to it. The walk goes into a schema that several references
-// name only through the first, so this is where a check finds the others.
-type Referrers struct {
-	// arrivals holds, for every schema, the property the walk reached it as,
-	// once per reference to it. The first is the one the walk continued
-	// through.
-	arrivals map[*diff.SchemaDiff][]Property
-}
+// Referrers holds, for every schema inside a payload or parameter schema, the
+// property the walk reached it as, once per reference to it. The walk goes
+// into a schema that several references name only through the first, which is
+// the first entry, so this is where a check finds the others.
+type Referrers map[*diff.SchemaDiff][]Property
 
 // NewReferrers walks a payload or parameter schema and records the references
 // to every schema inside it.
 func NewReferrers(root *diff.SchemaDiff) Referrers {
-	arrivals := map[*diff.SchemaDiff][]Property{}
+	referrers := Referrers{}
 	walker{arrive: func(property Property, visit walkVisit) {
-		arrivals[visit.schemaDiff] = append(arrivals[visit.schemaDiff], property)
+		referrers[visit.schemaDiff] = append(referrers[visit.schemaDiff], property)
 	}}.run(root)
-	return Referrers{arrivals: arrivals}
+	return referrers
 }
 
 // LazyReferrers returns a function that builds the Referrers of root the
@@ -36,9 +32,8 @@ func LazyReferrers(root *diff.SchemaDiff) func() Referrers {
 // Parents returns the schemas that hold a reference to schemaDiff, one per
 // reference.
 func (r Referrers) Parents(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
-	arrivals := r.arrivals[schemaDiff]
-	parents := make([]*diff.SchemaDiff, len(arrivals))
-	for i, arrival := range arrivals {
+	parents := make([]*diff.SchemaDiff, len(r[schemaDiff]))
+	for i, arrival := range r[schemaDiff] {
 		parents[i] = arrival.Parent
 	}
 	return parents
@@ -66,7 +61,7 @@ func (r Referrers) addObjects(schemaDiff *diff.SchemaDiff, visiting map[*diff.Sc
 		return
 	}
 	visiting[schemaDiff] = true
-	for _, arrival := range r.arrivals[schemaDiff] {
+	for _, arrival := range r[schemaDiff] {
 		if arrival.AllOfRoot != nil {
 			// an allOf branch: its Parent is the schema whose allOf lists it
 			r.addObjects(arrival.Parent, visiting, objects)
