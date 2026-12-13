@@ -703,3 +703,23 @@ func Test_ValidateCmd_WriteOnlyOnlyInResponses(t *testing.T) {
 	require.Equal(t, 18, src["line"], "should pin the writeOnly flag line")
 	require.Equal(t, 21, src["column"])
 }
+
+// A header that declares allowEmptyValue or allowReserved is reported at the
+// field, not at the header.
+func Test_ValidateCmd_HeaderQueryOnlyFields(t *testing.T) {
+	for id, fixture := range map[string]string{
+		"allow-empty-value-forbidden": "../data/validate/header-allow-empty-value.yaml",
+		"allow-reserved-forbidden":    "../data/validate/header-allow-reserved.yaml",
+	} {
+		var stdout bytes.Buffer
+		require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate -f yaml --fail-on INFO "+fixture), &stdout, io.Discard))
+
+		var findings []map[string]any
+		require.NoError(t, yaml.Unmarshal(stdout.Bytes(), &findings))
+		require.Len(t, findings, 1)
+		require.Equal(t, id, findings[0]["id"])
+		src := findings[0]["source"].(map[string]any)
+		require.Equal(t, 13, src["line"])
+		require.Equal(t, 15, src["column"])
+	}
+}

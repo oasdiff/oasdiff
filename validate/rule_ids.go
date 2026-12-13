@@ -15,6 +15,8 @@ var ruleIDs = []string{
 	"additional-operations-fixed-method-case",
 	"additional-operations-invalid-method",
 	"additional-properties-both-forms-exclusive",
+	"allow-empty-value-forbidden",
+	"allow-reserved-forbidden",
 	"ambiguous-parameter-serialization",
 	"anchor-field-for-3-1-plus",
 	"authorization-url-forbidden",
