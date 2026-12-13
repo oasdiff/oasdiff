@@ -27,7 +27,8 @@ func TestSharedPaths_At(t *testing.T) {
 	require.Equal(t, []string{"a/inner/x", "b/inner/x"}, shared.Paths)
 }
 
-// A property whose name extends a shared one's is not below it.
+// Property "ab" is not inside the shared schema at "a", though its path
+// starts with the same letters: a path is matched by whole segments.
 func TestSharedPaths_AtStopsAtTheSegment(t *testing.T) {
 	shared := &diff.SchemaDiff{}
 	sharedPaths := schemawalk.NewSharedPaths(properties(map[string]*diff.SchemaDiff{"a": shared, "b": shared, "ab": {}}))
@@ -37,7 +38,7 @@ func TestSharedPaths_AtStopsAtTheSegment(t *testing.T) {
 }
 
 // A change in a shared schema inside another shared schema is at every
-// combination of their sharedPaths, and the name is the inner schema's.
+// combination of their paths, and the name is the inner schema's.
 func TestSharedPaths_AtNested(t *testing.T) {
 	inner := &diff.SchemaDiff{}
 	inner.RevisionComponent = "Inner"
