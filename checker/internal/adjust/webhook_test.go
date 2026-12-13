@@ -56,6 +56,23 @@ func TestWebhook_AdditionalPropertiesFalse(t *testing.T) {
 	require.Empty(t, comments)
 }
 
+func TestWebhook_UnevaluatedPropertiesFalse(t *testing.T) {
+	removal := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown, Level: rules.WARN}
+
+	level, comments := adjust.List{}.With(adjust.Webhook{}).With(adjust.UnevaluatedPropertiesFalse{}).With(adjust.Removal{Required: true}).Apply(removal)
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.RemovedRequiredCommentId}, comments)
+
+	level, comments = adjust.List{}.With(adjust.Webhook{}).With(adjust.UnevaluatedPropertiesFalse{}).With(adjust.Removal{}).Apply(removal)
+	require.Equal(t, rules.INFO, level)
+	require.Equal(t, []string{adjust.RemovedOptionalCommentId}, comments)
+
+	added := rules.Rule{Direction: rules.DirectionResponse, Kind: rules.KindExistence, Effect: rules.EffectNone, Level: rules.INFO}
+	level, comments = adjust.List{}.With(adjust.Webhook{}).With(adjust.UnevaluatedPropertiesFalse{}).Apply(added)
+	require.Equal(t, rules.INFO, level)
+	require.Empty(t, comments)
+}
+
 // Only a removal has its unknown effect settled: anything else stays a
 // warning on either side.
 func TestWebhook_UnknownEffectOtherThanRemoval(t *testing.T) {

@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info: {title: a property removed from a request object with unevaluatedProperties false, version: "1"}
+paths:
+  /items:
+    post:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            unevaluatedProperties: false
+            properties:
+              keep: {type: string}
+        - name: sort
+          in: query
+          schema:
+            type: object
+            properties:
+              keep: {type: string}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              unevaluatedProperties: false
+              patternProperties:
+                "^x-": {type: string}
+              properties:
+                keep: {type: string}
+                open:
+                  type: object
+                  properties:
+                    keep: {type: string}
+      responses:
+        "200":
+          description: OK
+  /composed:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Child'}
+      responses:
+        "200":
+          description: OK
+  /negated:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              not:
+                type: object
+                unevaluatedProperties: false
+                properties:
+                  a: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                not:
+                  type: object
+                  unevaluatedProperties: false
+                  properties:
+                    a: {type: string}
+                    b: {type: string}
+components:
+  schemas:
+    Parent:
+      type: object
+      properties:
+        p: {type: string}
+    Child:
+      type: object
+      allOf: [{$ref: '#/components/schemas/Parent'}]
+      properties:
+        c: {type: string}
+        shadow: {type: string}
+      unevaluatedProperties: false

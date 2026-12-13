@@ -72,6 +72,13 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 			w.walk(property.subSchema(schemaDiff, path), subSchemaDiff)
 		}
 	}
+	// walkInPlaceSubSchema walks an in-place applicator sub-schema of
+	// schemaDiff, if it changed.
+	walkInPlaceSubSchema := func(path string, subSchemaDiff *diff.SchemaDiff) {
+		if subSchemaDiff != nil {
+			w.walk(property.inPlaceSubSchema(schemaDiff, path), subSchemaDiff)
+		}
+	}
 
 	if schemaDiff.AllOfDiff != nil {
 		for _, v := range schemaDiff.AllOfDiff.Modified {
@@ -81,13 +88,13 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 
 	if schemaDiff.AnyOfDiff != nil {
 		for _, v := range schemaDiff.AnyOfDiff.Modified {
-			walkSubSchema(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v)), v.Diff)
+			walkInPlaceSubSchema(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v)), v.Diff)
 		}
 	}
 
 	if schemaDiff.OneOfDiff != nil {
 		for _, v := range schemaDiff.OneOfDiff.Modified {
-			walkSubSchema(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v)), v.Diff)
+			walkInPlaceSubSchema(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v)), v.Diff)
 		}
 	}
 
@@ -122,9 +129,9 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 	walkSubSchema(path+"/propertyNames", schemaDiff.PropertyNamesDiff)
 	walkSubSchema(path+"/unevaluatedItems", schemaDiff.UnevaluatedItemsDiff)
 	walkSubSchema(path+"/unevaluatedProperties", schemaDiff.UnevaluatedPropertiesDiff)
-	walkSubSchema(path+"/if", schemaDiff.IfDiff)
-	walkSubSchema(path+"/then", schemaDiff.ThenDiff)
-	walkSubSchema(path+"/else", schemaDiff.ElseDiff)
+	walkInPlaceSubSchema(path+"/if", schemaDiff.IfDiff)
+	walkInPlaceSubSchema(path+"/then", schemaDiff.ThenDiff)
+	walkInPlaceSubSchema(path+"/else", schemaDiff.ElseDiff)
 
 	if schemaDiff.NotDiff != nil {
 		w.walk(property.negation(schemaDiff, path+"/not"), schemaDiff.NotDiff)
@@ -140,7 +147,7 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 
 	if schemaDiff.DependentSchemasDiff != nil {
 		for _, i := range slices.Sorted(maps.Keys(schemaDiff.DependentSchemasDiff.Modified)) {
-			walkSubSchema(fmt.Sprintf("%s/dependentSchemas[%s]", path, i), schemaDiff.DependentSchemasDiff.Modified[i])
+			walkInPlaceSubSchema(fmt.Sprintf("%s/dependentSchemas[%s]", path, i), schemaDiff.DependentSchemasDiff.Modified[i])
 		}
 	}
 }
