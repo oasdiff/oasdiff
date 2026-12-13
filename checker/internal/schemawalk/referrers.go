@@ -7,10 +7,12 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// Referrers holds, for every schema inside a payload or parameter schema, the
-// property the walk reached it as, once per reference to it. The walk goes
-// into a schema that several references name only through the first, which is
-// the first entry, so this is where a check finds the others.
+// Referrers maps each schema inside a payload or parameter schema to the
+// properties that reference it, one entry per reference.
+//
+// The walk goes into a schema once, through the first reference to it, which
+// is the first entry. A check that needs the other references finds them
+// here.
 type Referrers map[*diff.SchemaDiff][]Property
 
 // NewReferrers walks a payload or parameter schema and records the references
