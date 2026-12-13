@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -23,7 +24,7 @@ func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		if prefixItemsChangedContract(info.SchemaDiff) {
+		if values.PrefixItemsChanged(info.SchemaDiff) {
 			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "prefixItems")
 			if len(info.SchemaDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, info.NewChange(RequestBodyPrefixItemsAddedId, []any{info.SchemaDiff.PrefixItemsDiff.Added.String()}, PrefixItemsChangedCommentId).
@@ -36,7 +37,7 @@ func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 		}
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			if !prefixItemsChangedContract(p.PropertyDiff) {
+			if !values.PrefixItemsChanged(p.PropertyDiff) {
 				return
 			}
 			propName := p.FullName()
