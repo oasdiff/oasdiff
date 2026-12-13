@@ -1,11 +1,11 @@
-package checker
+package values
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// splitSubschemasByAnnotationOnly partitions subschemas into two disjoint
+// SplitAnnotationOnly partitions subschemas into two disjoint
 // sets according to whether the body at Subschema.Index in schemaRefs
 // carries a validation-significant keyword.
 //
@@ -21,7 +21,7 @@ import (
 //
 // Adding `allOf: [{title: "..."}]` rejects no instance that was valid
 // before, so it is not breaking the way adding a constraint is.
-func splitSubschemasByAnnotationOnly(subschemas diff.Subschemas, schemaRefs openapi3.SchemaRefs) (kept diff.Subschemas, annotationOnly diff.Subschemas) {
+func SplitAnnotationOnly(subschemas diff.Subschemas, schemaRefs openapi3.SchemaRefs) (kept diff.Subschemas, annotationOnly diff.Subschemas) {
 	if len(subschemas) == 0 {
 		return subschemas, nil
 	}

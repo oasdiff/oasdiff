@@ -3,6 +3,8 @@ package checker
 import (
 	"strings"
 
+	"github.com/oasdiff/oasdiff/checker/internal/object"
+
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -41,7 +43,7 @@ func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operat
 			for key, stringsDiff := range depReqDiff.Modified {
 				result = append(result, info.NewChange(
 					ResponseBodyDependentRequiredChangedId,
-					[]any{key, info.ResponseStatus, formatDependentRequiredModification(stringsDiff)},
+					[]any{key, info.ResponseStatus, object.DependentRequiredChange(stringsDiff)},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}
@@ -71,7 +73,7 @@ func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operat
 			for key, stringsDiff := range depReqDiff.Modified {
 				result = append(result, p.NewChange(
 					ResponsePropertyDependentRequiredChangedId,
-					[]any{propName, key, info.ResponseStatus, formatDependentRequiredModification(stringsDiff)},
+					[]any{propName, key, info.ResponseStatus, object.DependentRequiredChange(stringsDiff)},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}
