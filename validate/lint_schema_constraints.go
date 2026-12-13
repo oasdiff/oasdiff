@@ -11,7 +11,7 @@ import (
 // Schema-constraint coherence lints: a single schema whose own keywords
 // contradict each other or violate a JSON Schema MUST. The parser accepts all
 // of these (they are well-formed), but no instance can ever satisfy them, so
-// they are authoring mistakes rather than choices. See oasdiff/oasdiff#927.
+// they are authoring mistakes rather than choices.
 //
 // Severity follows the spec text. A literal MUST violation is an error; a
 // combination the spec does not forbid outright but that no value can satisfy

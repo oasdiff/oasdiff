@@ -44,7 +44,9 @@ const (
 // arrival or departure leaves the contract unchanged and is not reported. The
 // boolean `false` accepts nothing, so a body schema arriving as `false`
 // withdraws the media type's payload and is reported as schema-became-false.
-// The itemSchema variants are still classified by shape alone (#1196).
+// The itemSchema variants are classified by shape alone: an item schema added
+// or removed as `false`, or as one equivalent to the empty schema, is reported
+// as a plain addition or removal.
 func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 	if diffReport.PathsDiff == nil {

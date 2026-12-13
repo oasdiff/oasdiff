@@ -56,7 +56,8 @@ func falseSchemaChangeId(d *diff.SchemaDiff, falseId, notFalseId string) string 
 // diff carries only the added or deleted flag and the property walk skips
 // one-sided nodes, so the transition is detected at the parent, whose
 // document sides hold the schema. Other one-sided sub-schema slots stay
-// unclassified (#1199).
+// unclassified, so a `false` or empty-equivalent schema appearing or
+// disappearing there is reported by the shape of the edit alone.
 func falseItemsChangeId(d *diff.SchemaDiff, falseId, notFalseId string) string {
 	if d == nil || d.ItemsDiff == nil {
 		return ""

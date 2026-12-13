@@ -19,9 +19,8 @@ import (
 //     change stays auditable in the changelog without contaminating
 //     breaking.
 //
-// Motivating case: handrews on OAS discussion #3793 — adding an
-// `allOf: [{title: "..."}]` is not a breaking change the way adding a
-// real constraint is, but the original allOf-added check fired ERR on it.
+// Adding `allOf: [{title: "..."}]` rejects no instance that was valid
+// before, so it is not breaking the way adding a constraint is.
 func splitSubschemasByAnnotationOnly(subschemas diff.Subschemas, schemaRefs openapi3.SchemaRefs) (kept diff.Subschemas, annotationOnly diff.Subschemas) {
 	if len(subschemas) == 0 {
 		return subschemas, nil
