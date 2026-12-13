@@ -141,7 +141,7 @@ func TestNegatedOverriddenLevelWins(t *testing.T) {
 // A read-only property of a parameter never appears in a request, like a
 // read-only property of a request body.
 func TestGuard_ReadOnlyParameterProperty(t *testing.T) {
-	changes := sharedSchemaChanges(t, "request_parameter_read_only_property", checker.RequestParameterEnumValueUpdatedCheck)
+	changes := sharedSchemaChanges(t, "request_parameter_read_only_property", checker.RequestParameterPropertyEnumValueUpdatedCheck)
 
 	levels := map[string]checker.Level{}
 	for _, change := range changes {

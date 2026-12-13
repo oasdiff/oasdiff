@@ -14,18 +14,15 @@ type Property struct {
 	// Declared is set when the schema or one of its allOf branches lists the
 	// property under properties.
 	Declared bool
-	// RequiredElsewhere is set when the property is required by a required
-	// list other than the one that changed. A change to a required list has
-	// no effect while another one still names the property.
-	RequiredElsewhere bool
+	// Required is set when a required list of the schema or of one of its
+	// allOf branches names the property.
+	Required bool
 	// ReadOnly, WriteOnly and HasDefault are set when any declaration of the
 	// property sets them.
 	ReadOnly, WriteOnly, HasDefault bool
 }
 
 // Lookup returns what schema says about its property name.
-// changed is the schema, schema itself or one of its allOf branches, whose
-// required list changed.
 //
 // Every allOf branch applies to the same object, so the property's
 // declaration, its annotations and the required list that names it can each
@@ -35,7 +32,7 @@ type Property struct {
 //
 // The other composition keywords are not followed: a oneOf or anyOf branch
 // does not have to apply to the object.
-func Lookup(schema *openapi3.Schema, changed *openapi3.Schema, name string) (property Property) {
+func Lookup(schema *openapi3.Schema, name string) (property Property) {
 	seen := map[*openapi3.Schema]bool{}
 	pending := []*openapi3.Schema{schema}
 	for len(pending) > 0 {
@@ -47,8 +44,8 @@ func Lookup(schema *openapi3.Schema, changed *openapi3.Schema, name string) (pro
 			continue
 		}
 		seen[current] = true
-		if current != changed && slices.Contains(current.Required, name) {
-			property.RequiredElsewhere = true
+		if slices.Contains(current.Required, name) {
+			property.Required = true
 		}
 		if ref := current.Properties[name]; ref != nil && ref.Value != nil {
 			property.Declared = true
@@ -73,14 +70,14 @@ func Lookup(schema *openapi3.Schema, changed *openapi3.Schema, name string) (pro
 // requires it: a change to it then reaches a place that requires it.
 func RequiredInBase(referrers schemawalk.Referrers, property schemawalk.Property) bool {
 	return slices.ContainsFunc(objectsOf(referrers, property), func(object *diff.SchemaDiff) bool {
-		return requiredBy(object.Base, property.Name)
+		return Lookup(object.Base, property.Name).Required
 	})
 }
 
 // RequiredInRevision is RequiredInBase for the revision.
 func RequiredInRevision(referrers schemawalk.Referrers, property schemawalk.Property) bool {
 	return slices.ContainsFunc(objectsOf(referrers, property), func(object *diff.SchemaDiff) bool {
-		return requiredBy(object.Revision, property.Name)
+		return Lookup(object.Revision, property.Name).Required
 	})
 }
 
@@ -94,9 +91,4 @@ func objectsOf(referrers schemawalk.Referrers, property schemawalk.Property) []*
 		}
 	}
 	return objects
-}
-
-func requiredBy(object *openapi3.Schema, name string) bool {
-	// no required list changed here, so every list of the object counts
-	return Lookup(object, nil, name).RequiredElsewhere
 }
