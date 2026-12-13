@@ -9,7 +9,7 @@ import (
 // RequiredChangeAt returns the property of object named by a change to
 // schemaDiff's required list, and whether the change is one to report here.
 // schemaDiff is object or one of its allOf branches.
-func RequiredChangeAt(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (Property, Property, bool) {
+func RequiredChangeAt(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (PropertyFacts, PropertyFacts, bool) {
 	base, revision, relevant := effectiveRequiredChange(object, schemaDiff, name, added)
 	if !relevant || schemaDiff.AllOfDiff == nil {
 		return base, revision, relevant
@@ -44,7 +44,7 @@ func branchReportsRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.Schem
 	return false
 }
 
-func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision Property, relevant bool) {
+func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision PropertyFacts, relevant bool) {
 	base = Lookup(object.Base, name)
 	revision = Lookup(object.Revision, name)
 	// A property that is not declared in the revision was removed, and a

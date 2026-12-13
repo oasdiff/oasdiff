@@ -8,9 +8,9 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// Property is what an object schema says about one of its properties,
+// PropertyFacts is what an object schema says about one of its properties,
 // gathered from the schema and its allOf branches.
-type Property struct {
+type PropertyFacts struct {
 	// Declared is set when the schema or one of its allOf branches lists the
 	// property under properties.
 	Declared bool
@@ -32,7 +32,7 @@ type Property struct {
 //
 // The other composition keywords are not followed: a oneOf or anyOf branch
 // does not have to apply to the object.
-func Lookup(schema *openapi3.Schema, name string) (property Property) {
+func Lookup(schema *openapi3.Schema, name string) (property PropertyFacts) {
 	seen := map[*openapi3.Schema]bool{}
 	pending := []*openapi3.Schema{schema}
 	for len(pending) > 0 {

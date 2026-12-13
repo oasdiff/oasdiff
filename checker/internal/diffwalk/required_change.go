@@ -10,12 +10,12 @@ import (
 // RequiredChange is a property of an object schema that the schema's required
 // list started or stopped naming.
 type RequiredChange struct {
-	Added      bool             // true if the property became required; false if it became optional
-	Path       string           // the property path, from the schema the walk started from
-	Base       object.Property  // the property in the base schema
-	Revision   object.Property  // the property in the revision schema
-	SchemaDiff *diff.SchemaDiff // the schema whose required list changed
-	NewChange  NewChangeFunc    // returns a change at SchemaDiff
+	Added      bool                 // true if the property became required; false if it became optional
+	Path       string               // the property path, from the schema the walk started from
+	Base       object.PropertyFacts // the property in the base schema
+	Revision   object.PropertyFacts // the property in the revision schema
+	SchemaDiff *diff.SchemaDiff     // the schema whose required list changed
+	NewChange  NewChangeFunc        // returns a change at SchemaDiff
 }
 
 // reportRequiredChanges invokes processor for every RequiredChange in
