@@ -299,8 +299,7 @@ func mergeInternal(state *state, base *openapi3.SchemaRef) (*openapi3.SchemaRef,
 	// nothing to combine, loses them. For the 3.1 keywords that is not a
 	// neutral loss: without unevaluatedProperties a closed schema becomes open,
 	// and without the conditionals a validation branch disappears. A subschema
-	// carrying one of them still loses it, since only the outer schema's value
-	// is copied.
+	// that has one of them loses it: only the outer schema's value is copied.
 	result.Value.Example = base.Value.Example
 	result.Value.Deprecated = base.Value.Deprecated
 	result.Value.AllowEmptyValue = base.Value.AllowEmptyValue

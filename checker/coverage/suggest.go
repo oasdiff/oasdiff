@@ -12,7 +12,7 @@ import (
 // naming style of the existing ids: a context prefix from the location, the
 // edited keyword, and the action as a past-tense verb. It is a hint for
 // naming the missing check: ids are written by hand, so following the grammar
-// of the existing ones keeps a new id consistent with its siblings.
+// of the existing ones keeps a new id consistent with them.
 func suggestId(edit metaschema.Edit) string {
 	verb := map[metaschema.Action]string{
 		metaschema.ActionAdd:      "added",
