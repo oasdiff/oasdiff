@@ -60,6 +60,8 @@ var ruleDescriptions = map[string]string{
 	"content-or-schema-exactly-one":  "parameter or header must use either content or schema, not both",
 	"content-keys-overlap":           "two content keys match the same media type",
 	"encoding-content-type-invalid":  "encoding contentType is not a media type or media range",
+	"allow-empty-value-forbidden":    "header must not declare an allowEmptyValue field",
+	"allow-reserved-forbidden":       "header must not declare an allowReserved field",
 	"name-forbidden":                 "header must not declare a name field",
 	"in-forbidden":                   "header must not declare an in field",
 	"serialization-method-invalid":   "style and explode combination is not valid for this parameter",
