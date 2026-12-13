@@ -41,15 +41,15 @@ func (r Referrers) Parents(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
 	return parents
 }
 
-// Objects returns every schema that describes the whole object that
-// schemaDiff describes a part of, one per way the walk can reach schemaDiff.
-// That is schemaDiff itself where it is referenced as it is, and, where it is
-// an allOf branch, each object of the schema whose allOf lists it.
+// Objects returns the object schemas that the properties of schemaDiff belong
+// to, over every reference to schemaDiff:
+//   - schemaDiff itself, where it is referenced directly
+//   - the schema whose allOf lists it, where it is an allOf branch. That
+//     schema can be an allOf branch too, so the search continues upward.
 //
-// The walk reaches a schema that several references name through the first
-// only, so what the walk knows at a property is the object around that one
-// reference (Property.Object). Another reference can put the same schema in
-// another object, which requires other properties.
+// A check needs all of them because each object has its own list of required
+// properties. The walk goes into schemaDiff through its first reference only,
+// so Property.Object is the object around that one reference.
 func (r Referrers) Objects(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
 	var objects []*diff.SchemaDiff
 	r.addObjects(schemaDiff, map[*diff.SchemaDiff]bool{}, &objects)
