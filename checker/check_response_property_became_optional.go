@@ -14,7 +14,7 @@ func ResponsePropertyBecameOptionalCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		info.WalkRequiredChanges(operationsSources, func(change diffwalk.RequiredChange) {
+		info.WalkRequiredChanges(func(change diffwalk.RequiredChange) {
 			if change.Added {
 				return
 			}

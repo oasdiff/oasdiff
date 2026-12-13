@@ -15,7 +15,7 @@ func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSource
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		info.WalkRequiredChanges(operationsSources, func(change diffwalk.RequiredChange) {
+		info.WalkRequiredChanges(func(change diffwalk.RequiredChange) {
 			// a read-only property is not sent in a request
 			if change.Revision.ReadOnly {
 				return
