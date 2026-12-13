@@ -15,14 +15,12 @@ import (
 type ParamAddedOrRemovedPropertyInfo struct {
 	ParamInfo
 	schemawalk.Property
-	Schema *openapi3.Schema
-	// removed is set for a property that was removed, and not for one that
-	// was added.
-	removed bool
+	Schema  *openapi3.Schema
+	removed bool // whether the property was removed (true) or added (false)
 }
 
 func (p ParamAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.ParamInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithAdjustments(addedOrRemovedAdjustments(rules.DirectionRequest, p.References, p.Property, p.removed))
+		WithAdjustments(addedOrRemovedAdjustments(rules.DirectionRequest, p.Referrers, p.Property, p.removed))
 }

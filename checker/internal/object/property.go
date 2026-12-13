@@ -71,24 +71,24 @@ func Lookup(schema *openapi3.Schema, changed *openapi3.Schema, name string) (pro
 // several references name the schema that declares the property, each can put
 // it in another object, and the property counts as required if any of them
 // requires it: a change to it then reaches a place that requires it.
-func RequiredInBase(references schemawalk.References, property schemawalk.Property) bool {
-	return slices.ContainsFunc(objectsOf(references, property), func(object *diff.SchemaDiff) bool {
+func RequiredInBase(referrers schemawalk.Referrers, property schemawalk.Property) bool {
+	return slices.ContainsFunc(objectsOf(referrers, property), func(object *diff.SchemaDiff) bool {
 		return requiredBy(object.Base, property.Name)
 	})
 }
 
 // RequiredInRevision is RequiredInBase for the revision.
-func RequiredInRevision(references schemawalk.References, property schemawalk.Property) bool {
-	return slices.ContainsFunc(objectsOf(references, property), func(object *diff.SchemaDiff) bool {
+func RequiredInRevision(referrers schemawalk.Referrers, property schemawalk.Property) bool {
+	return slices.ContainsFunc(objectsOf(referrers, property), func(object *diff.SchemaDiff) bool {
 		return requiredBy(object.Revision, property.Name)
 	})
 }
 
 // objectsOf returns the objects the property belongs to: the one the walk
 // reached it in, and the ones the other references to its schema put it in.
-func objectsOf(references schemawalk.References, property schemawalk.Property) []*diff.SchemaDiff {
+func objectsOf(referrers schemawalk.Referrers, property schemawalk.Property) []*diff.SchemaDiff {
 	objects := []*diff.SchemaDiff{property.Object}
-	for _, object := range references.Objects(property.Parent) {
+	for _, object := range referrers.Objects(property.Parent) {
 		if !slices.Contains(objects, object) {
 			objects = append(objects, object)
 		}

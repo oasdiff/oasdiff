@@ -14,10 +14,8 @@ import (
 type MediaTypeAddedOrRemovedPropertyInfo struct {
 	MediaTypeInfo
 	schemawalk.Property
-	Schema *openapi3.Schema
-	// removed is set for a property that was removed, and not for one that
-	// was added.
-	removed bool
+	Schema  *openapi3.Schema
+	removed bool // whether the property was removed (true) or added (false)
 }
 
 // NewChange shadows the promoted body-level helper so the change records
@@ -25,5 +23,5 @@ type MediaTypeAddedOrRemovedPropertyInfo struct {
 func (p MediaTypeAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.MediaTypeInfo.NewChange(id, args, comment).WithSchema(p.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithAdjustments(addedOrRemovedAdjustments(p.direction, p.References, p.Property, p.removed))
+		WithAdjustments(addedOrRemovedAdjustments(p.direction, p.Referrers, p.Property, p.removed))
 }
