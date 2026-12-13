@@ -24,7 +24,7 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, operationsSources
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "pattern")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "pattern")
 
 			if patternDiff.To == "" {
 				result = append(result, p.NewChange(

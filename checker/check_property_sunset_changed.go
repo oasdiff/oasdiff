@@ -60,7 +60,7 @@ func propertySunsetChangedCheck(
 	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := stability.DeprecationDays(config, info.MethodDiff.Revision.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, info.OpInfo.Operation.Extensions)
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			// a property deprecated or reactivated in this change is reported by
@@ -76,7 +76,7 @@ func propertySunsetChangedCheck(
 			}
 			args := append([]any{p.FullName()}, extra...)
 
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, diff.SunsetExtension)
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, diff.SunsetExtension)
 			if id == ids.SunsetParse {
 				// the revision's value is the one that failed to parse, so the base
 				// is not part of this finding

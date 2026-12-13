@@ -23,7 +23,7 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			propName := p.FullName()
 
 			for _, enumVal := range values.DeletedEnumValues(p.PropertyDiff) {
-				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.MethodDiff, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 
 				id := RequestPropertyEnumValueRemovedId
 				if p.PropertyDiff.Revision.ReadOnly {
@@ -38,7 +38,7 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			}
 
 			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
-				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.MethodDiff, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.NewChange(
 					RequestPropertyEnumValueAddedId,
 					[]any{enumVal, propName},

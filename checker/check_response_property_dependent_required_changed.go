@@ -23,7 +23,7 @@ func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operat
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.DependentRequiredDiff != nil {
 			depReqDiff := info.SchemaDiff.DependentRequiredDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "dependentRequired")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, info.NewChange(
 					ResponseBodyDependentRequiredAddedId,
@@ -53,7 +53,7 @@ func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operat
 			}
 			depReqDiff := p.PropertyDiff.DependentRequiredDiff
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "dependentRequired")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, p.NewChange(
 					ResponsePropertyDependentRequiredAddedId,

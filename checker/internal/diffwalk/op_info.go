@@ -32,6 +32,13 @@ func (o OpInfo) NewApiChange(id string, args []any, comment string) model.ApiCha
 	return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, o.Operation, o.Method, o.Path)
 }
 
+// BaseOperation returns the base side of the operation. It is for an OpInfo
+// built with NewOpInfoFromDiff, which has both sides.
+func (o OpInfo) BaseOperation() *openapi3.Operation {
+	base, _ := o.Operations.BaseAndRevision()
+	return base
+}
+
 func NewOpInfo(config *model.Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method, path string) OpInfo {
 	return OpInfo{
 		Config:            config,

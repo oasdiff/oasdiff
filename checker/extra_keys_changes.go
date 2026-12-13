@@ -30,7 +30,7 @@ func extraKeysSchemaChanges(keyword object.ExtraKeysKeyword, info diffwalk.Media
 	if !changed {
 		return nil
 	}
-	baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo.OperationsSources, info.MethodDiff, schemaDiff, keyword.Name)
+	baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo.OperationsSources, info.OpInfo.Operations, schemaDiff, keyword.Name)
 
 	// A subschema set or unset beside true has no forms to show.
 	if keyword.SubschemaHasIds && from != object.ExtraKeysNone && to != object.ExtraKeysNone {

@@ -18,7 +18,6 @@ type MediaTypeInfo struct {
 	referrers        func() schemawalk.Referrers
 	direction        rules.Direction
 	ResponseStatus   string
-	MethodDiff       *diff.MethodDiff
 	MediaType        string
 	MediaTypeDetails string
 	SchemaDiff       *diff.SchemaDiff
@@ -87,8 +86,8 @@ func (info MediaTypeInfo) addedOrRemovedProperty(removed bool, processor func(p 
 // or of a schema under it that became required or optional.
 func (info MediaTypeInfo) WalkRequiredChanges(operationsSources diff.OperationsSourcesMap, processor func(change RequiredChange)) {
 	// the body schema itself: its properties are named without a path
-	reportRequiredChanges(operationsSources, info.MethodDiff, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
+	reportRequiredChanges(operationsSources, info.OpInfo.Operations, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
 	info.WalkProperties(func(p MediaTypePropertyInfo) {
-		reportRequiredChanges(operationsSources, info.MethodDiff, p.PropertyDiff, p.Property, p.NewChange, processor)
+		reportRequiredChanges(operationsSources, info.OpInfo.Operations, p.PropertyDiff, p.Property, p.NewChange, processor)
 	})
 }

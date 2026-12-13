@@ -33,7 +33,6 @@ func WalkModifiedRequestBodySchemas(
 				walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
 					direction:        rules.DirectionRequest,
 					OpInfo:           NewOpInfoFromDiff(config, methodDiff, operationsSources, method, path),
-					MethodDiff:       methodDiff,
 					MediaType:        mediaType,
 					MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
 				}, processor)

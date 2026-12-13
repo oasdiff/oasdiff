@@ -38,7 +38,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyRemovedId
 			}
-			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			baseSource := location.PropertySource(operationsSources, info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},
@@ -55,7 +55,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyAddedId
 			}
-			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
+			revisionSource := location.PropertySource(operationsSources, info.OpInfo.Operation, prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},

@@ -36,7 +36,6 @@ func WalkModifiedResponseSchemas(
 						direction:        rules.DirectionResponse,
 						OpInfo:           NewOpInfoFromDiff(config, methodDiff, operationsSources, method, path),
 						ResponseStatus:   responseStatus,
-						MethodDiff:       methodDiff,
 						MediaType:        mediaType,
 						MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
 					}, processor)

@@ -18,7 +18,7 @@ func RequestBodyEnumValueRemovedCheck(diffReport *diff.Diff, operationsSources d
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		for _, enumVal := range values.DeletedEnumValues(info.SchemaDiff) {
-			baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.MethodDiff, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
+			baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.NewChange(RequestBodyEnumValueRemovedId, []any{enumVal}, "").
 				WithSources(baseSource, revisionSource))
 		}
