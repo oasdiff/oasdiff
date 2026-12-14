@@ -1,0 +1,10 @@
+description: Decreasing minimum value of request property.
+changes:
+    - id: request-property-min-decreased
+      level: info
+      text: the `age` request property's min was decreased from `15.00` to `10.00`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "17:19"
+      revision: "17:19"

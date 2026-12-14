@@ -1,0 +1,10 @@
+description: Decreasing request body maximum value.
+changes:
+    - id: request-body-max-decreased
+      level: error
+      text: the request's body max was decreased to `20.00`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "13:29"
+      revision: "13:29"

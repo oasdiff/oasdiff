@@ -1,0 +1,10 @@
+description: Decreasing minLength of request body.
+changes:
+    - id: request-body-min-length-decreased
+      level: info
+      text: the request's body minLength was decreased from `10` to `1`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "16:15"
+      revision: "14:29"

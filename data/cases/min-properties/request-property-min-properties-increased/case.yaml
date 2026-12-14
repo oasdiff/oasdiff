@@ -1,0 +1,10 @@
+description: Increasing request property minProperties.
+changes:
+    - id: request-property-min-properties-increased
+      level: error
+      text: the `filter` request property's minProperties was increased to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:37"
+      revision: "17:37"

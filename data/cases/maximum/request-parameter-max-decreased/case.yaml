@@ -1,0 +1,10 @@
+description: Decreasing maximum value of request parameter.
+changes:
+    - id: request-parameter-max-decreased
+      level: error
+      text: for the `query` request parameter `category`, the max was decreased from `10.00` to `5.00`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "26:13"
+      revision: "26:13"

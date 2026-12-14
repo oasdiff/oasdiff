@@ -1,0 +1,10 @@
+description: Decreasing request body minItems is not breaking.
+changes:
+    - id: request-body-min-items-decreased
+      level: info
+      text: the request's body minItems was decreased from `20` to `10`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "18:15"
+      revision: "18:15"

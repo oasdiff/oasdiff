@@ -228,6 +228,8 @@ func declaredLevel(t *testing.T, id string) checker.Level {
 	return checker.INVALID
 }
 
+const constraintKeywordsBase = "../data/checker/constraint_keywords_base.yaml"
+
 const (
 	enumRemovedEntirelyBase     = "../data/checker/enum_removed_entirely_base.yaml"
 	enumRemovedEntirelyRevision = "../data/checker/enum_removed_entirely_revision.yaml"

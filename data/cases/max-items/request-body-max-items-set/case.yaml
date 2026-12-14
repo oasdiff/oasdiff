@@ -1,0 +1,10 @@
+description: Setting request body maxItems.
+changes:
+    - id: request-body-max-items-set
+      level: error
+      text: the request's body maxItems was set to `10`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: PUT
+      operationId: setTags
+      path: /tags
+      revision: "15:29"
