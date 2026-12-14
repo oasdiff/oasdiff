@@ -1,0 +1,10 @@
+description: Decreasing minimum value of request parameter.
+changes:
+    - id: request-parameter-min-decreased
+      level: info
+      text: for the `path` request parameter `groupId`, the min was decreased from `10.00` to `1.00`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "24:13"
+      revision: "24:13"

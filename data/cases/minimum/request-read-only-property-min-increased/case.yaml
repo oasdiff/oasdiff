@@ -1,0 +1,18 @@
+description: Increasing minimum value of request read-only property.
+changes:
+    - id: request-required-property-became-read-only
+      level: warning
+      text: the request required property `age` became read-only
+      comment: This is a warning because a read-only property should not be sent in a request, and the specification leaves it to the server whether to ignore it or reject the request. Clients that send it may be rejected, or find the value they send is no longer used.
+      operation: POST
+      operationId: addPet
+      path: /pets
+      revision: "16:37"
+    - id: request-read-only-property-min-increased
+      level: info
+      text: the `age` request read-only property's min was increased to `15.00`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "17:19"
+      revision: "15:37"

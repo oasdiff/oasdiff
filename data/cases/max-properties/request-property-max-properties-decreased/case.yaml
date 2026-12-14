@@ -1,0 +1,10 @@
+description: Decreasing request property maxProperties.
+changes:
+    - id: request-property-max-properties-decreased
+      level: error
+      text: the `filter` request property's maxProperties was decreased to `2`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:37"
+      revision: "17:37"

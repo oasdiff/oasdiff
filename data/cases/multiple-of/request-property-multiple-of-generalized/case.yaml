@@ -1,0 +1,11 @@
+description: Generalizing request property multipleOf.
+changes:
+    - id: request-property-multiple-of-generalized
+      level: info
+      text: the `amount` request property's multipleOf was generalized from `5.00` to `2.50`
+      comment: This change is not breaking because the old multipleOf is an integer multiple of the new one, so every previously valid value remains valid.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:37"
+      revision: "15:37"

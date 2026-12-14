@@ -1,0 +1,34 @@
+description: minimum and exclusiveMinimum decrease in a response body and in a response property.
+changes:
+    - id: response-body-exclusive-min-decreased
+      level: error
+      text: the response's body exclusiveMinimum was decreased from `5.00` to `2.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "22:17"
+      revision: "22:17"
+    - id: response-body-min-decreased
+      level: error
+      text: the response's body min was decreased from `10.00` to `5.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:17"
+      revision: "21:17"
+    - id: response-property-exclusive-min-decreased
+      level: error
+      text: the `price` response property's exclusiveMinimum was decreased from `50.00` to `25.00` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "27:21"
+      revision: "27:21"
+    - id: response-property-min-decreased
+      level: error
+      text: the `price` response property's min was decreased from `100.00` to `50.00` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "26:21"
+      revision: "26:21"

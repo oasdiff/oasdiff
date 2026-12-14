@@ -1,0 +1,10 @@
+description: Increasing response property maxItems.
+changes:
+    - id: response-property-max-items-increased
+      level: error
+      text: the `tags` response property's maxItems was increased from `10` to `100` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "37:41"
+      revision: "37:41"

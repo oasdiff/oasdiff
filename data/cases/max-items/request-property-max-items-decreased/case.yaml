@@ -1,0 +1,10 @@
+description: Decreasing request property maxItems.
+changes:
+    - id: request-property-max-items-decreased
+      level: error
+      text: the `tags` request property's maxItems was decreased to `10`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:37"
+      revision: "21:37"

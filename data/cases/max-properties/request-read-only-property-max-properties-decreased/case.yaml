@@ -1,0 +1,10 @@
+description: Decreasing read-only request property maxProperties.
+changes:
+    - id: request-read-only-property-max-properties-decreased
+      level: info
+      text: the `filter` request read-only property's maxProperties was decreased to `2`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:37"
+      revision: "17:37"

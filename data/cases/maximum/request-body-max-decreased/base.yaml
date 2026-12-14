@@ -1,0 +1,23 @@
+info:
+    title: Test API
+    version: 1.0.0
+openapi: 3.0.1
+paths:
+    /pets:
+        post:
+            operationId: addPet
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            maximum: 25
+                            properties:
+                                name:
+                                    maximum: 15
+                                    type: string
+                            required:
+                                - name
+                            type: object
+            responses:
+                "200":
+                    description: OK

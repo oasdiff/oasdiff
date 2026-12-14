@@ -1,0 +1,11 @@
+description: Specializing response property multipleOf.
+changes:
+    - id: response-property-multiple-of-specialized
+      level: info
+      text: the `amount` response property's multipleOf was specialized from `5.00` to `10.00` for the response status `200`
+      comment: This change is not breaking because the new multipleOf is an integer multiple of the old one, so every value the server may now produce was already valid before.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:41"
+      revision: "31:41"

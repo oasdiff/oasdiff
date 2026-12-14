@@ -1,0 +1,11 @@
+description: Generalizing request body multipleOf.
+changes:
+    - id: request-body-multiple-of-generalized
+      level: info
+      text: the request's body multipleOf was generalized from `5.00` to `2.50`
+      comment: This change is not breaking because the old multipleOf is an integer multiple of the new one, so every previously valid value remains valid.
+      operation: PUT
+      operationId: setPrice
+      path: /price
+      base: "13:29"
+      revision: "13:29"

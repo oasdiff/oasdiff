@@ -1,0 +1,10 @@
+description: Changing request property multipleOf incompatibly.
+changes:
+    - id: request-property-multiple-of-changed
+      level: error
+      text: the `amount` request property's multipleOf was changed from `5.00` to `3.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:37"
+      revision: "15:37"

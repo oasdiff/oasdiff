@@ -1,0 +1,10 @@
+description: Increasing request body minProperties.
+changes:
+    - id: request-body-min-properties-increased
+      level: error
+      text: the request's body minProperties was increased to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "13:29"
+      revision: "13:29"
