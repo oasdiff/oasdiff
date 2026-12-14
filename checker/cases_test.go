@@ -1,0 +1,175 @@
+package checker_test
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/load"
+	"github.com/stretchr/testify/require"
+	"go.yaml.in/yaml/v3"
+)
+
+// casesDir holds the registry of cases: one directory per case, grouped by
+// what the cases are about. A case is three files:
+//
+//	base.yaml      the spec before the change
+//	revision.yaml  the spec after it
+//	case.yaml      what the case shows, and the changes oasdiff reports
+//
+// TestCases runs every case, so adding one takes no Go code. To write or
+// refresh the expected changes from what oasdiff reports, run
+//
+//	UPDATE_CASES=1 go test ./checker -run TestCases
+//
+// and read the diff of the case.yaml files before committing it.
+const casesDir = "../data/cases"
+
+// testCase is the content of a case.yaml.
+type testCase struct {
+	Description string `yaml:"description"`
+	// Changes are every change that all the checks together report, down to
+	// info, in the order oasdiff prints them.
+	Changes []expectedChange `yaml:"changes"`
+	// Flattened are the changes reported with allOf flattened, without their
+	// locations: a flattened schema is a merged copy, which has no place in
+	// the file. It is left out where the changes are the same as Changes, and
+	// the test checks that they are.
+	Flattened []expectedChange `yaml:"flattened,omitempty"`
+}
+
+// expectedChange is a change as a user sees it: the fields of the changelog,
+// with each location reduced to line:column since the file is the case's own.
+type expectedChange struct {
+	Id          string `yaml:"id"`
+	Level       string `yaml:"level"`
+	Text        string `yaml:"text"`
+	Comment     string `yaml:"comment,omitempty"`
+	Operation   string `yaml:"operation,omitempty"`
+	OperationId string `yaml:"operationId,omitempty"`
+	Path        string `yaml:"path,omitempty"`
+	Base        string `yaml:"base,omitempty"`
+	Revision    string `yaml:"revision,omitempty"`
+}
+
+func TestCases(t *testing.T) {
+	// Found by their base spec, so that a case with no case.yaml fails and is
+	// not passed over.
+	baseFiles, err := filepath.Glob(filepath.Join(casesDir, "*", "*", "base.yaml"))
+	require.NoError(t, err)
+	require.NotEmpty(t, baseFiles, "no cases found under %s", casesDir)
+
+	for _, baseFile := range baseFiles {
+		dir := filepath.Dir(baseFile)
+		caseFile := filepath.Join(dir, "case.yaml")
+		name, err := filepath.Rel(casesDir, dir)
+		require.NoError(t, err)
+
+		t.Run(name, func(t *testing.T) {
+			expected := readCase(t, caseFile)
+			require.NotEmpty(t, expected.Description, "a case says what it shows")
+
+			changes := caseChanges(t, dir)
+			flattened := withoutLocations(caseChanges(t, dir, load.WithFlattenAllOf()))
+
+			if os.Getenv("UPDATE_CASES") != "" {
+				expected.Changes, expected.Flattened = changes, nil
+				if !slices.Equal(withoutLocations(changes), flattened) {
+					expected.Flattened = flattened
+				}
+				writeCase(t, caseFile, expected)
+				return
+			}
+
+			require.Equal(t, expected.Changes, changes)
+			if expected.Flattened == nil {
+				require.Equal(t, withoutLocations(expected.Changes), flattened, "with allOf flattened")
+			} else {
+				require.Equal(t, expected.Flattened, flattened, "with allOf flattened")
+				require.NotEqual(t, withoutLocations(expected.Changes), expected.Flattened, "flattened repeats changes: leave it out")
+			}
+		})
+	}
+}
+
+// caseChanges compares the two specs of the case in dir with every check, and
+// returns the changes as a case.yaml lists them.
+func caseChanges(t *testing.T, dir string, options ...load.Option) []expectedChange {
+	t.Helper()
+
+	base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), options...)
+	revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), options...)
+
+	diffReport, operationsSources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	require.NoError(t, err)
+
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), diffReport, operationsSources, checker.INFO)
+
+	localizer := checker.NewDefaultLocalizer()
+	result := make([]expectedChange, len(changes))
+	for i, change := range changes {
+		result[i] = expectedChange{
+			Id:          change.GetId(),
+			Level:       change.GetLevel().String(),
+			Text:        change.GetUncolorizedText(localizer),
+			Comment:     change.GetComment(localizer),
+			Operation:   change.GetOperation(),
+			OperationId: change.GetOperationId(),
+			Path:        change.GetPath(),
+			Base:        lineAndColumn(change.GetBaseSource()),
+			Revision:    lineAndColumn(change.GetRevisionSource()),
+		}
+	}
+	return result
+}
+
+func loadCaseSpec(t *testing.T, file string, options ...load.Option) *load.SpecInfo {
+	t.Helper()
+	// a loader of its own: it holds the state of one decode
+	specInfo, err := load.NewSpecInfo(newLoaderWithOriginTracking(), load.NewSource(file), options...)
+	require.NoError(t, err)
+	return specInfo
+}
+
+func lineAndColumn(source *checker.Source) string {
+	if source == nil || source.Line == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%d:%d", source.Line, source.Column)
+}
+
+// withoutLocations returns the changes with no base or revision location.
+func withoutLocations(changes []expectedChange) []expectedChange {
+	result := slices.Clone(changes)
+	for i := range result {
+		result[i].Base, result[i].Revision = "", ""
+	}
+	return result
+}
+
+func readCase(t *testing.T, file string) testCase {
+	t.Helper()
+	data, err := os.ReadFile(file)
+	require.NoError(t, err)
+
+	var result testCase
+	decoder := yaml.NewDecoder(bytes.NewReader(data))
+	decoder.KnownFields(true)
+	require.NoError(t, decoder.Decode(&result), file)
+	return result
+}
+
+func writeCase(t *testing.T, file string, c testCase) {
+	t.Helper()
+	if c.Changes == nil {
+		c.Changes = []expectedChange{}
+	}
+	data, err := yaml.Marshal(c)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(file, data, 0o644))
+}

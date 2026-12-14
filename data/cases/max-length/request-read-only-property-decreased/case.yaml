@@ -1,0 +1,18 @@
+description: 'Decreasing the maxLength of a request property that the revision marks read-only is info: a client does not send a read-only property.'
+changes:
+    - id: request-optional-property-became-read-only
+      level: warning
+      text: the request optional property `description` became read-only
+      comment: This is a warning because a read-only property should not be sent in a request, and the specification leaves it to the server whether to ignore it or reject the request. Clients that send it may be rejected, or find the value they send is no longer used.
+      operation: POST
+      operationId: addPet
+      path: /pets
+      revision: "25:19"
+    - id: request-read-only-property-max-length-decreased
+      level: info
+      text: the `description` request read-only property's maxLength was decreased to `50`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "24:19"
+      revision: "24:19"
