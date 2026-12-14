@@ -1,0 +1,2 @@
+description: Changing sunset from an invalid date for a deprecated parameter is breaking changing an invalid sunset date of a deprecated parameter to a valid one is not reported, as clients had no date to rely on.
+changes: []

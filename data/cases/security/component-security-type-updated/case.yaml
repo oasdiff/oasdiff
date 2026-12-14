@@ -1,0 +1,7 @@
+description: Changing security component type.
+changes:
+    - id: api-security-component-type-changed
+      level: error
+      text: the component security scheme `petstore_auth` type changed from `oauth2` to `http`
+      base: "29:5"
+      revision: "3:9"

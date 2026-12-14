@@ -1,0 +1,23 @@
+description: Changing an existing write-only property in response body to optional is not breaking.
+changes:
+    - id: request-property-became-optional
+      level: info
+      text: the request property `test` became optional
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "65:11"
+    - id: response-write-only-property-became-optional
+      level: info
+      text: the response write-only property `test` became optional for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "65:11"
+    - id: response-write-only-property-became-optional
+      level: info
+      text: the response write-only property `test` became optional for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      base: "65:11"

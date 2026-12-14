@@ -1,0 +1,6 @@
+description: 'Adding an oauth scope,: the change points at the revision scheme''s location. Adding a new oauth security scope.'
+changes:
+    - id: api-security-component-oauth-scope-added
+      level: info
+      text: the component security scheme `petstore_auth` oauth `implicit` flow scope `admin:pets` was added
+      revision: "3:9"

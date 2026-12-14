@@ -1,0 +1,14 @@
+description: Removing the path without a deprecation policy and without specifying sunset date is breaking for endpoints with non draft/alpha stability level.
+changes:
+    - id: api-path-removed-without-deprecation
+      level: error
+      text: API path removed without deprecation
+      operation: POST
+      path: /api/test
+      base: "7:5"
+    - id: endpoint-added
+      level: info
+      text: endpoint added
+      operation: GET
+      path: /api/placeholder
+      revision: "7:5"

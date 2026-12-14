@@ -1,0 +1,9 @@
+description: Exercise processAddedPropertiesDiff traversal through additionalProperties. Symmetric to the deletion test above — swapping base/revision exercises the added-required-property path through AdditionalPropertiesDiff.
+changes:
+    - id: response-required-property-added
+      level: info
+      text: added the required property `additionalProperties/kind` to the response with the `200` status
+      operation: GET
+      operationId: listEntries
+      path: /entries
+      revision: "24:21"

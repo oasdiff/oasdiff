@@ -1,0 +1,15 @@
+description: Message includes both sunset and stability when endpoint deprecated with both.
+changes:
+    - id: api-stability-decreased
+      level: error
+      text: endpoint stability level decreased from `stable` to `beta`
+      operation: GET
+      path: /api/test
+      base: "11:5"
+      revision: "14:7"
+    - id: endpoint-deprecated-with-sunset
+      level: info
+      text: 'endpoint deprecated with sunset date `9999-08-10` (stability: beta)'
+      operation: GET
+      path: /api/test
+      revision: "12:7"

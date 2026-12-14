@@ -1,0 +1,9 @@
+description: Adding an enum value to request body is not breaking. The -revision fixture has the smaller enum, so it is the base here (the reverse direction adds a value). Removing a value, the other direction, is breaking, see TestBreaking_RequestBodyBecameNotEnum.
+changes:
+    - id: request-body-enum-value-added
+      level: info
+      text: request body enum value added `VALUE_3`
+      operation: GET
+      operationId: getTest
+      path: /api/v2/changeOfRequestFieldValueTiedToEnumTest
+      revision: "26:17"

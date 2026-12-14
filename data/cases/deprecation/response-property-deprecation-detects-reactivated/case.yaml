@@ -1,0 +1,21 @@
+description: Response properties that were re-activated.
+changes:
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.1` to `1.0.0`
+      base: "4:3"
+      revision: "4:3"
+    - id: request-property-reactivated
+      level: info
+      text: request property `oldField` reactivated
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "35:11"
+    - id: response-property-reactivated
+      level: info
+      text: response property `legacyField` reactivated
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "46:11"

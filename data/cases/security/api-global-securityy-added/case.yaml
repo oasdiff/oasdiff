@@ -1,0 +1,9 @@
+description: Adding a new global security to the API.
+changes:
+    - id: api-security-anonymous-access-removed
+      level: error
+      text: the endpoint no longer allows anonymous access and now only accepts `petstore_auth[read:pets, write:pets]`
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: POST
+      path: /subscribe
+      revision: "5:1"

@@ -1,0 +1,8 @@
+description: Path operations that became deprecated. Message includes sunset details when endpoint deprecated with sunset date.
+changes:
+    - id: endpoint-deprecated-with-sunset
+      level: info
+      text: endpoint deprecated with sunset date `9999-08-10`
+      operation: GET
+      path: /api/test
+      revision: "12:7"

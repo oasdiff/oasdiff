@@ -1,0 +1,2 @@
+description: Deleting other extension (not sunset) header for a deprecated endpoint is not breaking.
+changes: []

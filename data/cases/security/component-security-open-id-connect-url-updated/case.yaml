@@ -1,0 +1,8 @@
+description: Changing the openIdConnectUrl of a security scheme under components.
+changes:
+    - id: api-security-component-openid-connect-url-changed
+      level: warning
+      text: the component security scheme `oidc` OpenID Connect url changed from `https://example.com/.well-known/openid-configuration` to `https://auth.example.com/.well-known/openid-configuration`
+      comment: This is a warning because the spec does not say whether credentials obtained through the previous URL are still accepted.
+      base: "29:5"
+      revision: "14:9"

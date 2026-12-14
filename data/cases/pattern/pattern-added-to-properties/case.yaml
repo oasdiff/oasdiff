@@ -1,0 +1,24 @@
+description: 'Adding a pattern to a read-only request property is not breaking: the property never appears in a request, so the read-only guard derives info. The same edit on an ordinary property is an error; see level_adjustment_test.go.'
+changes:
+    - id: request-property-pattern-added
+      level: info
+      text: added the pattern `^[a-z]+$` to the request property `created`
+      comment: The property is read-only, so it never appears in requests and this change cannot invalidate one.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "55:11"
+    - id: response-property-pattern-added
+      level: info
+      text: the `created` response's property pattern `^[a-z]+$` was added for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "55:11"
+    - id: response-property-pattern-added
+      level: info
+      text: the `created` response's property pattern `^[a-z]+$` was added for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/v1.0/groups/{groupId}
+      revision: "55:11"

@@ -1,0 +1,8 @@
+description: Changing sunset to an invalid date for a deprecated endpoint is breaking. A sunset date that fails to parse on one side only is reported against that side, so the side that parsed carries no source.
+changes:
+    - id: api-path-sunset-parse
+      level: error
+      text: 'sunset date doesn''t conform with RFC3339: `"invalid-date"`'
+      operation: GET
+      path: /api/test
+      revision: "13:7"

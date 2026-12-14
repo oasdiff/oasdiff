@@ -1,0 +1,8 @@
+description: Message includes stability when endpoint deprecated with stability but no sunset.
+changes:
+    - id: endpoint-deprecated
+      level: info
+      text: 'endpoint deprecated (stability: beta)'
+      operation: GET
+      path: /api/test
+      revision: "13:7"

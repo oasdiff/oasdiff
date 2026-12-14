@@ -1,0 +1,14 @@
+description: Adding an alternative to an endpoint that already requires security.
+changes:
+    - id: api-security-removed
+      level: error
+      text: the endpoint scheme security `apiKey` was removed from the API
+      operation: GET
+      path: /pets
+      base: "9:5"
+    - id: api-security-added
+      level: info
+      text: the endpoint scheme security `bearer` was added to the API
+      operation: GET
+      path: /pets
+      revision: "10:7"

@@ -1,0 +1,9 @@
+description: 'Removing an endpoint security,: the change points at the operation''s "security" field of the base spec, and at the operation in the revision, which has no "security" field. Removing the only security requirement of an API endpoint makes it anonymous, which accepts every request, so the removed requirement is not an error.'
+changes:
+    - id: api-security-anonymous-access-added
+      level: info
+      text: the endpoint now allows anonymous access
+      operation: POST
+      path: /subscribe
+      base: "23:7"
+      revision: "7:5"

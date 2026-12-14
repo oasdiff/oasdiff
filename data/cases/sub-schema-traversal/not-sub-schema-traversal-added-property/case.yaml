@@ -1,0 +1,26 @@
+description: Exercise processAddedPropertiesDiff traversal through the `not` sub-schema. Exercise processDeletedPropertiesDiff traversal through the `not` sub-schema. Exercise processModifiedPropertiesDiff traversal through the `not` sub-schema.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `/not/removed_prop`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:19"
+    - id: new-required-request-property
+      level: info
+      text: added the new required request property `/not/added_prop`
+      comment: The schema is under `not`, which reverses the effect of the change.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "19:19"
+    - id: request-property-max-length-decreased
+      level: info
+      text: the `/not/modified_prop` request property's maxLength was decreased to `5`
+      comment: The schema is under `not`, which reverses the effect of the change.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "23:21"
+      revision: "23:21"

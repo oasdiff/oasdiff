@@ -1,0 +1,7 @@
+description: Adding a global security that no endpoint inherits. A top-level change that no operation inherits affects no client.
+changes:
+    - id: api-global-security-added
+      level: info
+      text: the security scheme `apiKey` was added to the API
+      comment: No endpoint inherits the API's top-level security requirements, so this change affects no client.
+      revision: "5:1"

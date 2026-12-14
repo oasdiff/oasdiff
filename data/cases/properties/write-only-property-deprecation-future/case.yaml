@@ -1,0 +1,23 @@
+description: 'Deleting a deprecated write-only property before its sunset date is breaking on the request side only: the property is not in responses.'
+changes:
+    - id: request-property-removed-before-sunset
+      level: error
+      text: removed the request property `created` before the sunset date `9999-08-10`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "12:17"
+    - id: response-required-write-only-property-removed
+      level: info
+      text: removed the required write-only property `created` from the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "12:17"
+    - id: response-required-write-only-property-removed
+      level: info
+      text: removed the required write-only property `created` from the response with the `200` status
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      base: "12:17"

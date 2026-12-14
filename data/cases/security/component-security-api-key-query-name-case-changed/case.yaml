@@ -1,0 +1,7 @@
+description: The name of a query parameter is case-sensitive.
+changes:
+    - id: api-security-component-api-key-name-changed
+      level: error
+      text: the component security scheme `api_key` API key name changed from `X-API-Key` to `x-api-key`
+      base: "3:9"
+      revision: "3:9"

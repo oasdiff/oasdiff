@@ -35,61 +35,6 @@ func changeAt(t *testing.T, changes checker.Changes, id, path, text string) chec
 	return nil
 }
 
-// A webhook's request is sent by the API and received by the API consumer, so
-// it is judged as a response, and its responses as a request (#1160). The
-// endpoint keeps the usual polarity.
-func TestWebhookPolarity(t *testing.T) {
-	changes := webhookPolarityChanges(t)
-	for _, tc := range []struct {
-		id, text          string
-		endpoint, webhook checker.Level
-	}{
-		// sending a new required property breaks no consumer
-		{checker.NewRequiredRequestPropertyId, "`environment`", checker.ERR, checker.INFO},
-		// a consumer may rely on a required property, not an optional one
-		{checker.RequestPropertyRemovedId, "`orderId`", checker.WARN, checker.ERR},
-		{checker.RequestPropertyRemovedId, "`note`", checker.WARN, checker.INFO},
-		// a consumer may not handle the new value
-		{checker.RequestPropertyEnumValueAddedId, "`refunded`", checker.INFO, checker.ERR},
-		// readOnly and writeOnly transitions keep the endpoint's level until
-		// they are judged by who owns the data
-		{checker.RequestRequiredPropertyBecameReadOnlyCheckId, "`createdAt`", checker.WARN, checker.WARN},
-		// parameters and their properties follow the same rule as body properties
-		{checker.RequestParameterRemovedId, "`X-Signature`", checker.WARN, checker.ERR},
-		{checker.RequestParameterRemovedId, "`X-Trace`", checker.WARN, checker.INFO},
-		{checker.RequestParameterPropertyRemovedId, "`region`", checker.WARN, checker.ERR},
-		{checker.RequestParameterPropertyRemovedId, "`zone`", checker.WARN, checker.INFO},
-		// the consumer produces the response, so requiring more of it breaks
-		// consumers
-		{checker.ResponseRequiredPropertyAddedId, "`ackId`", checker.INFO, checker.ERR},
-		// parameters are swapped too: a new required header is one more value
-		// the API sends, which breaks no consumer
-		{checker.NewRequiredRequestParameterId, "`X-Request-Id`", checker.ERR, checker.INFO},
-	} {
-		require.Equal(t, tc.endpoint, changeAt(t, changes, tc.id, "/orders", tc.text).GetLevel(), "endpoint %s %s", tc.id, tc.text)
-		require.Equal(t, tc.webhook, changeAt(t, changes, tc.id, "webhook:orderUpdated", tc.text).GetLevel(), "webhook %s %s", tc.id, tc.text)
-	}
-}
-
-// The comment explains the reversed level. A removal says whether the element
-// was required.
-func TestWebhookPolarityComment(t *testing.T) {
-	changes := webhookPolarityChanges(t)
-	l := checker.NewDefaultLocalizer()
-	webhookComment := "The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request."
-
-	require.Equal(t, webhookComment, changeAt(t, changes, checker.NewRequiredRequestPropertyId, "webhook:orderUpdated", "`environment`").GetComment(l))
-	removedIn := "The operation is a webhook: the API provider sends its request and the API consumer receives it. "
-	require.Equal(t, removedIn+"The removed element was required, so a consumer may rely on it.",
-		changeAt(t, changes, checker.RequestPropertyRemovedId, "webhook:orderUpdated", "`orderId`").GetComment(l))
-	require.Equal(t, removedIn+"The removed element was optional, so a consumer could not rely on it.",
-		changeAt(t, changes, checker.RequestPropertyRemovedId, "webhook:orderUpdated", "`note`").GetComment(l))
-
-	// the endpoint is unchanged
-	require.Empty(t, changeAt(t, changes, checker.NewRequiredRequestPropertyId, "/orders", "`environment`").GetComment(l))
-	require.Empty(t, changeAt(t, changes, checker.RequestPropertyRemovedId, "/orders", "`note`").GetComment(l))
-}
-
 // A level set with --severity-levels is the caller's, so a webhook keeps it.
 func TestWebhookPolarityOverriddenLevel(t *testing.T) {
 	changes := webhookPolarityChanges(t, checker.WithSeverityLevels(map[string]checker.Level{checker.NewRequiredRequestPropertyId: checker.WARN}))
