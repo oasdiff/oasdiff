@@ -1,0 +1,26 @@
+description: 'The nullable oneOf wrapping is located at the oneOf; the unwrapped side is located at the type of the schema that got wrapped. Wrapping a request property in oneOf: [{type: "null"}, <equivalent schema>] is a nullability change: one became-nullable per property, with no enum/pattern/type/oneOf artifacts from comparing against the bare wrapper (oasdiff/oasdiff).'
+changes:
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `optionalEnum` became nullable
+      operation: POST
+      operationId: testOp
+      path: /test
+      base: "18:7"
+      revision: "30:11"
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `optionalPrimitive` became nullable
+      operation: POST
+      operationId: testOp
+      path: /test
+      base: "31:29"
+      revision: "38:26"
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `optionalRef` became nullable
+      operation: POST
+      operationId: testOp
+      path: /test
+      base: "21:7"
+      revision: "34:11"

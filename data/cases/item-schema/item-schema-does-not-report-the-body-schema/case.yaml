@@ -1,0 +1,32 @@
+description: 'The body schema on /drop is unchanged, so nothing may be attributed to it. An itemSchema appearing or disappearing is not a modification of an existing schema, so the existence check reports it, by the same contravariance as a body schema: constraining a request breaks producers, dropping the guarantee from a response breaks consumers. A remaining whole-body schema does not soften the removal: schema and itemSchema constrain different things, so `type: object` over a stream says nothing about one item. The separate id exists to be downgradable, not because the default verdict differs. The headline case: adding a required property to a streamed request item breaks producers, and was reported as no change before itemSchema was diffed. The response side reaches the item through the same walker.'
+changes:
+    - id: request-body-media-type-item-schema-added
+      level: error
+      text: added an item schema to the media type `application/jsonl` of the request body
+      operation: POST
+      path: /drop
+      revision: "42:11"
+    - id: response-body-media-type-item-schema-removed-untyped
+      level: error
+      text: removed the item schema from the media type `application/jsonl` for the response with the status `200`, leaving the body with no schema
+      operation: POST
+      path: /drop
+      base: "49:13"
+    - id: request-property-became-required
+      level: error
+      text: the request property `weight` became required (item schema)
+      operation: POST
+      path: /ingest
+      revision: "29:32"
+    - id: response-body-media-type-item-schema-removed
+      level: error
+      text: removed the item schema from the media type `application/jsonl` for the response with the status `200`
+      operation: GET
+      path: /keep
+      base: "58:13"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `deleted` enum value from the `kind` response property for the response status `200` (item schema)
+      operation: GET
+      path: /events
+      base: "21:46"

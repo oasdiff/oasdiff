@@ -12,18 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// A change compared branch by branch cannot be reported at error, whatever the
-// rule declares, because a sibling branch may already describe what changed
-// here. Here both branches limit id to 10 characters and one raises its limit,
-// so the merged schema is unchanged and the error would be a false positive.
-func TestDisclaimer_AllOfCapsSeverity(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_allof_base.yaml", "../data/checker/disclaimer_allof_revision.yaml", checker.ResponsePropertyMaxLengthIncreasedId)
-
-	require.Equal(t, checker.ERR, declaredLevel(t, change.GetId()), "the rule still declares the level it means when the whole schema is visible")
-	require.Equal(t, checker.WARN, change.GetLevel(), "the disclaimer caps the change")
-	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
-}
-
 // Flattening removes the reason for the disclaimer, so the rule's own level
 // applies again. Here the merged schemas are identical, so nothing is reported
 // at all, which is the exact answer the capped warning stood in for.

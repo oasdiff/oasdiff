@@ -1,0 +1,18 @@
+description: 'With no other nullable branch, the oneOf follows the branch that changed: it now accepts null, which needs no explaining, so the change carries no comment.'
+changes:
+    - id: response-property-became-nullable
+      level: error
+      text: the response property `address` became nullable for the status `200`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "12:13"
+      revision: "16:19"
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `address` became nullable
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "7:13"
+      revision: "9:19"
