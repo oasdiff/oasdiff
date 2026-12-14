@@ -36,6 +36,14 @@ go install github.com/oasdiff/oasdiff@latest
 brew install oasdiff
 ```
 
+### Install with npm
+```bash
+npm install --save-dev @oasdiff/oasdiff
+npx oasdiff changelog base.yaml revision.yaml
+```
+
+The package installs the oasdiff binary for your platform and runs no script at install time.
+
 ### Install on macOS and Linux using curl
 
 The [install.sh](../install.sh) script downloads the latest oasdiff binary into `/usr/local/bin`:
