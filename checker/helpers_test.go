@@ -11,12 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const (
-	securityScorePath      = "/api/{domain}/{project}/badges/security-score"
-	securityScorePathSlash = securityScorePath + "/"
-	installCommandPath     = "/api/{domain}/{project}/install-command"
-)
-
 // newLoaderWithOriginTracking returns a loader with origin tracking enabled.
 // Use this instead of the deprecated openapi3.IncludeOrigin global.
 func newLoaderWithOriginTracking() *openapi3.Loader {
@@ -50,16 +44,6 @@ func l(t *testing.T, v int, loaders ...*openapi3.Loader) *load.SpecInfo {
 	return specInfo
 }
 
-// d diffs two numbered openapi-test specs and runs all backward-compatibility checks.
-func d(t *testing.T, config *diff.Config, v1, v2 int, loaders ...*openapi3.Loader) checker.Changes {
-	t.Helper()
-	l1 := l(t, v1, loaders...)
-	l2 := l(t, v2, loaders...)
-	d, osm, err := diff.GetWithOperationsSourcesMap(config, l1, l2)
-	require.NoError(t, err)
-	return checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-}
-
 // dataFileFn returns a closure that resolves files under data/<subdir>/.
 // Use it to declare a named handle per data subdirectory; call sites then
 // pass only the file name.
@@ -72,7 +56,6 @@ func dataFileFn(subdir string) func(string) string {
 var (
 	deprecationFile      = dataFileFn("deprecation")
 	paramDeprecationFile = dataFileFn("param-deprecation")
-	requiredPropertyFile = dataFileFn("required-properties")
 	stabilityFile        = dataFileFn("stability")
 )
 

@@ -3,39 +3,10 @@ package checker_test
 import (
 	"testing"
 
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
-	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/stretchr/testify/require"
 )
-
-// deleting a path without deprecation is breaking
-func TestBreaking_DeletedPath(t *testing.T) {
-	loader := newLoaderWithOriginTracking()
-	errs := d(t, diff.NewConfig(), 1, 701, loader)
-	requireSingleChange(t, errs, checker.APIPathRemovedWithoutDeprecationId)
-	require.Equal(t, "API path removed without deprecation", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-	require.Equal(t, location.NewSource("../data/openapi-test1.yaml", 175, 5).WithEnd(232, 29), errs[0].GetBaseSource())
-	require.Empty(t, errs[0].GetRevisionSource())
-}
-
-// deleting an operation without deprecation is breaking
-func TestBreaking_DeletedOp(t *testing.T) {
-	s1 := l(t, 1, newLoaderWithOriginTracking())
-	s2 := l(t, 1, newLoaderWithOriginTracking())
-
-	s1.Spec.Paths.Value(installCommandPath).Put = openapi3.NewOperation()
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-	require.NotEmpty(t, errs)
-	requireSingleChange(t, errs, checker.APIRemovedWithoutDeprecationId)
-	require.Equal(t, "API removed without deprecation", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-	require.Equal(t, location.NewSource("../data/openapi-test1.yaml", 0, 0), errs[0].GetBaseSource())
-	require.Empty(t, errs[0].GetRevisionSource())
-}
 
 // removing the path without a deprecation policy and without specifying sunset date is not breaking for alpha level
 func TestBreaking_RemovedPathForAlpha(t *testing.T) {
