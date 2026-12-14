@@ -1,0 +1,9 @@
+description: Adding request property enum values.
+changes:
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `bird` enum value to the request property `category`
+      operation: POST
+      operationId: updatePet
+      path: /pets
+      revision: "39:15"

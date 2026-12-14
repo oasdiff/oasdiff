@@ -1,0 +1,17 @@
+description: Changing response property pattern.
+changes:
+    - id: response-required-property-became-write-only
+      level: error
+      text: the response required property `data/name` became write-only for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "24:29"
+    - id: response-property-pattern-changed
+      level: warning
+      text: the `data/created` response's property pattern was changed from `^[a-z]+$` to `^(?:([a-z]+-)*([a-z]+)?)$` for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "38:15"
+      revision: "16:29"

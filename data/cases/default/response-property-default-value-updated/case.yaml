@@ -1,0 +1,18 @@
+description: Changing response body property default value.
+changes:
+    - id: response-property-default-value-changed
+      level: info
+      text: the `created` response's property default value changed from `2020-01-01T00:00:00Z` to `2020-02-01T00:00:00Z` for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "46:15"
+      revision: "46:15"
+    - id: response-property-default-value-changed
+      level: info
+      text: the `enabled` response's property default value changed from `false` to `true` for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "53:15"
+      revision: "53:15"

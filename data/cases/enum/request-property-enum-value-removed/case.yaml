@@ -1,0 +1,9 @@
+description: Removing request property enum values.
+changes:
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `bird` of the request property `category`
+      operation: POST
+      operationId: updatePet
+      path: /pets
+      base: "39:15"

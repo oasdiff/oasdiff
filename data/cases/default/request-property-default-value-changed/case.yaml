@@ -1,0 +1,10 @@
+description: Changing request property default value.
+changes:
+    - id: request-property-default-value-changed
+      level: info
+      text: the `price` request property default value changed from `10.00` to `20.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:19"
+      revision: "17:37"

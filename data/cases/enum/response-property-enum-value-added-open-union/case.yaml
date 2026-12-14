@@ -1,0 +1,81 @@
+description: Adding an enum value that a sibling anyOf branch already accepted.
+changes:
+    - id: response-property-any-of-added
+      level: error
+      text: 'added `subschema #2` to the `openedInRevision` response property `anyOf` list for the response status `200`'
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "53:25"
+    - id: response-property-enum-value-added
+      level: error
+      text: added the new `3.50` enum value to the `integerRejectsFloat/anyOf[#/components/schemas/FloatEnum]` response property for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "121:24"
+    - id: response-property-enum-value-added
+      level: error
+      text: added the new `c` enum value to the `formatSibling/anyOf[#/components/schemas/FormatSibling]` response property for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "97:20"
+    - id: response-property-enum-value-added
+      level: error
+      text: added the new `c` enum value to the `integerSibling/anyOf[#/components/schemas/IntegerSibling]` response property for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "91:20"
+    - id: response-property-enum-value-added
+      level: error
+      text: 'added the new `c` enum value to the `mixed1Open/anyOf[#/components/schemas/Mixed]` response property for the response status `200` (shared schema: `Mixed`, also at `mixed2Closed/anyOf[#/components/schemas/Mixed]`)'
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "112:20"
+    - id: response-property-enum-value-added
+      level: error
+      text: added the new `c` enum value to the `oneOfSibling/oneOf[#/components/schemas/OneOfSibling]` response property for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "103:20"
+    - id: response-property-enum-value-added
+      level: error
+      text: added the new `c` enum value to the `openedInRevision/anyOf[#/components/schemas/OpenedInRevision]` response property for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "106:20"
+    - id: response-property-enum-value-added
+      level: error
+      text: added the new `c` enum value to the `patternSibling/anyOf[#/components/schemas/PatternSibling]` response property for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "94:20"
+    - id: response-property-enum-value-added
+      level: error
+      text: 'added the new `c` enum value to the `shared1Open/anyOf[#/components/schemas/Shared]` response property for the response status `200` (shared schema: `Shared`, also at `shared2Direct`)'
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "109:20"
+    - id: response-property-enum-value-added
+      level: error
+      text: added the new `c` enum value to the `writeOnlySibling/anyOf[#/components/schemas/WriteOnlySibling]` response property for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "100:20"

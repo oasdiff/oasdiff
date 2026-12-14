@@ -1,0 +1,9 @@
+description: Removing an enum value from a property of a deepObject request parameter.
+changes:
+    - id: request-parameter-property-enum-value-removed
+      level: error
+      text: removed the enum value `value-b` from the property `origin` of the `query` request parameter `filter`
+      operation: GET
+      operationId: getTest
+      path: /test
+      base: "21:21"
