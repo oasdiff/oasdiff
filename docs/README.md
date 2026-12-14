@@ -18,8 +18,8 @@ No install needed — try it with Docker against two sample specs:
 
 ```bash
 docker run --rm -t tufin/oasdiff changelog \
-  https://raw.githubusercontent.com/oasdiff/oasdiff/main/data/openapi-test1.yaml \
-  https://raw.githubusercontent.com/oasdiff/oasdiff/main/data/openapi-test5.yaml
+  https://raw.githubusercontent.com/oasdiff/oasdiff/main/examples/base.yaml \
+  https://raw.githubusercontent.com/oasdiff/oasdiff/main/examples/revision.yaml
 ```
 
 That prints a human-readable changelog of the changes that can affect API consumers, breaking and non-breaking. Swap `changelog` for `breaking` to see only the changes that break existing API clients, or `diff` for the full machine-readable diff of the API definition, including documentation-only edits.
