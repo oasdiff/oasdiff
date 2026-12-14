@@ -1,59 +1,50 @@
 components:
-    parameters:
-        groupId:
-            in: path
-            name: groupId
-            required: true
-            schema:
-                type: string
-    schemas:
-        GroupView:
-            properties:
-                data:
-                    properties:
-                        created:
-                            format: date-time
-                            pattern: ^[a-z]+$
-                            readOnly: true
-                            type: string
-                        id:
-                            readOnly: true
-                            type: string
-                        name:
-                            type: string
-                    required:
-                        - name
-                    type: object
-            type: object
+  schemas:
+    GroupView:
+      properties:
+        data:
+          properties:
+            created:
+              format: date-time
+              pattern: ^[a-z]+$
+              readOnly: true
+              type: string
+            id:
+              readOnly: true
+              type: string
+            name:
+              type: string
+          required:
+            - name
+          type: object
+      type: object
 info:
-    title: Tufin
-    version: "2.0"
+  title: Tufin
+  version: "2.0"
 openapi: 3.0.1
 paths:
-    /api/v1.0/groups:
-        post:
-            operationId: createOneGroup
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/GroupView'
-                description: Creates one project.
-            responses:
-                "200":
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/GroupView'
-                    description: OK
-                "409":
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/GroupView'
-                    description: Conflict
-            summary: Create One Project
-            tags:
-                - Group
-servers:
-    - url: https://localhost:9080
+  /api/v1.0/groups:
+    post:
+      operationId: createOneGroup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupView'
+        description: Creates one project.
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupView'
+          description: OK
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupView'
+          description: Conflict
+      summary: Create One Project
+      tags:
+        - Group

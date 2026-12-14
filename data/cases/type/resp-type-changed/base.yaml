@@ -3,24 +3,21 @@ info:
   title: Test
   version: "2.0"
 servers:
-- url: http://localhost:8080
-tags:
-- name: Tests
-  description: Test tag.
+  - url: http://localhost:8080
 paths:
   /api/atlas/v2/changeOfResponseArrayFieldTest:
     get:
       tags:
-      - Tests
+        - Tests
       summary: This is a test
       description: Test description.
       operationId: getTest
       parameters:
-      - name: new
-        in: query
-        description: Test param
-        schema:
-          type: string
+        - name: new
+          in: query
+          description: Test param
+          schema:
+            type: string
       responses:
         "200":
           description: OK

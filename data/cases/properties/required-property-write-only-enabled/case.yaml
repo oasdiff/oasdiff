@@ -6,21 +6,21 @@ changes:
       operation: POST
       operationId: createOneGroup
       path: /api/atlas/v1.0/groups
-      base: "62:11"
-      revision: "62:11"
+      base: "60:11"
+      revision: "60:11"
     - id: response-required-property-became-write-only
       level: error
       text: the response required property `test` became write-only for the status `200`
       operation: GET
       operationId: returnOneGroup
       path: /api/atlas/v1.0/groups/{groupId}
-      base: "62:11"
-      revision: "62:11"
+      base: "60:11"
+      revision: "60:11"
     - id: request-required-property-became-write-only
       level: info
       text: the request required property `test` became write-only
       operation: POST
       operationId: createOneGroup
       path: /api/atlas/v1.0/groups
-      base: "62:11"
-      revision: "62:11"
+      base: "60:11"
+      revision: "60:11"

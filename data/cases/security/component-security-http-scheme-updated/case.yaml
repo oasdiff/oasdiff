@@ -3,5 +3,5 @@ changes:
     - id: api-security-component-http-scheme-changed
       level: error
       text: the component security scheme `basic_auth` http scheme changed from `basic` to `bearer`
-      base: "22:5"
-      revision: "7:9"
+      base: "8:5"
+      revision: "3:5"

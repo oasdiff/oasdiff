@@ -46,3 +46,11 @@ func TestUnevaluatedPropertiesSubschemaAgainstOpen(t *testing.T) {
 		checker.ResponsePropertyUnevaluatedPropertiesAddedId: checker.INFO,
 	}, changeSummary(unevaluatedPropertiesChanges(t, "true", "base")))
 }
+
+func changeSummary(changes checker.Changes) map[string]checker.Level {
+	result := map[string]checker.Level{}
+	for _, c := range changes {
+		result[c.GetId()] = c.GetLevel()
+	}
+	return result
+}

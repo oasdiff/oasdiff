@@ -6,12 +6,12 @@ changes:
       operation: GET
       operationId: getTest
       path: /api/v2/changeOfRequestFieldValueTiedToEnumTest
-      revision: "23:15"
+      revision: "20:15"
     - id: request-body-type-changed
       level: error
       text: the request's body `type` changed from `string` to `int`
       operation: GET
       operationId: getTest
       path: /api/v2/changeOfRequestFieldValueTiedToEnumTest
-      base: "21:15"
-      revision: "21:15"
+      base: "18:15"
+      revision: "18:15"

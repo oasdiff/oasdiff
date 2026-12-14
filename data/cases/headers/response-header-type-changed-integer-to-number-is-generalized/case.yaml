@@ -5,5 +5,5 @@ changes:
       text: the `X-RateLimit-Limit` response header's `type` was widened from `integer` to `number` for the status `default`
       operation: GET
       path: /api/{domain}/{project}/install-command
-      base: "227:25"
-      revision: "227:25"
+      base: "52:13"
+      revision: "52:13"

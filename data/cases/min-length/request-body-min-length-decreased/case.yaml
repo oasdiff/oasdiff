@@ -6,5 +6,5 @@ changes:
       operation: POST
       operationId: addProduct
       path: /products
-      base: "16:15"
-      revision: "14:29"
+      base: "14:15"
+      revision: "14:15"

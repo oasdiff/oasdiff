@@ -6,4 +6,4 @@ changes:
       operation: POST
       operationId: NewOperationId
       path: /api/v1.0/groups
-      revision: "35:13"
+      revision: "28:7"

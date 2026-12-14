@@ -3,5 +3,5 @@ changes:
     - id: api-security-component-type-changed
       level: error
       text: the component security scheme `api_key` type changed from `apiKey` to `http`
-      base: "18:5"
-      revision: "3:9"
+      base: "8:5"
+      revision: "3:5"

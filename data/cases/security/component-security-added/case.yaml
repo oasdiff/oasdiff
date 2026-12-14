@@ -3,4 +3,4 @@ changes:
     - id: api-security-component-added
       level: info
       text: the component security scheme `BasicAuth` was added
-      revision: "37:5"
+      revision: "8:5"

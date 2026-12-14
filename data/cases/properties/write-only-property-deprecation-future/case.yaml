@@ -6,18 +6,18 @@ changes:
       operation: POST
       operationId: createOneGroup
       path: /api/atlas/v1.0/groups
-      base: "12:17"
+      base: "12:9"
     - id: response-required-write-only-property-removed
       level: info
       text: removed the required write-only property `created` from the response with the `200` status
       operation: POST
       operationId: createOneGroup
       path: /api/atlas/v1.0/groups
-      base: "12:17"
+      base: "12:9"
     - id: response-required-write-only-property-removed
       level: info
       text: removed the required write-only property `created` from the response with the `200` status
       operation: GET
       operationId: returnOneGroup
       path: /api/atlas/v1.0/groups/{groupId}
-      base: "12:17"
+      base: "12:9"

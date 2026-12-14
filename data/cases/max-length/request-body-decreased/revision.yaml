@@ -2,8 +2,6 @@ openapi: 3.0.1
 info:
   title: Pet Store API
   version: "1.0"
-servers:
-  - url: https://api.example.com/v1
 paths:
   /pets:
     post:

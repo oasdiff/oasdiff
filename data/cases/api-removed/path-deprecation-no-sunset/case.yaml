@@ -5,10 +5,10 @@ changes:
       text: API path removed with deprecation
       operation: GET
       path: /api/test
-      base: "12:5"
+      base: "7:5"
     - id: api-path-removed-with-deprecation
       level: info
       text: API path removed with deprecation
       operation: POST
       path: /api/test
-      base: "17:5"
+      base: "12:5"

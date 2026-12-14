@@ -52,3 +52,8 @@ func TestRequestParameterEnumValueUpdated_EnumAddedEntirely(t *testing.T) {
 	require.Empty(t, checkChanges(t, checker.RequestParameterEnumValueUpdatedCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase))
 	require.Empty(t, checkChanges(t, checker.RequestParameterPropertyEnumValueUpdatedCheck, enumRemovedEntirelyRevision, enumRemovedEntirelyBase))
 }
+
+const (
+	enumRemovedEntirelyBase     = "../data/checker/enum_removed_entirely_base.yaml"
+	enumRemovedEntirelyRevision = "../data/checker/enum_removed_entirely_revision.yaml"
+)

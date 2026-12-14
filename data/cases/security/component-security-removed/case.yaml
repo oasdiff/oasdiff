@@ -3,4 +3,4 @@ changes:
     - id: api-security-component-removed
       level: info
       text: the component security scheme `BasicAuth` was removed
-      base: "37:5"
+      base: "8:5"

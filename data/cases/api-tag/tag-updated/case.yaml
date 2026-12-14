@@ -6,11 +6,11 @@ changes:
       operation: POST
       operationId: createOneGroup
       path: /api/v1.0/groups
-      revision: "58:19"
+      revision: "51:11"
     - id: api-tag-removed
       level: info
       text: API tag `Test` removed
       operation: POST
       operationId: createOneGroup
       path: /api/v1.0/groups
-      base: "11:11"
+      base: "9:11"

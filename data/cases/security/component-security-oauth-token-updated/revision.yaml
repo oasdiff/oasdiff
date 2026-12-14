@@ -1,37 +1,16 @@
 components:
-    securitySchemes:
-        petstore_auth:
-            flows:
-                implicit:
-                    authorizationUrl: http://example.org/api/oauth/dialog
-                    scopes:
-                        read:pets: read your pets
-                        write:pets: modify pets in your account
-                    tokenUrl: http://example.new.org/api/oauth/dialog
-            type: oauth2
+  securitySchemes:
+    petstore_auth:
+      flows:
+        implicit:
+          authorizationUrl: http://example.org/api/oauth/dialog
+          scopes:
+            read:pets: read your pets
+            write:pets: modify pets in your account
+          tokenUrl: http://example.new.org/api/oauth/dialog
+      type: oauth2
 info:
-    title: Security Requirement Example
-    version: 1.0.0
+  title: Security Requirement Example
+  version: 1.0.0
 openapi: 3.0.0
-paths:
-    /subscribe:
-        post:
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            properties:
-                                failedUrl:
-                                    type: string
-                                inProgressUrl:
-                                    type: string
-                                successUrl:
-                                    type: string
-                            type: object
-            responses:
-                "200":
-                    description: OK
-            security:
-                - petstore_auth:
-                    - write:pets
-                    - read:pets
+paths: {}

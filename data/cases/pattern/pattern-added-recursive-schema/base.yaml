@@ -2,8 +2,6 @@ openapi: 3.0.1
 info:
   title: Tufin
   version: "1.0"
-servers:
-- url: https://localhost:9080
 paths:
   /api/v1.0/groups:
     post:
@@ -27,7 +25,7 @@ paths:
     get:
       operationId: returnOneGroup
       parameters:
-      - $ref: '#/components/parameters/groupId'
+        - $ref: '#/components/parameters/groupId'
       responses:
         "200":
           content:

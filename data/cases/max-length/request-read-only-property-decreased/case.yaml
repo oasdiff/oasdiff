@@ -7,12 +7,12 @@ changes:
       operation: POST
       operationId: addPet
       path: /pets
-      revision: "25:19"
+      revision: "23:19"
     - id: request-read-only-property-max-length-decreased
       level: info
       text: the `description` request read-only property's maxLength was decreased to `50`
       operation: POST
       operationId: addPet
       path: /pets
-      base: "24:19"
-      revision: "24:19"
+      base: "22:19"
+      revision: "22:19"
