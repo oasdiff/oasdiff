@@ -1,0 +1,14 @@
+description: Deleting the sunset date of a deprecated endpoint is reported even when the stability level does not parse, which only the grace period needs.
+changes:
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `[34,105,110,118,97,108,105,100,45,115,116,97,98,105,108,105,116,121,34]` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: GET
+      path: /api/test
+      revision: "12:13"
+    - id: sunset-deleted
+      level: error
+      text: API sunset date deleted, but deprecated=true kept
+      operation: GET
+      path: /api/test
+      base: "13:7"

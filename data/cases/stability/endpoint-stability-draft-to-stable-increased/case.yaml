@@ -1,0 +1,12 @@
+description: At Draft, an endpoint stability increase (draft→stable) is reported.
+options:
+    stability-level: draft
+changes:
+    - id: api-stability-increased
+      level: info
+      text: endpoint stability level increased from `draft` to `stable`
+      operation: GET
+      operationId: getTest
+      path: /test
+      base: "9:7"
+      revision: "9:7"

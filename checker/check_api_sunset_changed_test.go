@@ -11,39 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// changing sunset to an earlier date for a deprecated endpoint with a deprecation policy is breaking
-func TestBreaking_SunsetModifiedForDeprecatedEndpoint(t *testing.T) {
-
-	s1, err := open(deprecationFile("deprecated-future.yaml"))
-	require.NoError(t, err)
-
-	s2, err := open(deprecationFile("deprecated-past.yaml"))
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APISunsetChangedCheck, checker.WithDeprecation(31, 180)), d, osm)
-	require.NotEmpty(t, errs)
-	require.Len(t, errs, 1)
-	require.Equal(t, "API sunset date changed to an earlier date, from `9999-08-10` to `2022-08-10`, new sunset date must be not earlier than `9999-08-10` and at least `180` days from now", requireChange(t, errs, checker.APISunsetDateChangedTooSmallId).GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// deleting the sunset date of a deprecated endpoint is reported even when the
-// stability level does not parse, which only the grace period needs
-func TestSunsetChanged_DeletedWithInvalidStability(t *testing.T) {
-	s1, err := open(deprecationFile("deprecated-with-sunset.yaml"))
-	require.NoError(t, err)
-
-	s2, err := open(deprecationFile("deprecated-no-sunset.yaml"))
-	require.NoError(t, err)
-	s2.Spec.Paths.Value("/api/test").Get.Extensions = map[string]any{diff.XStabilityLevelExtension: toJson(t, "invalid-stability")}
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.APISunsetChangedCheck(d, osm, checker.NewConfig(nil))
-	requireSingleChange(t, errs, checker.APISunsetDeletedId)
-}
-
 // moving a sunset date earlier is breaking even when the new date still
 // respects the deprecation policy: clients scheduled against the old one
 func TestSunsetChanged_Earlier(t *testing.T) {
@@ -61,23 +28,6 @@ func TestSunsetChanged_Earlier(t *testing.T) {
 	change := requireSingleChange(t, errs, checker.APISunsetDateChangedEarlierId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.Equal(t, fmt.Sprintf("API sunset date changed to an earlier date, from `9999-08-10` to `%s`", earlier), change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// a sunset date moved earlier is reported even when the stability level does
-// not parse, since only the too-small comparison needs the grace period
-func TestSunsetChanged_EarlierWithInvalidStability(t *testing.T) {
-	s1, err := open(deprecationFile("deprecated-future.yaml"))
-	require.NoError(t, err)
-
-	s2, err := open(deprecationFile("deprecated-future.yaml"))
-	require.NoError(t, err)
-	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(100).String())
-	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.XStabilityLevelExtension] = toJson(t, "invalid-stability")
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.APISunsetChangedCheck(d, osm, checker.NewConfig(nil))
-	requireSingleChange(t, errs, checker.APISunsetDateChangedEarlierId)
 }
 
 // moving a sunset date later is not reported

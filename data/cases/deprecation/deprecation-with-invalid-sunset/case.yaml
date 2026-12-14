@@ -1,0 +1,10 @@
+description: Deprecating an operation with a deprecation policy and an invalid sunset date is breaking.
+options:
+    deprecation-days-stable: 10
+changes:
+    - id: api-deprecated-sunset-parse
+      level: error
+      text: 'sunset date doesn''t conform with RFC3339: `"invalid"`'
+      operation: GET
+      path: /api/test
+      revision: "13:7"
