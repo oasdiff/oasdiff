@@ -1,0 +1,12 @@
+description: A list of types changes to another list of types.
+changes:
+    - id: response-property-list-of-types-widened
+      level: error
+      text: response property `data` list-of-types was widened by adding types `number and boolean` to media type `application/json` of response `200`
+      operation: GET
+      path: /api
+    - id: response-property-list-of-types-narrowed
+      level: info
+      text: response property `metadata` list-of-types was narrowed by removing types `object` from media type `application/json` of response `200`
+      operation: GET
+      path: /api

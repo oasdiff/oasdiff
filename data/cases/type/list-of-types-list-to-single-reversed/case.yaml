@@ -1,0 +1,14 @@
+description: The specs of list-of-types-list-to-single, swapped.
+changes:
+    - id: request-property-list-of-types-widened
+      level: info
+      text: request property `userId` list-of-types was widened by adding types `string` to media type `application/json`
+      operation: POST
+      path: /test
+      base: "15:19"
+    - id: request-property-list-of-types-widened
+      level: info
+      text: request property `value` list-of-types was widened by adding types `number and boolean` to media type `application/json`
+      operation: POST
+      path: /test
+      base: "17:19"

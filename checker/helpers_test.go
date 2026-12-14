@@ -105,18 +105,6 @@ func requireSingleApiChange(t *testing.T, expected checker.ApiChange, changes ch
 	require.Equal(t, expected, normalizeApiChange(ac))
 }
 
-// requireApiChanges asserts changes equal expected as an unordered set.
-func requireApiChanges(t *testing.T, expected []checker.ApiChange, actual checker.Changes) {
-	t.Helper()
-	got := make([]checker.ApiChange, 0, len(actual))
-	for _, c := range actual {
-		ac, ok := c.(checker.ApiChange)
-		require.True(t, ok, "expected a checker.ApiChange, got %T", c)
-		got = append(got, normalizeApiChange(ac))
-	}
-	require.ElementsMatch(t, expected, got)
-}
-
 func normalizeApiChange(c checker.ApiChange) checker.ApiChange {
 	c.Level = 0 // derived from the id via the rule registry, not part of test identity
 	// Locations come from origin data; the tests that are about them read the
