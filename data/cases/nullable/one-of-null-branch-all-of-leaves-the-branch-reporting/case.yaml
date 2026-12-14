@@ -1,0 +1,19 @@
+description: An allOf alongside the oneOf constrains the instance too, and what it accepts is not decided here, so the branch keeps reporting its own nullability rather than nothing being reported at all.
+changes:
+    - id: response-property-became-nullable
+      level: error
+      text: the response property `address/oneOf[#/components/schemas/ResponseAddress]` became nullable for the status `200`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "12:13"
+      revision: "16:19"
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `address/oneOf[#/components/schemas/RequestAddress]` became nullable
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "7:13"
+      revision: "9:19"
+flattened: []

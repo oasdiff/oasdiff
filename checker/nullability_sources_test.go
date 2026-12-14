@@ -58,25 +58,6 @@ func TestNullabilitySources_TypeArray(t *testing.T) {
 	require.Equal(t, [2]int{19, 23}, revision)
 }
 
-// The nullable oneOf wrapping is located at the oneOf; the unwrapped side is
-// located at the type of the schema that got wrapped.
-func TestNullabilitySources_Wrapping(t *testing.T) {
-	base, revision := nullabilityLocations(t,
-		"../data/checker/nullable_wrap_base.yaml",
-		"../data/checker/nullable_wrap_revision.yaml",
-		"optionalRef")
-	require.Equal(t, [2]int{21, 7}, base)
-	require.Equal(t, [2]int{34, 11}, revision)
-}
-
-// A oneOf whose branches decide is located at the branch that was edited, not
-// at the property holding the oneOf.
-func TestNullabilitySources_ComposedBranch(t *testing.T) {
-	base, revision := nullabilityLocations(t, oneOfNullBranchBase, oneOfNullBranchRevision, "address")
-	require.Equal(t, [2]int{35, 7}, base)
-	require.Equal(t, [2]int{35, 22}, revision)
-}
-
 // When the composition's nullability moved without any one branch changing
 // its own, the oneOf itself is located.
 func TestNullabilitySources_ComposedWithoutChangedBranch(t *testing.T) {

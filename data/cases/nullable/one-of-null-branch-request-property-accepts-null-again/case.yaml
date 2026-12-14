@@ -1,0 +1,20 @@
+description: 'The reverse edit: one of two nullable branches became non-nullable, so the request property accepts null again. And the reverse puts null back in the response, which clients may not handle: breaking.'
+changes:
+    - id: response-property-became-nullable
+      level: error
+      text: the response property `address` became nullable for the status `200`
+      comment: A `oneOf` matches only when exactly one of its branches matches, so it accepts null only while exactly one branch does. Adding null to a second branch takes null out of the composition, and removing it from one of two puts it back.
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "40:22"
+      revision: "40:7"
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `address` became nullable
+      comment: A `oneOf` matches only when exactly one of its branches matches, so it accepts null only while exactly one branch does. Adding null to a second branch takes null out of the composition, and removing it from one of two puts it back.
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "35:22"
+      revision: "35:7"

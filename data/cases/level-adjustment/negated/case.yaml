@@ -1,0 +1,32 @@
+description: The fixture raises the minLength of two shared schemas from 5 to 10. Under one `not` the change accepts more values, so it is safe in a request and breaking in a response, the reverse of its rule's level. A schema used both plainly and under `not` is reported once for each, and under two `not`s the change keeps its rule's level.
+changes:
+    - id: request-property-min-length-increased
+      level: error
+      text: the `plain` request property's minLength was increased from `5` to `10`
+      operation: POST
+      path: /products
+      base: "41:7"
+      revision: "41:7"
+    - id: request-property-min-length-increased
+      level: error
+      text: the `twice/not/not` request property's minLength was increased from `5` to `10`
+      operation: POST
+      path: /products
+      base: "44:7"
+      revision: "44:7"
+    - id: response-property-min-length-increased
+      level: error
+      text: the `excluded/not` response property's minLength was increased from `5` to `10` for the response status `200`
+      comment: The schema is under `not`, which reverses the effect of the change.
+      operation: POST
+      path: /products
+      base: "44:7"
+      revision: "44:7"
+    - id: request-property-min-length-increased
+      level: info
+      text: the `excluded/not` request property's minLength was increased from `5` to `10`
+      comment: The schema is under `not`, which reverses the effect of the change.
+      operation: POST
+      path: /products
+      base: "41:7"
+      revision: "41:7"

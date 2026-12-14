@@ -153,17 +153,6 @@ func singleChange(t *testing.T, base, revision, id string) checker.Change {
 		allChecksConfig(), d, osm, checker.INFO), id)
 }
 
-func declaredLevel(t *testing.T, id string) checker.Level {
-	t.Helper()
-	for _, rule := range checker.GetAllRules() {
-		if rule.Id == id {
-			return rule.Level
-		}
-	}
-	require.FailNowf(t, "unknown rule", "%s", id)
-	return checker.INVALID
-}
-
 const (
 	enumRemovedEntirelyBase     = "../data/checker/enum_removed_entirely_base.yaml"
 	enumRemovedEntirelyRevision = "../data/checker/enum_removed_entirely_revision.yaml"

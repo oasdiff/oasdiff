@@ -1,0 +1,22 @@
+description: 'A property added to a response object that had additionalProperties: false is an error, required or optional and at any depth: a client that validates the response rejects the new key. It keeps the id of the addition, and the comment says why. On an open object it is info.'
+changes:
+    - id: response-optional-property-added
+      level: error
+      text: added the optional property `closed/y` to the response with the `200` status
+      comment: 'The object had `additionalProperties: false`, so a client that validates the response rejects the new property.'
+      operation: GET
+      path: /m
+      revision: "23:23"
+    - id: response-required-property-added
+      level: error
+      text: added the required property `b` to the response with the `200` status
+      comment: 'The object had `additionalProperties: false`, so a client that validates the response rejects the new property.'
+      operation: GET
+      path: /m
+      revision: "17:19"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `open/y` to the response with the `200` status
+      operation: GET
+      path: /m
+      revision: "28:23"

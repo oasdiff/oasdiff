@@ -95,35 +95,6 @@ func TestListOfTypesIntegration_ListToList(t *testing.T) {
 	require.True(t, hasWidened || hasNarrowed, "Expected list-of-types changes in list-to-list transition")
 }
 
-func TestListOfTypesIntegration_EdgeCases(t *testing.T) {
-	// Test edge cases like empty oneOf, complex schemas, mixed patterns
-	s1, err := open("../data/list-of-types/edge-cases-base.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/list-of-types/edge-cases-revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-
-	// Test that appropriate changes are detected and complex schemas are ignored
-	errs := checker.CheckBackwardCompatibilityUntilLevel(
-		singleCheckConfig(checker.ResponsePropertyListOfTypesChangedCheck),
-		d, osm, checker.INFO)
-
-	// Should have some list-of-types changes but not for complex schemas
-	var listOfTypesChanges []checker.ApiChange
-	for _, err := range errs {
-		if slices.Contains([]string{
-			checker.ResponsePropertyListOfTypesWidenedId,
-			checker.ResponsePropertyListOfTypesNarrowedId,
-		}, err.GetId()) {
-			listOfTypesChanges = append(listOfTypesChanges, err.(checker.ApiChange))
-		}
-	}
-	require.NotEmpty(t, listOfTypesChanges, "Expected some list-of-types changes in edge cases")
-}
-
 func TestListOfTypesIntegration_ParameterChanges(t *testing.T) {
 	// Create a simple test using existing parameter test data structure
 	s1, err := open("../data/checker/request_parameter_type_changed_base.yaml")

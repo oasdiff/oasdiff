@@ -1,0 +1,25 @@
+description: 'Edge cases of a response property whose list of types changes: reported as a widened list of types, a specialized type, or a oneOf change.'
+changes:
+    - id: response-property-list-of-types-widened
+      level: error
+      text: response property `mixedBoth` list-of-types was widened by adding types `number` to media type `application/json` of response `200`
+      operation: GET
+      path: /edge
+    - id: response-property-one-of-added
+      level: error
+      text: 'added `subschema #1, subschema #2` to the `complexOneOf` response property `oneOf` list for the response status `200`'
+      operation: GET
+      path: /edge
+      revision: "20:25"
+    - id: response-property-one-of-removed
+      level: info
+      text: 'removed `subschema #1, subschema #2` from the `complexOneOf` response property `oneOf` list for the response status `200`'
+      operation: GET
+      path: /edge
+      base: "20:25"
+    - id: response-property-type-specialized
+      level: info
+      text: the `emptyOneOf` response's property `type` was narrowed from `any` to `string` for status `200`
+      operation: GET
+      path: /edge
+      revision: "17:21"
