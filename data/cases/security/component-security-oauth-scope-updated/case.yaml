@@ -1,0 +1,7 @@
+description: Removing a new oauth security scope.
+changes:
+    - id: api-security-component-oauth-scope-changed
+      level: info
+      text: the component security scheme `petstore_auth` oauth `implicit` flow scope `read:pets` was updated from `read your pets` to `grants access to pets (deprecated)`
+      base: "29:5"
+      revision: "3:9"

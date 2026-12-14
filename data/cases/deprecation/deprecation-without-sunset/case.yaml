@@ -1,0 +1,8 @@
+description: Message has no details when endpoint deprecated without sunset or stability. Deprecating an operation with a default deprecation policy but without specifying sunset date is not breaking.
+changes:
+    - id: endpoint-deprecated
+      level: info
+      text: endpoint deprecated
+      operation: GET
+      path: /api/test
+      revision: "12:7"

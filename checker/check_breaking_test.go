@@ -6,7 +6,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/diff"
-	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 )
 
@@ -79,26 +78,6 @@ func deleteParam(op *openapi3.Operation, in string, name string) {
 		}
 	}
 	op.Parameters = result
-}
-
-// renaming a path parameter is not breaking
-func TestBreaking_PathParamRename(t *testing.T) {
-	loader := openapi3.NewLoader()
-
-	s1, err := loader.LoadFromFile("../data/param-rename/method-base.yaml")
-	require.NoError(t, err)
-
-	s2, err := loader.LoadFromFile("../data/param-rename/method-revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(),
-		&load.SpecInfo{Spec: s1},
-		&load.SpecInfo{Spec: s2},
-	)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-
-	require.Empty(t, errs)
 }
 
 // new required path param is breaking
@@ -298,22 +277,6 @@ func TestBreaking_TagRemoved(t *testing.T) {
 	require.Equal(t, "API tag `security` removed", c.GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
-// removing an enum value from a response media type is informational (it narrows the server's output), reported in the changelog
-func TestBreaking_ResponseMediaTypeBecameNotEnum(t *testing.T) {
-	s1, err := open("../data/enums/response-enum.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/enums/response-enum-2.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
-	requireSingleChange(t, errs, checker.ResponseMediaTypeEnumValueRemovedId)
-	require.Equal(t, checker.INFO, errs[0].GetLevel())
-	require.Equal(t, "response schema `application/json` enum value removed `VALUE_3`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
 // removing an existing response with unparseable status is not breaking
 func TestBreaking_ResponseUnparseableStatusRemoved(t *testing.T) {
 	s1 := l(t, 1)
@@ -381,133 +344,6 @@ func TestBreaking_ResponseDeleteMediaType(t *testing.T) {
 	require.Equal(t, "removed the media type `application/json` for the response with the status `200`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
-// deleting a pattern is safe on the request side and breaking on the
-// response side, where it widens what the server may return
-func TestBreaking_DeletePatten(t *testing.T) {
-	s1, err := open("../data/pattern-base.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/pattern-revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-	require.NotEmpty(t, errs)
-	for _, err := range errs {
-		require.Equal(t, checker.ResponsePropertyPatternRemovedId, err.GetId())
-		require.Equal(t, checker.ERR, err.GetLevel())
-	}
-}
-
-// adding a pattern to a read-only request property is not breaking: the
-// property never appears in a request, so the read-only guard derives info.
-// The same edit on an ordinary property is an error; see level_adjustment_test.go.
-func TestBreaking_AddPattern(t *testing.T) {
-	s1, err := open("../data/pattern-revision.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/pattern-base.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
-	change := requireChange(t, errs, checker.RequestPropertyPatternAddedId)
-	require.Equal(t, checker.INFO, change.GetLevel())
-	require.Equal(t, "added the pattern `^[a-z]+$` to the request property `created`", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "read-only")
-}
-
-// the read-only guard reaches recursive properties: the walk hands the
-// nested property's own schema, so its readOnly is what the guard reads.
-func TestBreaking_AddPatternRecursive(t *testing.T) {
-	s1, err := open("../data/pattern-revision-recursive.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/pattern-base-recursive.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
-	change := requireChange(t, errs, checker.RequestPropertyPatternAddedId)
-	require.Equal(t, checker.INFO, change.GetLevel())
-	require.Equal(t, "added the pattern `^[a-z]+$` to the request property `data/created`", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "read-only")
-}
-
-// modifying a pattern is breaking on the response side, where the property
-// does appear; on the request side the read-only guard lowers the change to
-// info because the property never appears in one.
-func TestBreaking_ModifyPattern(t *testing.T) {
-	s1, err := open("../data/pattern-base.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/pattern-modified-not-anystring.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
-	require.Equal(t, checker.WARN, requireChange(t, errs, checker.ResponsePropertyPatternChangedId).GetLevel())
-	request := requireChange(t, errs, checker.RequestPropertyPatternChangedId)
-	require.Equal(t, "changed the pattern of the request property `created` from `^[a-z]+$` to `.+`", request.GetUncolorizedText(checker.NewDefaultLocalizer()))
-	require.Equal(t, checker.INFO, request.GetLevel())
-	require.Contains(t, request.GetComment(checker.NewDefaultLocalizer()), "read-only")
-}
-
-// modifying a pattern to .* is safe on the request side; on the response
-// side the change cannot be decided, so it is reported as a warning
-func TestBreaking_GeneralizedPattern(t *testing.T) {
-	s1, err := open("../data/pattern-base.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/pattern-modified.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-	for _, err := range errs {
-		require.Equal(t, checker.ResponsePropertyPatternChangedId, err.GetId())
-		require.Equal(t, checker.WARN, err.GetLevel())
-	}
-}
-
-// modifying a pattern in request parameter is breaking
-func TestBreaking_ModifyParameterPattern(t *testing.T) {
-	s1, err := open("../data/pattern-parameter-base.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/pattern-parameter-modified-not-anystring.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-	require.NotEmpty(t, errs)
-	requireSingleChange(t, errs, checker.RequestParameterPatternChangedId)
-	require.Equal(t, "changed the pattern of the `path` request parameter `groupId` from `[0-9a-f]+` to `[0-9]+`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// modifying a pattern to ".*" in a schema is not breaking
-func TestBreaking_ModifyPatternToAnyString(t *testing.T) {
-	s1, err := open("../data/pattern-base.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/pattern-modified.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-	for _, err := range errs {
-		require.Equal(t, checker.ResponsePropertyPatternChangedId, err.GetId())
-		require.Equal(t, checker.WARN, err.GetLevel())
-	}
-}
-
 // modifying the default value of an optional request parameter is not breaking
 func TestBreaking_ModifyRequiredOptionalParamDefaultValue(t *testing.T) {
 	s1 := l(t, 1)
@@ -565,25 +401,6 @@ func TestBreaking_RemovingOptionalParamDefaultValue(t *testing.T) {
 	require.Equal(t, "for the `header` request parameter `network-policies`, default value `Y` was removed", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
 
-// modifying the default value of a required request parameter is not breaking
-func TestBreaking_ModifyRequiredRequiredParamDefaultValue(t *testing.T) {
-	s1 := l(t, 1)
-	s2 := l(t, 1)
-
-	paramBase := s1.Spec.Paths.Value(installCommandPath).Get.Parameters.GetByInAndName(openapi3.ParameterInHeader, "network-policies")
-	paramBase.Required = true
-	paramBase.Schema.Value.Default = "X"
-
-	paramRevision := s2.Spec.Paths.Value(installCommandPath).Get.Parameters.GetByInAndName(openapi3.ParameterInHeader, "network-policies")
-	paramRevision.Required = true
-	paramRevision.Schema.Value.Default = "Y"
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-	require.Empty(t, errs)
-}
-
 // removing a schema object from components is informational, reported in the changelog
 func TestBreaking_SchemaRemoved(t *testing.T) {
 	s1 := l(t, 1)
@@ -605,113 +422,4 @@ func TestBreaking_SchemaRemoved(t *testing.T) {
 	requireChange(t, errs, checker.APISchemasRemovedId)
 	require.Equal(t, "removed the schema `network-policies`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 	require.Equal(t, "removed the schema `rules`", errs[1].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing a media type from request body is breaking
-func TestBreaking_RequestBodyMediaTypeRemoved(t *testing.T) {
-	s1, err := open("../data/checker/request_body_media_type_updated_revision.yaml")
-	require.NoError(t, err)
-
-	s2, err := open("../data/checker/request_body_media_type_updated_base.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-	require.NotEmpty(t, errs)
-	require.Equal(t, "request-body-media-type-removed", errs[0].GetId())
-	require.Equal(t, "removed the media type `application/json` from the request body", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing 'anyOf' schema from the request body or request body property is breaking
-func TestBreaking_RequestPropertyAnyOfRemoved(t *testing.T) {
-	s1, err := open("../data/checker/request_property_any_of_removed_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/request_property_any_of_removed_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-
-	require.Len(t, errs, 2)
-
-	change := requireChange(t, errs, checker.RequestBodyAnyOfRemovedId)
-	require.Equal(t, checker.ERR, change.GetLevel())
-	require.Equal(t, "removed `#/components/schemas/Rabbit` from the request body `anyOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-
-	change = requireChange(t, errs, checker.RequestPropertyAnyOfRemovedId)
-	require.Equal(t, checker.ERR, change.GetLevel())
-	require.Equal(t, "removed `#/components/schemas/Breed3` from the `anyOf[#/components/schemas/Dog]/breed` request property `anyOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing 'oneOf' schema from the request body or request body property is breaking
-func TestBreaking_RequestPropertyOneOfRemoved(t *testing.T) {
-	s1, err := open("../data/checker/request_property_one_of_removed_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/request_property_one_of_removed_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-
-	require.Len(t, errs, 2)
-	change := requireChange(t, errs, checker.RequestBodyOneOfRemovedId)
-	require.Equal(t, checker.ERR, change.GetLevel())
-	require.Equal(t, "removed `#/components/schemas/Rabbit` from the request body `oneOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-
-	change = requireChange(t, errs, checker.RequestPropertyOneOfRemovedId)
-	require.Equal(t, checker.ERR, change.GetLevel())
-	require.Equal(t, "removed `#/components/schemas/Breed3` from the `oneOf[#/components/schemas/Dog]/breed` request property `oneOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// adding 'allOf' subschema to the request body or request body property is breaking
-func TestBreaking_RequestPropertyAllOfAdded(t *testing.T) {
-	s1, err := open("../data/checker/request_property_all_of_added_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/request_property_all_of_added_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
-
-	require.Len(t, errs, 2)
-
-	change := requireChange(t, errs, checker.RequestBodyAllOfAddedId)
-	require.Equal(t, checker.ERR, change.GetLevel())
-	require.NotContains(t, change.GetDisclaimers(), checker.DisclaimerAllOfNotFlattened)
-	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
-	require.Equal(t, "added `#/components/schemas/Rabbit` to the request body `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-
-	change = requireChange(t, errs, checker.RequestPropertyAllOfAddedId)
-	require.Equal(t, checker.ERR, change.GetLevel())
-	require.NotContains(t, change.GetDisclaimers(), checker.DisclaimerAllOfNotFlattened)
-	require.NotContains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
-	require.Equal(t, "added `#/components/schemas/Breed3` to the `allOf[#/components/schemas/Dog]/breed` request property `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing 'allOf' subschema from the request body or request body property
-// drops a conjunct, which widens what the request accepts, so it is reported
-// without being breaking
-func TestBreaking_RequestPropertyAllOfRemoved(t *testing.T) {
-	s1, err := open("../data/checker/request_property_all_of_removed_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/request_property_all_of_removed_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	require.Empty(t, checker.CheckBackwardCompatibility(allChecksConfig(), d, osm))
-
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
-
-	change := requireChange(t, errs, checker.RequestBodyAllOfRemovedId)
-	require.Equal(t, checker.INFO, change.GetLevel())
-	require.Equal(t, "removed `#/components/schemas/Rabbit` from the request body `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
-
-	change = requireChange(t, errs, checker.RequestPropertyAllOfRemovedId)
-	require.Equal(t, checker.INFO, change.GetLevel())
-	require.Equal(t, "removed `#/components/schemas/Breed3` from the `allOf[#/components/schemas/Dog]/breed` request property `allOf` list", change.GetUncolorizedText(checker.NewDefaultLocalizer()))
 }

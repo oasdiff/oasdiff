@@ -1,0 +1,9 @@
+description: Adding a new tag.
+changes:
+    - id: api-tag-added
+      level: info
+      text: API tag `newTag` added
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "58:19"

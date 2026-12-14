@@ -1,0 +1,8 @@
+description: Specifying an invalid stability level in revision is breaking.
+changes:
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `"invalid"` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: GET
+      path: /api/test
+      revision: "12:7"

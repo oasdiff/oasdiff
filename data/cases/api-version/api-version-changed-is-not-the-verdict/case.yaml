@@ -1,0 +1,14 @@
+description: 'The change says what happened, the verdict says whether it was allowed, and the two are independent: the change is reported at INFO either way.'
+changes:
+    - id: request-property-became-required
+      level: error
+      text: the request property `name` became required
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "19:35"
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.0` to `1.1.0`
+      base: "3:5"
+      revision: "3:5"

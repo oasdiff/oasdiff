@@ -1,0 +1,9 @@
+description: Adding a new required property in response body is not breaking.
+changes:
+    - id: response-required-property-added
+      level: info
+      text: added the required property `helpAndSupport/title` to the response with the `200` status
+      operation: GET
+      operationId: searchArticles
+      path: /web/search
+      revision: "67:25"

@@ -134,12 +134,6 @@ func requireSingleChange(t *testing.T, changes checker.Changes, id string) check
 	return requireChange(t, changes, id)
 }
 
-// requireNoChange asserts that changes contains no change with the given id.
-func requireNoChange(t *testing.T, changes checker.Changes, id string) {
-	t.Helper()
-	require.Nil(t, findChange(changes, id), "unexpected change with id %q", id)
-}
-
 // requireApiChange asserts actual equals expected, ignoring fields cleared by normalizeApiChange.
 func requireApiChange(t *testing.T, expected checker.ApiChange, actual checker.Change) {
 	t.Helper()
@@ -165,30 +159,6 @@ func requireApiChanges(t *testing.T, expected []checker.ApiChange, actual checke
 		got = append(got, normalizeApiChange(ac))
 	}
 	require.ElementsMatch(t, expected, got)
-}
-
-// normalizeApiChange clears fields that are not part of a change's test identity.
-func requireComponentChange(t *testing.T, expected checker.ComponentChange, actual checker.Change) {
-	t.Helper()
-	cc, ok := actual.(checker.ComponentChange)
-	require.True(t, ok, "expected a checker.ComponentChange, got %T", actual)
-	require.Equal(t, expected, normalizeComponentChange(cc))
-}
-
-func requireComponentChanges(t *testing.T, expected []checker.ComponentChange, actual checker.Changes) {
-	t.Helper()
-	got := make([]checker.ComponentChange, 0, len(actual))
-	for _, c := range actual {
-		cc, ok := c.(checker.ComponentChange)
-		require.True(t, ok, "expected a checker.ComponentChange, got %T", c)
-		got = append(got, normalizeComponentChange(cc))
-	}
-	require.ElementsMatch(t, expected, got)
-}
-
-func normalizeComponentChange(c checker.ComponentChange) checker.ComponentChange {
-	c.BaseSource, c.RevisionSource = nil, nil
-	return c
 }
 
 func normalizeApiChange(c checker.ApiChange) checker.ApiChange {
@@ -237,13 +207,6 @@ const (
 func checkChanges(t *testing.T, check checker.BackwardCompatibilityCheck, base, revision string, opts ...checker.Option) checker.Changes {
 	t.Helper()
 	return checkChangesWith(t, openapi3.NewLoader, check, base, revision, opts...)
-}
-
-// checkChangesWithOrigins is checkChanges with origin tracking, so that the
-// changes it returns carry a source location to assert on.
-func checkChangesWithOrigins(t *testing.T, check checker.BackwardCompatibilityCheck, base, revision string, opts ...checker.Option) checker.Changes {
-	t.Helper()
-	return checkChangesWith(t, newLoaderWithOriginTracking, check, base, revision, opts...)
 }
 
 // checkChangesWith loads each spec with its own loader from newLoader, as the

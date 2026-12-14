@@ -1,0 +1,8 @@
+description: Deleting a path with some operations having sunset date in the future is breaking.
+changes:
+    - id: api-path-removed-before-sunset
+      level: error
+      text: API path removed before the sunset date `9999-08-10`
+      operation: POST
+      path: /api/test
+      base: "18:5"

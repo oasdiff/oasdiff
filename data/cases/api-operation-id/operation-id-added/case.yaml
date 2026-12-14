@@ -1,0 +1,9 @@
+description: Adding a new operation id.
+changes:
+    - id: api-operation-id-added
+      level: info
+      text: API operation id `NewOperationId` was added
+      operation: POST
+      operationId: NewOperationId
+      path: /api/v1.0/groups
+      revision: "35:13"

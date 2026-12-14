@@ -1,0 +1,8 @@
+description: Test sunset date without double quotes, see https://github.com/oasdiff/oasdiff/pull/198/files.
+changes:
+    - id: api-path-removed-before-sunset
+      level: error
+      text: API path removed before the sunset date `9999-08-10`
+      operation: POST
+      path: /api/test
+      base: "19:5"

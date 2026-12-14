@@ -1,0 +1,30 @@
+description: Changing an existing read-only property in request body to required is not breaking.
+changes:
+    - id: response-property-became-required
+      level: info
+      text: the response property `created` became required for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      revision: "61:11"
+    - id: response-property-became-required
+      level: info
+      text: the response property `id` became required for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      revision: "62:11"
+    - id: response-property-became-required
+      level: info
+      text: the response property `created` became required for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      revision: "61:11"
+    - id: response-property-became-required
+      level: info
+      text: the response property `id` became required for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      revision: "62:11"
