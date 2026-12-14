@@ -1,0 +1,10 @@
+description: Decreasing the maxLength of a request property narrows what the server accepts.
+changes:
+    - id: request-property-max-length-decreased
+      level: error
+      text: the `description` request property's maxLength was decreased to `50`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "24:19"
+      revision: "24:19"

@@ -1,0 +1,10 @@
+description: Increasing the maxLength of a request body widens what the server accepts.
+changes:
+    - id: request-body-max-length-increased
+      level: info
+      text: the request's body maxLength was increased from `50` to `100`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "16:15"
+      revision: "16:15"
