@@ -1,0 +1,16 @@
+description: A body schema arriving as the boolean `false` withdraws the media type's payload, so it is reported as schema-became-false on both sides rather than as a schema addition.
+changes:
+    - id: request-body-schema-became-false
+      level: error
+      text: 'the request body schema became `false`: no request body passes validation'
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "11:11"
+    - id: response-body-schema-became-false
+      level: error
+      text: 'the response body schema became `false`: no response body passes validation'
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "16:13"

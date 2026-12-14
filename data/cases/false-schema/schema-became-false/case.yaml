@@ -1,0 +1,23 @@
+description: 'A schema replaced by the boolean `false` accepts nothing: breaking on the request side, and for a response body too, since the client''s selected media type can no longer be inhabited; the keyword-level echoes of the replacement (the type reads as removed) are suppressed in favor of the single transition finding per node.'
+changes:
+    - id: request-parameter-schema-became-false
+      level: error
+      text: 'the schema of the `query` request parameter `filter` became `false`: no value passes validation'
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "13:13"
+    - id: request-property-schema-became-false
+      level: error
+      text: 'the schema of the request property `name` became `false`: no value passes validation'
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "21:19"
+    - id: response-body-schema-became-false
+      level: error
+      text: 'the response body schema became `false`: no response body passes validation'
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "28:17"

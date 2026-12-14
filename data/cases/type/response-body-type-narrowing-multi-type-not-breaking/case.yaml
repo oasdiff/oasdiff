@@ -1,0 +1,9 @@
+description: Narrowing a response type set ([string, integer] -> [string]) is not breaking; the server returns fewer kinds of values, all of which the client already handled.
+changes:
+    - id: response-body-type-specialized
+      level: info
+      text: the response's body `type` was narrowed from `string, integer` to `string` for status `200`
+      operation: GET
+      path: /test
+      base: "13:33"
+      revision: "13:17"

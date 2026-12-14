@@ -1,0 +1,10 @@
+description: Modifying a media type name in response to make it more general is breaking.
+changes:
+    - id: response-media-type-name-generalized
+      level: error
+      text: media type `application/problem+json` was changed to a more general media type `application/json` for the response status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "21:13"
+      revision: "21:13"

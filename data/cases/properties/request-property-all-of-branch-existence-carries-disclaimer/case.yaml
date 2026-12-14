@@ -1,0 +1,40 @@
+description: 'A property added or deleted inside an unflattened allOf branch is as doubtful as a modified one: another branch may already describe it. All three now carry the all-of-not-flattened disclaimer and cap to warning, where previously only the modified property did.'
+changes:
+    - id: new-required-request-property
+      level: warning
+      text: 'added the new required request property `wrapper/allOf[subschema #2]/added`'
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /items
+      revision: "25:25"
+    - id: request-property-removed
+      level: warning
+      text: 'removed the request property `wrapper/allOf[subschema #2]/drop`'
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /items
+      base: "24:25"
+    - id: request-property-type-changed
+      level: warning
+      text: 'the `wrapper/allOf[subschema #2]/other` request property `type` changed from `string` to `integer`'
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /items
+      base: "23:27"
+      revision: "24:27"
+flattened:
+    - id: new-required-request-property
+      level: error
+      text: added the new required request property `wrapper/added`
+      operation: POST
+      path: /items
+    - id: request-property-type-changed
+      level: error
+      text: the `wrapper/other` request property `type` changed from `string` to `integer`
+      operation: POST
+      path: /items
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `wrapper/drop`
+      operation: POST
+      path: /items

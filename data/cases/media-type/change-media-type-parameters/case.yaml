@@ -1,0 +1,11 @@
+description: 'Changing the parameters of a media type is a warning: the check cannot tell what the changed parameter constrains, so it cannot order the two media types.'
+changes:
+    - id: response-media-type-name-changed
+      level: warning
+      text: media type `application/json` was changed to `application/problem+json;q=1` for the response status `200`
+      comment: This is a warning because oasdiff cannot tell what the changed media type parameter constrains. Adding one narrows what the server may return, removing one widens it, and changing its value may leave a client unable to read the response.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "21:13"
+      revision: "21:13"

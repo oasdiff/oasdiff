@@ -1,0 +1,10 @@
+description: OpenAPI 3.1 dropped the rule that required applies to a readOnly property in responses only, so clients already sent the property and nothing becomes required in requests.
+changes:
+    - id: request-required-property-became-not-read-only-in-openapi-31
+      level: info
+      text: the request required property `id` became not read-only
+      comment: In OpenAPI 3.1 and later, required applies to a read-only property in requests too, so clients already send it and this change cannot invalidate a request.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "20:19"

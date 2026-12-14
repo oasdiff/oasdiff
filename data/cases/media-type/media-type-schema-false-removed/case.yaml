@@ -1,0 +1,16 @@
+description: Removing a `false` schema leaves the media type unconstrained, which is the hazard the plain schema-removed rules already report.
+changes:
+    - id: response-body-media-type-schema-removed
+      level: error
+      text: removed the schema from the media type `application/json` for the response with the status `200`
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "16:13"
+    - id: request-body-media-type-schema-removed
+      level: info
+      text: removed the schema from the media type `application/json` of the request body
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "11:11"

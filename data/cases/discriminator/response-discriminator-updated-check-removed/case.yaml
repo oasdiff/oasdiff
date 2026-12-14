@@ -1,0 +1,16 @@
+description: Removing discriminator from the response body or response property.
+changes:
+    - id: response-body-discriminator-removed
+      level: info
+      text: removed response discriminator for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "18:17"
+    - id: response-property-discriminator-removed
+      level: info
+      text: removed discriminator from `oneOf[#/components/schemas/Dog]/breed` response property for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "38:11"

@@ -1,4 +1,4 @@
-description: 'Adding an allOf subschema to a response body whose body is annotation-only is emitted as a distinct INFO change instead of the original allOf-added INFO. The response-side severity is unchanged (INFO either way), but the new ID makes the wire-contract-neutral nature of the change explicit in tooling and audit trails. Mirrors the request-side test; see OAS discussion #3793 for the motivating case.'
+description: Adding an allOf subschema to a response body whose body is annotation-only is emitted as a distinct INFO change instead of the original allOf-added INFO. The response-side severity is unchanged (INFO either way), but the new ID makes the wire-contract-neutral nature of the change explicit in tooling and audit trails. Mirrors the request-side test; see OAS discussion for the motivating case.
 changes:
     - id: response-body-all-of-added-annotation-only
       level: info

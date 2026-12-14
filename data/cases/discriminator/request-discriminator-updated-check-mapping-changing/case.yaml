@@ -1,0 +1,42 @@
+description: Changing discriminator mapping in the request body or request body property.
+changes:
+    - id: request-body-discriminator-mapping-added
+      level: info
+      text: added `cats` mapping keys to the request discriminator
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "17:15"
+      revision: "17:15"
+    - id: request-body-discriminator-mapping-deleted
+      level: info
+      text: removed `cat` mapping keys from the request discriminator
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "17:15"
+      revision: "17:15"
+    - id: request-property-discriminator-mapping-added
+      level: info
+      text: added `breed1Code` discriminator mapping keys to the `oneOf[#/components/schemas/Dog]/breed` request property
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "37:11"
+      revision: "37:11"
+    - id: request-property-discriminator-mapping-changed
+      level: info
+      text: mapped value for discriminator key `breed2` changed from `#/components/schemas/Breed2` to `#/components/schemas/Breed3` for `oneOf[#/components/schemas/Dog]/breed` request property
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "37:11"
+      revision: "37:11"
+    - id: request-property-discriminator-mapping-deleted
+      level: info
+      text: removed `breed1` discriminator mapping keys from the `oneOf[#/components/schemas/Dog]/breed` request property
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "37:11"
+      revision: "37:11"

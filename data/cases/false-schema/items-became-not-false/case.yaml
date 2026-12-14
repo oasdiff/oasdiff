@@ -1,0 +1,16 @@
+description: 'The reverse reopens the tuple: informational on the request side as any widening, breaking on the response side since the server may now return arrays longer than the prefix.'
+changes:
+    - id: response-property-schema-became-not-false
+      level: error
+      text: the schema of the response property `tags/items` is no longer `false` for the status `200` and allows values again
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "30:21"
+    - id: request-property-schema-became-not-false
+      level: info
+      text: the schema of the request property `items` is no longer `false` and accepts values again
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "17:15"

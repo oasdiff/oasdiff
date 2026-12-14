@@ -1,0 +1,9 @@
+description: Changing request's body schema type from integer to number is not breaking.
+changes:
+    - id: request-body-type-generalized
+      level: info
+      text: the request's body `type` was widened from `integer` to `number`
+      operation: POST
+      path: /test
+      base: "12:29"
+      revision: "12:29"

@@ -1,0 +1,9 @@
+description: Changing request property required value to true.
+changes:
+    - id: request-property-became-required
+      level: error
+      text: the request property `name` became required
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "20:19"

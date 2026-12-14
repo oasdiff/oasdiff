@@ -1,0 +1,11 @@
+description: 'Under a loosely-typed media type (application/xml), string -> object is compatible, not a narrowing: "compatible", not "specialized".'
+changes:
+    - id: response-body-type-compatible
+      level: info
+      text: the response's body `type` changed from `string` to `object` for status `200` (backward compatible)
+      comment: This change is backward compatible because the media type is not strongly typed (for example XML), where any value can be represented as text, so the type is not enforced on the wire. Under a strongly typed media type such as JSON the same change would be breaking.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "15:17"
+      revision: "15:17"

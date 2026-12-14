@@ -1,0 +1,10 @@
+description: Changing request property format.
+changes:
+    - id: request-property-type-changed
+      level: error
+      text: the `age` request property `format` changed from `int32` to `uuid`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "21:19"
+      revision: "16:37"

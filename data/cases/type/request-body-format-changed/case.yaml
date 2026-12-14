@@ -1,0 +1,10 @@
+description: Changing request body type.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `format` changed from `none` to `uuid`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "15:15"
+      revision: "23:29"

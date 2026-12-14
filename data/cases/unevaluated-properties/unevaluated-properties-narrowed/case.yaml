@@ -1,0 +1,28 @@
+description: Closing an object (absent to false) and replacing a subschema with false both narrow, and the subschema disappearing is not also reported as removed.
+changes:
+    - id: request-body-unevaluated-properties-narrowed
+      level: error
+      text: narrowed 'unevaluatedProperties' of the request body from `true` to `false`
+      operation: POST
+      path: /m
+      revision: "11:15"
+    - id: request-property-unevaluated-properties-narrowed
+      level: error
+      text: narrowed 'unevaluatedProperties' of the request property `details` from `schema` to `false`
+      operation: POST
+      path: /m
+      base: "15:19"
+      revision: "15:19"
+    - id: response-body-unevaluated-properties-narrowed
+      level: info
+      text: narrowed 'unevaluatedProperties' of the response body from `true` to `false` for the status `200`
+      operation: POST
+      path: /m
+      revision: "23:17"
+    - id: response-property-unevaluated-properties-narrowed
+      level: info
+      text: narrowed 'unevaluatedProperties' of the `details` response property from `schema` to `false` for the status `200`
+      operation: POST
+      path: /m
+      base: "27:21"
+      revision: "27:21"

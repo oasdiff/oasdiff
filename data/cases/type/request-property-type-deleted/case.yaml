@@ -1,0 +1,9 @@
+description: Removing a request property type constraint is not breaking.
+changes:
+    - id: request-property-type-generalized
+      level: info
+      text: the `age` request property `type` was widened from `string` to `any`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "15:37"

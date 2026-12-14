@@ -1,0 +1,9 @@
+description: 'A response header becoming nullable means a client that never expected null can now receive it: breaking, reported at ERR.'
+changes:
+    - id: response-header-became-nullable
+      level: error
+      text: the response header `X-RateLimit-Limit` became nullable for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "227:25"
+      revision: "227:25"

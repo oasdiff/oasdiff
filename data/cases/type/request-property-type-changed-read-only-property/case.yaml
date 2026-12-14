@@ -1,0 +1,19 @@
+description: 'A type change on a read-only request property cannot invalidate a request: the read-only guard reports it at info with a comment naming the reason.'
+changes:
+    - id: request-optional-property-became-read-only
+      level: warning
+      text: the request optional property `age` became read-only
+      comment: This is a warning because a read-only property should not be sent in a request, and the specification leaves it to the server whether to ignore it or reject the request. Clients that send it may be rejected, or find the value they send is no longer used.
+      operation: POST
+      operationId: addPet
+      path: /pets
+      revision: "16:37"
+    - id: request-property-type-changed
+      level: info
+      text: the `age` request property `type` changed from `integer` to `string`
+      comment: The property is read-only, so it never appears in requests and this change cannot invalidate one.
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "21:19"
+      revision: "17:37"

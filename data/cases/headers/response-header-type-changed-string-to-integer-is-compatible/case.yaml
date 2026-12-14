@@ -1,0 +1,10 @@
+description: 'A bare string -> integer with no format is not breaking: a header value is text on the wire, so "123" is still valid for a client reading a string. It is a loosely typed compatible change, reported at INFO.'
+changes:
+    - id: response-header-type-compatible
+      level: info
+      text: the `X-RateLimit-Limit` response header's `type` changed from `string` to `integer` for the status `default` (backward compatible)
+      comment: This change is backward compatible because a header value is transmitted as text, so any type can be represented as a string on the wire and is not enforced there.
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "227:25"
+      revision: "227:25"

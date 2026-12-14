@@ -1,0 +1,63 @@
+description: Properties are added to and removed from the schema of a query parameter and of a header, and some become required.
+changes:
+    - id: new-required-request-header-property
+      level: error
+      text: added the new required `X-Options` request header's property `strict`
+      operation: GET
+      path: /pets
+      base: "28:11"
+      revision: "27:11"
+    - id: new-required-request-parameter-property
+      level: error
+      text: added the new required property `species` to the `query` request parameter `filter`
+      operation: GET
+      path: /pets
+      revision: "9:11"
+    - id: request-header-property-became-required
+      level: error
+      text: the `X-Options` request header's property `mode` became required
+      operation: GET
+      path: /pets
+      revision: "31:24"
+    - id: request-parameter-property-became-required
+      level: error
+      text: the property `name` of the `query` request parameter `filter` became required
+      operation: GET
+      path: /pets
+      revision: "13:24"
+    - id: request-parameter-property-became-required
+      level: error
+      text: the property `owner/id` of the `query` request parameter `filter` became required
+      operation: GET
+      path: /pets
+      revision: "23:28"
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `color` from the `query` request parameter `filter`
+      operation: GET
+      path: /pets
+      base: "9:11"
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `level` from the `header` request parameter `X-Options`
+      operation: GET
+      path: /pets
+      base: "28:11"
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `owner/email` from the `query` request parameter `filter`
+      operation: GET
+      path: /pets
+      base: "9:11"
+    - id: new-optional-request-parameter-property
+      level: info
+      text: added the new optional property `age` to the `query` request parameter `filter`
+      operation: GET
+      path: /pets
+      revision: "9:11"
+    - id: new-optional-request-parameter-property
+      level: info
+      text: added the new optional property `trace` to the `header` request parameter `X-Options`
+      operation: GET
+      path: /pets
+      revision: "27:11"

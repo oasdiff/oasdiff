@@ -1,0 +1,23 @@
+description: 'The reverse direction: a `false` schema replaced by one that accepts values widens, which is informational everywhere here: for the request side as any widening, and for the response body as a variant becoming usable.'
+changes:
+    - id: request-parameter-schema-became-not-false
+      level: info
+      text: the schema of the `query` request parameter `filter` is no longer `false` and accepts values again
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "13:13"
+    - id: request-property-schema-became-not-false
+      level: info
+      text: the schema of the request property `name` is no longer `false` and accepts values again
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "21:19"
+    - id: response-body-schema-became-not-false
+      level: info
+      text: the response body schema is no longer `false` and allows response bodies again
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "28:17"

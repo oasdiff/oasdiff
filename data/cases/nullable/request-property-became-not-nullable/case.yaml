@@ -1,0 +1,15 @@
+description: Changing request property to not nullable.
+changes:
+    - id: request-property-became-not-nullable
+      level: error
+      text: the request property `name` became not nullable
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "17:19"
+      revision: "15:17"
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `2.0.0` to `1.0.0`
+      base: "4:3"
+      revision: "4:3"

@@ -1,0 +1,16 @@
+description: Removing an existent property that was required in response body is detected.
+changes:
+    - id: response-required-property-removed
+      level: error
+      text: removed the required property `data/new` from the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "44:13"
+    - id: response-property-became-required
+      level: info
+      text: the response property `data/id` became required for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "26:27"
