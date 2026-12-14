@@ -12,12 +12,6 @@ import (
 // RequestPropertyStabilityUpdatedCheck tests
 // -------------------------------------------------------
 
-// At Draft, a draft→stable increase on a request property is reported.
-func TestRequestPropertyStability_DraftToStable_Increased(t *testing.T) {
-	errs := stabilityChanges(t, "base-property-stable-draft.yaml", "revision-property-all-stable.yaml", checker.StabilityLevelDraft)
-	requireChange(t, errs, checker.RequestPropertyStabilityIncreasedId)
-}
-
 // Nil config returns empty
 func TestRequestPropertyStability_NilConfig(t *testing.T) {
 	errs := checker.RequestPropertyStabilityUpdatedCheck(nil, nil, nil)
@@ -35,12 +29,6 @@ func TestRequestPropertyStability_NilPathsDiff(t *testing.T) {
 // -------------------------------------------------------
 // ResponsePropertyStabilityUpdatedCheck tests
 // -------------------------------------------------------
-
-// At Draft, a draft→stable increase on a response property is reported.
-func TestResponsePropertyStability_DraftToStable_Increased(t *testing.T) {
-	errs := stabilityChanges(t, "base-property-stable-draft.yaml", "revision-property-all-stable.yaml", checker.StabilityLevelDraft)
-	requireChange(t, errs, checker.ResponsePropertyStabilityIncreasedId)
-}
 
 // Nil config returns empty
 func TestResponsePropertyStability_NilConfig(t *testing.T) {

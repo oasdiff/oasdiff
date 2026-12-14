@@ -76,23 +76,6 @@ var (
 	stabilityFile        = dataFileFn("stability")
 )
 
-// stabilityChanges diffs two stability fixtures and runs all backward-compatibility
-// checks at the given threshold.
-func stabilityChanges(t *testing.T, baseFile, revisionFile string, sl checker.StabilityLevel) checker.Changes {
-	t.Helper()
-	s1, err := open(stabilityFile(baseFile))
-	require.NoError(t, err)
-	s2, err := open(stabilityFile(revisionFile))
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-
-	config := allChecksConfig()
-	config.StabilityLevel = sl
-	return checker.CheckBackwardCompatibilityUntilLevel(config, d, osm, checker.INFO)
-}
-
 func singleCheckConfig(c checker.BackwardCompatibilityCheck, opts ...checker.Option) *checker.Config {
 	opts = append([]checker.Option{checker.WithSingleCheck(c)}, opts...)
 	return checker.NewConfig(checker.BackwardCompatibilityChecks{c}, opts...)

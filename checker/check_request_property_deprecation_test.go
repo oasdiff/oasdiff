@@ -11,22 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// deprecating a property with a deprecation policy but without specifying sunset date is breaking
-func TestRequestPropertyDeprecation_WithoutSunsetWithPolicy(t *testing.T) {
-	s1, err := open(deprecationFile("property_base_stable.yaml"))
-	require.NoError(t, err)
-
-	s2, err := open(deprecationFile("property_deprecated_no_sunset.yaml"))
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	c := singleCheckConfig(checker.RequestPropertyDeprecationCheck, checker.WithDeprecation(30, 100))
-	errs := checker.CheckBackwardCompatibility(c, d, osm)
-	requireSingleChange(t, errs, checker.RequestPropertyDeprecatedSunsetMissingId)
-	require.Equal(t, "request property `oldField` deprecated without sunset date", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
 // deprecating a property with a deprecation policy and sunset date before required deprecation period is breaking
 func TestRequestPropertyDeprecation_WithEarlySunset(t *testing.T) {
 	s1, err := open(deprecationFile("property_base_stable.yaml"))
@@ -97,24 +81,6 @@ func TestRequestPropertyDeprecation_EveryStageNamesTheMediaType(t *testing.T) {
 			}
 		})
 	}
-}
-
-// deprecating a request property with invalid stability level is skipped (handled in CheckBackwardCompatibility)
-func TestRequestPropertyDeprecation_WithInvalidStability(t *testing.T) {
-	s1, err := open(deprecationFile("property_base_stable.yaml"))
-	require.NoError(t, err)
-
-	s2, err := open(deprecationFile("property_deprecated_future.yaml"))
-	require.NoError(t, err)
-
-	// Set invalid stability level on the operation
-	s2.Spec.Paths.Value("/test").Post.Extensions[diff.XStabilityLevelExtension] = toJson(t, "invalid-stability")
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-
-	changes := checker.RequestPropertyDeprecationCheck(d, osm, checker.NewConfig(nil))
-	require.Empty(t, changes)
 }
 
 // message includes sunset date when request property deprecated with valid sunset

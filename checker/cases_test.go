@@ -32,7 +32,8 @@ const casesDir = "../data/cases"
 
 // testCase is the content of a case.yaml.
 type testCase struct {
-	Description string `yaml:"description"`
+	Description string      `yaml:"description"`
+	Options     caseOptions `yaml:"options,omitempty"`
 	// Changes are every change that all the checks together report, down to
 	// info, in the order oasdiff prints them.
 	Changes []expectedChange `yaml:"changes"`
@@ -43,6 +44,34 @@ type testCase struct {
 	// A pointer, so that an empty list, where flattening leaves nothing to
 	// report, is written and not taken for a list left out.
 	Flattened *[]expectedChange `yaml:"flattened,omitempty"`
+}
+
+// caseOptions are the options a case runs with, each named after its flag
+// on the command line. A case with none runs as the library does by default.
+type caseOptions struct {
+	DeprecationDaysBeta    uint   `yaml:"deprecation-days-beta,omitempty"`
+	DeprecationDaysStable  uint   `yaml:"deprecation-days-stable,omitempty"`
+	StabilityLevel         string `yaml:"stability-level,omitempty"`
+	FlattenParams          bool   `yaml:"flatten-params,omitempty"`
+	CaseInsensitiveHeaders bool   `yaml:"case-insensitive-headers,omitempty"`
+}
+
+func (o caseOptions) load() []load.Option {
+	var result []load.Option
+	if o.FlattenParams {
+		result = append(result, load.WithFlattenParams())
+	}
+	if o.CaseInsensitiveHeaders {
+		result = append(result, load.WithLowercaseHeaders())
+	}
+	return result
+}
+
+func (o caseOptions) checker() []checker.Option {
+	return []checker.Option{
+		checker.WithDeprecation(o.DeprecationDaysBeta, o.DeprecationDaysStable),
+		checker.WithStabilityLevel(o.StabilityLevel),
+	}
 }
 
 // expectedChange is a change as a user sees it: the fields of the changelog,
@@ -76,8 +105,8 @@ func TestCases(t *testing.T) {
 			expected := readCase(t, caseFile)
 			require.NotEmpty(t, expected.Description, "a case says what it shows")
 
-			changes := caseChanges(t, dir)
-			flattened := withoutLocations(caseChanges(t, dir, load.WithFlattenAllOf()))
+			changes := caseChanges(t, dir, expected.Options)
+			flattened := withoutLocations(caseChanges(t, dir, expected.Options, load.WithFlattenAllOf()))
 
 			if os.Getenv("UPDATE_CASES") != "" {
 				expected.Changes, expected.Flattened = changes, nil
@@ -99,18 +128,20 @@ func TestCases(t *testing.T) {
 	}
 }
 
-// caseChanges compares the two specs of the case in dir with every check, and
-// returns the changes as a case.yaml lists them.
-func caseChanges(t *testing.T, dir string, options ...load.Option) []expectedChange {
+// caseChanges compares the two specs of the case in dir with every check,
+// under the options of the case, and returns the changes as a case.yaml lists
+// them.
+func caseChanges(t *testing.T, dir string, options caseOptions, loadOptions ...load.Option) []expectedChange {
 	t.Helper()
 
-	base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), options...)
-	revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), options...)
+	loadOptions = append(options.load(), loadOptions...)
+	base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), loadOptions...)
+	revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), loadOptions...)
 
 	diffReport, operationsSources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
 
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), diffReport, operationsSources, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(options.checker()...), diffReport, operationsSources, checker.INFO)
 
 	localizer := checker.NewDefaultLocalizer()
 	result := make([]expectedChange, len(changes))

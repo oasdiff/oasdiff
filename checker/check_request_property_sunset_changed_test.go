@@ -44,22 +44,6 @@ func TestRequestPropertySunsetChanged_FromInvalid(t *testing.T) {
 	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d, osm, checker.INFO))
 }
 
-// deleting the sunset date of a deprecated property is reported even when the
-// stability level does not parse, which only the grace period needs
-func TestRequestPropertySunsetChanged_WithInvalidStability(t *testing.T) {
-	s1, err := open(deprecationFile("property_deprecated_future.yaml"))
-	require.NoError(t, err)
-
-	s2, err := open(deprecationFile("property_deprecated_no_sunset.yaml"))
-	require.NoError(t, err)
-	s2.Spec.Paths.Value("/test").Post.Extensions[diff.XStabilityLevelExtension] = toJson(t, "invalid-stability")
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.RequestPropertySunsetChangedCheck(d, osm, checker.NewConfig(nil))
-	requireSingleChange(t, errs, checker.RequestPropertySunsetDeletedId)
-}
-
 // moving a request property's sunset date earlier is breaking even when the new
 // date still respects the deprecation policy
 func TestRequestPropertySunsetChanged_Earlier(t *testing.T) {

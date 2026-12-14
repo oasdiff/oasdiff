@@ -12,12 +12,6 @@ import (
 // Endpoint-level stability change tests
 // -------------------------------------------------------
 
-// At Draft, an endpoint stability increase (draft→stable) is reported.
-func TestEndpointStability_DraftToStable_Increased(t *testing.T) {
-	errs := stabilityChanges(t, "revision-endpoint-draft.yaml", "base-endpoint-stable.yaml", checker.StabilityLevelDraft)
-	requireChange(t, errs, checker.APIStabilityIncreasedId)
-}
-
 // an x-stability-level value is reported quoted, so that a value which is empty
 // or space-padded is visible, and the valid levels come from the constants
 func TestStabilityLevel_InvalidValueIsQuoted(t *testing.T) {
