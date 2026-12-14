@@ -5,6 +5,7 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 )
 
@@ -43,4 +44,22 @@ func TestWebhookNoChanges(t *testing.T) {
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.WebhookUpdatedCheck), d, osm, checker.INFO)
 	require.Empty(t, errs)
+}
+
+// composed mode reports a webhook removed from the specs
+func TestWebhookRemovedComposed(t *testing.T) {
+	paths, err := open("../data/composed/webhooks/spec1.yaml")
+	require.NoError(t, err)
+	webhooks, err := open("../data/composed/webhooks/spec2.yaml")
+	require.NoError(t, err)
+
+	d, osm, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{paths, webhooks}, []*load.SpecInfo{paths})
+	require.NoError(t, err)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.WebhookUpdatedCheck), d, osm, checker.INFO)
+	requireComponentChanges(t, []checker.ComponentChange{{
+		Id:        checker.WebhookRemovedId,
+		Args:      []any{"pet.updated"},
+		Level:     checker.ERR,
+		Component: checker.ComponentWebhooks,
+	}}, errs)
 }

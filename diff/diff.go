@@ -124,6 +124,7 @@ The x-since-date extension should be set on path or operations level. Extension 
 If such path doesn't have the x-since-date extension, its value is default "2000-01-01"
 If there are same paths with the same x-since-date value, then function returns error.
 The format of the x-since-date is the RFC3339 full-date format
+Webhooks are merged by name in the same way, and compared as in Get.
 
 Note that Get expects OpenAPI References (https://swagger.io/docs/specification/using-ref/) to be resolved.
 References are normally resolved automatically when you load the spec.
@@ -142,7 +143,20 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, OperationsSou
 		return nil, nil, err
 	}
 
+	webhooks1, webhooksSources1, err := mergedWebhooks(s1)
+	if err != nil {
+		return nil, nil, err
+	}
+	webhooks2, webhooksSources2, err := mergedWebhooks(s2)
+	if err != nil {
+		return nil, nil, err
+	}
+
 	if result.PathsDiff, err = getPathsDiff(config, state, paths1, paths2); err != nil {
+		return nil, nil, err
+	}
+
+	if result.WebhooksDiff, err = getWebhooksDiff(config, state, webhooks1, webhooks2); err != nil {
 		return nil, nil, err
 	}
 
@@ -154,12 +168,14 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, OperationsSou
 		return nil, nil, nil
 	}
 
-	if result.ParametersContext, err = getParametersContext(config, state, matchPaths(config, paths1, paths2).pairs, nil); err != nil {
+	if result.ParametersContext, err = getParametersContext(config, state, matchPaths(config, paths1, paths2).pairs, getWebhookPairs(webhooks1, webhooks2)); err != nil {
 		return nil, nil, err
 	}
 
 	operationsSources := operationsSources1
-	maps.Copy(operationsSources, operationsSources2)
+	for _, sources := range []OperationsSourcesMap{operationsSources2, webhooksSources1, webhooksSources2} {
+		maps.Copy(operationsSources, sources)
+	}
 	return result, operationsSources, nil
 }
 
@@ -173,24 +189,49 @@ func pathKey(path string, includePathParams bool) string {
 	return normalized
 }
 
-func mergedPaths(s1 []*load.SpecInfo, includePathParams bool) (*openapi3.Paths, OperationsSourcesMap, error) {
+func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Paths, OperationsSourcesMap, error) {
+	pathItems, operationsSources, err := mergePathItems(specs,
+		func(spec *openapi3.T) map[string]*openapi3.PathItem { return spec.Paths.Map() },
+		func(path string) string { return pathKey(path, includePathParams) })
+	if err != nil {
+		return nil, nil, err
+	}
 	result := openapi3.NewPaths()
-	// Looking each path up in result with Paths.Find would scan every path
-	// added so far, which is quadratic in the number of paths.
+	for path, pathItem := range pathItems {
+		result.Set(path, pathItem)
+	}
+	return result, operationsSources, nil
+}
+
+// mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
+func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
+	return mergePathItems(specs,
+		func(spec *openapi3.T) map[string]*openapi3.PathItem { return spec.Webhooks },
+		func(name string) string { return name })
+}
+
+// mergePathItems merges the path items that items returns for each spec.
+// Path items whose names have the same keyOf are merged into one, under the first name seen.
+// An operation declared in more than one of them is taken from the one with the latest x-since-date.
+func mergePathItems(specs []*load.SpecInfo, items func(*openapi3.T) map[string]*openapi3.PathItem, keyOf func(string) string) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
+	result := map[string]*openapi3.PathItem{}
+	// Matching each name against result by its key would scan every name
+	// added so far, which is quadratic in the number of names.
 	byKey := map[string]*openapi3.PathItem{}
 	operationsSources := make(OperationsSourcesMap)
 	// the path each operation was declared under, to name both sides of a duplicate
 	operationPaths := map[*openapi3.Operation]string{}
-	for _, s := range s1 {
+	for _, s := range specs {
+		specItems := items(s.Spec)
 		// sorted, so a duplicate is reported the same way on every run
-		for _, path := range slices.Sorted(maps.Keys(s.Spec.Paths.Map())) {
-			pathItem := s.Spec.Paths.Value(path)
+		for _, path := range slices.Sorted(maps.Keys(specItems)) {
+			pathItem := specItems[path]
 
-			key := pathKey(path, includePathParams)
+			key := keyOf(path)
 			p := byKey[key]
 			if p == nil {
 				p = copyPathItem(pathItem)
-				result.Set(path, p)
+				result[path] = p
 				byKey[key] = p
 				for _, opItem := range pathItem.Operations() {
 					operationsSources[opItem] = s.Source
