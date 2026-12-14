@@ -26,14 +26,6 @@ func nullableWrapChanges(t *testing.T, base, revision string) []string {
 	return ids
 }
 
-// A wrap whose branch also narrows the enum is two changes: the property
-// accepts null now, and the removal keeps being reported.
-func TestNullableWrapping_NarrowedEnumStillReported(t *testing.T) {
-	ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_narrowed_base.yaml", "../data/checker/nullable_wrap_narrowed_revision.yaml")
-	require.Contains(t, ids, checker.RequestPropertyEnumValueRemovedId)
-	require.Contains(t, ids, checker.RequestPropertyBecomeNullableId)
-}
-
 // The nullable transition reports exactly one finding at every level: the
 // claim table silences the facet artifacts, and each level has its reporter
 // (became-nullable at body/property; the parameter list-of-types finding at

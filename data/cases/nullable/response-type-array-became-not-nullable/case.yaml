@@ -1,0 +1,9 @@
+description: 'The response side reports became-not-nullable for the type-array form (type: [string, "null"] to type: string), the same as the request side; before one classifier unified the four emission blocks, this case was silent (the transition claimed the raw type change and no response reporter fired).'
+changes:
+    - id: response-property-became-not-nullable
+      level: info
+      text: the response property `p` became not nullable for the status `200`
+      operation: GET
+      path: /t
+      base: "15:36"
+      revision: "15:21"

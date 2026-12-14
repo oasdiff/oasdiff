@@ -1,0 +1,14 @@
+description: 'UserId and customerId mean different things but share Id, so a pattern added to Id names both: one property of a schema referenced from the same parent twice is not left out. Each operation reports it once.'
+changes:
+    - id: response-property-pattern-added
+      level: info
+      text: 'the `customerId` response''s property pattern `^[0-9]+$` was added for the status `200` (shared schema: `Id`, also at `ownerId`, `userId`)'
+      operation: GET
+      path: /accounts
+      revision: "40:7"
+    - id: response-property-pattern-added
+      level: info
+      text: 'the `customerId` response''s property pattern `^[0-9]+$` was added for the status `200` (shared schema: `Id`, also at `userId`)'
+      operation: GET
+      path: /orders
+      revision: "40:7"

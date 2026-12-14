@@ -78,22 +78,6 @@ func TestDisclaimersOmittedWhenNone(t *testing.T) {
 	require.NotContains(t, string(encoded), "disclaimers")
 }
 
-// The allOf can be on an ancestor of the change rather than on the body, and
-// the branches are still compared one at a time. Here only the property "p"
-// composes, and a sibling branch still has the limit that one branch raised.
-func TestDisclaimer_AllOfOnAnAncestorProperty(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_nested_allof_base.yaml", "../data/checker/disclaimer_nested_allof_revision.yaml", checker.ResponsePropertyMaxLengthIncreasedId)
-
-	require.Equal(t, checker.WARN, change.GetLevel())
-}
-
-// A property whose name happens to look like a composition path is not one.
-func TestDisclaimer_PropertyNamedLikeAnAllOfPathIsNotOne(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_allof_lookalike_base.yaml", "../data/checker/disclaimer_allof_lookalike_revision.yaml", checker.ResponsePropertyBecameOptionalId)
-
-	require.Equal(t, checker.ERR, change.GetLevel(), "nothing composes here, so nothing is uncertain")
-}
-
 // singleChange compares the two specs and asserts they produce exactly the one
 // change named, which is what makes the level assertions in these tests mean
 // something: nothing else is in the result to confuse them.

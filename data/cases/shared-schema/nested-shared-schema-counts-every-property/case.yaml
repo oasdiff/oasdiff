@@ -1,0 +1,8 @@
+description: 'Inner is shared inside Outer, which is itself shared, so the change is at every combination of the two: p/a, q/a, p/b and q/b.'
+changes:
+    - id: response-property-pattern-added
+      level: info
+      text: 'the `p/a/id` response''s property pattern `^[0-9]+$` was added for the status `200` (shared schema: `Inner`, also at `q/a/id`, `p/b/id` and 1 more)'
+      operation: GET
+      path: /example
+      revision: "34:11"
