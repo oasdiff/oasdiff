@@ -1,0 +1,16 @@
+description: Removing contains constraint from request and response body.
+changes:
+    - id: response-body-contains-removed
+      level: error
+      text: removed 'contains' constraint from the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "27:17"
+    - id: request-body-contains-removed
+      level: info
+      text: removed 'contains' constraint from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "16:15"

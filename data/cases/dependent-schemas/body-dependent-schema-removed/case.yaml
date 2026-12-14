@@ -1,0 +1,16 @@
+description: Removing dependent schema from request and response body.
+changes:
+    - id: response-body-dependent-schema-removed
+      level: error
+      text: removed the dependent schema `name` from the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "33:19"
+    - id: request-body-dependent-schema-removed
+      level: info
+      text: removed the dependent schema `name` from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "18:17"

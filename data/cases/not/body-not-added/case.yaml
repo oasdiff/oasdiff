@@ -1,0 +1,16 @@
+description: Adding not to request and response body.
+changes:
+    - id: request-body-not-added
+      level: error
+      text: added 'not' constraint to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "17:15"
+    - id: response-body-not-added
+      level: info
+      text: added 'not' constraint to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "29:17"

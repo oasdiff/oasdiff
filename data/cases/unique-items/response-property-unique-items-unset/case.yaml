@@ -1,0 +1,9 @@
+description: Unsetting response property uniqueItems.
+changes:
+    - id: response-property-unique-items-unset
+      level: error
+      text: the `tags` response property's uniqueItems was unset for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "38:41"

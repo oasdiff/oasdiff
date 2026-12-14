@@ -1,0 +1,34 @@
+description: Increasing maxContains on request and response body. Increasing minContains on request and response body.
+changes:
+    - id: request-body-min-contains-increased
+      level: error
+      text: the request body minContains was increased from `1` to `2`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "18:15"
+      revision: "18:15"
+    - id: response-body-max-contains-increased
+      level: error
+      text: the response body maxContains was increased from `5` to `6` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "32:17"
+      revision: "32:17"
+    - id: request-body-max-contains-increased
+      level: info
+      text: the request body maxContains was increased from `5` to `6`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:15"
+      revision: "19:15"
+    - id: response-body-min-contains-increased
+      level: info
+      text: the response body minContains was increased from `1` to `2` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:17"
+      revision: "31:17"

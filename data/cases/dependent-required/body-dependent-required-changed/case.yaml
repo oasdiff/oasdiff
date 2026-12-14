@@ -1,0 +1,32 @@
+description: Changing dependentRequired on request and response body.
+changes:
+    - id: request-body-dependent-required-changed
+      level: error
+      text: 'the request body dependentRequired for `name` was updated: `phone added`'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:15"
+      revision: "21:15"
+    - id: response-body-dependent-required-changed
+      level: error
+      text: 'the response body dependentRequired for `name` was updated for the status `200`: `phone added`'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "34:17"
+      revision: "39:17"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `phone`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "19:17"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `phone` to the response with the `200` status
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "37:19"

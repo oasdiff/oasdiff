@@ -1,0 +1,16 @@
+description: Adding dependent schema to request and response body.
+changes:
+    - id: request-body-dependent-schema-added
+      level: error
+      text: added the dependent schema `name` to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "18:17"
+    - id: response-body-dependent-schema-added
+      level: info
+      text: added the dependent schema `name` to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "33:19"

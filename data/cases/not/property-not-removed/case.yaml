@@ -1,0 +1,16 @@
+description: Removing not from request and response property.
+changes:
+    - id: response-property-not-removed
+      level: error
+      text: removed 'not' constraint from the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "29:21"
+    - id: request-property-not-removed
+      level: info
+      text: removed 'not' constraint from the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:19"

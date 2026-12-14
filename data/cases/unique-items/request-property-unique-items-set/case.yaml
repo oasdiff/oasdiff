@@ -1,0 +1,9 @@
+description: Setting request property uniqueItems.
+changes:
+    - id: request-property-unique-items-set
+      level: error
+      text: the `tags` request property's uniqueItems was set to true
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "22:37"

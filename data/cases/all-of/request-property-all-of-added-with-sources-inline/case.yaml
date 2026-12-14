@@ -1,0 +1,16 @@
+description: Adding an inline allOf subschema to a request body. The change points at the subschema.
+changes:
+    - id: request-body-all-of-added
+      level: error
+      text: 'added `subschema #3` to the request body `allOf` list'
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "23:19"
+flattened:
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `prop3`
+      operation: POST
+      operationId: updatePets
+      path: /pets

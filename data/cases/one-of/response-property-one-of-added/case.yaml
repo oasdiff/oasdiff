@@ -1,0 +1,23 @@
+description: Adding oneOf schema to the response body or response body property is breaking.
+changes:
+    - id: response-body-one-of-added
+      level: error
+      text: added `#/components/schemas/Rabbit` to the response body `oneOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "18:21"
+    - id: response-property-one-of-added
+      level: error
+      text: added `#/components/schemas/Breed3` to the `oneOf[#/components/schemas/Dog]/breed` response property `oneOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "33:15"
+    - id: response-property-one-of-added
+      level: error
+      text: 'added `subschema #2: Dark brown types` to the `oneOf[#/components/schemas/Fox]/breed` response property `oneOf` list for the response status `200`'
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "75:15"

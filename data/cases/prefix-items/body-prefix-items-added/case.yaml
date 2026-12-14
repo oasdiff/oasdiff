@@ -1,0 +1,18 @@
+description: The direction of a prefixItems change depends on the items schema governing the position, so the verdict is a warning carrying the reason. Adding prefixItems to request and response body.
+changes:
+    - id: request-body-prefix-items-added
+      level: warning
+      text: 'added `subschema #1` to the request body ''prefixItems'' list'
+      comment: 'This is a warning because oasdiff cannot determine whether the change is breaking. An array position not covered by prefixItems is validated against the items schema: when items is absent the position accepts any value, and when items is false it allows no value, so this change may either reject arrays that were previously valid or allow arrays that previously were not.'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "16:15"
+    - id: response-body-prefix-items-added
+      level: warning
+      text: 'added `subschema #1` to the response body ''prefixItems'' list for the response status `200`'
+      comment: 'This is a warning because oasdiff cannot determine whether the change is breaking. An array position not covered by prefixItems is validated against the items schema: when items is absent the position accepts any value, and when items is false it allows no value, so this change may either reject arrays that were previously valid or allow arrays that previously were not.'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "27:17"

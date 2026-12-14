@@ -1,0 +1,16 @@
+description: Adding anyOf schema to the request body or request body property.
+changes:
+    - id: request-body-any-of-added
+      level: info
+      text: added `#/components/schemas/Rabbit` to the request body `anyOf` list
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "17:19"
+    - id: request-property-any-of-added
+      level: info
+      text: added `#/components/schemas/Breed3` to the `anyOf[#/components/schemas/Dog]/breed` request property `anyOf` list
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "34:15"
