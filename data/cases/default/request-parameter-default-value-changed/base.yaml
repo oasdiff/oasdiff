@@ -2,8 +2,6 @@ openapi: 3.0.1
 info:
   title: Tufin
   version: "2.0"
-servers:
-- url: https://localhost:9080
 paths:
   /api/v1.0/groups:
     post:
@@ -16,16 +14,16 @@ paths:
         description: Creates one project.
         required: true
       parameters:
-      - in: path
-        name: groupId
-        required: true
-        schema:
-          type: string
-      - in: query
-        name: category
-        schema:
-          type: string
-          default: "default_category"
+        - in: path
+          name: groupId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            type: string
+            default: "default_category"
       responses:
         "200":
           content:

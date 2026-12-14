@@ -6,18 +6,18 @@ changes:
       operation: POST
       operationId: createOneGroup
       path: /api/v1.0/groups
-      base: "55:11"
+      base: "53:11"
     - id: response-property-pattern-removed
       level: error
       text: the `created` response's property pattern `^[a-z]+$` was removed for the status `200`
       operation: GET
       operationId: returnOneGroup
       path: /api/v1.0/groups/{groupId}
-      base: "55:11"
+      base: "53:11"
     - id: request-property-pattern-removed
       level: info
       text: removed the pattern `^[a-z]+$` from the request property `created`
       operation: POST
       operationId: createOneGroup
       path: /api/v1.0/groups
-      base: "55:11"
+      base: "53:11"

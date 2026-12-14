@@ -3,5 +3,5 @@ changes:
     - id: api-security-component-api-key-in-changed
       level: error
       text: the component security scheme `api_key` API key location changed from `header` to `query`
-      base: "18:5"
-      revision: "3:9"
+      base: "8:5"
+      revision: "3:5"

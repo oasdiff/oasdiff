@@ -6,25 +6,25 @@ changes:
       operation: POST
       operationId: createOneGroup
       path: /api/atlas/v1.0/groups
-      revision: "51:9"
+      revision: "49:9"
     - id: response-required-property-added
       level: info
       text: added the required property `id` to the response with the `200` status
       operation: POST
       operationId: createOneGroup
       path: /api/atlas/v1.0/groups
-      revision: "55:9"
+      revision: "53:9"
     - id: response-required-property-added
       level: info
       text: added the required property `created` to the response with the `200` status
       operation: GET
       operationId: returnOneGroup
       path: /api/atlas/v1.0/groups/{groupId}
-      revision: "51:9"
+      revision: "49:9"
     - id: response-required-property-added
       level: info
       text: added the required property `id` to the response with the `200` status
       operation: GET
       operationId: returnOneGroup
       path: /api/atlas/v1.0/groups/{groupId}
-      revision: "55:9"
+      revision: "53:9"

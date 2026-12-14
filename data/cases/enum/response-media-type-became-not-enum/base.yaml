@@ -2,14 +2,11 @@ openapi: 3.0.1
 info:
   title: Test API
   version: "2.0"
-tags:
-- name: Tests
-  description: Test tag.
 paths:
   /api/v2/changeOfResponseFieldValueTiedToEnumTest:
     get:
       tags:
-      - Tests
+        - Tests
       summary: This is a test
       description: Test description.
       operationId: getTest
@@ -22,11 +19,11 @@ paths:
                 type: string
                 description: Enum values
                 enum:
-                - VALUE_1
-                - VALUE_2
-                - VALUE_3
+                  - VALUE_1
+                  - VALUE_2
+                  - VALUE_3
       security:
-      - DigestAuth: []
+        - DigestAuth: []
 components:
   securitySchemes:
     DigestAuth:

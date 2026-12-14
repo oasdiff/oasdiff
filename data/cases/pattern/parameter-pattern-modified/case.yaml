@@ -7,5 +7,5 @@ changes:
       operation: GET
       operationId: returnOneGroup
       path: /api/v1.0/groups/{groupId}
-      base: "47:9"
-      revision: "47:9"
+      base: "27:9"
+      revision: "27:9"

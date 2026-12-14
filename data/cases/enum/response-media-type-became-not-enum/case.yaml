@@ -6,4 +6,4 @@ changes:
       operation: GET
       operationId: getTest
       path: /api/v2/changeOfResponseFieldValueTiedToEnumTest
-      base: "27:19"
+      base: "24:21"

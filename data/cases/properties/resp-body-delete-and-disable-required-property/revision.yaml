@@ -6,14 +6,11 @@ info:
     name: CC BY-NC-SA 3.0 US
     url: https://creativecommons.org/licenses/by-nc-sa/3.0/us/
   version: "2.0"
-tags:
-- name: Tests
-  description: Test tag.
 paths:
   /api/atlas/v2/operationIdTest:
     get:
       tags:
-      - Tests
+        - Tests
       summary: This is a test
       description: Test description.
       operationId: getTestUpdated
@@ -24,12 +21,12 @@ paths:
             application/vnd.atlas.2023-01-01+json:
               x-xgen-version: 2023-01-01
       security:
-      - DigestAuth: []
+        - DigestAuth: []
       x-xgen-owner-team: apix
   /api/atlas/v2/removeOutputFieldTest:
     get:
       tags:
-      - Tests
+        - Tests
       summary: This is a test
       description: Test description.
       operationId: getTest
@@ -42,13 +39,13 @@ paths:
                 $ref: '#/components/schemas/TestApiView'
               x-xgen-version: 2023-01-01
       security:
-      - DigestAuth: []
+        - DigestAuth: []
       x-xgen-owner-team: apix
 components:
   schemas:
     TestApiView:
       required:
-      - id
+        - id
       type: object
       properties:
         id:

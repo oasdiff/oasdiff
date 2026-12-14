@@ -2,32 +2,12 @@ openapi: 3.0.1
 info:
   title: Tufin
   version: "1.0"
-servers:
-- url: https://localhost:9080
 paths:
-  /api/v1.0/groups:
-    post:
-      operationId: createOneGroup
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/GroupView'
-        description: Creates one project.
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GroupView'
-          description: OK
-      summary: Create One Project
   /api/v1.0/groups/{groupId}:
     get:
       operationId: returnOneGroup
       parameters:
-      - $ref: '#/components/parameters/groupId'
+        - $ref: '#/components/parameters/groupId'
       responses:
         "200":
           content:
@@ -60,4 +40,4 @@ components:
         name:
           type: string
       required:
-      - name
+        - name

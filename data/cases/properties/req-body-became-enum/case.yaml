@@ -6,4 +6,4 @@ changes:
       operation: GET
       operationId: getTest
       path: /api/v2/changeOfRequestFieldValueTiedToEnumTest
-      revision: "23:15"
+      revision: "20:15"

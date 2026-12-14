@@ -6,5 +6,5 @@ changes:
       operation: POST
       operationId: createOneGroup
       path: /api/v1.0/groups
-      base: "19:9"
-      revision: "42:17"
+      base: "17:9"
+      revision: "35:9"

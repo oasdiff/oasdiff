@@ -6,5 +6,5 @@ changes:
       operation: GET
       operationId: getTest
       path: /api/atlas/v2/changeOfResponseArrayFieldTest
-      base: "39:11"
-      revision: "39:11"
+      base: "36:11"
+      revision: "36:11"
