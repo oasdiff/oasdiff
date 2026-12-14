@@ -56,7 +56,6 @@ func dataFileFn(subdir string) func(string) string {
 var (
 	deprecationFile      = dataFileFn("deprecation")
 	paramDeprecationFile = dataFileFn("param-deprecation")
-	stabilityFile        = dataFileFn("stability")
 )
 
 func singleCheckConfig(c checker.BackwardCompatibilityCheck, opts ...checker.Option) *checker.Config {
@@ -78,10 +77,6 @@ func findChange(changes checker.Changes, id string) checker.Change {
 	return nil
 }
 
-func containsId(changes checker.Changes, id string) bool {
-	return findChange(changes, id) != nil
-}
-
 // requireChange asserts that changes contains a change with the given id and
 // returns it, so callers can chain assertions on the change (its text, level,
 // sources, ...) without depending on its position in the slice.
@@ -100,19 +95,14 @@ func requireSingleChange(t *testing.T, changes checker.Changes, id string) check
 	return requireChange(t, changes, id)
 }
 
-// requireApiChange asserts actual equals expected, ignoring fields cleared by normalizeApiChange.
-func requireApiChange(t *testing.T, expected checker.ApiChange, actual checker.Change) {
-	t.Helper()
-	ac, ok := actual.(checker.ApiChange)
-	require.True(t, ok, "expected a checker.ApiChange, got %T", actual)
-	require.Equal(t, expected, normalizeApiChange(ac))
-}
-
-// requireSingleApiChange asserts changes has exactly one change, equal to expected.
+// requireSingleApiChange asserts changes has exactly one change, equal to
+// expected in the fields normalizeApiChange keeps.
 func requireSingleApiChange(t *testing.T, expected checker.ApiChange, changes checker.Changes) {
 	t.Helper()
 	require.Len(t, changes, 1)
-	requireApiChange(t, expected, changes[0])
+	ac, ok := changes[0].(checker.ApiChange)
+	require.True(t, ok, "expected a checker.ApiChange, got %T", changes[0])
+	require.Equal(t, expected, normalizeApiChange(ac))
 }
 
 // requireApiChanges asserts changes equal expected as an unordered set.
@@ -135,74 +125,14 @@ func normalizeApiChange(c checker.ApiChange) checker.ApiChange {
 	return checker.WithoutRule(checker.WithoutSchemaDiffs(c))
 }
 
-// singleChange compares the two specs and asserts they produce exactly the one
-// change named, which is what makes the level assertions in these tests mean
-// something: nothing else is in the result to confuse them.
-func singleChange(t *testing.T, base, revision, id string) checker.Change {
+// checkChanges runs a single check over the two specs and returns every change it reports.
+func checkChanges(t *testing.T, check checker.BackwardCompatibilityCheck, base, revision string, opts ...checker.Option) checker.Changes {
 	t.Helper()
-
 	s1, err := open(base)
 	require.NoError(t, err)
 	s2, err := open(revision)
 	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-
-	return requireSingleChange(t, checker.CheckBackwardCompatibilityUntilLevel(
-		allChecksConfig(), d, osm, checker.INFO), id)
-}
-
-const (
-	enumRemovedEntirelyBase     = "../data/checker/enum_removed_entirely_base.yaml"
-	enumRemovedEntirelyRevision = "../data/checker/enum_removed_entirely_revision.yaml"
-)
-
-// checkChanges runs a single check over the two specs and returns every change it reports.
-func checkChanges(t *testing.T, check checker.BackwardCompatibilityCheck, base, revision string, opts ...checker.Option) checker.Changes {
-	t.Helper()
-	return checkChangesWith(t, openapi3.NewLoader, check, base, revision, opts...)
-}
-
-// checkChangesWith loads each spec with its own loader from newLoader, as the
-// loader holds the state of one decode.
-func checkChangesWith(t *testing.T, newLoader func() *openapi3.Loader, check checker.BackwardCompatibilityCheck, base, revision string, opts ...checker.Option) checker.Changes {
-	t.Helper()
-	s1, err := open(base, newLoader())
-	require.NoError(t, err)
-	s2, err := open(revision, newLoader())
-	require.NoError(t, err)
 	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	return checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(check, opts...), d, osm, checker.INFO)
-}
-
-type securityFinding struct {
-	Id    string
-	Level checker.Level
-	Path  string
-}
-
-// securityFindings runs APISecurityUpdatedCheck over two api_security_anonymous_ fixtures.
-func securityFindings(t *testing.T, base, revision string, opts ...checker.Option) []securityFinding {
-	t.Helper()
-	changes := checkChanges(t, checker.APISecurityUpdatedCheck,
-		"../data/checker/api_security_anonymous_"+base+".yaml",
-		"../data/checker/api_security_anonymous_"+revision+".yaml",
-		opts...)
-
-	result := []securityFinding{}
-	for _, change := range changes {
-		result = append(result, securityFinding{Id: change.GetId(), Level: change.GetLevel(), Path: change.GetPath()})
-	}
-	return result
-}
-
-func securityFindingIds(t *testing.T, base, revision string, opts ...checker.Option) []string {
-	t.Helper()
-	result := []string{}
-	for _, finding := range securityFindings(t, base, revision, opts...) {
-		result = append(result, finding.Id)
-	}
-	return result
 }

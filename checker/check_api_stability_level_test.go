@@ -37,3 +37,5 @@ func TestStabilityLevel_InvalidValueIsQuoted(t *testing.T) {
 		require.Contains(t, change.GetUncolorizedText(checker.NewDefaultLocalizer()), "stability level `"+test.want+"` is not one of")
 	}
 }
+
+var stabilityFile = dataFileFn("stability")

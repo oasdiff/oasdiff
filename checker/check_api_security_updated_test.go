@@ -243,3 +243,33 @@ func TestAPISecurityListPositions(t *testing.T) {
 		})
 	}
 }
+
+type securityFinding struct {
+	Id    string
+	Level checker.Level
+	Path  string
+}
+
+// securityFindings runs APISecurityUpdatedCheck over two api_security_anonymous_ fixtures.
+func securityFindings(t *testing.T, base, revision string, opts ...checker.Option) []securityFinding {
+	t.Helper()
+	changes := checkChanges(t, checker.APISecurityUpdatedCheck,
+		"../data/checker/api_security_anonymous_"+base+".yaml",
+		"../data/checker/api_security_anonymous_"+revision+".yaml",
+		opts...)
+
+	result := []securityFinding{}
+	for _, change := range changes {
+		result = append(result, securityFinding{Id: change.GetId(), Level: change.GetLevel(), Path: change.GetPath()})
+	}
+	return result
+}
+
+func securityFindingIds(t *testing.T, base, revision string, opts ...checker.Option) []string {
+	t.Helper()
+	result := []string{}
+	for _, finding := range securityFindings(t, base, revision, opts...) {
+		result = append(result, finding.Id)
+	}
+	return result
+}
