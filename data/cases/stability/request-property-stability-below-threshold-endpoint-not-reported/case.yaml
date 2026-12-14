@@ -1,0 +1,2 @@
+description: 'A property change on an endpoint below the threshold is not reported: the operation is out of scope, so its property changes are filtered out with it.'
+changes: []

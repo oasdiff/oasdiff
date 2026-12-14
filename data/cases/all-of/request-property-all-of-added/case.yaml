@@ -1,4 +1,4 @@
-description: Adding allOf subschema to the request body or request body property.
+description: Adding allOf subschema to the request body or request body property. Adding 'allOf' subschema to the request body or request body property is breaking.
 changes:
     - id: request-body-all-of-added
       level: error

@@ -1,0 +1,32 @@
+description: 'The opposite edit: lowering minLength under `not` accepts fewer values, so a change whose rule is info in a request is reported as an error.'
+changes:
+    - id: request-property-min-length-decreased
+      level: error
+      text: the `excluded/not` request property's minLength was decreased from `10` to `5`
+      comment: The schema is under `not`, which reverses the effect of the change.
+      operation: POST
+      path: /products
+      base: "41:7"
+      revision: "41:7"
+    - id: request-property-min-length-decreased
+      level: info
+      text: the `plain` request property's minLength was decreased from `10` to `5`
+      operation: POST
+      path: /products
+      base: "41:7"
+      revision: "41:7"
+    - id: request-property-min-length-decreased
+      level: info
+      text: the `twice/not/not` request property's minLength was decreased from `10` to `5`
+      operation: POST
+      path: /products
+      base: "44:7"
+      revision: "44:7"
+    - id: response-property-min-length-decreased
+      level: info
+      text: the `excluded/not` response property's minLength was decreased from `10` to `5` for the response status `200`
+      comment: The schema is under `not`, which reverses the effect of the change.
+      operation: POST
+      path: /products
+      base: "44:7"
+      revision: "44:7"

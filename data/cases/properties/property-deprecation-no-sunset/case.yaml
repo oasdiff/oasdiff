@@ -1,0 +1,23 @@
+description: Deleting a deprecated property without a sunset date is not breaking.
+changes:
+    - id: request-property-removed-with-deprecation
+      level: info
+      text: removed the deprecated request property `created`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "12:9"
+    - id: response-required-property-removed-with-deprecation
+      level: info
+      text: removed the deprecated required property `created` from the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "12:9"
+    - id: response-required-property-removed-with-deprecation
+      level: info
+      text: removed the deprecated required property `created` from the response with the `200` status
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      base: "12:9"

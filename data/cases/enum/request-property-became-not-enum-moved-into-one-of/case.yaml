@@ -1,4 +1,4 @@
-description: An enum that moved into a oneOf branch may still restrict the values, so it is not reported as removed.
+description: 'An enum that moved into a oneOf branch may still restrict the values, so it is not reported as removed. A wrap whose branch also narrows the enum is two changes: the property accepts null now, and the removal keeps being reported.'
 changes:
     - id: request-property-enum-value-removed
       level: error

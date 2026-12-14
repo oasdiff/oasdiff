@@ -1,0 +1,4 @@
+description: A spec with lowercased header names gives the same result.
+options:
+    case-insensitive-headers: true
+changes: []

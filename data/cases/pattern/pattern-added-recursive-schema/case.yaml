@@ -1,0 +1,24 @@
+description: 'The read-only guard reaches recursive properties: the walk hands the nested property''s own schema, so its readOnly is what the guard reads.'
+changes:
+    - id: request-property-pattern-added
+      level: info
+      text: added the pattern `^[a-z]+$` to the request property `data/created`
+      comment: The property is read-only, so it never appears in requests and this change cannot invalidate one.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "56:15"
+    - id: response-property-pattern-added
+      level: info
+      text: the `data/created` response's property pattern `^[a-z]+$` was added for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "56:15"
+    - id: response-property-pattern-added
+      level: info
+      text: the `data/created` response's property pattern `^[a-z]+$` was added for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/v1.0/groups/{groupId}
+      revision: "56:15"

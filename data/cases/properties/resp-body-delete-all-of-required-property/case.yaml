@@ -1,0 +1,15 @@
+description: Deleting a required property under AllOf in response body is breaking.
+changes:
+    - id: response-required-property-removed
+      level: warning
+      text: 'removed the required property `allOf[subschema #1]/bazqux` from the response with the `200` status'
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: GET
+      path: /foobar
+      base: "23:25"
+flattened:
+    - id: response-required-property-removed
+      level: error
+      text: removed the required property `bazqux` from the response with the `200` status
+      operation: GET
+      path: /foobar

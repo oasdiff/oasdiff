@@ -1,0 +1,9 @@
+description: Changing a response body to nullable is breaking.
+changes:
+    - id: response-body-became-nullable
+      level: error
+      text: the response's body became nullable
+      operation: POST
+      path: /payments/{id}
+      base: "12:13"
+      revision: "15:17"

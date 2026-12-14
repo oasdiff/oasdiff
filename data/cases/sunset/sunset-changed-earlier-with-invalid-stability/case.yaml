@@ -1,0 +1,14 @@
+description: A sunset date moved earlier is reported even when the stability level does not parse, since only the too-small comparison needs the grace period.
+changes:
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `[34,105,110,118,97,108,105,100,45,115,116,97,98,105,108,105,116,121,34]` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: GET
+      path: /api/test
+      revision: "12:13"
+    - id: api-path-sunset-parse
+      level: error
+      text: 'sunset date doesn''t conform with RFC3339: `[34,50,48,50,55,45,48,51,45,50,53,34]`'
+      operation: GET
+      path: /api/test
+      revision: "32:13"

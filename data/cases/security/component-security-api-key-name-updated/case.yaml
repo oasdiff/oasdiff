@@ -1,0 +1,7 @@
+description: Changing the apiKey name moves the key to a different header.
+changes:
+    - id: api-security-component-api-key-name-changed
+      level: error
+      text: the component security scheme `api_key` API key name changed from `X-API-Key` to `X-Token`
+      base: "8:5"
+      revision: "3:5"

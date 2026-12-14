@@ -1,0 +1,21 @@
+description: Message has no details when request and response property deprecated without sunset or stability.
+changes:
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.0` to `1.0.1`
+      base: "4:3"
+      revision: "4:3"
+    - id: request-property-deprecated
+      level: info
+      text: request property `oldField` deprecated
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "34:11"
+    - id: response-property-deprecated
+      level: info
+      text: response property `legacyField` deprecated
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "44:11"

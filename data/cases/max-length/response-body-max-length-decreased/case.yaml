@@ -1,0 +1,9 @@
+description: Reducing max length in response is not breaking.
+changes:
+    - id: response-body-max-length-decreased
+      level: info
+      text: the response's body maxLength was decreased from `13` to `11`
+      operation: GET
+      path: /api/{domain}/{project}/badges/security-score
+      base: "13:33"
+      revision: "13:33"

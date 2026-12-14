@@ -6,5 +6,5 @@ changes:
       operation: POST
       operationId: addPet
       path: /pets
-      base: "16:15"
-      revision: "16:15"
+      base: "14:15"
+      revision: "14:15"

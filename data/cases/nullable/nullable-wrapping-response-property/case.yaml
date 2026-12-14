@@ -1,0 +1,10 @@
+description: A response property wrapped in a nullable oneOf may now be null.
+changes:
+    - id: response-property-became-nullable
+      level: error
+      text: the response property `status` became nullable for the status `200`
+      operation: GET
+      operationId: testOp
+      path: /test
+      base: "16:21"
+      revision: "16:21"

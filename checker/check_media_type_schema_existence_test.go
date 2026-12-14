@@ -48,3 +48,7 @@ func TestMediaTypeSchemaExistence(t *testing.T) {
 	require.True(t, containsId(all, checker.RequestBodyMediaTypeSchemaRemovedId),
 		"request schema removed is reported at INFO")
 }
+
+func containsId(changes checker.Changes, id string) bool {
+	return findChange(changes, id) != nil
+}

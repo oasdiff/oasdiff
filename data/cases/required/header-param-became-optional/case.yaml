@@ -5,4 +5,4 @@ changes:
       text: the `header` request parameter `network-policies` became optional
       operation: GET
       path: /api/{domain}/{project}/install-command
-      base: "221:19"
+      base: "46:11"

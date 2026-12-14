@@ -1,0 +1,8 @@
+description: The specs of list-of-types-param-property, swapped.
+changes:
+    - id: request-parameter-property-list-of-types-widened
+      level: info
+      text: property `mode` of `query` request parameter `filter` list-of-types was widened by adding types `integer and boolean`
+      operation: GET
+      path: /test
+      base: "15:17"

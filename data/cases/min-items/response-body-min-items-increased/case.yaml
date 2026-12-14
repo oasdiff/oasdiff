@@ -1,0 +1,9 @@
+description: Increasing min items in response is not breaking.
+changes:
+    - id: response-body-min-items-increased
+      level: info
+      text: the response's body minItems was increased from `13` to `14`
+      operation: GET
+      path: /api/{domain}/{project}/badges/security-score
+      base: "13:33"
+      revision: "13:33"

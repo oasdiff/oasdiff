@@ -1,0 +1,15 @@
+description: The nullable keyword is located where it is written; the side without it is located at the property. Changing request property to nullable.
+changes:
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.0` to `2.0.0`
+      base: "4:3"
+      revision: "4:3"
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `name` became nullable
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "15:17"
+      revision: "17:19"

@@ -1,0 +1,35 @@
+info:
+    title: Tufin
+    version: 1.0.0
+openapi: 3.0.3
+paths:
+    /api/test:
+        get:
+            deprecated: true
+            responses:
+                "200":
+                    description: OK
+            x-stability-level:
+                - 34
+                - 105
+                - 110
+                - 118
+                - 97
+                - 108
+                - 105
+                - 100
+                - 45
+                - 115
+                - 116
+                - 97
+                - 98
+                - 105
+                - 108
+                - 105
+                - 116
+                - 121
+                - 34
+        post:
+            responses:
+                "201":
+                    description: OK

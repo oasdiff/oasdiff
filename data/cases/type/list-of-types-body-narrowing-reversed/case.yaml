@@ -1,0 +1,14 @@
+description: The specs of list-of-types-body-narrowing, swapped.
+changes:
+    - id: response-body-list-of-types-widened
+      level: error
+      text: response body list-of-types was widened by adding types `integer and boolean` to media type `application/json` of response `200`
+      operation: POST
+      path: /test
+      base: "19:17"
+    - id: request-body-list-of-types-widened
+      level: info
+      text: request body list-of-types was widened by adding types `array and string` to media type `application/json`
+      operation: POST
+      path: /test
+      base: "12:15"

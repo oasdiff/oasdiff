@@ -1,0 +1,8 @@
+description: Changing security component oauth's url.
+changes:
+    - id: api-security-component-oauth-url-changed
+      level: warning
+      text: the component security scheme `petstore_auth` oauth `implicit` flow authorization url changed from `http://example.org/api/oauth/dialog` to `http://example.new.org/api/oauth/dialog`
+      comment: This is a warning because the spec does not say whether credentials obtained through the previous URL are still accepted.
+      base: "8:5"
+      revision: "3:5"

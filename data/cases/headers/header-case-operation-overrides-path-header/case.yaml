@@ -1,0 +1,8 @@
+description: An operation's header parameter overrides the path-level one whose name differs only in case, so dropping the override changes one parameter.
+changes:
+    - id: request-parameter-became-required
+      level: error
+      text: the `header` request parameter `x-trace` became required
+      operation: GET
+      path: /test
+      revision: "10:9"

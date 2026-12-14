@@ -1,0 +1,8 @@
+description: Adding a security scope to an API endpoint security.
+changes:
+    - id: api-security-scope-added
+      level: error
+      text: the security scope `read:pets` was added to the endpoint's security scheme `petstore_auth`
+      operation: POST
+      path: /subscribe
+      revision: "23:7"

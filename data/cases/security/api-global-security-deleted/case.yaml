@@ -1,0 +1,9 @@
+description: 'Removing a global security,: the change points at the document-root "security" field of the base spec. Removing a global security from the API.'
+changes:
+    - id: api-security-anonymous-access-added
+      level: info
+      text: the endpoint now allows anonymous access
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: POST
+      path: /subscribe
+      base: "5:1"

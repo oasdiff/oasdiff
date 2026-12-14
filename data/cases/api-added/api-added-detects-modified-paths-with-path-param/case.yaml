@@ -1,0 +1,21 @@
+description: New paths or path operations.
+changes:
+    - id: new-request-path-parameter
+      level: error
+      text: added the new path request parameter `testId`
+      operation: GET
+      path: /api/test/{id}
+      revision: "8:7"
+    - id: request-parameter-removed
+      level: warning
+      text: deleted the `path` request parameter `testId`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: GET
+      path: /api/test/{id}
+      base: "8:7"
+    - id: endpoint-added
+      level: info
+      text: endpoint added
+      operation: POST
+      path: /api/test/{id}
+      revision: "15:5"

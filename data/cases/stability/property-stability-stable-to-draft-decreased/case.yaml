@@ -1,0 +1,18 @@
+description: At Draft, a stable→draft decrease on a request and response property is reported.
+changes:
+    - id: request-property-stability-decreased
+      level: error
+      text: request property `status` stability level decreased from `stable` to `draft`
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "20:19"
+      revision: "20:19"
+    - id: response-property-stability-decreased
+      level: error
+      text: response property `details` stability level decreased from `stable` to `draft`
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "34:21"
+      revision: "34:21"

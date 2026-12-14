@@ -1,4 +1,4 @@
-description: Removing allOf subschema from the request body or request body property.
+description: Removing allOf subschema from the request body or request body property. Removing 'allOf' subschema from the request body or request body property drops a conjunct, which widens what the request accepts, so it is reported without being breaking.
 changes:
     - id: api-schema-removed
       level: info

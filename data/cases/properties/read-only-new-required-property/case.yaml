@@ -1,0 +1,30 @@
+description: Adding a new required read-only property in request body is not breaking.
+changes:
+    - id: response-required-property-added
+      level: info
+      text: added the required property `created` to the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      revision: "49:9"
+    - id: response-required-property-added
+      level: info
+      text: added the required property `id` to the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      revision: "53:9"
+    - id: response-required-property-added
+      level: info
+      text: added the required property `created` to the response with the `200` status
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      revision: "49:9"
+    - id: response-required-property-added
+      level: info
+      text: added the required property `id` to the response with the `200` status
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      revision: "53:9"

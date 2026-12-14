@@ -6,7 +6,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/diff"
-	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 )
 
@@ -96,36 +95,4 @@ func TestHeaderCase_RenamedResponseHeaderSources(t *testing.T) {
 	require.Len(t, errs, 1)
 	require.Equal(t, 23, errs[0].GetBaseSource().Line)
 	require.Equal(t, 23, errs[0].GetRevisionSource().Line)
-}
-
-// a spec with lowercased header names gives the same result
-func TestHeaderCase_LowercasedSpecs(t *testing.T) {
-	s1, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/header-case/base.yaml"), load.WithLowercaseHeaders())
-	require.NoError(t, err)
-	s2, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/header-case/revision.yaml"), load.WithLowercaseHeaders())
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO))
-}
-
-// an operation's header parameter overrides the path-level one whose name
-// differs only in case, so dropping the override changes one parameter
-func TestHeaderCase_OperationOverridesPathHeader(t *testing.T) {
-	s1, err := open("../data/header-case/override-base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/header-case/override-revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
-
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:        checker.RequestParameterBecomeRequiredId,
-		Args:      []any{"header", "x-trace"},
-		Operation: "GET",
-		Path:      "/test",
-	}, errs)
 }

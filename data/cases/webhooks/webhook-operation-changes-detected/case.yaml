@@ -1,0 +1,17 @@
+description: Modified webhook operations are covered by existing operation-level checkers.
+changes:
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `amount`
+      operation: POST
+      operationId: orderCreatedHandler
+      path: webhook:orderCreated
+      revision: "25:17"
+    - id: request-body-became-required
+      level: info
+      text: request body became required
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request.'
+      operation: POST
+      operationId: orderCreatedHandler
+      path: webhook:orderCreated
+      revision: "17:9"

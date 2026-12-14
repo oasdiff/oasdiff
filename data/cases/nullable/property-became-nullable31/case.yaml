@@ -1,4 +1,4 @@
-description: Changing request and response property to nullable via type array (OpenAPI 3.1). request and response property became nullable via type array (OpenAPI 3.1) — property level check in request. request and response property became nullable via type array (OpenAPI 3.1). request and response type checker does NOT fire for null-only type changes (OpenAPI 3.1). Type checker does NOT fire for null-only type changes (OpenAPI 3.1).
+description: A "null" entry in the type array is located at the entry; the side without one is located at its type. Changing request and response property to nullable via type array (OpenAPI 3.1). request and response property became nullable via type array (OpenAPI 3.1) — property level check in request. request and response property became nullable via type array (OpenAPI 3.1). request and response type checker does NOT fire for null-only type changes (OpenAPI 3.1). Type checker does NOT fire for null-only type changes (OpenAPI 3.1).
 changes:
     - id: response-property-became-nullable
       level: error

@@ -1,0 +1,8 @@
+description: Changing max length in response from any value to nil is breaking.
+changes:
+    - id: response-body-max-length-unset
+      level: error
+      text: the response's body maxLength was unset from `13`
+      operation: GET
+      path: /api/{domain}/{project}/badges/security-score
+      base: "13:33"

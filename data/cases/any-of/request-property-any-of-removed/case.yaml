@@ -1,4 +1,4 @@
-description: Removing anyOf schema from the request body or request body property.
+description: Removing anyOf schema from the request body or request body property. Removing 'anyOf' schema from the request body or request body property is breaking.
 changes:
     - id: request-body-any-of-removed
       level: error
