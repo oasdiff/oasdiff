@@ -40,7 +40,9 @@ type testCase struct {
 	// locations: a flattened schema is a merged copy, which has no place in
 	// the file. It is left out where the changes are the same as Changes, and
 	// the test checks that they are.
-	Flattened []expectedChange `yaml:"flattened,omitempty"`
+	// A pointer, so that an empty list, where flattening leaves nothing to
+	// report, is written and not taken for a list left out.
+	Flattened *[]expectedChange `yaml:"flattened,omitempty"`
 }
 
 // expectedChange is a change as a user sees it: the fields of the changelog,
@@ -80,7 +82,7 @@ func TestCases(t *testing.T) {
 			if os.Getenv("UPDATE_CASES") != "" {
 				expected.Changes, expected.Flattened = changes, nil
 				if !slices.Equal(withoutLocations(changes), flattened) {
-					expected.Flattened = flattened
+					expected.Flattened = &flattened
 				}
 				writeCase(t, caseFile, expected)
 				return
@@ -90,8 +92,8 @@ func TestCases(t *testing.T) {
 			if expected.Flattened == nil {
 				require.Equal(t, withoutLocations(expected.Changes), flattened, "with allOf flattened")
 			} else {
-				require.Equal(t, expected.Flattened, flattened, "with allOf flattened")
-				require.NotEqual(t, withoutLocations(expected.Changes), expected.Flattened, "flattened repeats changes: leave it out")
+				require.Equal(t, *expected.Flattened, flattened, "with allOf flattened")
+				require.NotEqual(t, withoutLocations(expected.Changes), *expected.Flattened, "flattened repeats changes: leave it out")
 			}
 		})
 	}

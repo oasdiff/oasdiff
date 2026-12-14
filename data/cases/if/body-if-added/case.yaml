@@ -1,0 +1,44 @@
+description: Adding if/then/else to request and response body.
+changes:
+    - id: request-body-else-added
+      level: error
+      text: added 'else' subschema to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "24:15"
+    - id: request-body-if-added
+      level: error
+      text: added 'if' subschema to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "17:15"
+    - id: request-body-then-added
+      level: error
+      text: added 'then' subschema to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "21:15"
+    - id: response-body-else-added
+      level: info
+      text: added 'else' subschema to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "45:17"
+    - id: response-body-if-added
+      level: info
+      text: added 'if' subschema to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "38:17"
+    - id: response-body-then-added
+      level: info
+      text: added 'then' subschema to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "42:17"

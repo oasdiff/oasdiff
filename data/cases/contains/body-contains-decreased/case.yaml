@@ -1,0 +1,34 @@
+description: Decreasing maxContains on request and response body. Decreasing minContains on request and response body.
+changes:
+    - id: request-body-max-contains-decreased
+      level: error
+      text: the request body maxContains was decreased from `6` to `5`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:15"
+      revision: "19:15"
+    - id: response-body-min-contains-decreased
+      level: error
+      text: the response body minContains was decreased from `2` to `1` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:17"
+      revision: "31:17"
+    - id: request-body-min-contains-decreased
+      level: info
+      text: the request body minContains was decreased from `2` to `1`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "18:15"
+      revision: "18:15"
+    - id: response-body-max-contains-decreased
+      level: info
+      text: the response body maxContains was decreased from `6` to `5` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "32:17"
+      revision: "32:17"

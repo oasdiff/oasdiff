@@ -1,0 +1,30 @@
+description: Adding unevaluated constraints to request and response body.
+changes:
+    - id: request-body-unevaluated-items-added
+      level: error
+      text: added 'unevaluatedItems' constraint to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "17:15"
+    - id: request-body-unevaluated-properties-added
+      level: error
+      text: added 'unevaluatedProperties' constraint to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "19:15"
+    - id: response-body-unevaluated-items-added
+      level: info
+      text: added 'unevaluatedItems' constraint to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "31:17"
+    - id: response-body-unevaluated-properties-added
+      level: info
+      text: added 'unevaluatedProperties' constraint to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "33:17"

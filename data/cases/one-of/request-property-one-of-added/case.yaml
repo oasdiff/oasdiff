@@ -1,0 +1,16 @@
+description: Adding oneOf schema to the request body or request body property.
+changes:
+    - id: request-body-one-of-added
+      level: info
+      text: added `#/components/schemas/Rabbit` to the request body `oneOf` list
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "17:19"
+    - id: request-property-one-of-added
+      level: info
+      text: added `#/components/schemas/Breed3` to the `oneOf[#/components/schemas/Dog]/breed` request property `oneOf` list
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "34:15"

@@ -1,0 +1,17 @@
+description: Adding allOf subschema to the response body or response body property.
+changes:
+    - id: response-body-all-of-added
+      level: info
+      text: added `#/components/schemas/Rabbit` to the response body `allOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "18:21"
+    - id: response-property-all-of-added
+      level: info
+      text: added `#/components/schemas/Breed3` to the `allOf[#/components/schemas/Dog]/breed` response property `allOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "32:15"
+flattened: []

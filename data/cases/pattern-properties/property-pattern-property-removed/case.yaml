@@ -1,0 +1,16 @@
+description: Removing pattern property from request and response property.
+changes:
+    - id: response-property-pattern-property-removed
+      level: error
+      text: removed the pattern property `^x-` from the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:23"
+    - id: request-property-pattern-property-removed
+      level: info
+      text: removed the pattern property `^x-` from the `details` request property
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "18:21"

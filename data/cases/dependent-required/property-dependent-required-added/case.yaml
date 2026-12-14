@@ -1,0 +1,16 @@
+description: Adding dependentRequired to request and response property.
+changes:
+    - id: request-property-dependent-required-added
+      level: error
+      text: 'the `address` request property dependentRequired was added: when `street` is present, `city` are required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "22:19"
+    - id: response-property-dependent-required-added
+      level: info
+      text: 'the `address` response property dependentRequired was added for the status `200`: when `street` is present, `city` are required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "40:21"

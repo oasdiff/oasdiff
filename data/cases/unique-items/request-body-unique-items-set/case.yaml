@@ -1,0 +1,9 @@
+description: Setting request body uniqueItems.
+changes:
+    - id: request-body-unique-items-set
+      level: error
+      text: the request's body uniqueItems was set to true
+      operation: PUT
+      operationId: setTags
+      path: /tags
+      revision: "16:29"

@@ -1,0 +1,33 @@
+description: Removing allOf subschema from the request body or request body property.
+changes:
+    - id: api-schema-removed
+      level: info
+      text: removed the schema `Breed3`
+      base: "46:5"
+    - id: api-schema-removed
+      level: info
+      text: removed the schema `Rabbit`
+      base: "58:5"
+    - id: request-body-all-of-removed
+      level: info
+      text: removed `#/components/schemas/Rabbit` from the request body `allOf` list
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "17:19"
+    - id: request-property-all-of-removed
+      level: info
+      text: removed `#/components/schemas/Breed3` from the `allOf[#/components/schemas/Dog]/breed` request property `allOf` list
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "34:15"
+flattened:
+    - id: api-schema-removed
+      level: info
+      text: removed the schema `Breed3`
+    - id: api-schema-removed
+      level: info
+      text: removed the schema `Rabbit`

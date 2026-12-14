@@ -1,0 +1,16 @@
+description: Adding not to request and response property.
+changes:
+    - id: request-property-not-added
+      level: error
+      text: added 'not' constraint to the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "17:19"
+    - id: response-property-not-added
+      level: info
+      text: added 'not' constraint to the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "29:21"
