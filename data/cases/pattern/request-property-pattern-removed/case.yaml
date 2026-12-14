@@ -1,0 +1,9 @@
+description: Removing request property pattern.
+changes:
+    - id: request-property-pattern-removed
+      level: info
+      text: removed the pattern `^\w+$` from the request property `name`
+      operation: POST
+      path: /test
+      base: "23:11"
+      revision: "23:11"

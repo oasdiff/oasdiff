@@ -1,0 +1,17 @@
+description: Changing request body default value.
+changes:
+    - id: request-body-media-type-removed
+      level: error
+      text: removed the media type `application/json` from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "16:11"
+    - id: request-body-default-value-changed
+      level: info
+      text: the request body `text/plain` default value changed from `Default` to `NewDefault`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:15"
+      revision: "15:15"

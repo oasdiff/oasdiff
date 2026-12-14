@@ -1,0 +1,10 @@
+description: Changing pattern of request parameters.
+changes:
+    - id: request-parameter-pattern-changed
+      level: warning
+      text: changed the pattern of the `query` request parameter `category` from `^\w+$` to `^[\w\s]+$`
+      comment: This is a warning because adding or changing a pattern may restrict the accepted values and break existing clients. For pattern changes, it is difficult to automatically analyze if the new pattern is a superset of the previous pattern (e.g. changed from '[0-9]+' to '[0-9]*')
+      operation: POST
+      path: /test
+      base: "14:13"
+      revision: "13:21"

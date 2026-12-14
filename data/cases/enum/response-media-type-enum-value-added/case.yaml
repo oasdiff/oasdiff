@@ -1,0 +1,9 @@
+description: Adding a value to a response body enum sends clients a value they may not handle, as for a response property.
+changes:
+    - id: response-mediatype-enum-value-added
+      level: error
+      text: added the new `c` enum value to the response schema `application/json` for the response status `200`
+      comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+      operation: POST
+      path: /t
+      revision: "16:39"

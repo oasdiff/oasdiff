@@ -1,0 +1,31 @@
+description: An enum that moved into a oneOf branch may still restrict the values, so it is not reported as removed.
+changes:
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `serviceAccount` of the request property `optionalEnum`
+      operation: POST
+      operationId: testOp
+      path: /test
+      base: "22:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `user` of the request property `optionalEnum`
+      operation: POST
+      operationId: testOp
+      path: /test
+      base: "22:14"
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `optionalEnum` became nullable
+      operation: POST
+      operationId: testOp
+      path: /test
+      base: "20:5"
+      revision: "15:19"
+    - id: request-property-list-of-types-widened
+      level: info
+      text: request property `optionalEnum` list-of-types was widened by adding types `null` to media type `application/json`
+      operation: POST
+      operationId: testOp
+      path: /test
+      base: "21:7"

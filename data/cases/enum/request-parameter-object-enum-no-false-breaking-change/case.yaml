@@ -1,0 +1,2 @@
+description: 'Enum entries that are objects, unchanged between the two specs, are not reported: the origin data the loader attaches to them is not part of their value.'
+changes: []

@@ -1,0 +1,9 @@
+description: Removing an enum value from request parameter.
+changes:
+    - id: request-parameter-enum-value-removed
+      level: error
+      text: removed the enum value `available` from the `query` request parameter `status`
+      operation: GET
+      operationId: getTest
+      path: /test
+      base: "15:17"

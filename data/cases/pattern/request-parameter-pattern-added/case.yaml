@@ -1,0 +1,9 @@
+description: Adding pattern to request parameters.
+changes:
+    - id: request-parameter-pattern-added
+      level: error
+      text: added the pattern `^\w+$` to the `query` request parameter `category`
+      comment: This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients
+      operation: POST
+      path: /test
+      revision: "14:13"
