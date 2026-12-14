@@ -1,0 +1,14 @@
+description: A single type becomes a list of types that includes it.
+changes:
+    - id: response-property-list-of-types-widened
+      level: error
+      text: response property `id` list-of-types was widened by adding types `integer` to media type `application/json` of response `200`
+      operation: GET
+      path: /test
+      base: "17:21"
+    - id: response-property-list-of-types-widened
+      level: error
+      text: response property `status` list-of-types was widened by adding types `number` to media type `application/json` of response `200`
+      operation: GET
+      path: /test
+      base: "19:21"

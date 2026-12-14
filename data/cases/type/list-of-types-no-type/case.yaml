@@ -1,0 +1,28 @@
+description: A schema with no type gains a list of types.
+changes:
+    - id: response-property-became-not-nullable
+      level: info
+      text: the response property `anyOfWithNoType` became not nullable for the status `200`
+      operation: GET
+      path: /test
+      base: "21:21"
+      revision: "21:21"
+    - id: response-property-became-not-nullable
+      level: info
+      text: the response property `oneOfWithNoType` became not nullable for the status `200`
+      operation: GET
+      path: /test
+      base: "17:21"
+      revision: "17:21"
+    - id: response-property-type-specialized
+      level: info
+      text: 'the `anyOfWithNoType/anyOf[subschema #2]` response''s property `type` was narrowed from `any` to `integer` for status `200`'
+      operation: GET
+      path: /test
+      revision: "23:25"
+    - id: response-property-type-specialized
+      level: info
+      text: 'the `oneOfWithNoType/oneOf[subschema #2]` response''s property `type` was narrowed from `any` to `integer` for status `200`'
+      operation: GET
+      path: /test
+      revision: "19:25"

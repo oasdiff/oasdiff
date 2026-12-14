@@ -1,4 +1,4 @@
-description: "Parameters are added to existing operations, at the path level and at the operation level, some required and some optional. A required one is an error and an optional one is info."
+description: Parameters are added to existing operations, at the path level and at the operation level, some required and some optional. A required one is an error and an optional one is info.
 changes:
     - id: new-required-request-default-parameter-to-existing-path
       level: error

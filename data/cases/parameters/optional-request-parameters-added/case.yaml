@@ -1,4 +1,4 @@
-description: "An optional header, query and cookie parameter are added to existing operations, and the three they replace are removed. An added one is info and a removed one is a warning."
+description: An optional header, query and cookie parameter are added to existing operations, and the three they replace are removed. An added one is info and a removed one is a warning.
 changes:
     - id: request-parameter-removed
       level: warning

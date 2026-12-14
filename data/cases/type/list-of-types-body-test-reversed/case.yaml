@@ -1,0 +1,14 @@
+description: The specs of list-of-types-body-test, swapped.
+changes:
+    - id: request-body-list-of-types-widened
+      level: info
+      text: request body list-of-types was widened by adding types `string and integer` to media type `application/json`
+      operation: POST
+      path: /test
+      base: "12:15"
+    - id: response-body-list-of-types-narrowed
+      level: info
+      text: response body list-of-types was narrowed by removing types `integer` from media type `application/json` of response `200`
+      operation: POST
+      path: /test
+      revision: "22:17"
