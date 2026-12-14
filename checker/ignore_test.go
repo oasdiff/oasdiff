@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/oasdiff/oasdiff/checker"
@@ -81,4 +82,44 @@ func TestIgnore_ReadError(t *testing.T) {
 	errs, err := checker.ProcessIgnoredBackwardCompatibilityErrors(checker.ERR, checker.Changes{}, path, checker.NewDefaultLocalizer())
 	require.Nil(t, errs)
 	require.ErrorIs(t, err, bufio.ErrTooLong)
+}
+
+// A change inside a webhook has the path "webhook:<name>", which does not start
+// with "/", so an ignore line naming it must still be matched.
+func TestIgnoreWebhookChange(t *testing.T) {
+	s1, err := open("../data/checker/webhook_operation_base.yaml")
+	require.NoError(t, err)
+	s2, err := open("../data/checker/webhook_operation_revision.yaml")
+	require.NoError(t, err)
+
+	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
+	l := checker.NewDefaultLocalizer()
+
+	var webhookErrs checker.Changes
+	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	for _, e := range errs {
+		if c, ok := e.(checker.ApiChange); ok && strings.HasPrefix(c.Path, "webhook:") {
+			webhookErrs = append(webhookErrs, e)
+		}
+	}
+	require.NotEmpty(t, webhookErrs)
+
+	for _, e := range webhookErrs {
+		c := e.(checker.ApiChange)
+		short := c.Operation + " " + c.Path + " " + c.GetUncolorizedText(l)
+		for name, line := range map[string]string{
+			"short form": short,
+			"as printed": "error at rev.yaml, in API " + short + " [" + c.Id + "].",
+		} {
+			t.Run(c.Id+"/"+name, func(t *testing.T) {
+				path := filepath.Join(t.TempDir(), "ignore.txt")
+				require.NoError(t, os.WriteFile(path, []byte(line+"\n"), 0o644))
+
+				remaining, err := checker.ProcessIgnoredBackwardCompatibilityErrors(c.GetLevel(), errs, path, l)
+				require.NoError(t, err)
+				require.Len(t, remaining, len(errs)-1)
+			})
+		}
+	}
 }
