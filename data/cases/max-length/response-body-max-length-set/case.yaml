@@ -1,0 +1,8 @@
+description: Changing max length in response from nil to any value is not breaking.
+changes:
+    - id: response-body-max-length-set
+      level: info
+      text: the response's body maxLength was set to `14`
+      operation: GET
+      path: /api/{domain}/{project}/badges/security-score
+      revision: "13:33"
