@@ -1,0 +1,12 @@
+description: A schema used once gets no shared schema.
+changes:
+    - id: api-schema-removed
+      level: info
+      text: removed the schema `Old`
+      base: "17:5"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `extra` to the response with the `200` status
+      operation: GET
+      path: /example
+      revision: "22:9"

@@ -1,0 +1,9 @@
+description: A change below the shared schema, not in it, lists the other properties too, with the rest of its path appended.
+changes:
+    - id: response-property-type-changed
+      level: error
+      text: 'the `left/id` response''s property `type` changed from `string` to `integer` for status `200` (shared schema: `Shared`, also at `right/id`)'
+      operation: GET
+      path: /example
+      base: "26:11"
+      revision: "26:11"

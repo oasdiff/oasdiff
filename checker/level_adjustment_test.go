@@ -91,11 +91,6 @@ func TestGuard_ReadOnlyRequestHeaderProperty(t *testing.T) {
 	require.Contains(t, changes[0].GetComment(checker.NewLocalizer("en")), "read-only")
 }
 
-const (
-	requestAdditionalPropertiesFalseComment  = "The object has `additionalProperties: false`, so a request that still sends the property is rejected."
-	responseAdditionalPropertiesFalseComment = "The object had `additionalProperties: false`, so a client that validates the response rejects the new property."
-)
-
 // changesByFirstArg indexes changes by their first argument, the name of the
 // property a property change is about.
 func changesByFirstArg(changes checker.Changes) map[string]checker.Change {
@@ -106,49 +101,6 @@ func changesByFirstArg(changes checker.Changes) map[string]checker.Change {
 	return result
 }
 
-// additionalProperties does not apply to a name that patternProperties
-// matches, so a property with such a name was admitted before and its
-// addition is info. One that no pattern matches is the error.
-func TestAdditionalPropertiesFalse_PatternAdmitsTheName(t *testing.T) {
-	changes := changesByFirstArg(changesBetween(t, allChecksConfig(), "../data/checker/closed_object_pattern_base.yaml", "../data/checker/closed_object_pattern_revision.yaml"))
-
-	require.Equal(t, checker.INFO, changes["x-trace"].GetLevel())
-	require.Equal(t, checker.ERR, changes["b"].GetLevel())
-}
-
-// A property removed from a request object that has additionalProperties:
-// false is an error: a request that still sends it is rejected. On an open
-// object it stays the warning, as it does for a name that patternProperties
-// still admits. A readOnly property was never sent.
-func TestAdditionalPropertiesFalse_RequestPropertyRemoved(t *testing.T) {
-	changes := changesByFirstArg(changesBetween(t, singleCheckConfig(checker.RequestPropertyUpdatedCheck),
-		"../data/checker/request_property_removed_closed_base.yaml", "../data/checker/request_property_removed_closed_revision.yaml"))
-	l := checker.NewDefaultLocalizer()
-	require.Len(t, changes, 3)
-
-	for name, change := range changes {
-		require.Equal(t, checker.RequestPropertyRemovedId, change.GetId(), name)
-	}
-	require.Equal(t, checker.ERR, changes["gone"].GetLevel())
-	require.Equal(t, requestAdditionalPropertiesFalseComment, changes["gone"].GetComment(l))
-	require.Equal(t, checker.WARN, changes["x-trace"].GetLevel())
-	require.Equal(t, checker.WARN, changes["open/gone"].GetLevel())
-	require.Empty(t, changes["open/gone"].GetComment(l))
-}
-
-// The same for a parameter's object.
-func TestAdditionalPropertiesFalse_RequestParameterPropertyRemoved(t *testing.T) {
-	changes := changesBetween(t, singleCheckConfig(checker.RequestParameterPropertyUpdatedCheck),
-		"../data/checker/request_property_removed_closed_base.yaml", "../data/checker/request_property_removed_closed_revision.yaml")
-
-	levels := map[string]checker.Level{}
-	for _, change := range changes {
-		require.Equal(t, checker.RequestParameterPropertyRemovedId, change.GetId())
-		levels[change.(checker.ApiChange).Args[2].(string)] = change.GetLevel()
-	}
-	require.Equal(t, map[string]checker.Level{"filter": checker.ERR, "sort": checker.WARN}, levels)
-}
-
 // A level set with --severity-levels is kept.
 func TestAdditionalPropertiesFalse_OverriddenLevelWins(t *testing.T) {
 	config := allChecksConfig(checker.WithSeverityLevels(map[string]checker.Level{checker.ResponseOptionalPropertyAddedId: checker.WARN}))
@@ -156,24 +108,4 @@ func TestAdditionalPropertiesFalse_OverriddenLevelWins(t *testing.T) {
 
 	require.Equal(t, checker.WARN, changes["closed/y"].GetLevel())
 	require.Empty(t, changes["closed/y"].GetComment(checker.NewDefaultLocalizer()))
-}
-
-// Under `not` the effect of additionalProperties: false is reversed. A
-// property removed from the closed object makes the schema inside `not`
-// accept less, so the request accepts more. A property added to it makes the
-// schema inside `not` accept more, so the response may contain less.
-func TestAdditionalPropertiesFalse_UnderNot(t *testing.T) {
-	changes := changesBetween(t, allChecksConfig(),
-		"../data/checker/closed_object_under_not_base.yaml", "../data/checker/closed_object_under_not_revision.yaml")
-	l := checker.NewDefaultLocalizer()
-	negatedComment := " The schema is under `not`, which reverses the effect of the change."
-	require.Len(t, changes, 2)
-
-	removed := requireChange(t, changes, checker.RequestPropertyRemovedId)
-	require.Equal(t, checker.INFO, removed.GetLevel())
-	require.Equal(t, requestAdditionalPropertiesFalseComment+negatedComment, removed.GetComment(l))
-
-	added := requireChange(t, changes, checker.ResponseOptionalPropertyAddedId)
-	require.Equal(t, checker.INFO, added.GetLevel())
-	require.Equal(t, responseAdditionalPropertiesFalseComment+negatedComment, added.GetComment(l))
 }

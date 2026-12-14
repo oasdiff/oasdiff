@@ -1,4 +1,4 @@
-description: Changing request property to nullable.
+description: The nullable keyword is located where it is written; the side without it is located at the property. Changing request property to nullable.
 changes:
     - id: api-version-changed
       level: info

@@ -1,0 +1,51 @@
+description: Removing a request property is reported by one id, required or not.
+changes:
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `allOf[#/components/schemas/Pet]/age` from the `header` request parameter `X-Options`
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /pets
+      base: "15:11"
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `allOf[#/components/schemas/Pet]/age` from the `query` request parameter `filter`
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /pets
+      base: "9:11"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `allOf[#/components/schemas/Pet]/age`
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /pets
+      base: "44:9"
+    - id: response-required-property-removed
+      level: warning
+      text: removed the required property `allOf[#/components/schemas/Pet]/age` from the response with the `200` status
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /pets
+      base: "44:9"
+flattened:
+    - id: response-required-property-removed
+      level: error
+      text: removed the required property `age` from the response with the `200` status
+      operation: POST
+      path: /pets
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `age` from the `header` request parameter `X-Options`
+      operation: POST
+      path: /pets
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `age` from the `query` request parameter `filter`
+      operation: POST
+      path: /pets
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `age`
+      operation: POST
+      path: /pets

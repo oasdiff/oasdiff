@@ -1,0 +1,14 @@
+description: A required list can name a property the schema does not declare, and the object must still have it. Declaring it while dropping the requirement makes it optional.
+changes:
+    - id: response-property-became-optional
+      level: error
+      text: the response property `name` became optional for the status `200`
+      operation: GET
+      path: /pets
+      base: "15:28"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `name` to the response with the `200` status
+      operation: GET
+      path: /pets
+      revision: "18:19"
