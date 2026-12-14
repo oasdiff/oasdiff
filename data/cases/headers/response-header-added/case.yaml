@@ -1,0 +1,8 @@
+description: Adding a response header is not breaking and is reported at info.
+changes:
+    - id: response-header-added
+      level: info
+      text: the response header `X-RateLimit-Limit` was added for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      revision: "227:25"

@@ -1,0 +1,9 @@
+description: Changing request's body schema type from number/none to integer/int32 is breaking.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type/format` changed from `number` to `integer/int32`
+      operation: POST
+      path: /test
+      base: "12:29"
+      revision: "13:29"

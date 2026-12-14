@@ -1,0 +1,9 @@
+description: Adding a success response status.
+changes:
+    - id: response-success-status-added
+      level: info
+      text: added the success response with the status `201`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "50:17"

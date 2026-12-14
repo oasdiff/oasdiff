@@ -1,0 +1,9 @@
+description: A response type narrowing that co-occurs with a breaking format change is breaking; the safe type axis must not mask the format axis. [string, integer] -> [integer] narrows the type (not breaking on its own), but int32 -> int64 widens the format (the server may now return values outside the range a client expecting int32 can hold), which is breaking.
+changes:
+    - id: response-body-type-changed
+      level: error
+      text: the response's body `type/format` changed from `string, integer/int32` to `integer/int64` for status `200`
+      operation: GET
+      path: /test
+      base: "14:33"
+      revision: "14:33"

@@ -1,0 +1,10 @@
+description: Changing request property type.
+changes:
+    - id: request-property-type-changed
+      level: error
+      text: the `age` request property `type/format` changed from `integer/int32` to `string/string`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "21:19"
+      revision: "21:19"

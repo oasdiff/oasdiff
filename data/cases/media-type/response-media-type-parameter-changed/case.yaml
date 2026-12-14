@@ -1,0 +1,18 @@
+description: 'Changing a parameter''s value is breaking: a client written for the old value, such as a charset, cannot rely on receiving it.'
+changes:
+    - id: response-media-type-parameter-changed
+      level: error
+      text: the media type parameter `charset` of `application/json` was changed from `utf-8` to `utf-16` for the response status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "21:13"
+      revision: "21:13"
+    - id: response-media-type-parameter-changed
+      level: error
+      text: the media type parameter `charset` of `application/json` was changed from `utf-8` to `utf-16` for the response status `409`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "37:13"
+      revision: "37:13"

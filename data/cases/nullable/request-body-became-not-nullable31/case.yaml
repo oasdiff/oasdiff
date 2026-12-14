@@ -1,0 +1,18 @@
+description: Request body became not-nullable via type array (OpenAPI 3.1).
+changes:
+    - id: request-body-became-not-nullable
+      level: error
+      text: the request's body became not nullable
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "16:19"
+      revision: "14:15"
+    - id: response-body-became-not-nullable
+      level: info
+      text: the response's body became not nullable
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "28:21"
+      revision: "24:17"

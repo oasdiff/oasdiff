@@ -1,0 +1,9 @@
+description: Changing response's body schema type from integer to number is breaking.
+changes:
+    - id: response-body-type-generalized
+      level: error
+      text: the response's body `type` was widened from `integer` to `number` for status `200`
+      operation: GET
+      path: /test
+      base: "13:33"
+      revision: "13:33"

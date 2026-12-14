@@ -1,0 +1,16 @@
+description: 'A keyword change beside an unchanged allOf is as doubtful as one inside a changed branch: the node''s effective schema is still the unflattened merge, so an unchanged branch may already guarantee what the keyword seems to narrow. The disclaimer keys on the allOf''s presence in the schemas, not on the allOf having changed.'
+changes:
+    - id: request-property-max-length-decreased
+      level: warning
+      text: the `wrapper` request property's maxLength was decreased to `5`
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: POST
+      path: /items
+      base: "15:19"
+      revision: "15:19"
+flattened:
+    - id: request-property-max-length-decreased
+      level: error
+      text: the `wrapper` request property's maxLength was decreased to `5`
+      operation: POST
+      path: /items

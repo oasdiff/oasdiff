@@ -1,0 +1,10 @@
+description: Narrowing a request property union type is breaking.
+changes:
+    - id: request-property-type-changed
+      level: error
+      text: the `age` request property `type` changed from `string, integer` to `string`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "15:37"
+      revision: "15:37"

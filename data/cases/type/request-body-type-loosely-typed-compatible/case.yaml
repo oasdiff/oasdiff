@@ -1,0 +1,11 @@
+description: 'Contravariant mirror: for a request, object -> string is the loosely-typed compatible case (string -> object stays breaking).'
+changes:
+    - id: request-body-type-compatible
+      level: info
+      text: the request's body `type` changed from `object` to `string` (backward compatible)
+      comment: This change is backward compatible because the media type is not strongly typed (for example XML), where any value can be represented as text, so the type is not enforced on the wire. Under a strongly typed media type such as JSON the same change would be breaking.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "13:15"
+      revision: "13:15"

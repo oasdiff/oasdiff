@@ -1,0 +1,11 @@
+description: Changing request's query param property type from number to string is breaking.
+changes:
+    - id: request-parameter-property-type-changed
+      level: warning
+      text: for the `query` request parameter `filters`, the `type` of property `groupId` was changed from `number` to `string`
+      comment: This is a warning because parameter objects can be passed in different ways, some of which allow this type change while others do not.
+      operation: GET
+      operationId: getGroups
+      path: /groups
+      base: "65:11"
+      revision: "65:11"

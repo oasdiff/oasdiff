@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: properties of a parameter schema
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            required: [name, species]
+            properties:
+              name:
+                type: string
+              species:
+                type: string
+              age:
+                type: integer
+              owner:
+                type: object
+                required: [id]
+                properties:
+                  id:
+                    type: string
+        - name: X-Options
+          in: header
+          schema:
+            type: object
+            required: [mode, strict]
+            properties:
+              mode:
+                type: string
+              strict:
+                type: boolean
+              trace:
+                type: string
+      responses:
+        "200":
+          description: OK

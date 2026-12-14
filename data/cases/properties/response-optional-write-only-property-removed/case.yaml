@@ -1,0 +1,9 @@
+description: Removing an optional write-only property from a response.
+changes:
+    - id: response-optional-write-only-property-removed
+      level: info
+      text: removed the optional write-only property `data/id` from the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "19:25"

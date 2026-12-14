@@ -1,0 +1,46 @@
+description: Changing request body and property types from object to array.
+changes:
+    - id: request-property-type-changed
+      level: error
+      text: the `colors` request property `type` changed from `object` to `array<integer>`
+      operation: POST
+      operationId: addDog
+      path: /dogs
+      base: "47:19"
+      revision: "42:19"
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type` changed from `object` to `array<object>`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "15:15"
+      revision: "15:15"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `colors/blue`
+      operation: POST
+      operationId: addDog
+      path: /dogs
+      base: "53:21"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `colors/green`
+      operation: POST
+      operationId: addDog
+      path: /dogs
+      base: "51:21"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `colors/red`
+      operation: POST
+      operationId: addDog
+      path: /dogs
+      base: "49:21"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "19:17"

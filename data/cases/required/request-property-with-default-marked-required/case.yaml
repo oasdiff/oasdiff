@@ -1,0 +1,17 @@
+description: Making request property required, while also giving it a default value.
+changes:
+    - id: request-property-became-required-with-default
+      level: error
+      text: the request property `name` with a default value became required
+      comment: A request that omits this required property is invalid under the new contract, even though the property has a default. The default is a server-side fallback, it does not make the omitted property valid.
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "20:35"
+    - id: request-property-default-value-added
+      level: info
+      text: the `name` request property default value `default` was added
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "17:37"

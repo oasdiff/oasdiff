@@ -1,0 +1,9 @@
+description: Narrowing a response header's type (number -> integer, the server returns a subset) is safe, reported as specialized at INFO.
+changes:
+    - id: response-header-type-specialized
+      level: info
+      text: the `X-RateLimit-Limit` response header's `type` was narrowed from `number` to `integer` for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "227:25"
+      revision: "227:25"

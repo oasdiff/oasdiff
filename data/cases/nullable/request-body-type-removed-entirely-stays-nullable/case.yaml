@@ -1,0 +1,9 @@
+description: Removing the type keyword entirely (3.1) must NOT report became-not-nullable. An untyped schema accepts any value, including null, so the body is still nullable; only narrowing to a non-null type set removes null..
+changes:
+    - id: request-body-type-generalized
+      level: info
+      text: the request's body `type` was widened from `object, null` to `any`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "14:15"

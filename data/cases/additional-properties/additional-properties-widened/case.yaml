@@ -1,0 +1,28 @@
+description: Reopening a closed object and relaxing false to a subschema both widen.
+changes:
+    - id: response-body-additional-properties-widened
+      level: error
+      text: widened 'additionalProperties' of the response body from `false` to `true` for the status `200`
+      operation: POST
+      path: /m
+      base: "23:17"
+    - id: response-property-additional-properties-widened
+      level: error
+      text: widened 'additionalProperties' of the `details` response property from `false` to `schema` for the status `200`
+      operation: POST
+      path: /m
+      base: "27:21"
+      revision: "27:21"
+    - id: request-body-additional-properties-widened
+      level: info
+      text: widened 'additionalProperties' of the request body from `false` to `true`
+      operation: POST
+      path: /m
+      base: "11:15"
+    - id: request-property-additional-properties-widened
+      level: info
+      text: widened 'additionalProperties' of the request property `details` from `false` to `schema`
+      operation: POST
+      path: /m
+      base: "15:19"
+      revision: "15:19"

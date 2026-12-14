@@ -1,0 +1,10 @@
+description: Adding a new required request property with a default value.
+changes:
+    - id: new-required-request-property-with-default
+      level: error
+      text: added the new required request property `description` with a default value
+      comment: A request that omits this required property is invalid under the new contract, even though the property has a default. The default is a server-side fallback, it does not make the omitted property valid.
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "17:17"

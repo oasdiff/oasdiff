@@ -1,0 +1,9 @@
+description: Changing response's body schema type from number to string is breaking.
+changes:
+    - id: response-body-type-changed
+      level: error
+      text: the response's body `type` changed from `number` to `string` for status `200`
+      operation: GET
+      path: /test
+      base: "13:33"
+      revision: "13:17"

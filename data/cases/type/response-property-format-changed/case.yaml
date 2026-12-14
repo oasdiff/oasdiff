@@ -1,0 +1,10 @@
+description: Changing a response property schema format.
+changes:
+    - id: response-property-type-changed
+      level: error
+      text: the `data/name` response's property `format` changed from `hostname` to `uuid` for status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "43:15"
+      revision: "24:29"

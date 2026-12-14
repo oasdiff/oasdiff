@@ -1,0 +1,16 @@
+description: Changing required response property to optional.
+changes:
+    - id: response-property-became-optional
+      level: error
+      text: the response property `data/name` became optional for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "45:15"
+    - id: response-required-property-removed
+      level: error
+      text: removed the required property `location` from the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "46:9"
