@@ -1,0 +1,9 @@
+description: Each alternative the endpoint now accepts is listed.
+changes:
+    - id: api-security-anonymous-access-removed
+      level: error
+      text: the endpoint no longer allows anonymous access and now only accepts `apiKey | bearer`
+      operation: GET
+      path: /pets
+      base: "7:5"
+      revision: "8:7"

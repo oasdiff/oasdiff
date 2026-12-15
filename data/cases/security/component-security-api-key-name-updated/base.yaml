@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: Security Scheme Wire Fields
+  version: 1.0.0
+paths: {}
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      in: header
+      name: X-API-Key

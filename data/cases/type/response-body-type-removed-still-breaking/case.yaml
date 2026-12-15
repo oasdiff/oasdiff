@@ -1,0 +1,8 @@
+description: Removing the type entirely from a response ([string] -> no type) is breaking; the server may now return any value.
+changes:
+    - id: response-body-type-changed
+      level: error
+      text: the response's body `type` changed from `string` to `any` for status `200`
+      operation: GET
+      path: /test
+      base: "13:17"

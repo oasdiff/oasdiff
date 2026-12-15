@@ -1,0 +1,46 @@
+description: An optional header, query and cookie parameter are added to existing operations, and the three they replace are removed. An added one is info and a removed one is a warning.
+changes:
+    - id: request-parameter-removed
+      level: warning
+      text: deleted the `query` request parameter `baseQueryParam`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: GET
+      operationId: getTest
+      path: /api/test1
+      base: "8:9"
+    - id: request-parameter-removed
+      level: warning
+      text: deleted the `query` request parameter `baseQueryParam`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: POST
+      path: /api/test1
+      base: "8:9"
+    - id: request-parameter-removed
+      level: warning
+      text: deleted the `query` request parameter `baseNotRequiredQueryParam`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: GET
+      operationId: getTest
+      path: /api/test2
+      base: "25:9"
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `header` request parameter `X-NewRequestHeaderParam`
+      operation: GET
+      operationId: getTest
+      path: /api/test1
+      revision: "10:11"
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `query` request parameter `newQueryParam`
+      operation: GET
+      operationId: getTest
+      path: /api/test2
+      revision: "27:11"
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `cookie` request parameter `csrf-token`
+      operation: GET
+      operationId: getTest
+      path: /api/test3
+      revision: "40:11"

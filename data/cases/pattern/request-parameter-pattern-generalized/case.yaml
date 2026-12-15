@@ -1,0 +1,9 @@
+description: Generalizing pattern of request parameters.
+changes:
+    - id: request-parameter-pattern-generalized
+      level: info
+      text: changed the pattern of the `query` request parameter `category` from `^\w+$` to a more general pattern `.*`
+      operation: POST
+      path: /test
+      base: "14:13"
+      revision: "13:21"

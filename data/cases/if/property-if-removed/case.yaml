@@ -1,0 +1,44 @@
+description: Removing if/then/else from request and response property.
+changes:
+    - id: response-property-else-removed
+      level: error
+      text: removed 'else' subschema from the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "45:21"
+    - id: response-property-if-removed
+      level: error
+      text: removed 'if' subschema from the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "38:21"
+    - id: response-property-then-removed
+      level: error
+      text: removed 'then' subschema from the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "42:21"
+    - id: request-property-else-removed
+      level: info
+      text: removed 'else' subschema from the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "24:19"
+    - id: request-property-if-removed
+      level: info
+      text: removed 'if' subschema from the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:19"
+    - id: request-property-then-removed
+      level: info
+      text: removed 'then' subschema from the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:19"

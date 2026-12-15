@@ -1,0 +1,8 @@
+description: Removing a security scope from an API endpoint security.
+changes:
+    - id: api-security-scope-removed
+      level: info
+      text: the security scope `read:pets` was removed from the endpoint's security scheme `petstore_auth`
+      operation: POST
+      path: /subscribe
+      base: "23:7"

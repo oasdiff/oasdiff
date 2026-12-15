@@ -1,0 +1,48 @@
+description: Adding contentSchema to request and response body.
+changes:
+    - id: request-body-content-encoding-changed
+      level: error
+      text: the request body contentEncoding changed from `base64` to `quoted-printable`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:15"
+      revision: "15:15"
+    - id: request-body-content-media-type-changed
+      level: error
+      text: the request body contentMediaType changed from `application/json` to `text/plain`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "14:15"
+      revision: "14:15"
+    - id: request-body-content-schema-added
+      level: error
+      text: added 'contentSchema' to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "16:15"
+    - id: response-body-content-encoding-changed
+      level: error
+      text: the response body contentEncoding changed from `base64` to `quoted-printable` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "24:17"
+      revision: "26:17"
+    - id: response-body-content-media-type-changed
+      level: error
+      text: the response body contentMediaType changed from `application/json` to `text/plain` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "23:17"
+      revision: "25:17"
+    - id: response-body-content-schema-added
+      level: info
+      text: added 'contentSchema' to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "27:17"

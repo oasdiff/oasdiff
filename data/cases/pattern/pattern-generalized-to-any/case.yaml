@@ -1,0 +1,26 @@
+description: Modifying a pattern to .* is safe on the request side; on the response side the change cannot be decided, so it is reported as a warning. Modifying a pattern to ".*" in a schema is not breaking.
+changes:
+    - id: response-property-pattern-changed
+      level: warning
+      text: the `created` response's property pattern was changed from `^[a-z]+$` to `.*` for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "53:11"
+      revision: "53:11"
+    - id: response-property-pattern-changed
+      level: warning
+      text: the `created` response's property pattern was changed from `^[a-z]+$` to `.*` for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/v1.0/groups/{groupId}
+      base: "53:11"
+      revision: "53:11"
+    - id: request-property-pattern-generalized
+      level: info
+      text: changed the pattern of the request property `created` from `^[a-z]+$` to a more general pattern `.*`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "53:11"
+      revision: "53:11"

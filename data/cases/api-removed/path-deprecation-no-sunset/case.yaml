@@ -1,0 +1,14 @@
+description: Deleting a path with deprecated operations without sunset date is not breaking.
+changes:
+    - id: api-path-removed-with-deprecation
+      level: info
+      text: API path removed with deprecation
+      operation: GET
+      path: /api/test
+      base: "7:5"
+    - id: api-path-removed-with-deprecation
+      level: info
+      text: API path removed with deprecation
+      operation: POST
+      path: /api/test
+      base: "12:5"

@@ -1,0 +1,9 @@
+description: Unsetting request body multipleOf.
+changes:
+    - id: request-body-multiple-of-unset
+      level: info
+      text: the request's body multipleOf was unset from `5.00`
+      operation: PUT
+      operationId: setPrice
+      path: /price
+      base: "13:29"

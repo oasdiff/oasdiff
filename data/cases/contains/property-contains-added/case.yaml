@@ -1,0 +1,46 @@
+description: Adding contains constraint to request and response property.
+changes:
+    - id: request-property-contains-added
+      level: error
+      text: added 'contains' constraint to the request property `tags`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "19:19"
+    - id: request-property-max-contains-set
+      level: error
+      text: the `tags` request property's maxContains was set to `3`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "22:19"
+    - id: request-property-min-contains-set
+      level: error
+      text: the `tags` request property's minContains was set to `1`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "21:19"
+    - id: response-property-contains-added
+      level: info
+      text: added 'contains' constraint to the `tags` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "35:21"
+    - id: response-property-max-contains-set
+      level: info
+      text: the `tags` response property's maxContains was set to `3` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "38:21"
+    - id: response-property-min-contains-set
+      level: info
+      text: the `tags` response property's minContains was set to `1` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "37:21"

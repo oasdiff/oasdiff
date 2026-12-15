@@ -42,3 +42,62 @@ jobs:
           # reads the version from git describe, which picked the candidate and
           # failed uploading its assets a second time.
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+  npm:
+    name: Publish to npm
+    needs: build
+    runs-on: ubuntu-latest
+    # npm trusted publishing: the registry accepts a publish from this workflow
+    # in this repository, with no token stored here. Each package names this
+    # file, release_build.yml, as its trusted publisher on npmjs.com.
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Download the release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern '*.tar.gz' --pattern checksums.txt --dir archives
+          cd archives && sha256sum --check --ignore-missing checksums.txt
+
+      - name: Build the packages
+        run: node npm/build.mjs "${GITHUB_REF_NAME#v}" archives dist
+
+      - name: Check that the packages install and run
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir packs smoke
+          for package in oasdiff-linux-x64 oasdiff; do
+            (cd "dist/$package" && npm pack --silent --pack-destination ../../packs)
+          done
+          cd smoke
+          npm init --yes > /dev/null
+          npm install "../packs/oasdiff-oasdiff-linux-x64-$version.tgz" "../packs/oasdiff-oasdiff-$version.tgz"
+          test "$(npx oasdiff --version)" = "oasdiff version $version"
+
+      - name: Publish
+        run: |
+          # trusted publishing needs npm 11.5.1 or later
+          node -e 'const [a, b, c] = process.argv[1].split(".").map(Number); if (!(a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1))))) { console.error("npm " + process.argv[1] + " is too old"); process.exit(1) }' "$(npm --version)"
+          version="${GITHUB_REF_NAME#v}"
+          # a pre-release must not become what `npm install` gives by default
+          tag=latest
+          case "$version" in *-*) tag=next ;; esac
+          # the platform packages first: @oasdiff/oasdiff depends on them
+          for package in oasdiff-darwin oasdiff-linux-arm64 oasdiff-linux-x64 oasdiff-win32-arm64 oasdiff-win32-x64 oasdiff; do
+            name="@oasdiff/$package"
+            if [ "$(npm view "$name@$version" version 2> /dev/null)" = "$version" ]; then
+              echo "$name@$version is already published"
+              continue
+            fi
+            (cd "dist/$package" && npm publish --access public --tag "$tag")
+          done

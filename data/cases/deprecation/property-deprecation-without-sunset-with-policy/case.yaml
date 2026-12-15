@@ -1,0 +1,24 @@
+description: Deprecating a property with a deprecation policy but without specifying sunset date is breaking. Deprecating a request and response property with a deprecation policy but without specifying sunset date is breaking.
+options:
+    deprecation-days-beta: 30
+    deprecation-days-stable: 100
+changes:
+    - id: request-property-deprecated-sunset-missing
+      level: error
+      text: request property `oldField` deprecated without sunset date
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "35:11"
+    - id: response-property-deprecated-sunset-missing
+      level: error
+      text: response property `legacyField` deprecated without sunset date
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "45:11"
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.0` to `1.0.1`
+      base: "4:3"
+      revision: "4:3"

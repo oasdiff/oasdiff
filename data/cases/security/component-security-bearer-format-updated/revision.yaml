@@ -1,0 +1,11 @@
+components:
+  securitySchemes:
+    bearer_auth:
+      bearerFormat: opaque
+      scheme: bearer
+      type: http
+info:
+  title: Security Scheme Wire Fields
+  version: 1.0.0
+openapi: 3.0.3
+paths: {}

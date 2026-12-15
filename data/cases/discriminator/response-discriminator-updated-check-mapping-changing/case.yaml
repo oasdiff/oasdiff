@@ -1,0 +1,42 @@
+description: Changing discriminator mapping in the response body or response property.
+changes:
+    - id: response-body-discriminator-mapping-added
+      level: info
+      text: added `cats` mapping keys to the response discriminator for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "18:17"
+      revision: "18:17"
+    - id: response-body-discriminator-mapping-deleted
+      level: info
+      text: removed `cat` mapping keys from the response discriminator for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "18:17"
+      revision: "18:17"
+    - id: response-property-discriminator-mapping-added
+      level: info
+      text: added `breed1Code` discriminator mapping keys to the `oneOf[#/components/schemas/Dog]/breed` response property for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "38:11"
+      revision: "38:11"
+    - id: response-property-discriminator-mapping-changed
+      level: info
+      text: mapped value for discriminator key `breed2` changed from `#/components/schemas/Breed2` to `#/components/schemas/Breed3` for `oneOf[#/components/schemas/Dog]/breed` response property for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "38:11"
+      revision: "38:11"
+    - id: response-property-discriminator-mapping-deleted
+      level: info
+      text: removed `breed1` discriminator mapping keys from the `oneOf[#/components/schemas/Dog]/breed` response property for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "38:11"
+      revision: "38:11"

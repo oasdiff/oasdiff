@@ -1,0 +1,74 @@
+description: Changing discriminator propertyName in the request body or request body property.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `oneOf[#/components/schemas/Cat]/petType`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "58:9"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed1]/name`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "46:9"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed2]/name`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "52:9"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `oneOf[#/components/schemas/Dog]/petType`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "28:9"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `oneOf[#/components/schemas/Cat]/petType2`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "58:9"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed1]/name2`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "46:9"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed2]/name2`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "52:9"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `oneOf[#/components/schemas/Dog]/petType2`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "28:9"
+    - id: request-body-discriminator-property-name-changed
+      level: info
+      text: request discriminator property name changed from `petType` to `petType2`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "17:15"
+      revision: "17:15"
+    - id: request-property-discriminator-property-name-changed
+      level: info
+      text: request discriminator property name changed for `oneOf[#/components/schemas/Dog]/breed` request property from `name` to `name2`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "37:11"
+      revision: "37:11"

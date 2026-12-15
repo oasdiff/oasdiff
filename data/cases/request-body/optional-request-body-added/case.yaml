@@ -1,0 +1,8 @@
+description: Adding an optional request body is not breaking.
+changes:
+    - id: request-body-added-optional
+      level: info
+      text: added optional request body
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      revision: "8:13"

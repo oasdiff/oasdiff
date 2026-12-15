@@ -1,0 +1,10 @@
+description: Increasing response body maxProperties.
+changes:
+    - id: response-body-max-properties-increased
+      level: error
+      text: the response's body maxProperties was increased from `2` to `10`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "29:33"
+      revision: "29:33"

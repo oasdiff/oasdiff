@@ -1,0 +1,8 @@
+description: Deleting a parameter before sunset date is breaking.
+changes:
+    - id: request-parameter-removed-before-sunset
+      level: error
+      text: deleted the `query` request parameter `id` before the sunset date `9999-08-10`
+      operation: GET
+      path: /api/test
+      base: "15:5"

@@ -1,0 +1,10 @@
+description: Adding and removing webhooks.
+changes:
+    - id: webhook-removed
+      level: error
+      text: webhook `orderDeleted` removed
+      base: "27:3"
+    - id: webhook-added
+      level: info
+      text: webhook `orderUpdated` added
+      revision: "27:3"

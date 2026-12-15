@@ -1,0 +1,48 @@
+description: Removing contentSchema from request and response body.
+changes:
+    - id: request-body-content-encoding-changed
+      level: error
+      text: the request body contentEncoding changed from `quoted-printable` to `base64`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:15"
+      revision: "15:15"
+    - id: request-body-content-media-type-changed
+      level: error
+      text: the request body contentMediaType changed from `text/plain` to `application/json`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "14:15"
+      revision: "14:15"
+    - id: response-body-content-encoding-changed
+      level: error
+      text: the response body contentEncoding changed from `quoted-printable` to `base64` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "26:17"
+      revision: "24:17"
+    - id: response-body-content-media-type-changed
+      level: error
+      text: the response body contentMediaType changed from `text/plain` to `application/json` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "25:17"
+      revision: "23:17"
+    - id: response-body-content-schema-removed
+      level: error
+      text: removed 'contentSchema' from the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "27:17"
+    - id: request-body-content-schema-removed
+      level: info
+      text: removed 'contentSchema' from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "16:15"

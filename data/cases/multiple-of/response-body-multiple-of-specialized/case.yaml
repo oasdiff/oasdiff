@@ -1,0 +1,11 @@
+description: Specializing response body multipleOf.
+changes:
+    - id: response-body-multiple-of-specialized
+      level: info
+      text: the response's body multipleOf was specialized from `5.00` to `10.00`
+      comment: This change is not breaking because the new multipleOf is an integer multiple of the old one, so every value the server may now produce was already valid before.
+      operation: PUT
+      operationId: setPrice
+      path: /price
+      base: "20:33"
+      revision: "20:33"

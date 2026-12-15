@@ -1,0 +1,16 @@
+description: Adding discriminator to the response body or response property.
+changes:
+    - id: response-body-discriminator-added
+      level: info
+      text: added response discriminator for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "18:17"
+    - id: response-property-discriminator-added
+      level: info
+      text: added discriminator to `oneOf[#/components/schemas/Dog]/breed` response property for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "38:11"

@@ -1,0 +1,9 @@
+description: 'The transition''s claims: replacing a schema that declares a type, a required property, an enum and a pattern with `false` produces keyword-level echoes with verdicts from the wrong comparison (the type reads as generalized, the properties as removed), which are suppressed in favor of the one transition finding.'
+changes:
+    - id: request-body-schema-became-false
+      level: error
+      text: 'the request body schema became `false`: no request body passes validation'
+      operation: POST
+      operationId: op
+      path: /t
+      base: "11:15"

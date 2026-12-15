@@ -1,0 +1,10 @@
+description: Decreasing read-only request property maxItems.
+changes:
+    - id: request-read-only-property-max-items-decreased
+      level: info
+      text: the `tags` request read-only property's maxItems was decreased to `10`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:37"
+      revision: "21:37"

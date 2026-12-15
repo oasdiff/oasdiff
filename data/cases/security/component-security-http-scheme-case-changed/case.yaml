@@ -1,0 +1,2 @@
+description: HTTP authentication scheme names are case-insensitive (RFC 9110, section 11.1).
+changes: []

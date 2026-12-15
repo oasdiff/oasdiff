@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info:
+  title: Security Scheme Wire Fields
+  version: 1.0.0
+paths: {}
+components:
+  securitySchemes:
+    oidc:
+      type: openIdConnect
+      openIdConnectUrl: https://example.com/.well-known/openid-configuration

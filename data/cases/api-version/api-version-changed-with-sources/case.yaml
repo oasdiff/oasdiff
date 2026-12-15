@@ -1,0 +1,7 @@
+description: The change points at the version field of each spec.
+changes:
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.0` to `2.0.0`
+      base: "3:5"
+      revision: "3:5"

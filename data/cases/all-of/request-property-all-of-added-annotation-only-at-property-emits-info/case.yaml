@@ -1,0 +1,10 @@
+description: Same as above but the annotation-only allOf lives on a nested property's schema, not on the body. Covers the info.WalkProperties code path; the body-level test only exercises the outer walker.
+changes:
+    - id: request-property-all-of-added-annotation-only
+      level: info
+      text: 'added annotation-only `subschema #1: annotation-only subschema on a property` to the `pet` request property `allOf` list'
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "22:23"
+flattened: []

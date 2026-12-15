@@ -1,0 +1,8 @@
+description: Adding a required request body is breaking.
+changes:
+    - id: request-body-added-required
+      level: error
+      text: added required request body
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      revision: "8:13"

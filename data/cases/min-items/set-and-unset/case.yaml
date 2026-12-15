@@ -1,0 +1,40 @@
+description: minItems is set on a request parameter, body and property that had none, and removed from a response. An absent minItems reads as 0 in the diff, and these are reported by the set and unset rules, not by the increased and decreased ones.
+changes:
+    - id: request-body-min-items-set
+      level: error
+      text: the request's body minItems was set to `2`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createBatch
+      path: /batch
+      revision: "46:15"
+    - id: response-body-min-items-unset
+      level: error
+      text: the response's body minItems was unset from `2`
+      operation: POST
+      operationId: createBatch
+      path: /batch
+      base: "53:17"
+    - id: request-parameter-min-items-set
+      level: error
+      text: for the `query` request parameter `ids`, the minItems was set to `3`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "15:13"
+    - id: request-property-min-items-set
+      level: error
+      text: the `tags` request property's minItems was set to `3`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "25:19"
+    - id: response-property-min-items-unset
+      level: error
+      text: the `tags` response property's minItems was unset from `3` for the response status `200`
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "35:21"

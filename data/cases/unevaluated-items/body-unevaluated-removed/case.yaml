@@ -1,0 +1,30 @@
+description: Removing unevaluated constraints from request and response body.
+changes:
+    - id: response-body-unevaluated-items-removed
+      level: error
+      text: removed 'unevaluatedItems' constraint from the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:17"
+    - id: response-body-unevaluated-properties-removed
+      level: error
+      text: removed 'unevaluatedProperties' constraint from the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "33:17"
+    - id: request-body-unevaluated-items-removed
+      level: info
+      text: removed 'unevaluatedItems' constraint from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:15"
+    - id: request-body-unevaluated-properties-removed
+      level: info
+      text: removed 'unevaluatedProperties' constraint from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:15"

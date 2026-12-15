@@ -1,0 +1,9 @@
+description: Widening a response type set ([string] -> [string, integer]) is breaking; the server may now return a type the client did not handle.
+changes:
+    - id: response-body-type-generalized
+      level: error
+      text: the response's body `type` was widened from `string` to `string, integer` for status `200`
+      operation: GET
+      path: /test
+      base: "13:17"
+      revision: "13:33"

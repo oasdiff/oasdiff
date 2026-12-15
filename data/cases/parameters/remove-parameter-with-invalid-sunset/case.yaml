@@ -1,0 +1,8 @@
+description: Removing a deprecated parameter with an invalid date is breaking.
+changes:
+    - id: request-parameter-sunset-parse
+      level: error
+      text: 'sunset date of the `query` request parameter `id` doesn''t conform with RFC3339: `"invalid-date"`'
+      operation: GET
+      path: /api/test
+      base: "15:5"

@@ -1,0 +1,16 @@
+description: Adding contains constraint to request and response body.
+changes:
+    - id: request-body-contains-added
+      level: error
+      text: added 'contains' constraint to the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "16:15"
+    - id: response-body-contains-added
+      level: info
+      text: added 'contains' constraint to the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "27:17"

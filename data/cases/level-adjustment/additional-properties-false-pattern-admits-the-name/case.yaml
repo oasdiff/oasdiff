@@ -1,0 +1,15 @@
+description: AdditionalProperties does not apply to a name that patternProperties matches, so a property with such a name was admitted before and its addition is info. One that no pattern matches is the error.
+changes:
+    - id: response-optional-property-added
+      level: error
+      text: added the optional property `b` to the response with the `200` status
+      comment: 'The object had `additionalProperties: false`, so a client that validates the response rejects the new property.'
+      operation: GET
+      path: /m
+      revision: "19:19"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `x-trace` to the response with the `200` status
+      operation: GET
+      path: /m
+      revision: "18:19"

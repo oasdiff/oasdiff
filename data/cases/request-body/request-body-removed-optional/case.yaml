@@ -1,0 +1,9 @@
+description: 'Removing an optional request body is breaking too: the check reports one id for both cases, unlike the add side, which splits into request-body-added-required and request-body-added-optional.'
+changes:
+    - id: request-body-removed
+      level: error
+      text: removed the request body
+      operation: POST
+      operationId: testOp
+      path: /api/v1.0/test
+      base: "9:13"

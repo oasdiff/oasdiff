@@ -1,0 +1,16 @@
+description: Removing dependentRequired from request and response property.
+changes:
+    - id: response-property-dependent-required-removed
+      level: error
+      text: 'the `address` response property dependentRequired was removed for the status `200`: when `street` was present, `city` were required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "40:21"
+    - id: request-property-dependent-required-removed
+      level: info
+      text: 'the `address` request property dependentRequired was removed: when `street` was present, `city` were required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "22:19"

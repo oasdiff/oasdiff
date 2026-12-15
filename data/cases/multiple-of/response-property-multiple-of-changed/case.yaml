@@ -1,0 +1,10 @@
+description: Changing response property multipleOf incompatibly.
+changes:
+    - id: response-property-multiple-of-changed
+      level: error
+      text: the `amount` response property's multipleOf was changed from `5.00` to `3.00` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:41"
+      revision: "31:41"

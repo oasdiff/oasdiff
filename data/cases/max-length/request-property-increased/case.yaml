@@ -1,0 +1,10 @@
+description: Increasing the maxLength of a request property widens what the server accepts.
+changes:
+    - id: request-property-max-length-increased
+      level: info
+      text: the `description` request property's maxLength was increased from `50` to `100`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "22:19"
+      revision: "22:19"

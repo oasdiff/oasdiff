@@ -1,0 +1,10 @@
+description: Increasing request property maxItems.
+changes:
+    - id: request-property-max-items-increased
+      level: info
+      text: the `tags` request property's maxItems was increased from `10` to `100`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:37"
+      revision: "21:37"

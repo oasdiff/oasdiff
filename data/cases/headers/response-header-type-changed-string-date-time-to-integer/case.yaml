@@ -1,0 +1,9 @@
+description: 'The motivating case: a response header changing from a string with a parsed format to an integer (Retry-After string/date-time -> integer) drops a format a client parses, so it is breaking and reported at ERR.'
+changes:
+    - id: response-header-type-changed
+      level: error
+      text: the `X-RateLimit-Limit` response header's `type/format` changed from `string/date-time` to `integer` for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "52:13"
+      revision: "52:13"

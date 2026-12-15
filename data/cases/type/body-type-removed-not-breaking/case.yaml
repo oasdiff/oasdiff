@@ -1,0 +1,8 @@
+description: Removing request's body schema type is not breaking (server becomes more permissive). Removing the type entirely from a request ([string] -> no type) is not breaking; the server now accepts any value (a generalization).
+changes:
+    - id: request-body-type-generalized
+      level: info
+      text: the request's body `type` was widened from `string` to `any`
+      operation: POST
+      path: /test
+      base: "12:15"

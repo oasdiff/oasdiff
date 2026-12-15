@@ -1,0 +1,17 @@
+description: Adding allOf subschema to the request body or request body property. Adding 'allOf' subschema to the request body or request body property is breaking.
+changes:
+    - id: request-body-all-of-added
+      level: error
+      text: added `#/components/schemas/Rabbit` to the request body `allOf` list
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "17:19"
+    - id: request-property-all-of-added
+      level: error
+      text: added `#/components/schemas/Breed3` to the `allOf[#/components/schemas/Dog]/breed` request property `allOf` list
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "34:15"
+flattened: []

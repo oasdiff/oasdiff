@@ -1,0 +1,16 @@
+description: Removing dependentRequired from request and response body.
+changes:
+    - id: response-body-dependent-required-removed
+      level: error
+      text: 'the response body dependentRequired was removed for the status `200`: when `name` was present, `email` were required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "34:17"
+    - id: request-body-dependent-required-removed
+      level: info
+      text: 'the request body dependentRequired was removed: when `name` was present, `email` were required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:15"

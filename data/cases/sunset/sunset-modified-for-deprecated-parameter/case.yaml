@@ -1,0 +1,12 @@
+description: Changing sunset to an earlier date for a deprecated parameter with a deprecation policy is breaking.
+options:
+    deprecation-days-beta: 31
+    deprecation-days-stable: 180
+changes:
+    - id: request-parameter-sunset-date-changed-too-small
+      level: error
+      text: '`query` request parameter `id` sunset date changed to an earlier date, from `9999-08-10` to `2022-08-10`, new sunset date must be not earlier than `9999-08-10` and at least `180` days from now'
+      operation: GET
+      path: /api/test
+      base: "23:7"
+      revision: "23:7"

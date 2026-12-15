@@ -1,0 +1,35 @@
+info:
+    title: My API
+    version: "0.1"
+openapi: 3.0.0
+paths:
+    /books/{bookId}:
+        get:
+            description: get details for a book
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    author:
+                                        title: book author name
+                                        type: string
+                                    title:
+                                        title: book title
+                                        type: string
+                                required:
+                                    - author
+                                    - title
+                                title: book details
+                                type: object
+                    description: successfully retrieved book details
+            summary: get book details
+        parameters:
+            - description: book ID
+              in: path
+              name: bookId
+              required: true
+              schema:
+                title: ID
+                type: string

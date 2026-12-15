@@ -1,0 +1,122 @@
+components:
+  schemas:
+    network-policies:
+      additionalProperties: true
+      properties:
+        netpols:
+          type: string
+      type: object
+info:
+  title: Tufin
+  version: 1.0.0
+openapi: 3.0.3
+paths:
+  /api/{domain}/{project}/install-command:
+    get:
+      parameters:
+        - in: header
+          name: X-Auth-Name
+          required: true
+          schema:
+            description: any string
+            example: Joe
+            format: any string
+            pattern: ^(?:.*)$
+            type: string
+        - in: path
+          name: domain
+          required: true
+          schema:
+            enum:
+              - generic-bank
+              - tufin
+            type: string
+        - in: path
+          name: project
+          required: true
+          schema:
+            enum:
+              - retail
+              - my-project
+              - test
+              - eks
+            type: string
+        - in: header
+          name: network-policies
+          required: true
+          schema:
+            $ref: '#/components/schemas/network-policies'
+      responses:
+        default:
+          description: Tufin1
+          headers:
+            X-RateLimit-Limit:
+              description: Request limit per hour.
+              schema:
+                type: integer
+      servers: []
+  /register:
+    post:
+      responses:
+        default:
+          description: Tufin
+      security:
+        - bearerAuth: []
+        - OAuth: []
+      summary: Subscribe to a webhook
+  /subscribe:
+    post:
+      callbacks:
+        myEvent:
+          bye:
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                required: true
+              responses:
+                "200":
+                  description: Your server returns this code if it accepts the callback
+          hi:
+            post:
+              requestBody:
+                content:
+                  application/json:
+                    encoding:
+                      historyMetadata:
+                        contentType: application/xml; charset=utf-8
+                        style: spaceDelimited
+                      profileImage:
+                        contentType: image/png, image/jpeg
+                        headers:
+                          i:
+                            description: integer
+                            schema:
+                              type: integer
+                    schema:
+                      properties:
+                        message:
+                          example: Some event happened
+                          type: number
+                      required:
+                        - message
+                      type: object
+                required: true
+              responses:
+                "200":
+                  description: Your server returns this code if it accepts the callback
+                  links:
+                    test:
+                      description: test
+                      operationId: reuven
+                    test1:
+                      description: test
+                      operationId: reuven
+                    test2:
+                      operationId: GetSecurityScores
+      responses:
+        default:
+          description: Tufin
+      summary: Subscribe to a webhook

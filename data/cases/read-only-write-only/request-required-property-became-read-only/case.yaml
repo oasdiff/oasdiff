@@ -1,0 +1,10 @@
+description: Changing required request property to read-only.
+changes:
+    - id: request-required-property-became-read-only
+      level: warning
+      text: the request required property `id` became read-only
+      comment: This is a warning because a read-only property should not be sent in a request, and the specification leaves it to the server whether to ignore it or reject the request. Clients that send it may be rejected, or find the value they send is no longer used.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "15:37"

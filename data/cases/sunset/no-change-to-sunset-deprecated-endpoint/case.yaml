@@ -1,0 +1,14 @@
+description: No change to headers for a deprecated endpoint is not breaking.
+changes:
+    - id: response-success-status-removed
+      level: error
+      text: removed the success response with the status `200`
+      operation: GET
+      path: /api/test
+      base: "15:9"
+    - id: response-success-status-added
+      level: info
+      text: added the success response with the status `201`
+      operation: GET
+      path: /api/test
+      revision: "15:9"

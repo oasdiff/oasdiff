@@ -1,0 +1,14 @@
+description: The list of types of a request body and a response body changes.
+changes:
+    - id: request-body-list-of-types-narrowed
+      level: error
+      text: request body list-of-types was narrowed by removing types `string and integer` from media type `application/json`
+      operation: POST
+      path: /test
+      revision: "12:15"
+    - id: response-body-list-of-types-widened
+      level: error
+      text: response body list-of-types was widened by adding types `integer` to media type `application/json` of response `200`
+      operation: POST
+      path: /test
+      base: "22:17"

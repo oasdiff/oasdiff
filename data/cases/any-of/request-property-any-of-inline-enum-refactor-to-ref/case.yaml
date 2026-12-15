@@ -1,0 +1,2 @@
+description: Refactoring an anyOf branch from inline enum to an equivalent $ref is not breaking.
+changes: []

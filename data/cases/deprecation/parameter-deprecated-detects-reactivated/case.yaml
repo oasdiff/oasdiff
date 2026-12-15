@@ -1,0 +1,8 @@
+description: Parameters that were re-activated.
+changes:
+    - id: request-parameter-reactivated
+      level: info
+      text: '`query` request parameter `id` was reactivated'
+      operation: GET
+      path: /api/test
+      base: "22:7"

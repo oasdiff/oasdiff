@@ -1,0 +1,9 @@
+description: Changing optional response property to write-only.
+changes:
+    - id: response-optional-property-became-write-only
+      level: info
+      text: the response optional property `data/name` became write-only for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "17:15"

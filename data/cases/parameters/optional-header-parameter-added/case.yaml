@@ -1,0 +1,8 @@
+description: New optional header param is not breaking.
+changes:
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `header` request parameter `network-policies`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      revision: "39:19"

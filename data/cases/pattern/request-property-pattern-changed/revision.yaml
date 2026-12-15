@@ -1,0 +1,25 @@
+components:
+    schemas:
+        TestRequest:
+            properties:
+                age:
+                    type: integer
+                name:
+                    pattern: ^[\w\s]+$
+                    type: string
+            type: object
+info:
+    title: Test API
+    version: "1.0"
+openapi: 3.0.1
+paths:
+    /test:
+        post:
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TestRequest'
+            responses:
+                "200":
+                    description: OK

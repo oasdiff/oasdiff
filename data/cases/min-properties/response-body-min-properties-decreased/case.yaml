@@ -1,0 +1,10 @@
+description: Decreasing response body minProperties.
+changes:
+    - id: response-body-min-properties-decreased
+      level: error
+      text: the response's body minProperties was decreased from `5` to `2`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "29:33"
+      revision: "29:33"

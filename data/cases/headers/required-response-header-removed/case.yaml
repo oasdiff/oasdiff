@@ -1,0 +1,8 @@
+description: Removing an existing required response header is breaking as error.
+changes:
+    - id: required-response-header-removed
+      level: error
+      text: the mandatory response header `X-RateLimit-Limit` removed for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "12:25"

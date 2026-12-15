@@ -1,0 +1,10 @@
+description: Increasing request property maxProperties.
+changes:
+    - id: request-property-max-properties-increased
+      level: info
+      text: the `filter` request property's maxProperties was increased from `2` to `10`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:37"
+      revision: "17:37"

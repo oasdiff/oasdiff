@@ -1,0 +1,16 @@
+description: Replacing the top-level requirement rejects clients of every operation that inherits it.
+changes:
+    - id: api-security-removed
+      level: error
+      text: the endpoint scheme security `apiKey` was removed from the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: GET
+      path: /pets
+      base: "5:1"
+    - id: api-security-added
+      level: info
+      text: the endpoint scheme security `bearer` was added to the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: GET
+      path: /pets
+      revision: "5:1"

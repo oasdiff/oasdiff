@@ -1,0 +1,8 @@
+description: The list of types of a request parameter changes.
+changes:
+    - id: request-parameter-list-of-types-narrowed
+      level: error
+      text: '`query` request parameter `filter` list-of-types was narrowed by removing types `integer and boolean`'
+      operation: GET
+      path: /test
+      revision: "12:13"

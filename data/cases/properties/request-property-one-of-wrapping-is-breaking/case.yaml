@@ -1,0 +1,8 @@
+description: 'Wrapping a concrete request body object into a oneOf of object alternatives is a breaking restructuring: under oneOf a previously valid payload can match multiple overlapping alternatives and be rejected. The moved properties must not be reported as removed, and the wrapping must be reported once as request-body-wrapped-in-one-of (ERR), not as request-property-became-optional. Reproduces oasdiff/oasdiff. Runs the full check set so it also asserts the mechanical artifacts (one-of-added, type-generalized) are suppressed. The fixture moves both required (foo, bar) and optional (baz) properties into the wrapping, so the moved-property suppression is exercised for both.'
+changes:
+    - id: request-body-wrapped-in-one-of
+      level: error
+      text: the request body was restructured into a oneOf, so a payload that was previously valid may no longer be accepted
+      operation: POST
+      operationId: postExample
+      path: /example

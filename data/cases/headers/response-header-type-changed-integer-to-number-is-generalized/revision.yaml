@@ -1,0 +1,56 @@
+components:
+  schemas:
+    network-policies:
+      additionalProperties: true
+      properties:
+        netpols:
+          type: string
+      type: object
+info:
+  title: Tufin
+  version: 1.0.0
+openapi: 3.0.3
+paths:
+  /api/{domain}/{project}/install-command:
+    get:
+      parameters:
+        - in: header
+          name: X-Auth-Name
+          required: true
+          schema:
+            description: any string
+            example: Joe
+            format: any string
+            pattern: ^(?:.*)$
+            type: string
+        - in: path
+          name: domain
+          required: true
+          schema:
+            enum:
+              - generic-bank
+              - tufin
+            type: string
+        - in: path
+          name: project
+          required: true
+          schema:
+            enum:
+              - retail
+              - my-project
+              - test
+              - eks
+            type: string
+        - in: header
+          name: network-policies
+          schema:
+            $ref: '#/components/schemas/network-policies'
+      responses:
+        default:
+          description: Tufin1
+          headers:
+            X-RateLimit-Limit:
+              description: Request limit per hour.
+              schema:
+                type: number
+      servers: []

@@ -1,0 +1,9 @@
+description: Adding an enum value to a property of a deepObject request parameter.
+changes:
+    - id: request-parameter-property-enum-value-added
+      level: info
+      text: added the enum value `value-b` to the property `origin` of the `query` request parameter `filter`
+      operation: GET
+      operationId: getTest
+      path: /test
+      revision: "21:21"

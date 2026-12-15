@@ -1,0 +1,12 @@
+description: A change compared branch by branch cannot be reported at error, whatever the rule declares, because a sibling branch may already describe what changed here. Here both branches limit id to 10 characters and one raises its limit, so the merged schema is unchanged and the error would be a false positive.
+changes:
+    - id: response-property-max-length-increased
+      level: warning
+      text: the `allOf[#/components/schemas/A]/id` response property's maxLength was increased from `10` to `20` for the response status `200`
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: GET
+      operationId: getX
+      path: /x
+      base: "20:39"
+      revision: "20:39"
+flattened: []

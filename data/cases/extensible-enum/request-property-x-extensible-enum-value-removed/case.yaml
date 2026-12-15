@@ -1,0 +1,9 @@
+description: Removing a value from the x-extensible-enum of a request property is breaking, and the change points at the removed value in the base spec.
+changes:
+    - id: request-property-x-extensible-enum-value-removed
+      level: error
+      text: removed the x-extensible-enum value `sold` of the request property `name`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "20:23"

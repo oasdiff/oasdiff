@@ -1,0 +1,2 @@
+description: Adding a non-existent required property in request body is not breaking.
+changes: []

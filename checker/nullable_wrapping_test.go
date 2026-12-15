@@ -26,33 +26,6 @@ func nullableWrapChanges(t *testing.T, base, revision string) []string {
 	return ids
 }
 
-// Wrapping a request property in oneOf: [{type: "null"}, <equivalent schema>]
-// is a nullability change: one became-nullable per property, with no
-// enum/pattern/type/oneOf artifacts from comparing against the bare wrapper
-// (oasdiff/oasdiff#1088).
-func TestNullableWrapping_RequestProperties(t *testing.T) {
-	ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_base.yaml", "../data/checker/nullable_wrap_revision.yaml")
-	require.ElementsMatch(t, []string{
-		checker.RequestPropertyBecomeNullableId, // optionalEnum, wrapped
-		checker.RequestPropertyBecomeNullableId, // optionalRef, wrapped
-		checker.RequestPropertyBecomeNullableId, // optionalPrimitive, type array
-	}, ids)
-}
-
-// A wrap whose branch also narrows the enum is two changes: the property
-// accepts null now, and the removal keeps being reported.
-func TestNullableWrapping_NarrowedEnumStillReported(t *testing.T) {
-	ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_narrowed_base.yaml", "../data/checker/nullable_wrap_narrowed_revision.yaml")
-	require.Contains(t, ids, checker.RequestPropertyEnumValueRemovedId)
-	require.Contains(t, ids, checker.RequestPropertyBecomeNullableId)
-}
-
-func TestNullableWrapping_ResponseProperty(t *testing.T) {
-	ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_response_base.yaml", "../data/checker/nullable_wrap_response_revision.yaml")
-	require.Contains(t, ids, checker.ResponsePropertyBecameNullableId)
-	require.NotContains(t, ids, checker.ResponsePropertyEnumValueRemovedId)
-}
-
 // The nullable transition reports exactly one finding at every level: the
 // claim table silences the facet artifacts, and each level has its reporter
 // (became-nullable at body/property; the parameter list-of-types finding at

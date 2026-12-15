@@ -1,0 +1,16 @@
+description: Adding response body default value or response body property default value.
+changes:
+    - id: response-body-default-value-added
+      level: info
+      text: the response body `text/plain` default value `Error` was added for the status `404`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "21:17"
+    - id: response-property-default-value-added
+      level: info
+      text: the `created` response's property default value `2020-01-01T00:00:00Z` was added for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "37:15"

@@ -1,0 +1,10 @@
+description: Changing request path parameter type by adding "string".
+changes:
+    - id: request-parameter-type-generalized
+      level: info
+      text: for the `path` request parameter `groupId`, the `type` was widened from `integer` to `integer, string`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "34:13"
+      revision: "34:13"

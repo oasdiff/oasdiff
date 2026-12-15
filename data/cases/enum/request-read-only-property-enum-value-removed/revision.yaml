@@ -1,0 +1,43 @@
+components:
+    schemas:
+        Pet:
+            properties:
+                category:
+                    enum:
+                        - dog
+                        - cat
+                    readOnly: true
+                    type: string
+                id:
+                    format: int64
+                    type: integer
+                name:
+                    type: string
+                status:
+                    enum:
+                        - available
+                        - pending
+                        - sold
+                    type: string
+            required:
+                - name
+                - status
+                - category
+            type: object
+info:
+    title: Pet Store
+    version: 1.0.0
+openapi: 3.0.1
+paths:
+    /pets:
+        post:
+            operationId: updatePet
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Pet'
+                description: Update an existing pet
+            responses:
+                "200":
+                    description: OK

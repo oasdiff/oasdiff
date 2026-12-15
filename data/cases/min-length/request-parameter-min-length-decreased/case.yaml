@@ -1,0 +1,10 @@
+description: Decreasing minLength value of request parameter.
+changes:
+    - id: request-parameter-min-length-decreased
+      level: info
+      text: for the `query` request parameter `name`, the minLength was decreased from `5` to `3`
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "14:13"
+      revision: "14:13"

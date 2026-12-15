@@ -1,0 +1,66 @@
+description: 'exclusiveMinimum and exclusiveMaximum change on a request parameter, on a request body and property, and on a response body and property: the request bounds tighten and the response bounds loosen.'
+changes:
+    - id: request-body-exclusive-max-decreased
+      level: error
+      text: the request's body exclusiveMaximum was decreased to `50.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "22:15"
+      revision: "22:15"
+    - id: request-body-exclusive-min-increased
+      level: error
+      text: the request's body exclusiveMinimum was increased to `5.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:15"
+      revision: "21:15"
+    - id: request-parameter-exclusive-max-decreased
+      level: error
+      text: for the `query` request parameter `limit`, the exclusiveMaximum was decreased from `100.00` to `50.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:13"
+      revision: "15:13"
+    - id: request-parameter-exclusive-min-increased
+      level: error
+      text: for the `query` request parameter `limit`, the exclusiveMinimum was increased from `0.00` to `5.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "14:13"
+      revision: "14:13"
+    - id: request-property-exclusive-max-decreased
+      level: error
+      text: the `price` request property's exclusiveMaximum was decreased to `500.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "27:19"
+      revision: "27:19"
+    - id: request-property-exclusive-min-increased
+      level: error
+      text: the `price` request property's exclusiveMinimum was increased to `10.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "26:19"
+      revision: "26:19"
+    - id: response-body-exclusive-max-increased
+      level: error
+      text: the response's body exclusiveMaximum was increased from `100.00` to `200.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "36:17"
+      revision: "36:17"
+    - id: response-property-exclusive-max-increased
+      level: error
+      text: the `price` response property's exclusiveMaximum was increased from `1000.00` to `2000.00` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "41:21"
+      revision: "41:21"

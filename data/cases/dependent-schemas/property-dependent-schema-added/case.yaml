@@ -1,0 +1,16 @@
+description: Adding dependent schema to request and response property.
+changes:
+    - id: request-property-dependent-schema-added
+      level: error
+      text: added the dependent schema `name` to the `details` request property
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "18:21"
+    - id: response-property-dependent-schema-added
+      level: info
+      text: added the dependent schema `name` to the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "33:23"

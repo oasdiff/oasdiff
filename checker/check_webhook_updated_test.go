@@ -9,43 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// adding and removing webhooks
-func TestWebhookAddedAndRemoved(t *testing.T) {
-	s1, err := open("../data/checker/webhook_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/webhook_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.WebhookUpdatedCheck), d, osm, checker.INFO)
-	require.Len(t, errs, 2)
-	requireComponentChanges(t, []checker.ComponentChange{{
-		Id:        checker.WebhookRemovedId,
-		Args:      []any{"orderDeleted"},
-		Level:     checker.ERR,
-		Component: checker.ComponentWebhooks,
-	}, {
-		Id:        checker.WebhookAddedId,
-		Args:      []any{"orderUpdated"},
-		Level:     checker.INFO,
-		Component: checker.ComponentWebhooks,
-	}}, errs)
-}
-
-// no webhook changes
-func TestWebhookNoChanges(t *testing.T) {
-	s1, err := open("../data/checker/webhook_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/webhook_base.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.WebhookUpdatedCheck), d, osm, checker.INFO)
-	require.Empty(t, errs)
-}
-
 // composed mode reports a webhook removed from the specs
 func TestWebhookRemovedComposed(t *testing.T) {
 	paths, err := open("../data/composed/webhooks/spec1.yaml")
@@ -56,10 +19,8 @@ func TestWebhookRemovedComposed(t *testing.T) {
 	d, osm, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{paths, webhooks}, []*load.SpecInfo{paths})
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.WebhookUpdatedCheck), d, osm, checker.INFO)
-	requireComponentChanges(t, []checker.ComponentChange{{
-		Id:        checker.WebhookRemovedId,
-		Args:      []any{"pet.updated"},
-		Level:     checker.ERR,
-		Component: checker.ComponentWebhooks,
-	}}, errs)
+	require.Len(t, errs, 1)
+	require.Equal(t, checker.WebhookRemovedId, errs[0].GetId())
+	require.Equal(t, checker.ERR, errs[0].GetLevel())
+	require.Equal(t, []any{"pet.updated"}, errs[0].GetArgs())
 }

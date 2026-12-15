@@ -1,0 +1,23 @@
+description: Deleting a pattern is safe on the request side and breaking on the response side, where it widens what the server may return.
+changes:
+    - id: response-property-pattern-removed
+      level: error
+      text: the `created` response's property pattern `^[a-z]+$` was removed for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "53:11"
+    - id: response-property-pattern-removed
+      level: error
+      text: the `created` response's property pattern `^[a-z]+$` was removed for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/v1.0/groups/{groupId}
+      base: "53:11"
+    - id: request-property-pattern-removed
+      level: info
+      text: removed the pattern `^[a-z]+$` from the request property `created`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "53:11"

@@ -1,0 +1,9 @@
+description: Changing optional response property to read-only.
+changes:
+    - id: response-optional-property-became-read-only
+      level: info
+      text: the response optional property `data/id` became read-only for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "32:15"

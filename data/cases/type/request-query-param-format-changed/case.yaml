@@ -1,0 +1,10 @@
+description: Changing request query parameter format.
+changes:
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `query` request parameter `token`, the `format` was changed from `uuid` to `uri`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "29:13"
+      revision: "43:13"

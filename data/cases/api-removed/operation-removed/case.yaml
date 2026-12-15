@@ -1,0 +1,8 @@
+description: Deleting an operation without deprecation is breaking.
+changes:
+    - id: api-removed-without-deprecation
+      level: error
+      text: API removed without deprecation
+      operation: PUT
+      path: /api/{domain}/{project}/install-command
+      base: "7:9"

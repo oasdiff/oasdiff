@@ -1,0 +1,2 @@
+description: Deprecating an operation without a deprecation policy and without specifying sunset date is not breaking for alpha level.
+changes: []

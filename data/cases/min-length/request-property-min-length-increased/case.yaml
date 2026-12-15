@@ -1,0 +1,10 @@
+description: Increasing minLength of request property.
+changes:
+    - id: request-property-min-length-increased
+      level: error
+      text: the `name` request property's minLength was increased from `3` to `5`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "20:19"
+      revision: "22:19"

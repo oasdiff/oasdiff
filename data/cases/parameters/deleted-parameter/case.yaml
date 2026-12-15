@@ -1,0 +1,9 @@
+description: Deleting a parameter without deprecation is breaking.
+changes:
+    - id: request-parameter-removed
+      level: warning
+      text: deleted the `query` request parameter `id`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: GET
+      path: /api/test
+      base: "15:5"

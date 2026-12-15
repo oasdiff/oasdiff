@@ -1,0 +1,14 @@
+description: The list of types of a request body and a response body loses a type.
+changes:
+    - id: request-body-list-of-types-narrowed
+      level: error
+      text: request body list-of-types was narrowed by removing types `array and string` from media type `application/json`
+      operation: POST
+      path: /test
+      revision: "12:15"
+    - id: response-body-list-of-types-narrowed
+      level: info
+      text: response body list-of-types was narrowed by removing types `integer and boolean` from media type `application/json` of response `200`
+      operation: POST
+      path: /test
+      revision: "19:17"

@@ -1,0 +1,9 @@
+description: The stability change points at the x-stability-level field in each spec. Decreasing stability level is breaking.
+changes:
+    - id: api-stability-decreased
+      level: error
+      text: endpoint stability level decreased from `beta` to `alpha`
+      operation: GET
+      path: /api/test
+      base: "12:7"
+      revision: "12:7"

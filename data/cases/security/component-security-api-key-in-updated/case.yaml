@@ -1,0 +1,7 @@
+description: Changing the apiKey location moves the key, e.g. from a header to the query.
+changes:
+    - id: api-security-component-api-key-in-changed
+      level: error
+      text: the component security scheme `api_key` API key location changed from `header` to `query`
+      base: "8:5"
+      revision: "3:5"

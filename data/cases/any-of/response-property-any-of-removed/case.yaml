@@ -1,0 +1,24 @@
+description: Removing anyOf schema from the response body or response body property.
+changes:
+    - id: api-schema-removed
+      level: info
+      text: removed the schema `Breed3`
+      base: "44:5"
+    - id: api-schema-removed
+      level: info
+      text: removed the schema `Rabbit`
+      base: "56:5"
+    - id: response-body-any-of-removed
+      level: info
+      text: removed `#/components/schemas/Rabbit` from the response body `anyOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "18:21"
+    - id: response-property-any-of-removed
+      level: info
+      text: removed `#/components/schemas/Breed3` from the `anyOf[#/components/schemas/Dog]/breed` response property `anyOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "32:15"

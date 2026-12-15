@@ -1,0 +1,8 @@
+description: Changing an existing header param from required to optional.
+changes:
+    - id: request-parameter-became-optional
+      level: info
+      text: the `header` request parameter `network-policies` became optional
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "46:11"

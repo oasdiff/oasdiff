@@ -1,0 +1,32 @@
+description: Changing a response property to optional under AllOf, AnyOf or OneOf is breaking.
+changes:
+    - id: response-property-became-optional
+      level: error
+      text: the response property `anyOf[#/components/schemas/ProblemSchema]/changedProperty` became optional for the status `200`
+      operation: GET
+      path: /api/anyOf/path
+      base: "92:11"
+    - id: response-property-became-optional
+      level: error
+      text: the response property `oneOf[#/components/schemas/ProblemSchema]/changedProperty` became optional for the status `200`
+      operation: GET
+      path: /api/oneOf/path
+      base: "92:11"
+    - id: response-property-became-optional
+      level: warning
+      text: the response property `allOf[#/components/schemas/ProblemSchema]/changedProperty` became optional for the status `200`
+      comment: This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same.
+      operation: GET
+      path: /api/allOf/path
+      base: "92:11"
+flattened:
+    - id: response-property-became-optional
+      level: error
+      text: the response property `anyOf[#/components/schemas/ProblemSchema]/changedProperty` became optional for the status `200`
+      operation: GET
+      path: /api/anyOf/path
+    - id: response-property-became-optional
+      level: error
+      text: the response property `oneOf[#/components/schemas/ProblemSchema]/changedProperty` became optional for the status `200`
+      operation: GET
+      path: /api/oneOf/path

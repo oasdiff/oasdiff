@@ -1,0 +1,148 @@
+description: The comment explains the reversed level. A removal says whether the element was required. A webhook's request is sent by the API and received by the API consumer, so it is judged as a response, and its responses as a request The endpoint keeps the usual polarity.
+changes:
+    - id: new-required-request-parameter
+      level: error
+      text: added the new required `header` request parameter `X-Request-Id`
+      operation: POST
+      path: /orders
+      revision: "12:11"
+    - id: new-required-request-property
+      level: error
+      text: added the new required request property `environment`
+      operation: POST
+      path: /orders
+      revision: "35:17"
+    - id: request-parameter-property-removed
+      level: error
+      text: removed the property `region` from the `header` request parameter `X-Meta`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it.'
+      operation: POST
+      path: webhook:orderUpdated
+      base: "71:11"
+    - id: request-parameter-removed
+      level: error
+      text: deleted the `header` request parameter `X-Signature`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it.'
+      operation: POST
+      path: webhook:orderUpdated
+      base: "62:11"
+    - id: request-property-enum-value-added
+      level: error
+      text: added the new `refunded` enum value to the request property `status`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request.'
+      operation: POST
+      path: webhook:orderUpdated
+      revision: "73:40"
+    - id: request-property-removed
+      level: error
+      text: removed the request property `orderId`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it.'
+      operation: POST
+      path: webhook:orderUpdated
+      base: "88:17"
+    - id: response-required-property-added
+      level: error
+      text: added the required property `ackId` to the response with the `200` status
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request.'
+      operation: POST
+      path: webhook:orderUpdated
+      revision: "90:19"
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `region` from the `header` request parameter `X-Meta`
+      operation: POST
+      path: /orders
+      base: "21:11"
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `zone` from the `header` request parameter `X-Meta`
+      operation: POST
+      path: /orders
+      base: "21:11"
+    - id: request-parameter-removed
+      level: warning
+      text: deleted the `header` request parameter `X-Signature`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: POST
+      path: /orders
+      base: "12:11"
+    - id: request-parameter-removed
+      level: warning
+      text: deleted the `header` request parameter `X-Trace`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: POST
+      path: /orders
+      base: "17:11"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `note`
+      operation: POST
+      path: /orders
+      base: "40:17"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `orderId`
+      operation: POST
+      path: /orders
+      base: "38:17"
+    - id: request-required-property-became-read-only
+      level: warning
+      text: the request required property `createdAt` became read-only
+      comment: This is a warning because a read-only property should not be sent in a request, and the specification leaves it to the server whether to ignore it or reject the request. Clients that send it may be rejected, or find the value they send is no longer used.
+      operation: POST
+      path: /orders
+      revision: "34:19"
+    - id: request-required-property-became-read-only
+      level: warning
+      text: the request required property `createdAt` became read-only
+      comment: This is a warning because a read-only property should not be sent in a request, and the specification leaves it to the server whether to ignore it or reject the request. Clients that send it may be rejected, or find the value they send is no longer used.
+      operation: POST
+      path: webhook:orderUpdated
+      revision: "76:19"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `refunded` enum value to the request property `status`
+      operation: POST
+      path: /orders
+      revision: "31:40"
+    - id: response-required-property-added
+      level: info
+      text: added the required property `ackId` to the response with the `200` status
+      operation: POST
+      path: /orders
+      revision: "48:19"
+    - id: new-required-request-parameter
+      level: info
+      text: added the new required `header` request parameter `X-Request-Id`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request.'
+      operation: POST
+      path: webhook:orderUpdated
+      revision: "54:11"
+    - id: new-required-request-property
+      level: info
+      text: added the new required request property `environment`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request.'
+      operation: POST
+      path: webhook:orderUpdated
+      revision: "77:17"
+    - id: request-parameter-property-removed
+      level: info
+      text: removed the property `zone` from the `header` request parameter `X-Meta`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it.'
+      operation: POST
+      path: webhook:orderUpdated
+      base: "71:11"
+    - id: request-parameter-removed
+      level: info
+      text: deleted the `header` request parameter `X-Trace`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it.'
+      operation: POST
+      path: webhook:orderUpdated
+      base: "67:11"
+    - id: request-property-removed
+      level: info
+      text: removed the request property `note`
+      comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it.'
+      operation: POST
+      path: webhook:orderUpdated
+      base: "90:17"

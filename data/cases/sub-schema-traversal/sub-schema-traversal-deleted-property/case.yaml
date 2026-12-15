@@ -1,0 +1,58 @@
+description: Exercise processDeletedPropertiesDiff through 3.1 sub-schema paths.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data/contains/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "42:23"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data/contentSchema/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "65:23"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data/dependentSchemas[name]/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "81:25"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data/else/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "33:23"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data/patternProperties[^x-]/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "73:25"
+    - id: request-property-removed
+      level: warning
+      text: 'removed the request property `data/prefixItems[subschema #1]/newField`'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "49:25"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data/then/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "25:23"
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `data/unevaluatedProperties/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "58:23"

@@ -1,0 +1,10 @@
+description: Decreasing request body maxItems.
+changes:
+    - id: request-body-max-items-decreased
+      level: error
+      text: the request's body maxItems was decreased to `10`
+      operation: PUT
+      operationId: setTags
+      path: /tags
+      base: "15:29"
+      revision: "15:29"

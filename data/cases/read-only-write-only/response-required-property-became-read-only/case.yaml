@@ -1,0 +1,9 @@
+description: Changing required response property to read-only.
+changes:
+    - id: response-required-property-became-read-only
+      level: info
+      text: the response required property `data/id` became read-only for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "32:15"

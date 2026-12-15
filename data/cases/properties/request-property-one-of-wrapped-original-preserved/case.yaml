@@ -1,0 +1,9 @@
+description: 'Wrapping a request body in a oneOf that keeps the original schema as one of the alternatives is a warning, not an error: every payload the base accepted still matches that alternative, but oneOf rejects one matching a second alternative too, and the spec does not say whether the alternatives overlap.'
+changes:
+    - id: request-body-wrapped-in-one-of-original-preserved
+      level: warning
+      text: the request body was restructured into a oneOf, keeping the original schema as one of the alternatives
+      comment: This is a warning because the spec does not say whether the alternatives overlap. A payload matching more than one of them is rejected by oneOf, so a payload that was previously valid may or may not still be accepted.
+      operation: POST
+      operationId: postExample
+      path: /example

@@ -1,0 +1,7 @@
+description: Changing the bearerFormat of a security scheme under components.
+changes:
+    - id: api-security-component-bearer-format-changed
+      level: info
+      text: the component security scheme `bearer_auth` bearer format changed from `JWT` to `opaque`
+      base: "8:5"
+      revision: "3:5"

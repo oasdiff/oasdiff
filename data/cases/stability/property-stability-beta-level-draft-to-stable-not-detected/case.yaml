@@ -1,0 +1,2 @@
+description: At Alpha, draft→stable is not reported because base (draft) is below the threshold. At Beta (default), draft→stable is not reported because base (draft) is below the threshold.
+changes: []
