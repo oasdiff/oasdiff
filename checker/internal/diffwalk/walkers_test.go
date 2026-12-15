@@ -3,6 +3,7 @@ package diffwalk_test
 import (
 	"testing"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
@@ -52,6 +53,8 @@ func TestWalkersPassOverWhatDidNotChange(t *testing.T) {
 			diffwalk.WalkModifiedOperations(diffReport, nil, config, func(diffwalk.OpInfo, *diff.MethodDiff) { operations++ })
 			require.Equal(t, wantOperations[name], operations)
 
+			diffwalk.WalkRemovedOperations(diffReport, nil, config, func(diffwalk.OpInfo, bool) { called() })
+			diffwalk.WalkAddedOperations(diffReport, nil, config, func(diffwalk.OpInfo) { called() })
 			diffwalk.WalkModifiedRequestBodySchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
 			diffwalk.WalkModifiedResponseSchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
 			diffwalk.WalkModifiedResponseHeaders(diffReport, nil, config, func(diffwalk.HeaderInfo) { called() })
@@ -59,4 +62,46 @@ func TestWalkersPassOverWhatDidNotChange(t *testing.T) {
 			diffwalk.WalkOperationsParameters(diffReport, nil, config, func(diffwalk.OperationParams) { called() })
 		})
 	}
+}
+
+// An operation is removed or added with its path, or on a path that both
+// specs have. The walkers reach both, with the one side the operation has.
+func TestWalkRemovedAndAddedOperations(t *testing.T) {
+	operation := func(id string) *openapi3.Operation { return &openapi3.Operation{OperationID: id} }
+
+	base := openapi3.NewPaths(
+		openapi3.WithPath("/removed", &openapi3.PathItem{Get: operation("removedWithPath")}),
+		openapi3.WithPath("/kept", &openapi3.PathItem{Get: operation("kept"), Delete: operation("removedFromPath")}),
+	)
+	revision := openapi3.NewPaths(
+		openapi3.WithPath("/added", &openapi3.PathItem{Get: operation("addedWithPath")}),
+		openapi3.WithPath("/kept", &openapi3.PathItem{Get: operation("kept"), Post: operation("addedToPath")}),
+	)
+	diffReport := &diff.Diff{PathsDiff: &diff.PathsDiff{
+		Added:    []string{"/added"},
+		Deleted:  []string{"/removed"},
+		Base:     base,
+		Revision: revision,
+		Modified: diff.ModifiedPaths{"/kept": &diff.PathDiff{
+			Base:           base.Value("/kept"),
+			Revision:       revision.Value("/kept"),
+			OperationsDiff: &diff.OperationsDiff{Added: []string{"POST"}, Deleted: []string{"DELETE"}},
+		}},
+	}}
+	config := model.NewConfig(nil, nil)
+
+	removed := map[string]bool{}
+	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathRemoved bool) {
+		removed[o.Method+" "+o.Path+" "+o.Operation.OperationID] = pathRemoved
+	})
+	require.Equal(t, map[string]bool{
+		"GET /removed removedWithPath": true,
+		"DELETE /kept removedFromPath": false,
+	}, removed)
+
+	var added []string
+	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo) {
+		added = append(added, o.Method+" "+o.Path+" "+o.Operation.OperationID)
+	})
+	require.ElementsMatch(t, []string{"GET /added addedWithPath", "POST /kept addedToPath"}, added)
 }

@@ -1,0 +1,36 @@
+package diffwalk
+
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/diff"
+)
+
+// WalkRemovedOperations invokes processor for every operation that the
+// revision no longer has: each operation of a removed path, and each
+// operation removed from a path that remains. pathRemoved tells the two
+// apart. The OpInfo holds the base operation, the only side there is.
+func WalkRemovedOperations(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(o OpInfo, pathRemoved bool)) {
+	if diffReport == nil || diffReport.PathsDiff == nil {
+		return
+	}
+	pathsDiff := diffReport.PathsDiff
+
+	for _, path := range pathsDiff.Deleted {
+		pathItem := pathsDiff.Base.Value(path)
+		if pathItem == nil {
+			continue
+		}
+		for method, operation := range pathItem.Operations() {
+			processor(NewOpInfo(config, operation, operationsSources, method, path), true)
+		}
+	}
+
+	for path, pathDiff := range pathsDiff.Modified {
+		if pathDiff.OperationsDiff == nil {
+			continue
+		}
+		for _, method := range pathDiff.OperationsDiff.Deleted {
+			processor(NewOpInfo(config, pathDiff.Base.GetOperation(method), operationsSources, method, path), false)
+		}
+	}
+}
