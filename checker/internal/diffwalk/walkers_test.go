@@ -92,7 +92,7 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 
 	removed := map[string]bool{}
 	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathRemoved bool) {
-		removed[o.Method+" "+o.Path+" "+o.Operation.OperationID] = pathRemoved
+		removed[o.Method+" "+o.Path+" "+o.BaseOperation().OperationID] = pathRemoved
 	})
 	require.Equal(t, map[string]bool{
 		"GET /removed removedWithPath": true,
@@ -101,7 +101,7 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 
 	var added []string
 	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo) {
-		added = append(added, o.Method+" "+o.Path+" "+o.Operation.OperationID)
+		added = append(added, o.Method+" "+o.Path+" "+o.RevisionOperation().OperationID)
 	})
 	require.ElementsMatch(t, []string{"GET /added addedWithPath", "POST /kept addedToPath"}, added)
 }

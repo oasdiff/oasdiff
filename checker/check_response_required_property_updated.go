@@ -94,7 +94,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 
-			revisionSource := location.PropertySource(operationsSources, info.OpInfo.Operation, prop.Schema)
+			revisionSource := location.PropertySource(operationsSources, info.OpInfo.RevisionOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},

@@ -20,7 +20,7 @@ func RequestPropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operati
 		if info.SchemaDiff.PatternPropertiesDiff != nil {
 			patPropsDiff := info.SchemaDiff.PatternPropertiesDiff
 			for _, pattern := range patPropsDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, patPropsDiff.Revision, pattern)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.RevisionOperation(), patPropsDiff.Revision, pattern)
 				result = append(result, info.NewChange(RequestBodyPatternPropertyAddedId, []any{pattern}, "").
 					WithSources(nil, revisionSource))
 			}
@@ -38,7 +38,7 @@ func RequestPropertyPatternPropertiesUpdatedCheck(diffReport *diff.Diff, operati
 			propName := p.FullName()
 			patPropsDiff := p.PropertyDiff.PatternPropertiesDiff
 			for _, pattern := range patPropsDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, patPropsDiff.Revision, pattern)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.RevisionOperation(), patPropsDiff.Revision, pattern)
 				result = append(result, p.NewChange(RequestPropertyPatternPropertyAddedId, []any{pattern, propName}, "").
 					WithSources(nil, revisionSource))
 			}

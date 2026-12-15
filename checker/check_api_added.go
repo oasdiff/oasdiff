@@ -19,7 +19,7 @@ func APIAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourc
 			"",
 		).WithSources(
 			location.NewEmptySource(),
-			location.NewSourceFromOrigin(operationsSources, opInfo.Operation, opInfo.Operation.Origin),
+			location.NewSourceFromOrigin(operationsSources, opInfo.RevisionOperation(), opInfo.RevisionOperation().Origin),
 		))
 	})
 	return result

@@ -66,7 +66,7 @@ func propertyDeprecationCheck(
 	result := make(Changes, 0)
 
 	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		op := info.OpInfo.Operation
+		op := info.OpInfo.RevisionOperation()
 
 		days, ok := stability.DeprecationDays(config, op.Extensions)
 		if !ok {

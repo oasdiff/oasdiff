@@ -32,7 +32,7 @@ func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources
 
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := stability.DeprecationDays(config, p.OpInfo.Operation.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, p.OpInfo.RevisionOperation().Extensions)
 
 		id, extra, comment, ok := deprecation.SunsetChange(p.ParamDiff.ExtensionsDiff, p.ParamDiff.Base.Extensions, p.ParamDiff.Revision.Extensions, days, daysKnown, requestParameterSunsetChangeIds)
 		if !ok {
