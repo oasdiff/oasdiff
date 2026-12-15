@@ -596,6 +596,8 @@ func handWrittenRules() BackwardCompatibilityRules {
 		// ResponsePropertyEnumValueAddedCheck
 		newBackwardCompatibilityRule(ResponsePropertyEnumValueAddedId, ERR, ResponsePropertyEnumValueAddedCheck, DirectionResponse, AreaSchema, KindValues, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.enum:add"),
 		newBackwardCompatibilityRule(ResponseWriteOnlyPropertyEnumValueAddedId, INFO, ResponsePropertyEnumValueAddedCheck, DirectionResponse, AreaSchema, KindValues, EffectWidens, []Guard{GuardWriteOnly}, "paths.*.*.responses.*.content.*.schema.enum:add"),
+		// ResponsePropertyXExtensibleEnumValueAddedCheck
+		newBackwardCompatibilityRule(ResponsePropertyXExtensibleEnumValueAddedId, INFO, ResponsePropertyXExtensibleEnumValueAddedCheck, DirectionResponse, AreaSchema, KindValues, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.x-*:change"),
 		// ResponsePropertyBecameEnumCheck
 		newBackwardCompatibilityRule(ResponsePropertyBecameEnumId, INFO, ResponsePropertyBecameEnumCheck, DirectionResponse, AreaSchema, KindValues, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.enum:add"),
 		// ResponsePropertyBecameNotEnumCheck
