@@ -93,26 +93,15 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 	inherited, handled := checkInheritedSecurity(diffReport, operationsSources, config)
 	result = append(result, inherited...)
 
-	if diffReport.PathsDiff == nil || diffReport.PathsDiff.Modified == nil {
-		return result
-	}
-
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.SecurityDiff == nil || handled[diff.Endpoint{Method: opInfo.Method, Path: opInfo.Path}] {
+			return
 		}
-		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
 
-			if methodDiff.SecurityDiff == nil || handled[diff.Endpoint{Method: operation, Path: path}] {
-				continue
-			}
-
-			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
-			baseSource := location.SecuritySource(operationsSources, methodDiff.Base)
-			revisionSource := location.SecuritySource(operationsSources, methodDiff.Revision)
-			result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, methodDiff.Revision.Security, methodDiff.SecurityDiff, security.DeclaredAnonymousAccess(methodDiff), "")...)
-		}
-	}
+		baseSource := location.SecuritySource(operationsSources, methodDiff.Base)
+		revisionSource := location.SecuritySource(operationsSources, methodDiff.Revision)
+		result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, methodDiff.Revision.Security, methodDiff.SecurityDiff, security.DeclaredAnonymousAccess(methodDiff), "")...)
+	})
 
 	return result
 }
