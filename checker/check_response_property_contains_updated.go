@@ -29,7 +29,7 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		result = append(result, bodySingleSchemaKeywordChanges(info, DirectionResponse, containsKeyword)...)
 
 		if d := info.SchemaDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "minContains")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "minContains")
 			if bound.Increased(d) {
 				result = append(result, info.NewChange(ResponseBodyMinContainsIncreasedId, []any{d.From, d.To, info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
@@ -41,7 +41,7 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		}
 
 		if d := info.SchemaDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "maxContains")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "maxContains")
 			if bound.Increased(d) {
 				result = append(result, info.NewChange(ResponseBodyMaxContainsIncreasedId, []any{d.From, d.To, info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
@@ -58,7 +58,7 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			result = append(result, propertySingleSchemaKeywordChanges(p, DirectionResponse, containsKeyword)...)
 
 			if d := p.PropertyDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "minContains")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "minContains")
 				if bound.Increased(d) {
 					result = append(result, p.NewChange(ResponsePropertyMinContainsIncreasedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 						WithSources(propBaseSource, propRevisionSource))
@@ -70,7 +70,7 @@ func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			}
 
 			if d := p.PropertyDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "maxContains")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "maxContains")
 				if bound.Increased(d) {
 					result = append(result, p.NewChange(ResponsePropertyMaxContainsIncreasedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 						WithSources(propBaseSource, propRevisionSource))

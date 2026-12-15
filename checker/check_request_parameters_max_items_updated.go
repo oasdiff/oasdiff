@@ -34,7 +34,7 @@ func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "maxItems")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, p.ParamDiff.SchemaDiff, "maxItems")
 
 		id := RequestParameterMaxItemsDecreasedId
 		if bound.Increased(maxItemsDiff) {

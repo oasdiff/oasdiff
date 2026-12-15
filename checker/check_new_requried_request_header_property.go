@@ -17,7 +17,7 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSour
 		if p.Location != "header" {
 			return
 		}
-		baseSource, revisionSource := location.ParameterSources(operationsSources, p.OpInfo.Operations, p.ParamDiff)
+		baseSource, revisionSource := location.ParameterSources(operationsSources, p.OpInfo, p.ParamDiff)
 		p.WalkAddedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {
 			if prop.Schema.ReadOnly {
 				return

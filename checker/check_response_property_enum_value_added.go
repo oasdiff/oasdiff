@@ -33,7 +33,7 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 				if values.OpenUnionAccepted(p.Property, p.PropertyDiff, enumVal, info.Referrers) {
 					continue
 				}
-				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.NewChange(
 					id,
 					[]any{enumVal, p.FullName(), info.ResponseStatus},

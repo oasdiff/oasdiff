@@ -18,7 +18,7 @@ func ResponsePropertyMinPropertiesDecreasedCheck(diffReport *diff.Diff, operatio
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minPropertiesDiff := info.SchemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
 			!bound.UintUnset(minPropertiesDiff) && bound.Decreased(minPropertiesDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "minProperties")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "minProperties")
 			result = append(result, info.NewChange(
 				ResponseBodyMinPropertiesDecreasedId,
 				[]any{minPropertiesDiff.From, minPropertiesDiff.To},
@@ -35,7 +35,7 @@ func ResponsePropertyMinPropertiesDecreasedCheck(diffReport *diff.Diff, operatio
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "minProperties")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "minProperties")
 			result = append(result, p.NewChange(
 				ResponsePropertyMinPropertiesDecreasedId,
 				[]any{p.FullName(), minPropertiesDiff.From, minPropertiesDiff.To, info.ResponseStatus},

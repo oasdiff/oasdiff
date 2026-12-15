@@ -76,7 +76,7 @@ func propertySunsetChangedCheck(
 			}
 			args := append([]any{p.FullName()}, extra...)
 
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, diff.SunsetExtension)
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, diff.SunsetExtension)
 			if id == ids.SunsetParse {
 				// the revision's value is the one that failed to parse, so the base
 				// is not part of this finding

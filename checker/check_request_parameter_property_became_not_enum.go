@@ -22,7 +22,7 @@ func RequestParameterPropertyBecameNotEnumCheck(diffReport *diff.Diff, operation
 			if !values.BecameNotEnum(prop.PropertyDiff) {
 				return
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff, "enum")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, prop.PropertyDiff, "enum")
 			result = append(result, prop.NewChange(
 				RequestParameterPropertyBecameNotEnumId,
 				[]any{prop.FullName(), p.Location, p.ParamName},

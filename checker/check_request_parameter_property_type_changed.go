@@ -23,7 +23,7 @@ func RequestParameterPropertyTypeChangedCheck(diffReport *diff.Diff, operationsS
 
 		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff, "type")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, prop.PropertyDiff, "type")
 			schemaDiff := prop.PropertyDiff
 			typeDiff := schemaDiff.TypeDiff
 			formatDiff := schemaDiff.FormatDiff
