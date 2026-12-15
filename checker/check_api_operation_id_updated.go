@@ -20,24 +20,22 @@ func APIOperationIdUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Op
 
 		baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, "operationId")
 
-		// a removed id is reported on the base operation, which has it
-		op := opInfo.OnBase()
-		id := APIOperationIdRemovedId
-		args := []any{methodDiff.Base.OperationID, methodDiff.Revision.OperationID}
 		if methodDiff.OperationIDDiff.From == nil || methodDiff.OperationIDDiff.From == "" {
-			id = APIOperationIdAddId
-			op = opInfo
-			args = []any{methodDiff.Revision.OperationID}
-			baseSource = nil
-		} else {
-			revisionSource = nil
+			result = append(result, opInfo.NewApiChange(
+				APIOperationIdAddId,
+				[]any{methodDiff.Revision.OperationID},
+				"",
+			).WithSources(nil, revisionSource))
+			return
 		}
 
-		result = append(result, op.NewApiChange(
-			id,
-			args,
+		// the change carries the operationId that was removed, which only the
+		// base operation has
+		result = append(result, opInfo.NewApiChangeFromBase(
+			APIOperationIdRemovedId,
+			[]any{methodDiff.Base.OperationID, methodDiff.Revision.OperationID},
 			"",
-		).WithSources(baseSource, revisionSource))
+		).WithSources(baseSource, nil))
 	})
 	return result
 }
