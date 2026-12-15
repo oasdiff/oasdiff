@@ -11,7 +11,7 @@ func ignoreLinePath(ignoreLine string) string {
 	pathIndex := -1
 
 	for i, component := range ignoreComponents {
-		if strings.HasPrefix(component, "/") {
+		if strings.HasPrefix(component, "/") || strings.HasPrefix(component, webhookPathPrefix) {
 			pathIndex = i
 			break
 		}

@@ -57,6 +57,57 @@ func TestIgnoreOnlyIncludedSubpaths(t *testing.T) {
 	require.Contains(t, e0.Path, "/resource/new") //see that new breaking change was kept even though it is a substring of newest
 }
 
+func TestIgnoreWebhookOperation(t *testing.T) {
+	webhook := checker.ApiChange{
+		Id:        "api-removed-without-deprecation",
+		Level:     checker.ERR,
+		Operation: "POST",
+		Path:      "webhook:pet.updated",
+	}
+	similarWebhook := webhook
+	similarWebhook.Path = "webhook:pet"
+	otherMethod := webhook
+	otherMethod.Operation = "GET"
+	otherMessage := webhook
+	otherMessage.Id = "api-removed-with-deprecation"
+	warning := webhook
+	warning.Level = checker.WARN
+	endpoint := webhook
+	endpoint.Operation = "GET"
+	endpoint.Path = "/pets"
+	changes := checker.Changes{webhook, similarWebhook, otherMethod, otherMessage, warning, endpoint}
+
+	for _, tt := range []struct {
+		name   string
+		level  checker.Level
+		line   string
+		remain checker.Changes
+	}{
+		{
+			name:   "short error line",
+			level:  checker.ERR,
+			line:   "POST WEBHOOK:Pet.Updated API removed without deprecation",
+			remain: checker.Changes{similarWebhook, otherMethod, otherMessage, warning},
+		},
+		{
+			name:   "printed warning line",
+			level:  checker.WARN,
+			line:   "warning at rev/api.yaml, in API POST webhook:pet.updated API removed without deprecation [api-removed-without-deprecation].",
+			remain: checker.Changes{webhook, similarWebhook, otherMethod, otherMessage, endpoint},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "ignore.txt")
+			lines := tt.line + "\nGET /pets API removed without deprecation\n"
+			require.NoError(t, os.WriteFile(path, []byte(lines), 0o644))
+
+			remaining, err := checker.ProcessIgnoredBackwardCompatibilityErrors(tt.level, changes, path, checker.NewDefaultLocalizer())
+			require.NoError(t, err)
+			require.Equal(t, tt.remain, remaining)
+		})
+	}
+}
+
 func TestIgnoreComponent(t *testing.T) {
 	s1 := l(t, 1)
 	s2 := l(t, 3)
