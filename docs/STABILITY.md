@@ -1,7 +1,7 @@
 ## API Stability Levels
 When a new API is introduced, you may want to allow developers to change its behavior without triggering a breaking change error.  
 You can define an endpoint's stability level with the `x-stability-level` extension.  
-The extension works the same way on an operation of a [webhook](https://spec.openapis.org/oas/v3.1.0#fixed-fields): everything below about an endpoint applies to it too.  
+The extension works the same way on an operation of a webhook: everything below about an endpoint applies to it too.  
 There are four stability levels: `draft`->`alpha`->`beta`->`stable`.  
 
 ### Stability threshold (`--stability-level`)
