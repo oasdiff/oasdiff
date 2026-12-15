@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"maps"
 	"slices"
 
@@ -22,16 +23,20 @@ func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Cha
 	if diffReport.PathsDiff == nil {
 		return result
 	}
-	result = append(result, checkInvalidStabilityLevels(config, diffReport, operationsSources)...)
-	result = append(result, checkStabilityLevelChanged(config, diffReport, operationsSources)...)
+	// Stability levels apply to paths only: the level of a webhook operation
+	// is neither checked nor used to leave the operation out.
+	paths := &diff.Diff{PathsDiff: diffReport.PathsDiff}
+	result = append(result, checkInvalidStabilityLevels(config, paths, operationsSources)...)
+	result = append(result, checkStabilityLevelChanged(config, paths, operationsSources)...)
 	diffReport.PathsDiff = withoutBelowStabilityThreshold(config, diffReport.PathsDiff)
+	paths = &diff.Diff{PathsDiff: diffReport.PathsDiff}
 	// Detect property-level stability changes after filtering, so a property
 	// change on an operation below the threshold (already removed from the diff)
 	// is not reported. Unlike an endpoint stability change, a property change
 	// never moves its operation out of scope, so an in-scope operation survives
 	// the filter and its property changes are still seen here.
-	result = append(result, RequestPropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
-	result = append(result, ResponsePropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
+	result = append(result, RequestPropertyStabilityUpdatedCheck(paths, operationsSources, config)...)
+	result = append(result, ResponsePropertyStabilityUpdatedCheck(paths, operationsSources, config)...)
 	return result
 }
 
@@ -194,7 +199,7 @@ func belowStabilityThreshold(config *Config, operation *openapi3.Operation) bool
 }
 
 func getAPIInvalidStabilityLevel(config *Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method string, path string, err error) ApiChange {
-	return NewApiChange(
+	return model.NewApiChange(
 		APIInvalidStabilityLevelId,
 		config,
 		[]any{stability.Value(err), StabilityDraft, StabilityAlpha, StabilityBeta, StabilityStable},
@@ -203,5 +208,6 @@ func getAPIInvalidStabilityLevel(config *Config, operation *openapi3.Operation, 
 		operation,
 		method,
 		path,
+		false, // stability levels apply to paths only
 	)
 }

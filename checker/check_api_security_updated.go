@@ -94,7 +94,7 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 	result = append(result, inherited...)
 
 	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
-		if methodDiff.SecurityDiff == nil || handled[diff.Endpoint{Method: opInfo.Method, Path: opInfo.Path}] {
+		if methodDiff.SecurityDiff == nil || handled[methodDiff.Revision] {
 			return
 		}
 
@@ -107,12 +107,12 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 }
 
 // checkInheritedSecurity reports the operations whose security comes, on at
-// least one side, from the document-root list. It returns the endpoints it
-// reported on, so the caller skips their own security diff, which does not
-// account for the inherited list.
-func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) (Changes, map[diff.Endpoint]bool) {
+// least one side, from the document-root list. It returns the operations it
+// reported on, by their revision side, so the caller skips their own security
+// diff, which does not account for the inherited list.
+func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) (Changes, map[*openapi3.Operation]bool) {
 	result := make(Changes, 0)
-	handled := map[diff.Endpoint]bool{}
+	handled := map[*openapi3.Operation]bool{}
 
 	securityContext := diffReport.SecurityContext
 	if securityContext == nil {
@@ -134,8 +134,8 @@ func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.Operat
 			comment = APISecurityInheritedCommentId
 		}
 
-		handled[diff.Endpoint{Method: pair.Method, Path: pair.Path}] = true
-		opInfo := diffwalk.NewOpInfoFromDiff(config, pair, operationsSources, pair.Method, pair.Path)
+		handled[pair.Revision] = true
+		opInfo := diffwalk.NewOpInfoFromDiff(config, pair, operationsSources, pair.Method, pair.Path, false)
 		baseSource := inheritedSecuritySource(operationsSources, pair.Base, diffReport.SecurityDiff, true)
 		revisionSource := inheritedSecuritySource(operationsSources, pair.Revision, diffReport.SecurityDiff, false)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)

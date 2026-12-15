@@ -7,30 +7,31 @@ import (
 
 // WalkRemovedOperations invokes processor for every operation that the
 // revision no longer has: each operation of a removed path, and each
-// operation removed from a path that remains. pathRemoved tells the two
+// operation removed from a path or a webhook that remains. pathRemoved tells the two
 // apart. The OpInfo has a base operation and no revision operation.
 func WalkRemovedOperations(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(o OpInfo, pathRemoved bool)) {
-	if diffReport == nil || diffReport.PathsDiff == nil {
+	if diffReport == nil {
 		return
 	}
-	pathsDiff := diffReport.PathsDiff
 
-	for _, path := range pathsDiff.Deleted {
-		pathItem := pathsDiff.Base.Value(path)
-		if pathItem == nil {
-			continue
-		}
-		for method, operation := range pathItem.Operations() {
-			processor(newRemovedOpInfo(config, operation, operationsSources, method, path), true)
+	if pathsDiff := diffReport.PathsDiff; pathsDiff != nil {
+		for _, path := range pathsDiff.Deleted {
+			pathItem := pathsDiff.Base.Value(path)
+			if pathItem == nil {
+				continue
+			}
+			for method, operation := range pathItem.Operations() {
+				processor(newRemovedOpInfo(config, operation, operationsSources, method, path, false), true)
+			}
 		}
 	}
 
-	for path, pathDiff := range pathsDiff.Modified {
+	walkModifiedPathItems(diffReport, func(name string, webhook bool, pathDiff *diff.PathDiff) {
 		if pathDiff.OperationsDiff == nil {
-			continue
+			return
 		}
 		for _, method := range pathDiff.OperationsDiff.Deleted {
-			processor(newRemovedOpInfo(config, pathDiff.Base.GetOperation(method), operationsSources, method, path), false)
+			processor(newRemovedOpInfo(config, pathDiff.Base.GetOperation(method), operationsSources, method, name, webhook), false)
 		}
-	}
+	})
 }
