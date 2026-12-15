@@ -35,10 +35,22 @@ func TestWalkersPassOverWhatDidNotChange(t *testing.T) {
 		}),
 	}
 
+	// the diffs that reach a modified operation
+	wantOperations := map[string]int{
+		"no body, responses or parameters diff": 1,
+		"no content diff":                       1,
+		"no schema diff":                        1,
+	}
+
 	config := model.NewConfig(nil, nil)
+	diffs["no diff"] = nil
 	for name, diffReport := range diffs {
 		t.Run(name, func(t *testing.T) {
 			called := func() { require.Fail(t, "the walker found something to report") }
+
+			operations := 0
+			diffwalk.WalkModifiedOperations(diffReport, nil, config, func(diffwalk.OpInfo, *diff.MethodDiff) { operations++ })
+			require.Equal(t, wantOperations[name], operations)
 
 			diffwalk.WalkModifiedRequestBodySchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
 			diffwalk.WalkModifiedResponseSchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
