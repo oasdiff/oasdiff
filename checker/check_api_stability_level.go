@@ -35,43 +35,34 @@ func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Cha
 	return result
 }
 
-// checkInvalidStabilityLevels emits change records for unparseable x-stability-level values.
+// checkInvalidStabilityLevels reports each x-stability-level that does not
+// parse: on either side of a modified operation, and on a removed one.
 func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) Changes {
 	var result Changes
 
-	for path, pathDiff := range diffReport.PathsDiff.Modified {
-		if pathDiff.OperationsDiff == nil {
-			continue
+	// reports the level of one side of an operation, at its place in that side
+	invalidLevel := func(operation *openapi3.Operation, method, path string, base bool) {
+		_, err := stability.Level(operation.Extensions)
+		if err == nil {
+			return
 		}
-		for operation, methodDiff := range pathDiff.OperationsDiff.Modified {
-			if _, err := stability.Level(pathDiff.Base.GetOperation(operation).Extensions); err != nil {
-				baseSource := location.StabilityFieldSource(operationsSources, methodDiff.Base, methodDiff.Base.Origin)
-				result = append(result, getAPIInvalidStabilityLevel(config, methodDiff.Base, operationsSources, operation, path, err).WithSources(baseSource, nil))
-			}
-			if _, err := stability.Level(pathDiff.Revision.GetOperation(operation).Extensions); err != nil {
-				revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
-				result = append(result, getAPIInvalidStabilityLevel(config, methodDiff.Revision, operationsSources, operation, path, err).WithSources(nil, revisionSource))
-			}
-		}
-		for _, operation := range pathDiff.OperationsDiff.Deleted {
-			operationItem := pathDiff.Base.GetOperation(operation)
-			if _, err := stability.Level(operationItem.Extensions); err != nil {
-				baseSource := location.StabilityFieldSource(operationsSources, operationItem, operationItem.Origin)
-				result = append(result, getAPIInvalidStabilityLevel(config, operationItem, operationsSources, operation, path, err).WithSources(baseSource, nil))
-			}
+		source := location.StabilityFieldSource(operationsSources, operation, operation.Origin)
+		change := getAPIInvalidStabilityLevel(config, operation, operationsSources, method, path, err)
+		if base {
+			result = append(result, change.WithSources(source, nil))
+		} else {
+			result = append(result, change.WithSources(nil, source))
 		}
 	}
 
-	// Also check deleted paths for invalid stability
-	for _, path := range diffReport.PathsDiff.Deleted {
-		pathVal := diffReport.PathsDiff.Base.Value(path)
-		for operation, operationItem := range pathVal.Operations() {
-			if _, err := stability.Level(pathVal.GetOperation(operation).Extensions); err != nil {
-				baseSource := location.StabilityFieldSource(operationsSources, operationItem, operationItem.Origin)
-				result = append(result, getAPIInvalidStabilityLevel(config, operationItem, operationsSources, operation, path, err).WithSources(baseSource, nil))
-			}
-		}
-	}
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		invalidLevel(methodDiff.Base, opInfo.Method, opInfo.Path, true)
+		invalidLevel(methodDiff.Revision, opInfo.Method, opInfo.Path, false)
+	})
+
+	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
+		invalidLevel(opInfo.Operation, opInfo.Method, opInfo.Path, true)
+	})
 
 	return result
 }
