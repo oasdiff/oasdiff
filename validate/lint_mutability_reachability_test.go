@@ -39,6 +39,29 @@ func TestLint_RequiredMutabilityReachability(t *testing.T) {
 			want: []string{WriteOnlyOnlyInResponsesID},
 		},
 		{
+			name: "request only negates the parent", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, request, _ *openapi3.MediaType) {
+				request.Schema = &openapi3.SchemaRef{Value: &openapi3.Schema{Not: request.Schema}}
+			},
+			want: []string{writeOnly},
+		},
+		{
+			name: "response only tests the parent", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, _, response *openapi3.MediaType) {
+				response.Schema = &openapi3.SchemaRef{Value: &openapi3.Schema{If: response.Schema}}
+			},
+			want: []string{readOnly},
+		},
+		{
+			name: "negated reference before positive reference", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, request, _ *openapi3.MediaType) {
+				request.Schema = &openapi3.SchemaRef{Value: &openapi3.Schema{
+					AnyOf: openapi3.SchemaRefs{{Value: &openapi3.Schema{Not: request.Schema}}, request.Schema},
+				}}
+			},
+			want: []string{readOnly, writeOnly},
+		},
+		{
 			name: "unreachable parent", version: "3.1.0",
 			edit: func(_ *openapi3.Schema, request, response *openapi3.MediaType) {
 				request.Schema, response.Schema = nil, nil

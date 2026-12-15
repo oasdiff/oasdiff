@@ -38,8 +38,8 @@ const (
 // it would normally be absent. Reachability is computed from the operations
 // (including webhooks and callbacks) by schema identity, which resolved $refs share.
 func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Findings {
-	requestReachable := map[*openapi3.Schema]bool{}
-	responseReachable := map[*openapi3.Schema]bool{}
+	requestReachable := schemaReachability{}
+	responseReachable := schemaReachability{}
 	marked := map[*openapi3.PathItem]bool{}
 
 	if spec.Paths != nil {
@@ -60,22 +60,22 @@ func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Find
 			if p == nil {
 				continue
 			}
-			if p.ReadOnly && requestReachable[p] && !responseReachable[p] {
+			if p.ReadOnly && requestReachable[p] != 0 && responseReachable[p] == 0 {
 				findings = append(findings, newMutabilityReachabilityFinding(
 					ReadOnlyOnlyInRequestsID,
 					fmt.Sprintf("readOnly property %q is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong", name),
 					jsonPointer+"/properties/"+name, name, p, "readOnly", source))
 				continue
 			}
-			if p.WriteOnly && responseReachable[p] && !requestReachable[p] {
+			if p.WriteOnly && responseReachable[p] != 0 && requestReachable[p] == 0 {
 				findings = append(findings, newMutabilityReachabilityFinding(
 					WriteOnlyOnlyInResponsesID,
 					fmt.Sprintf("writeOnly property %q is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong", name),
 					jsonPointer+"/properties/"+name, name, p, "writeOnly", source))
 				continue
 			}
-			readOnlyInRequest := p.ReadOnly && requestReachable[parent]
-			writeOnlyInResponse := p.WriteOnly && responseReachable[parent]
+			readOnlyInRequest := p.ReadOnly && requestReachable[parent] == schemaApplied
+			writeOnlyInResponse := p.WriteOnly && responseReachable[parent] == schemaApplied
 			if !checkRequired || (!readOnlyInRequest && !writeOnlyInResponse) || !slices.Contains(parent.Required, name) {
 				continue
 			}
@@ -100,7 +100,7 @@ func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Find
 // markPathItem marks the schemas the path item reaches. marked records the
 // path items already marked, since an operation's callback can hold the path
 // item the callback was reached from.
-func markPathItem(pathItem *openapi3.PathItem, marked map[*openapi3.PathItem]bool, request, response map[*openapi3.Schema]bool) {
+func markPathItem(pathItem *openapi3.PathItem, marked map[*openapi3.PathItem]bool, request, response schemaReachability) {
 	if pathItem == nil || marked[pathItem] {
 		return
 	}
@@ -114,7 +114,7 @@ func markPathItem(pathItem *openapi3.PathItem, marked map[*openapi3.PathItem]boo
 	}
 }
 
-func markOperation(op *openapi3.Operation, marked map[*openapi3.PathItem]bool, request, response map[*openapi3.Schema]bool) {
+func markOperation(op *openapi3.Operation, marked map[*openapi3.PathItem]bool, request, response schemaReachability) {
 	if op == nil {
 		return
 	}
@@ -149,7 +149,7 @@ func markOperation(op *openapi3.Operation, marked map[*openapi3.PathItem]bool, r
 	}
 }
 
-func markParameter(param *openapi3.ParameterRef, request map[*openapi3.Schema]bool) {
+func markParameter(param *openapi3.ParameterRef, request schemaReachability) {
 	if param == nil || param.Value == nil {
 		return
 	}
@@ -157,7 +157,7 @@ func markParameter(param *openapi3.ParameterRef, request map[*openapi3.Schema]bo
 	markContent(param.Value.Content, request)
 }
 
-func markContent(content openapi3.Content, set map[*openapi3.Schema]bool) {
+func markContent(content openapi3.Content, set schemaReachability) {
 	for _, mediaType := range content {
 		if mediaType == nil {
 			continue
@@ -166,48 +166,62 @@ func markContent(content openapi3.Content, set map[*openapi3.Schema]bool) {
 	}
 }
 
-// markSchema marks the schema and every sub-schema reachable from it. The
-// set doubles as the cycle guard: a marked schema's subtree is already
-// marked.
-func markSchema(ref *openapi3.SchemaRef, set map[*openapi3.Schema]bool) {
-	if ref == nil || ref.Value == nil || set[ref.Value] {
+// A schema under not or if is reachable for the one-sided warnings, but
+// testing it does not impose its required properties on the instance.
+type schemaUsage uint8
+
+const (
+	schemaPredicate schemaUsage = iota + 1
+	schemaApplied
+)
+
+type schemaReachability map[*openapi3.Schema]schemaUsage
+
+func markSchema(ref *openapi3.SchemaRef, set schemaReachability) {
+	set.mark(ref, schemaApplied)
+}
+
+func (set schemaReachability) mark(ref *openapi3.SchemaRef, usage schemaUsage) {
+	// Revisit a predicate if another path applies the schema directly.
+	if ref == nil || ref.Value == nil || set[ref.Value] >= usage {
 		return
 	}
 	s := ref.Value
-	set[s] = true
+	set[s] = usage
+	mark := func(child *openapi3.SchemaRef) { set.mark(child, usage) }
 
 	for _, prop := range s.Properties {
-		markSchema(prop, set)
+		mark(prop)
 	}
 	for _, sub := range s.AllOf {
-		markSchema(sub, set)
+		mark(sub)
 	}
 	for _, sub := range s.AnyOf {
-		markSchema(sub, set)
+		mark(sub)
 	}
 	for _, sub := range s.OneOf {
-		markSchema(sub, set)
+		mark(sub)
 	}
 	for _, sub := range s.PrefixItems {
-		markSchema(sub, set)
+		mark(sub)
 	}
 	for _, sub := range s.PatternProperties {
-		markSchema(sub, set)
+		mark(sub)
 	}
 	for _, sub := range s.DependentSchemas {
-		markSchema(sub, set)
+		mark(sub)
 	}
-	markSchema(s.Items, set)
-	markSchema(s.Not, set)
-	markSchema(s.Contains, set)
-	markSchema(s.PropertyNames, set)
-	markSchema(s.If, set)
-	markSchema(s.Then, set)
-	markSchema(s.Else, set)
-	markSchema(s.ContentSchema, set)
-	markSchema(s.AdditionalProperties.Schema, set)
-	markSchema(s.UnevaluatedItems.Schema, set)
-	markSchema(s.UnevaluatedProperties.Schema, set)
+	mark(s.Items)
+	set.mark(s.Not, schemaPredicate)
+	mark(s.Contains)
+	mark(s.PropertyNames)
+	set.mark(s.If, schemaPredicate)
+	mark(s.Then)
+	mark(s.Else)
+	mark(s.ContentSchema)
+	mark(s.AdditionalProperties.Schema)
+	mark(s.UnevaluatedItems.Schema)
+	mark(s.UnevaluatedProperties.Schema)
 }
 
 func newMutabilityReachabilityFinding(id, text, section, name string, prop *openapi3.Schema, field, source string) formatters.Finding {
