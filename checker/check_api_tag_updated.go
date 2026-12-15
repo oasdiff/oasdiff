@@ -25,7 +25,7 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 				APITagRemovedId,
 				[]any{tag},
 				"",
-			).WithOperationId(methodDiff.Base.OperationID).WithSources(location.SequenceItemSource(operationsSources, methodDiff.Base, "tags", tag, fieldBase), nil))
+			).WithSources(location.SequenceItemSource(operationsSources, methodDiff.Base, "tags", tag, fieldBase), nil))
 		}
 
 		for _, tag := range methodDiff.TagsDiff.Added {
