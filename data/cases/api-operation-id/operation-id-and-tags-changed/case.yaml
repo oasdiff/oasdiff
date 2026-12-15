@@ -1,0 +1,23 @@
+description: 'Changing the operationId and the tags of an operation together: the removed id and both tag changes are reported with the operationId of the base.'
+changes:
+    - id: api-operation-id-removed
+      level: info
+      text: API operation id `listPets` removed and replaced with `getPets`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "8:7"
+    - id: api-tag-added
+      level: info
+      text: API tag `animals` added
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "10:11"
+    - id: api-tag-removed
+      level: info
+      text: API tag `pets` removed
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "10:11"

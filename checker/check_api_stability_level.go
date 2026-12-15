@@ -80,56 +80,50 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 func checkStabilityLevelChanged(config *Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) Changes {
 	var result Changes
 
-	for path, pathDiff := range diffReport.PathsDiff.Modified {
-		if pathDiff.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		baseStability, err := stability.Level(methodDiff.Base.Extensions)
+		if err != nil {
+			return // already reported by checkInvalidStabilityLevels
 		}
-		for operation, methodDiff := range pathDiff.OperationsDiff.Modified {
-			baseStability, err := stability.Level(pathDiff.Base.GetOperation(operation).Extensions)
-			if err != nil {
-				continue // already reported by checkInvalidStabilityLevels
-			}
-			revisionStability, err := stability.Level(pathDiff.Revision.GetOperation(operation).Extensions)
-			if err != nil {
-				continue // already reported by checkInvalidStabilityLevels
-			}
-
-			baseLabel := stability.Normalized(baseStability)
-			revisionLabel := stability.Normalized(revisionStability)
-			baseLevel := ParseStabilityLevel(baseLabel)
-			revisionLevel := ParseStabilityLevel(revisionLabel)
-
-			if baseLevel == revisionLevel {
-				continue
-			}
-
-			// Gate on the base stability (the level the element is leaving), not the
-			// lower of the two. This reports changes to elements that were within the
-			// configured threshold before the change: a stable->draft destabilization
-			// is reported (base stable meets the threshold), while a draft->stable
-			// change of a previously out-of-scope element is not. Using the lower
-			// level instead would drop stable->draft by default, which regresses the
-			// existing api-stability-decreased ERR.
-			if config != nil && !config.StabilityLevel.IsIncluded(baseLabel) {
-				continue
-			}
-
-			changeId := APIStabilityIncreasedId
-			if revisionLevel < baseLevel {
-				changeId = APIStabilityDecreasedId
-			}
-
-			baseSource := location.StabilityFieldSource(operationsSources, pathDiff.Base.GetOperation(operation), pathDiff.Base.GetOperation(operation).Origin)
-			revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
-
-			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
-			result = append(result, opInfo.NewApiChange(
-				changeId,
-				[]any{baseLabel, revisionLabel},
-				"",
-			).WithSources(baseSource, revisionSource))
+		revisionStability, err := stability.Level(methodDiff.Revision.Extensions)
+		if err != nil {
+			return // already reported by checkInvalidStabilityLevels
 		}
-	}
+
+		baseLabel := stability.Normalized(baseStability)
+		revisionLabel := stability.Normalized(revisionStability)
+		baseLevel := ParseStabilityLevel(baseLabel)
+		revisionLevel := ParseStabilityLevel(revisionLabel)
+
+		if baseLevel == revisionLevel {
+			return
+		}
+
+		// Gate on the base stability (the level the element is leaving), not the
+		// lower of the two. This reports changes to elements that were within the
+		// configured threshold before the change: a stable->draft destabilization
+		// is reported (base stable meets the threshold), while a draft->stable
+		// change of a previously out-of-scope element is not. Using the lower
+		// level instead would drop stable->draft by default, which regresses the
+		// existing api-stability-decreased ERR.
+		if config != nil && !config.StabilityLevel.IsIncluded(baseLabel) {
+			return
+		}
+
+		changeId := APIStabilityIncreasedId
+		if revisionLevel < baseLevel {
+			changeId = APIStabilityDecreasedId
+		}
+
+		baseSource := location.StabilityFieldSource(operationsSources, methodDiff.Base, methodDiff.Base.Origin)
+		revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
+
+		result = append(result, opInfo.NewApiChange(
+			changeId,
+			[]any{baseLabel, revisionLabel},
+			"",
+		).WithSources(baseSource, revisionSource))
+	})
 
 	return result
 }
