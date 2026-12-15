@@ -41,7 +41,7 @@ func RequestParameterMaxUpdatedCheck(diffReport *diff.Diff, operationsSources di
 			if !bound.Decreased(entry.diff) {
 				id = entry.increasedId
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, entry.field)
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, p.ParamDiff.SchemaDiff, entry.field)
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName, entry.diff.From, entry.diff.To},

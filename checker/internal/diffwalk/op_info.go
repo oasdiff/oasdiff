@@ -15,10 +15,6 @@ type OpInfo struct {
 	Method            string
 	Path              string
 
-	// Operations holds both sides of a modified operation, and is nil for an
-	// added or removed one.
-	Operations location.Operations
-
 	base, revision *openapi3.Operation
 }
 
@@ -32,6 +28,12 @@ func (o OpInfo) BaseOperation() *openapi3.Operation {
 // for an operation that was removed.
 func (o OpInfo) RevisionOperation() *openapi3.Operation {
 	return o.revision
+}
+
+// BaseAndRevision returns both sides of the operation, so that an OpInfo can
+// be passed where the place of an element on each side is looked up.
+func (o OpInfo) BaseAndRevision() (base, revision *openapi3.Operation) {
+	return o.base, o.revision
 }
 
 // NewApiChange returns a change in the operation. The change takes its
@@ -55,7 +57,6 @@ func NewOpInfoFromDiff(config *model.Config, operations location.Operations, ope
 		OperationsSources: operationsSources,
 		Method:            method,
 		Path:              path,
-		Operations:        operations,
 		base:              base,
 		revision:          revision,
 	}

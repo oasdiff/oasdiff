@@ -86,7 +86,7 @@ func propertyDeprecationCheck(
 				// A finding about the sunset date points at x-sunset, not at deprecated.
 				field = diff.SunsetExtension
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, field)
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, field)
 
 			propName := p.FullName()
 			change := p.NewChange(stage.Id, append([]any{propName}, stage.Args...), "").

@@ -16,7 +16,7 @@ func RequestParameterBecameEnumCheck(diffReport *diff.Diff, operationsSources di
 		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "enum")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, p.ParamDiff.SchemaDiff, "enum")
 
 		if enumDiff := p.ParamDiff.SchemaDiff.EnumDiff; enumDiff == nil || !enumDiff.EnumAdded {
 			return

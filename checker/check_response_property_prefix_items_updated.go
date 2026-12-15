@@ -19,7 +19,7 @@ func ResponsePropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSo
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if values.PrefixItemsChanged(info.SchemaDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "prefixItems")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "prefixItems")
 			if len(info.SchemaDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, info.NewChange(ResponseBodyPrefixItemsAddedId, []any{info.SchemaDiff.PrefixItemsDiff.Added.String(), info.ResponseStatus}, PrefixItemsChangedCommentId).
 					WithSources(nil, revisionSource))
@@ -35,7 +35,7 @@ func ResponsePropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSo
 				return
 			}
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "prefixItems")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "prefixItems")
 
 			if len(p.PropertyDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, p.NewChange(ResponsePropertyPrefixItemsAddedId, []any{p.PropertyDiff.PrefixItemsDiff.Added.String(), propName, info.ResponseStatus}, PrefixItemsChangedCommentId).

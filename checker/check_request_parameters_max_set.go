@@ -29,7 +29,7 @@ func RequestParameterMaxSetCheck(diffReport *diff.Diff, operationsSources diff.O
 			if !ok {
 				continue
 			}
-			_, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, entry.field)
+			_, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, p.ParamDiff.SchemaDiff, entry.field)
 			result = append(result, p.NewChange(
 				entry.id,
 				[]any{p.Location, p.ParamName, value},

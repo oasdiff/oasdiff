@@ -21,7 +21,7 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsSo
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.DefaultDiff != nil {
 			defaultValueDiff := info.SchemaDiff.DefaultDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "default")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "default")
 			append1 := func(messageId string, a ...any) {
 				result = append(result, info.NewChange(messageId, a, "").WithSources(baseSource, revisionSource))
 			}
@@ -40,7 +40,7 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, operationsSo
 			}
 
 			defaultValueDiff := p.PropertyDiff.DefaultDiff
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "default")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "default")
 			appendProp := func(messageId string, a ...any) {
 				result = append(result, p.NewChange(messageId, a, "").WithSources(propBaseSource, propRevisionSource))
 			}

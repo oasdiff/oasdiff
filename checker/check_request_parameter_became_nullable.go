@@ -19,7 +19,7 @@ func RequestParameterBecameNullableCheck(diffReport *diff.Diff, operationsSource
 		}
 
 		if id, comment := nullchange.ChangeId(nil, p.ParamDiff.SchemaDiff, RequestParameterBecameNullableId, RequestParameterBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff)
+			baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo, p.ParamDiff.SchemaDiff)
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName},

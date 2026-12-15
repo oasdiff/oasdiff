@@ -48,7 +48,7 @@ func checkPropertyListOfTypesChange(opInfo diffwalk.OpInfo, p diffwalk.MediaType
 		}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(opInfo.OperationsSources, opInfo.Operations, propertyDiff, "type")
+	baseSource, revisionSource := location.SchemaFieldSources(opInfo.OperationsSources, opInfo, propertyDiff, "type")
 	result = append(result, opInfo.NewApiChange(
 		messageId,
 		args,
@@ -94,7 +94,7 @@ func checkBodyListOfTypesChange(opInfo diffwalk.OpInfo, schemaDiff *diff.SchemaD
 		}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(opInfo.OperationsSources, opInfo.Operations, schemaDiff, "type")
+	baseSource, revisionSource := location.SchemaFieldSources(opInfo.OperationsSources, opInfo, schemaDiff, "type")
 	result = append(result, opInfo.NewApiChange(
 		messageId,
 		args,
@@ -129,7 +129,7 @@ func checkParameterListOfTypesChange(p diffwalk.ParamInfo, param *openapi3.Param
 		args = []any{param.In, param.Name, joinTypes(listDiff.Added)}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo.OperationsSources, p.OpInfo.Operations, paramDiff.SchemaDiff, "type")
+	baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo.OperationsSources, p.OpInfo, paramDiff.SchemaDiff, "type")
 	result = append(result, p.NewChange(
 		messageId,
 		args,
@@ -164,7 +164,7 @@ func checkParameterPropertyListOfTypesChange(prop diffwalk.ParamPropertyInfo, pa
 		args = []any{prop.FullName(), param.In, param.Name, joinTypes(listDiff.Added)}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(prop.OpInfo.OperationsSources, prop.OpInfo.Operations, propertyDiff, "type")
+	baseSource, revisionSource := location.SchemaFieldSources(prop.OpInfo.OperationsSources, prop.OpInfo, propertyDiff, "type")
 	result = append(result, prop.NewChange(
 		messageId,
 		args,

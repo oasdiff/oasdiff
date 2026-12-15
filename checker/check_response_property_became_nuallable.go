@@ -18,14 +18,14 @@ func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSource
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if id, comment := nullchange.ChangeId(nil, info.SchemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullchange.Sources(operationsSources, info.OpInfo.Operations, info.SchemaDiff)
+			baseSource, revisionSource := nullchange.Sources(operationsSources, info.OpInfo, info.SchemaDiff)
 			result = append(result, info.NewChange(id, nil, comment).
 				WithSources(baseSource, revisionSource))
 		}
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if id, comment := nullchange.ChangeId(p.Parent, p.PropertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
-				propBaseSource, propRevisionSource := nullchange.Sources(operationsSources, info.OpInfo.Operations, p.PropertyDiff)
+				propBaseSource, propRevisionSource := nullchange.Sources(operationsSources, info.OpInfo, p.PropertyDiff)
 				result = append(result, p.NewChange(
 					id,
 					[]any{p.FullName(), info.ResponseStatus},

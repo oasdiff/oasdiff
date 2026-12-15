@@ -20,7 +20,7 @@ func RequestParameterPropertyBecameNullableCheck(diffReport *diff.Diff, operatio
 
 		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
 			if id, comment := nullchange.ChangeId(prop.Parent, prop.PropertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
-				baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo.Operations, prop.PropertyDiff)
+				baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo, prop.PropertyDiff)
 				result = append(result, prop.NewChange(
 					id,
 					[]any{prop.FullName(), p.Location, p.ParamName},

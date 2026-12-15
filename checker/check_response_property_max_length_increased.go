@@ -20,7 +20,7 @@ func ResponsePropertyMaxLengthIncreasedCheck(diffReport *diff.Diff, operationsSo
 			maxLengthDiff.From != nil &&
 			maxLengthDiff.To != nil &&
 			bound.Increased(maxLengthDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "maxLength")
+			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "maxLength")
 			result = append(result, info.NewChange(
 				ResponseBodyMaxLengthIncreasedId,
 				[]any{maxLengthDiff.From, maxLengthDiff.To},
@@ -41,7 +41,7 @@ func ResponsePropertyMaxLengthIncreasedCheck(diffReport *diff.Diff, operationsSo
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "maxLength")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "maxLength")
 			result = append(result, p.NewChange(
 				ResponsePropertyMaxLengthIncreasedId,
 				[]any{p.FullName(), maxLengthDiff.From, maxLengthDiff.To, info.ResponseStatus},

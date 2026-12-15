@@ -40,7 +40,7 @@ func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources
 		}
 		args := append([]any{p.Location, p.ParamName}, extra...)
 
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff, diff.SunsetExtension)
+		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo, p.ParamDiff, diff.SunsetExtension)
 		if id == RequestParameterSunsetParseId {
 			// the revision's value is the one that failed to parse, so the base
 			// is not part of this finding

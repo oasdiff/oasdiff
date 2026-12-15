@@ -17,7 +17,7 @@ func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		if minItemsDiff := info.SchemaDiff.MinItemsDiff; bound.UintUnset(minItemsDiff) {
-			baseSource, _ := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "minItems")
+			baseSource, _ := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "minItems")
 			result = append(result, info.NewChange(
 				ResponseBodyMinItemsUnsetId,
 				[]any{minItemsDiff.From},
@@ -31,7 +31,7 @@ func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources
 				return
 			}
 
-			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "minItems")
+			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "minItems")
 			result = append(result, p.NewChange(
 				ResponsePropertyMinItemsUnsetId,
 				[]any{p.FullName(), minItemsDiff.From, info.ResponseStatus},
