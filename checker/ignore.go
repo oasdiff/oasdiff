@@ -6,22 +6,15 @@ import (
 	"strings"
 )
 
+// ignoreLinePath returns the path that a line of an ignore file names: its
+// first field that is written as a path, or as a webhook is printed.
 func ignoreLinePath(ignoreLine string) string {
-	ignoreComponents := strings.Fields(ignoreLine)
-	pathIndex := -1
-
-	for i, component := range ignoreComponents {
-		if strings.HasPrefix(component, "/") {
-			pathIndex = i
-			break
+	for field := range strings.FieldsSeq(ignoreLine) {
+		if strings.HasPrefix(field, "/") || strings.HasPrefix(field, webhookPathPrefix) {
+			return field
 		}
 	}
-
-	if pathIndex == -1 {
-		return ""
-	}
-
-	return ignoreComponents[pathIndex]
+	return ""
 }
 
 func ProcessIgnoredBackwardCompatibilityErrors(level Level, errs Changes, ignoreFile string, l Localizer) (Changes, error) {

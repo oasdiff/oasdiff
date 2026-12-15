@@ -3,12 +3,16 @@ Sometimes, you want to allow certain breaking changes, for example, when your sp
 Oasdiff allows you define breaking changes that you want to ignore in a configuration file.  
 You can specify the configuration file name in the oasdiff command-line with the `--warn-ignore` flag for WARNINGS or the `--err-ignore` flag for ERRORS.  
 Each line in the configuration file should contain two parts:
-1. Method and path (the first field in the line beginning with slash) to ignore a change to an endpoint, or the keyword 'components' to ignore a change in components
+1. Method and path (the first field in the line beginning with slash) to ignore a change to an endpoint, method and `webhook:` followed by the name of the webhook to ignore a change inside a webhook, or the keyword 'components' to ignore a change in components
 2. Description of the breaking change
 
 For example:
 ```
 GET /api/{domain}/{project}/badges/security-score removed the success response with the status '200'
+```
+Or, for a change inside a webhook:
+```
+POST webhook:orderCreated removed the request property 'amount'
 ```
 Or, for a component change:
 ```

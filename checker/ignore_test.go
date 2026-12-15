@@ -74,6 +74,32 @@ func TestIgnoreComponent(t *testing.T) {
 
 // A line longer than the scanner's token limit makes the read fail after
 // Scan returns; the failure must surface, not silently drop ignore lines.
+// A change inside a webhook is ignored by the line oasdiff prints for it,
+// whose path is the name of the webhook after "webhook:".
+func TestIgnoreWebhook(t *testing.T) {
+	const dir = "../data/cases/webhooks/webhook-operation-changes-detected"
+	s1 := loadCaseSpec(t, filepath.Join(dir, "base.yaml"))
+	s2 := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"))
+
+	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	require.NotEmpty(t, changes)
+
+	localizer := checker.NewDefaultLocalizer()
+	change := changes[0]
+	require.Equal(t, "webhook:orderCreated", change.GetPath())
+	line := change.GetOperation() + " " + change.GetPath() + " " + change.GetUncolorizedText(localizer)
+
+	ignoreFile := filepath.Join(t.TempDir(), "ignore.txt")
+	require.NoError(t, os.WriteFile(ignoreFile, []byte(line+"\n"), 0o644))
+
+	remaining, err := checker.ProcessIgnoredBackwardCompatibilityErrors(change.GetLevel(), changes, ignoreFile, localizer)
+	require.NoError(t, err)
+	require.Len(t, remaining, len(changes)-1)
+	require.NotContains(t, remaining, change)
+}
+
 func TestIgnore_ReadError(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "ignore.txt")
 	require.NoError(t, os.WriteFile(path, bytes.Repeat([]byte("x"), bufio.MaxScanTokenSize+1), 0o644))
