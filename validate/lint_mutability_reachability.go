@@ -2,6 +2,7 @@ package validate
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
@@ -22,12 +23,20 @@ const (
 	WriteOnlyOnlyInResponsesID = "write-only-property-only-in-responses"
 )
 
+// RequiredReadOnlyInRequestID and RequiredWriteOnlyInResponseID flag
+// contradictory uses of required and a mutability annotation in OpenAPI 3.1
+// and later, where required applies in both directions.
+const (
+	RequiredReadOnlyInRequestID   = "required-read-only-property-in-request"
+	RequiredWriteOnlyInResponseID = "required-write-only-property-in-response"
+)
+
 // lintMutabilityReachability reports, at WARN, every readOnly property
 // reachable only from the request side and every writeOnly property
-// reachable only from the response side. Reachability is computed from the
-// operations (including webhooks and callbacks) by schema identity, which
-// resolved $refs share, so a component schema used by both sides clears
-// its properties wherever they are reported.
+// reachable only from the response side. For OpenAPI 3.1 and later it also
+// reports when a parent schema requires a flagged property on the side where
+// it would normally be absent. Reachability is computed from the operations
+// (including webhooks and callbacks) by schema identity, which resolved $refs share.
 func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Findings {
 	requestReachable := map[*openapi3.Schema]bool{}
 	responseReachable := map[*openapi3.Schema]bool{}
@@ -43,8 +52,10 @@ func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Find
 	}
 
 	var findings formatters.Findings
+	checkRequired := spec.IsOpenAPI31OrLater()
 	_ = spec.WalkSchemas(func(jsonPointer string, ref *openapi3.SchemaRef) error {
-		for name, prop := range ref.Value.Properties {
+		parent := ref.Value
+		for name, prop := range parent.Properties {
 			p := prop.Value
 			if p == nil {
 				continue
@@ -54,11 +65,30 @@ func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Find
 					ReadOnlyOnlyInRequestsID,
 					fmt.Sprintf("readOnly property %q is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong", name),
 					jsonPointer+"/properties/"+name, name, p, "readOnly", source))
+				continue
 			}
 			if p.WriteOnly && responseReachable[p] && !requestReachable[p] {
 				findings = append(findings, newMutabilityReachabilityFinding(
 					WriteOnlyOnlyInResponsesID,
 					fmt.Sprintf("writeOnly property %q is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong", name),
+					jsonPointer+"/properties/"+name, name, p, "writeOnly", source))
+				continue
+			}
+			readOnlyInRequest := p.ReadOnly && requestReachable[parent]
+			writeOnlyInResponse := p.WriteOnly && responseReachable[parent]
+			if !checkRequired || (!readOnlyInRequest && !writeOnlyInResponse) || !slices.Contains(parent.Required, name) {
+				continue
+			}
+			if readOnlyInRequest {
+				findings = append(findings, newMutabilityReachabilityFinding(
+					RequiredReadOnlyInRequestID,
+					fmt.Sprintf("readOnly property %q is required in a request. Use separate request and response schemas or remove the property from required", name),
+					jsonPointer+"/properties/"+name, name, p, "readOnly", source))
+			}
+			if writeOnlyInResponse {
+				findings = append(findings, newMutabilityReachabilityFinding(
+					RequiredWriteOnlyInResponseID,
+					fmt.Sprintf("writeOnly property %q is required in a response. Use separate request and response schemas or remove the property from required", name),
 					jsonPointer+"/properties/"+name, name, p, "writeOnly", source))
 			}
 		}
