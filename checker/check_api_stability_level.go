@@ -61,7 +61,7 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 	})
 
 	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
-		invalidLevel(opInfo.Operation, opInfo.Method, opInfo.Path, true)
+		invalidLevel(opInfo.BaseOperation(), opInfo.Method, opInfo.Path, true)
 	})
 
 	return result

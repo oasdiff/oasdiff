@@ -22,7 +22,7 @@ func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSou
 	result := make(Changes, 0)
 	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, pathRemoved bool) {
 		if pathRemoved {
-			stability, err := stability.Level(opInfo.Operation.Extensions)
+			stability, err := stability.Level(opInfo.BaseOperation().Extensions)
 			if err != nil || stability == StabilityAlpha || stability == StabilityDraft {
 				return
 			}
@@ -35,7 +35,7 @@ func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSou
 }
 
 func checkAPIRemoval(opInfo diffwalk.OpInfo, isPath bool) Change {
-	id, extra, ok := deprecation.Removal(opInfo.Operation.Deprecated, opInfo.Operation.Extensions, deprecation.RemovalIds{
+	id, extra, ok := deprecation.Removal(opInfo.BaseOperation().Deprecated, opInfo.BaseOperation().Extensions, deprecation.RemovalIds{
 		Removed:         getWithoutDeprecationId(isPath),
 		WithDeprecation: getWithDeprecationId(isPath),
 		BeforeSunset:    getBeforeSunsetId(isPath),
@@ -45,7 +45,7 @@ func checkAPIRemoval(opInfo diffwalk.OpInfo, isPath bool) Change {
 		return nil
 	}
 
-	baseSource := location.NewSourceFromOrigin(opInfo.OperationsSources, opInfo.Operation, opInfo.Operation.Origin)
+	baseSource := location.NewSourceFromOrigin(opInfo.OperationsSources, opInfo.BaseOperation(), opInfo.BaseOperation().Origin)
 	return opInfo.NewApiChange(id, extra, "").WithSources(baseSource, location.NewEmptySource())
 }
 

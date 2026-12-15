@@ -20,7 +20,7 @@ func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operati
 		if info.SchemaDiff.DependentSchemasDiff != nil {
 			depSchemasDiff := info.SchemaDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, depSchemasDiff.Revision, name)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.RevisionOperation(), depSchemasDiff.Revision, name)
 				result = append(result, info.NewChange(ResponseBodyDependentSchemaAddedId, []any{name, info.ResponseStatus}, "").
 					WithSources(nil, revisionSource))
 			}
@@ -38,7 +38,7 @@ func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operati
 			propName := p.FullName()
 			depSchemasDiff := p.PropertyDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.Operation, depSchemasDiff.Revision, name)
+				revisionSource := location.SchemaMapItemSource(operationsSources, info.OpInfo.RevisionOperation(), depSchemasDiff.Revision, name)
 				result = append(result, p.NewChange(ResponsePropertyDependentSchemaAddedId, []any{name, propName, info.ResponseStatus}, "").
 					WithSources(nil, revisionSource))
 			}

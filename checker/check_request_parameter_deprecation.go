@@ -32,7 +32,7 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 			return
 		}
 
-		days, ok := stability.DeprecationDays(config, p.OpInfo.Operation.Extensions)
+		days, ok := stability.DeprecationDays(config, p.OpInfo.RevisionOperation().Extensions)
 		if !ok && deprecation.NowDeprecated(p.ParamDiff.DeprecatedDiff) {
 			// handled in CheckBackwardCompatibility
 			return
@@ -49,12 +49,12 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 		details := ""
 		switch stage.Id {
 		case RequestParameterReactivatedId:
-			details = formatDeprecationDetails(p.OpInfo.Operation.Extensions)
+			details = formatDeprecationDetails(p.OpInfo.RevisionOperation().Extensions)
 		case RequestParameterDeprecatedId:
 			if stage.Sunset.IsValid() {
-				details = formatDeprecationDetailsWithSunset(stage.Sunset, p.OpInfo.Operation.Extensions)
+				details = formatDeprecationDetailsWithSunset(stage.Sunset, p.OpInfo.RevisionOperation().Extensions)
 			} else {
-				details = formatDeprecationDetails(p.OpInfo.Operation.Extensions)
+				details = formatDeprecationDetails(p.OpInfo.RevisionOperation().Extensions)
 			}
 		}
 

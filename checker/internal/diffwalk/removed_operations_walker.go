@@ -8,7 +8,7 @@ import (
 // WalkRemovedOperations invokes processor for every operation that the
 // revision no longer has: each operation of a removed path, and each
 // operation removed from a path that remains. pathRemoved tells the two
-// apart. The OpInfo holds the base operation, the only side there is.
+// apart. The OpInfo has a base operation and no revision operation.
 func WalkRemovedOperations(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(o OpInfo, pathRemoved bool)) {
 	if diffReport == nil || diffReport.PathsDiff == nil {
 		return
@@ -21,7 +21,7 @@ func WalkRemovedOperations(diffReport *diff.Diff, operationsSources diff.Operati
 			continue
 		}
 		for method, operation := range pathItem.Operations() {
-			processor(NewOpInfo(config, operation, operationsSources, method, path), true)
+			processor(newRemovedOpInfo(config, operation, operationsSources, method, path), true)
 		}
 	}
 
@@ -30,7 +30,7 @@ func WalkRemovedOperations(diffReport *diff.Diff, operationsSources diff.Operati
 			continue
 		}
 		for _, method := range pathDiff.OperationsDiff.Deleted {
-			processor(NewOpInfo(config, pathDiff.Base.GetOperation(method), operationsSources, method, path), false)
+			processor(newRemovedOpInfo(config, pathDiff.Base.GetOperation(method), operationsSources, method, path), false)
 		}
 	}
 }

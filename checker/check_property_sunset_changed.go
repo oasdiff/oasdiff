@@ -60,7 +60,7 @@ func propertySunsetChangedCheck(
 	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := stability.DeprecationDays(config, info.OpInfo.Operation.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, info.OpInfo.RevisionOperation().Extensions)
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			// a property deprecated or reactivated in this change is reported by
