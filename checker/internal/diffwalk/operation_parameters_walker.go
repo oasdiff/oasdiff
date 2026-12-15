@@ -9,11 +9,10 @@ import (
 // parameters changed, comparing the parameters each operation has, its own and
 // its path item's, rather than each list where it is written.
 func WalkOperationsParameters(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(o OperationParams)) {
-	parametersContext := diffReport.ParametersContext
-	if parametersContext == nil {
+	if diffReport == nil || diffReport.ParametersContext == nil {
 		return
 	}
-	for _, operation := range parametersContext.Operations {
+	for _, operation := range diffReport.ParametersContext.Operations {
 		path := operation.Path
 		if operation.Webhook {
 			path = model.WebhookPathPrefix + path

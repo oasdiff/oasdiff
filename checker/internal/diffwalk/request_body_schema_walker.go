@@ -14,29 +14,18 @@ func WalkModifiedRequestBodySchemas(
 	config *model.Config,
 	processor func(info MediaTypeInfo),
 ) {
-	if diffReport == nil || diffReport.PathsDiff == nil {
-		return
-	}
-
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	WalkModifiedOperations(diffReport, operationsSources, config, func(o OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.RequestBodyDiff == nil || methodDiff.RequestBodyDiff.ContentDiff == nil {
+			return
 		}
-		for method, methodDiff := range pathItem.OperationsDiff.Modified {
-			if methodDiff.RequestBodyDiff == nil ||
-				methodDiff.RequestBodyDiff.ContentDiff == nil ||
-				methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
-				continue
-			}
-			modifiedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified
-			for mediaType, mediaTypeDiff := range modifiedMediaTypes {
-				walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
-					direction:        rules.DirectionRequest,
-					OpInfo:           NewOpInfoFromDiff(config, methodDiff, operationsSources, method, path),
-					MediaType:        mediaType,
-					MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
-				}, processor)
-			}
+		modifiedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified
+		for mediaType, mediaTypeDiff := range modifiedMediaTypes {
+			walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
+				direction:        rules.DirectionRequest,
+				OpInfo:           o,
+				MediaType:        mediaType,
+				MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
+			}, processor)
 		}
-	}
+	})
 }
