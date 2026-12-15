@@ -1,10 +1,8 @@
 package checker
 
 import (
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/colorize"
-	"github.com/oasdiff/oasdiff/diff"
 )
 
 // The types a check produces and is configured by are defined in
@@ -70,11 +68,6 @@ const webhookPathPrefix = model.WebhookPathPrefix
 // applies the given options in order.
 func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {
 	return model.NewConfig(checks, rulesById(), opts...)
-}
-
-// NewApiChange returns a change in an operation of a path.
-func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
-	return model.NewApiChange(id, config, args, comment, operationsSources, operation, method, path, false)
 }
 
 // CompareChanges orders two changes for a report.

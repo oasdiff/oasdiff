@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"maps"
 	"slices"
 
@@ -198,7 +199,7 @@ func belowStabilityThreshold(config *Config, operation *openapi3.Operation) bool
 }
 
 func getAPIInvalidStabilityLevel(config *Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method string, path string, err error) ApiChange {
-	return NewApiChange(
+	return model.NewApiChange(
 		APIInvalidStabilityLevelId,
 		config,
 		[]any{stability.Value(err), StabilityDraft, StabilityAlpha, StabilityBeta, StabilityStable},
@@ -207,5 +208,6 @@ func getAPIInvalidStabilityLevel(config *Config, operation *openapi3.Operation, 
 		operation,
 		method,
 		path,
+		false, // stability levels apply to paths only
 	)
 }
