@@ -11,8 +11,12 @@ func (diff *SchemaDiff) changedKeywords() int {
 		return 0
 	}
 
+	// the schema objects and their names are context rather than a change
+	changes := *diff
+	changes.Base, changes.Revision, changes.BaseComponent, changes.RevisionComponent = nil, nil, "", ""
+
 	result := 0
-	for _, field := range reflect.ValueOf(*diff).Fields() {
+	for _, field := range reflect.ValueOf(changes).Fields() {
 		if !field.IsZero() {
 			result++
 		}
