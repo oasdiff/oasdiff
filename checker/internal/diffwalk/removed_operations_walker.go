@@ -21,7 +21,7 @@ func WalkRemovedOperations(diffReport *diff.Diff, operationsSources diff.Operati
 				continue
 			}
 			for method, operation := range pathItem.Operations() {
-				processor(newRemovedOpInfo(config, operation, operationsSources, method, path), true)
+				processor(newRemovedOpInfo(config, operation, operationsSources, method, path, false), true)
 			}
 		}
 	}
@@ -31,9 +31,7 @@ func WalkRemovedOperations(diffReport *diff.Diff, operationsSources diff.Operati
 			return
 		}
 		for _, method := range pathDiff.OperationsDiff.Deleted {
-			o := newRemovedOpInfo(config, pathDiff.Base.GetOperation(method), operationsSources, method, name)
-			o.Webhook = webhook
-			processor(o, false)
+			processor(newRemovedOpInfo(config, pathDiff.Base.GetOperation(method), operationsSources, method, name, webhook), false)
 		}
 	})
 }

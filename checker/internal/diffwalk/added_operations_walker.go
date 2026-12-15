@@ -17,7 +17,7 @@ func WalkAddedOperations(diffReport *diff.Diff, operationsSources diff.Operation
 	if pathsDiff := diffReport.PathsDiff; pathsDiff != nil {
 		for _, path := range pathsDiff.Added {
 			for method, operation := range pathsDiff.Revision.Value(path).Operations() {
-				processor(newAddedOpInfo(config, operation, operationsSources, method, path))
+				processor(newAddedOpInfo(config, operation, operationsSources, method, path, false))
 			}
 		}
 	}
@@ -27,9 +27,7 @@ func WalkAddedOperations(diffReport *diff.Diff, operationsSources diff.Operation
 			return
 		}
 		for _, method := range pathDiff.OperationsDiff.Added {
-			o := newAddedOpInfo(config, pathDiff.Revision.GetOperation(method), operationsSources, method, name)
-			o.Webhook = webhook
-			processor(o)
+			processor(newAddedOpInfo(config, pathDiff.Revision.GetOperation(method), operationsSources, method, name, webhook))
 		}
 	})
 }

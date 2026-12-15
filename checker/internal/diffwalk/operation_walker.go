@@ -14,9 +14,7 @@ func WalkModifiedOperations(diffReport *diff.Diff, operationsSources diff.Operat
 			return
 		}
 		for method, methodDiff := range pathDiff.OperationsDiff.Modified {
-			o := NewOpInfoFromDiff(config, methodDiff, operationsSources, method, name)
-			o.Webhook = webhook
-			processor(o, methodDiff)
+			processor(NewOpInfoFromDiff(config, methodDiff, operationsSources, method, name, webhook), methodDiff)
 		}
 	})
 }

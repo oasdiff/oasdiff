@@ -55,14 +55,16 @@ func (o OpInfo) NewApiChange(id string, args []any, comment string) model.ApiCha
 }
 
 // NewOpInfoFromDiff returns the OpInfo of a modified operation, from its two
-// sides: a *diff.MethodDiff, or a diff.OperationPair.
-func NewOpInfoFromDiff(config *model.Config, operations location.Operations, operationsSources diff.OperationsSourcesMap, method, path string) OpInfo {
+// sides: a *diff.MethodDiff, or a diff.OperationPair. path is the path, or
+// the name of the webhook when webhook is true.
+func NewOpInfoFromDiff(config *model.Config, operations location.Operations, operationsSources diff.OperationsSourcesMap, method, path string, webhook bool) OpInfo {
 	base, revision := operations.BaseAndRevision()
 	return OpInfo{
 		Config:            config,
 		OperationsSources: operationsSources,
 		Method:            method,
 		Path:              path,
+		Webhook:           webhook,
 		base:              base,
 		revision:          revision,
 	}
@@ -70,24 +72,26 @@ func NewOpInfoFromDiff(config *model.Config, operations location.Operations, ope
 
 // newAddedOpInfo returns the OpInfo of an operation that only the revision
 // spec has.
-func newAddedOpInfo(config *model.Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method, path string) OpInfo {
+func newAddedOpInfo(config *model.Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method, path string, webhook bool) OpInfo {
 	return OpInfo{
 		Config:            config,
 		OperationsSources: operationsSources,
 		Method:            method,
 		Path:              path,
+		Webhook:           webhook,
 		revision:          operation,
 	}
 }
 
 // newRemovedOpInfo returns the OpInfo of an operation that only the base spec
 // has.
-func newRemovedOpInfo(config *model.Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method, path string) OpInfo {
+func newRemovedOpInfo(config *model.Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method, path string, webhook bool) OpInfo {
 	return OpInfo{
 		Config:            config,
 		OperationsSources: operationsSources,
 		Method:            method,
 		Path:              path,
+		Webhook:           webhook,
 		base:              operation,
 	}
 }

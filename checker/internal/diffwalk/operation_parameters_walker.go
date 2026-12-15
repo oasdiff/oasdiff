@@ -13,10 +13,8 @@ func WalkOperationsParameters(diffReport *diff.Diff, operationsSources diff.Oper
 		return
 	}
 	for _, operation := range diffReport.ParametersContext.Operations {
-		o := NewOpInfoFromDiff(config, operation.OperationPair, operationsSources, operation.Method, operation.Path)
-		o.Webhook = operation.Webhook
 		processor(OperationParams{
-			OpInfo:              o,
+			OpInfo:              NewOpInfoFromDiff(config, operation.OperationPair, operationsSources, operation.Method, operation.Path, operation.Webhook),
 			OperationParameters: operation,
 		})
 	}
