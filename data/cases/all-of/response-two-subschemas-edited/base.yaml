@@ -1,0 +1,30 @@
+openapi: 3.0.0
+info:
+  title: Events
+  version: 1.0.0
+paths:
+  /events:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                  - type: object
+                    properties:
+                      name:
+                        type: string
+                  - type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - x
+                          - y
+                          - z

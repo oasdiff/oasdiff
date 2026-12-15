@@ -6,7 +6,7 @@ A subschema under `allOf`, `anyOf` or `oneOf` has no name to match on, so oasdif
 2. **By identical content** - two inline subschemas with no difference at all between them, annotations included.
 3. **By title** - two inline subschemas with the same non-empty `title`.
 4. **By validation contract** - two untitled inline subschemas that accept the same payloads.
-5. **By elimination** - one untitled inline subschema left on each side, paired whatever their contracts, on the assumption that one was edited into the other.
+5. **By closeness** - the untitled inline subschemas left on both sides, paired whatever their contracts, on the assumption that one was edited into the other. Each is paired with the closest one on the other side: one it shares a `type` with before one of another type, then the one it differs from in the fewest keywords, then the first one written. If one side has more than the other, the rest are added or deleted.
 6. **Across the inline/`$ref` boundary** - an inline subschema and a `$ref` to a component that accept the same payloads. `anyOf` and `oneOf` only, and `--match-inline-refs=false` turns it off.
 
 Whatever differs inside a matched pair is reported as a modified subschema. Anything left unmatched is reported as added or deleted. So an edit confined to annotations, a `description` inside several branches at once for instance, is reported where it happened rather than as branches removed and added.

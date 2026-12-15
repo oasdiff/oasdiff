@@ -1,6 +1,8 @@
 package diff
 
 import (
+	"cmp"
+	"slices"
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -22,13 +24,11 @@ SubschemasDiff is a combination of three diffs:
     - syntactically identical schemas across base and revision are considered unmodified
     - schemas with the same title across base and revision are compared to each other and based on the result are considered as modified or unmodified
     - remaining untitled schemas with the same validation contract are compared to each other and considered modified
+    - remaining untitled schemas are paired, each with the one it differs from in the fewest keywords, and considered modified
     - other schemas are considered added/deleted
 
  3. Reconciliation of inline/$ref refactors (AnyOf and OneOf only, when Config.MatchInlineRefs is true):
     after passes 1 and 2, any unmatched Added/Deleted pair that crosses the inline/$ref boundary and is validation-equivalent (annotation-only differences ignored) is paired and removed from Added and Deleted. Matching is pair-based: each Deleted matches at most one Added.
-
-Special case (in pass 2):
-If there remains exactly one added schema and one deleted schema without a reference and without a title, they will be be compared to eachother and considered as modified or unmodified
 */
 type SubschemasDiff struct {
 	Added    Subschemas         `json:"added,omitempty" yaml:"added,omitempty"`
@@ -286,16 +286,12 @@ func getSubschemasInlineDiff(u *unroller, schemaRefs1, schemaRefs2 openapi3.Sche
 	}
 	modifiedSchemas = append(modifiedSchemas, equivalentSchemas...)
 
-	// special case: single modified schema with no title
-	if isSingleModifiedCase(schemaRefs1, schemaRefs2, addedIdx, deletedIdx) {
-		var err error
-		modifiedSchemas, err = modifiedSchemas.addUnrolled(u, schemaRefs1[deletedIdx[0]], schemaRefs2[addedIdx[0]], deletedIdx[0], addedIdx[0])
-		if err != nil {
-			return SubschemasDiff{}, err
-		}
-		addedIdx = []int{}
-		deletedIdx = []int{}
+	// pair the edited schemas that remain
+	addedIdx, deletedIdx, editedSchemas, err := compareByFewestChanges(u, addedIdx, deletedIdx, schemaRefs1, schemaRefs2)
+	if err != nil {
+		return SubschemasDiff{}, err
 	}
+	modifiedSchemas = append(modifiedSchemas, editedSchemas...)
 
 	return SubschemasDiff{
 		Added:    getSubschemas(addedIdx, schemaRefs2),
@@ -347,11 +343,91 @@ func compareByValidationContract(u *unroller, addedIdx, deletedIdx []int, schema
 	return deleteMatched(addedIdx, addedMatched), deleteMatched(deletedIdx, deletedMatched), modifiedSchemas, nil
 }
 
-func isSingleModifiedCase(schemaRefs1, schemaRefs2 openapi3.SchemaRefs, addedIdx, deletedIdx []int) bool {
-	return len(addedIdx) == 1 &&
-		len(deletedIdx) == 1 &&
-		schemaValue(schemaRefs1[deletedIdx[0]]).Title == "" &&
-		schemaValue(schemaRefs2[addedIdx[0]]).Title == ""
+// editedPair is an untitled schema from each side and the diff between them.
+type editedPair struct {
+	deletedId, addedId int
+	diff               *SchemaDiff
+	typeChanged        bool // whether the two schemas have no type in common
+	changes            int  // the number of keywords the diff changes
+}
+
+// compareByFewestChanges pairs the untitled schemas that the earlier passes
+// left on both sides, so that an edited schema is reported as modified rather
+// than as a removal and an addition. An inline schema has no name to match it
+// by, so each schema is paired with the one closest to it: one it shares a
+// type with before one of another type, then the one it differs from in the
+// fewest keywords, then the first one written. A side with more schemas than the other keeps the rest as added or
+// deleted.
+//
+// Titled schemas are skipped, as in compareByValidationContract.
+func compareByFewestChanges(u *unroller, addedIdx, deletedIdx []int, schemaRefs1, schemaRefs2 openapi3.SchemaRefs) ([]int, []int, ModifiedSubschemas, error) {
+	pairs := []editedPair{}
+	for _, deletedId := range deletedIdx {
+		if schemaValue(schemaRefs1[deletedId]).Title != "" {
+			continue
+		}
+		for _, addedId := range addedIdx {
+			if schemaValue(schemaRefs2[addedId]).Title != "" {
+				continue
+			}
+			diff, err := u.diff(schemaRefs1[deletedId], schemaRefs2[addedId])
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			pairs = append(pairs, editedPair{
+				deletedId:   deletedId,
+				addedId:     addedId,
+				diff:        diff,
+				typeChanged: !shareType(schemaRefs1[deletedId], schemaRefs2[addedId]),
+				changes:     diff.changedKeywords(),
+			})
+		}
+	}
+	// stable, so that pairs that are as close stay in the order written
+	slices.SortStableFunc(pairs, func(a, b editedPair) int {
+		if a.typeChanged != b.typeChanged {
+			if b.typeChanged {
+				return -1
+			}
+			return 1
+		}
+		return cmp.Compare(a.changes, b.changes)
+	})
+
+	addedMatched := map[int]int{}
+	deletedMatched := map[int]int{}
+	modifiedSchemas := ModifiedSubschemas{}
+	for _, pair := range pairs {
+		if _, found := deletedMatched[pair.deletedId]; found {
+			continue
+		}
+		if _, found := addedMatched[pair.addedId]; found {
+			continue
+		}
+		modifiedSchemas = modifiedSchemas.add(schemaRefs1[pair.deletedId], schemaRefs2[pair.addedId], pair.deletedId, pair.addedId, pair.diff)
+		addedMatched[pair.addedId] = pair.deletedId
+		deletedMatched[pair.deletedId] = pair.addedId
+	}
+
+	return deleteMatched(addedIdx, addedMatched), deleteMatched(deletedIdx, deletedMatched), modifiedSchemas, nil
+}
+
+// shareType reports whether the two schemas can describe the same value: one
+// of them has no type, or they have a type in common. An integer is a number.
+func shareType(schemaRef1, schemaRef2 *openapi3.SchemaRef) bool {
+	types1, types2 := schemaValue(schemaRef1).Type.Slice(), schemaValue(schemaRef2).Type.Slice()
+	if len(types1) == 0 || len(types2) == 0 {
+		return true
+	}
+	return slices.ContainsFunc(types1, func(type1 string) bool {
+		return slices.ContainsFunc(types2, func(type2 string) bool {
+			return type1 == type2 || isNumeric(type1) && isNumeric(type2)
+		})
+	})
+}
+
+func isNumeric(schemaType string) bool {
+	return schemaType == openapi3.TypeInteger || schemaType == openapi3.TypeNumber
 }
 
 func compareByTitle(u *unroller, addedIdx, deletedIdx []int, schemaRefs1, schemaRefs2 openapi3.SchemaRefs) ([]int, []int, ModifiedSubschemas, error) {
