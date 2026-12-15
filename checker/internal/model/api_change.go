@@ -51,8 +51,11 @@ type ApiChange struct {
 	levelSetByUser bool
 }
 
-// NewApiChange creates a new ApiChange
-func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
+// NewApiChange returns a change in an operation. path is the path of the
+// operation, or the name of its webhook when webhook is true: the change is
+// then printed with the name after "webhook:", and its level is derived with
+// the request and response sides reversed.
+func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string, webhook bool) ApiChange {
 	change := ApiChange{
 		Id:          id,
 		Level:       config.LevelOf(id),
@@ -66,6 +69,10 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 		},
 		rule:           config.rules[id],
 		levelSetByUser: config.overriddenLevels[id],
+	}
+	if webhook {
+		change.Path = WebhookPathPrefix + path
+		change.adjustments = change.adjustments.With(adjust.Webhook{})
 	}
 	return change
 }

@@ -72,9 +72,9 @@ func NewConfig(checks BackwardCompatibilityChecks, opts ...Option) *Config {
 	return model.NewConfig(checks, rulesById(), opts...)
 }
 
-// NewApiChange creates a new ApiChange
+// NewApiChange returns a change in an operation of a path.
 func NewApiChange(id string, config *Config, args []any, comment string, operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, method, path string) ApiChange {
-	return model.NewApiChange(id, config, args, comment, operationsSources, operation, method, path)
+	return model.NewApiChange(id, config, args, comment, operationsSources, operation, method, path, false)
 }
 
 // CompareChanges orders two changes for a report.

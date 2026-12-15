@@ -2,7 +2,6 @@ package diffwalk
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
@@ -47,11 +46,7 @@ func (o OpInfo) NewApiChange(id string, args []any, comment string) model.ApiCha
 	if operation == nil {
 		operation = o.base
 	}
-	if o.Webhook {
-		return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, operation, o.Method, model.WebhookPath(o.Path)).
-			WithAdjustments(adjust.List{adjust.Webhook{}})
-	}
-	return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, operation, o.Method, o.Path)
+	return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, operation, o.Method, o.Path, o.Webhook)
 }
 
 // NewOpInfoFromDiff returns the OpInfo of a modified operation, from its two

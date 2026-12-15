@@ -37,7 +37,7 @@ func TestAdjustLevel_OrderFoundInDoesNotMatter(t *testing.T) {
 // explains itself.
 func TestAdjustLevel_WebhookUnderNot(t *testing.T) {
 	config := NewConfig(nil, map[string]*rules.Rule{widensRequest.Id: widensRequest})
-	change := NewApiChange(widensRequest.Id, config, nil, "check-comment", nil, &openapi3.Operation{}, "POST", WebhookPath("orderUpdated")).WithAdjustments(adjust.List{adjust.Negation{}, adjust.Webhook{}})
+	change := NewApiChange(widensRequest.Id, config, nil, "check-comment", nil, &openapi3.Operation{}, "POST", "orderUpdated", true).WithAdjustments(adjust.List{adjust.Negation{}})
 
 	adjusted := change.adjustLevel()
 
@@ -72,13 +72,16 @@ func TestAdjustLevel_Twice(t *testing.T) {
 	require.Equal(t, once, once.adjustLevel())
 }
 
-// That a change is in a webhook is told to it with an adjustment. It is not
-// read from the path, which is only what the change is printed with.
-func TestNewApiChange_WebhookIsNotReadFromThePath(t *testing.T) {
+// That a change is in a webhook is told to NewApiChange. It is not read from
+// the path, which is only what the change is printed with.
+func TestNewApiChange_Webhook(t *testing.T) {
 	config := NewConfig(nil, map[string]*rules.Rule{widensRequest.Id: widensRequest})
-	change := NewApiChange(widensRequest.Id, config, nil, "", nil, &openapi3.Operation{}, "POST", WebhookPath("orderUpdated"))
+	inWebhook := NewApiChange(widensRequest.Id, config, nil, "", nil, &openapi3.Operation{}, "POST", "orderUpdated", true)
+	inPath := NewApiChange(widensRequest.Id, config, nil, "", nil, &openapi3.Operation{}, "POST", "webhook:orderUpdated", false)
 
-	require.Empty(t, change.adjustments)
+	require.Equal(t, "webhook:orderUpdated", inWebhook.Path)
+	require.Equal(t, adjust.List{adjust.Webhook{}}, inWebhook.adjustments)
+	require.Empty(t, inPath.adjustments)
 }
 
 // An adjustment that changes nothing leaves the level the change has, which
