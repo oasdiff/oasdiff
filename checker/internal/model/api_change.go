@@ -84,6 +84,13 @@ func (a ApiChange) WithSchema(root *diff.SchemaDiff, schemaDiff *diff.SchemaDiff
 	return a
 }
 
+// WithOperationId returns a copy of the ApiChange with another operationId
+// than that of the operation it was created for.
+func (a ApiChange) WithOperationId(operationId string) ApiChange {
+	a.OperationId = operationId
+	return a
+}
+
 // WithSources returns a copy of the ApiChange with BaseSource and RevisionSource populated
 func (a ApiChange) WithSources(baseSource, revisionSource *Source) ApiChange {
 	a.BaseSource = baseSource
