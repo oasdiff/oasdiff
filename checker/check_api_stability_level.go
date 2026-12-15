@@ -20,23 +20,17 @@ const (
 // applyStabilityLevelPolicy is a thin pipeline that validates, detects changes, and filters.
 func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Changes, operationsSources diff.OperationsSourcesMap) Changes {
 	filterContextsBelowStabilityThreshold(config, diffReport)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	// Stability levels apply to paths only: the level of a webhook operation
-	// is neither checked nor used to leave the operation out.
-	paths := &diff.Diff{PathsDiff: diffReport.PathsDiff}
-	result = append(result, checkInvalidStabilityLevels(config, paths, operationsSources)...)
-	result = append(result, checkStabilityLevelChanged(config, paths, operationsSources)...)
-	diffReport.PathsDiff = withoutBelowStabilityThreshold(config, diffReport.PathsDiff)
-	paths = &diff.Diff{PathsDiff: diffReport.PathsDiff}
+	result = append(result, checkInvalidStabilityLevels(config, diffReport, operationsSources)...)
+	result = append(result, checkStabilityLevelChanged(config, diffReport, operationsSources)...)
+	diffReport.PathsDiff = pathsWithoutBelowStabilityThreshold(config, diffReport.PathsDiff)
+	diffReport.WebhooksDiff = webhooksWithoutBelowStabilityThreshold(config, diffReport.WebhooksDiff)
 	// Detect property-level stability changes after filtering, so a property
 	// change on an operation below the threshold (already removed from the diff)
 	// is not reported. Unlike an endpoint stability change, a property change
 	// never moves its operation out of scope, so an in-scope operation survives
 	// the filter and its property changes are still seen here.
-	result = append(result, RequestPropertyStabilityUpdatedCheck(paths, operationsSources, config)...)
-	result = append(result, ResponsePropertyStabilityUpdatedCheck(paths, operationsSources, config)...)
+	result = append(result, RequestPropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
+	result = append(result, ResponsePropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
 	return result
 }
 
@@ -46,13 +40,13 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 	var result Changes
 
 	// reports the level of one side of an operation, at its place in that side
-	invalidLevel := func(operation *openapi3.Operation, method, path string, base bool) {
+	invalidLevel := func(operation *openapi3.Operation, opInfo diffwalk.OpInfo, base bool) {
 		_, err := stability.Level(operation.Extensions)
 		if err == nil {
 			return
 		}
 		source := location.StabilityFieldSource(operationsSources, operation, operation.Origin)
-		change := getAPIInvalidStabilityLevel(config, operation, operationsSources, method, path, err)
+		change := getAPIInvalidStabilityLevel(opInfo, operation, err)
 		if base {
 			result = append(result, change.WithSources(source, nil))
 		} else {
@@ -61,12 +55,12 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 	}
 
 	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
-		invalidLevel(methodDiff.Base, opInfo.Method, opInfo.Path, true)
-		invalidLevel(methodDiff.Revision, opInfo.Method, opInfo.Path, false)
+		invalidLevel(methodDiff.Base, opInfo, true)
+		invalidLevel(methodDiff.Revision, opInfo, false)
 	})
 
 	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
-		invalidLevel(opInfo.BaseOperation(), opInfo.Method, opInfo.Path, true)
+		invalidLevel(opInfo.BaseOperation(), opInfo, true)
 	})
 
 	return result
@@ -124,44 +118,68 @@ func checkStabilityLevelChanged(config *Config, diffReport *diff.Diff, operation
 	return result
 }
 
-// withoutBelowStabilityThreshold returns a copy of pathsDiff that leaves out
-// the paths and operations below the configured stability threshold.
-func withoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDiff) *diff.PathsDiff {
-	if config == nil {
+// pathsWithoutBelowStabilityThreshold returns a copy of pathsDiff that leaves
+// out the paths and operations below the configured stability threshold.
+func pathsWithoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDiff) *diff.PathsDiff {
+	if config == nil || pathsDiff == nil {
 		return pathsDiff
 	}
-
-	// A deleted item whose stability level does not parse is left out: it is
-	// reported by checkInvalidStabilityLevels.
-	included := func(operation *openapi3.Operation) bool {
-		stability, err := stability.Level(operation.Extensions)
-		return err == nil && config.StabilityLevel.IsIncluded(stability)
-	}
-
 	result := *pathsDiff
+	result.Deleted = deletedWithoutBelowStabilityThreshold(config, pathsDiff.Deleted, pathsDiff.Base.Value)
+	result.Modified = modifiedWithoutBelowStabilityThreshold(config, pathsDiff.Modified)
+	return &result
+}
 
-	// a deleted path stays when any of its operations is included
-	result.Deleted = slices.DeleteFunc(slices.Clone(pathsDiff.Deleted), func(path string) bool {
-		for _, operation := range pathsDiff.Base.Value(path).Operations() {
-			if included(operation) {
+// webhooksWithoutBelowStabilityThreshold does for the webhooks what
+// pathsWithoutBelowStabilityThreshold does for the paths.
+func webhooksWithoutBelowStabilityThreshold(config *Config, webhooksDiff *diff.WebhooksDiff) *diff.WebhooksDiff {
+	if config == nil || webhooksDiff == nil {
+		return webhooksDiff
+	}
+	result := *webhooksDiff
+	result.Deleted = deletedWithoutBelowStabilityThreshold(config, webhooksDiff.Deleted, func(name string) *openapi3.PathItem {
+		return webhooksDiff.Base[name]
+	})
+	result.Modified = modifiedWithoutBelowStabilityThreshold(config, webhooksDiff.Modified)
+	return &result
+}
+
+// includedInStabilityThreshold reports whether a removed operation is in
+// scope. One whose stability level does not parse is not: it is reported by
+// checkInvalidStabilityLevels.
+func includedInStabilityThreshold(config *Config, operation *openapi3.Operation) bool {
+	stability, err := stability.Level(operation.Extensions)
+	return err == nil && config.StabilityLevel.IsIncluded(stability)
+}
+
+// deletedWithoutBelowStabilityThreshold returns the deleted paths or webhooks
+// that stay: those with an operation that is included.
+func deletedWithoutBelowStabilityThreshold(config *Config, deleted []string, pathItem func(name string) *openapi3.PathItem) []string {
+	return slices.DeleteFunc(slices.Clone(deleted), func(name string) bool {
+		for _, operation := range pathItem(name).Operations() {
+			if includedInStabilityThreshold(config, operation) {
 				return false
 			}
 		}
 		return true
 	})
+}
 
-	if pathsDiff.Modified == nil {
-		return &result
+// modifiedWithoutBelowStabilityThreshold returns a copy of the modified paths
+// or webhooks that leaves out their operations below the threshold.
+func modifiedWithoutBelowStabilityThreshold[M ~map[string]*diff.PathDiff](config *Config, modified M) M {
+	if modified == nil {
+		return nil
 	}
-	result.Modified = make(diff.ModifiedPaths, len(pathsDiff.Modified))
-	for path, pathDiff := range pathsDiff.Modified {
+	result := make(M, len(modified))
+	for name, pathDiff := range modified {
 		if pathDiff.OperationsDiff == nil {
-			result.Modified[path] = pathDiff
+			result[name] = pathDiff
 			continue
 		}
 		operationsDiff := *pathDiff.OperationsDiff
 		operationsDiff.Deleted = slices.DeleteFunc(slices.Clone(operationsDiff.Deleted), func(method string) bool {
-			return !included(pathDiff.Base.GetOperation(method))
+			return !includedInStabilityThreshold(config, pathDiff.Base.GetOperation(method))
 		})
 		if operationsDiff.Modified != nil {
 			operationsDiff.Modified = maps.Clone(operationsDiff.Modified)
@@ -171,9 +189,9 @@ func withoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDiff) *
 		}
 		filtered := *pathDiff
 		filtered.OperationsDiff = &operationsDiff
-		result.Modified[path] = &filtered
+		result[name] = &filtered
 	}
-	return &result
+	return result
 }
 
 // filterContextsBelowStabilityThreshold replaces the contexts with copies that
@@ -198,16 +216,19 @@ func belowStabilityThreshold(config *Config, operation *openapi3.Operation) bool
 	return !config.StabilityLevel.IsIncluded(stability)
 }
 
-func getAPIInvalidStabilityLevel(config *Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method string, path string, err error) ApiChange {
+// getAPIInvalidStabilityLevel returns the change for a stability level that
+// does not parse, in the operation of opInfo. operation is the side of it
+// that the change takes its operationId and attributes from.
+func getAPIInvalidStabilityLevel(opInfo diffwalk.OpInfo, operation *openapi3.Operation, err error) ApiChange {
 	return model.NewApiChange(
 		APIInvalidStabilityLevelId,
-		config,
+		opInfo.Config,
 		[]any{stability.Value(err), StabilityDraft, StabilityAlpha, StabilityBeta, StabilityStable},
 		"",
-		operationsSources,
+		opInfo.OperationsSources,
 		operation,
-		method,
-		path,
-		false, // stability levels apply to paths only
+		opInfo.Method,
+		opInfo.Path,
+		opInfo.Webhook,
 	)
 }

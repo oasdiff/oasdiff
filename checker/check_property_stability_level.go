@@ -59,13 +59,13 @@ func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId 
 	baseStability, err := stability.Level(p.PropertyDiff.Base.Extensions)
 	if err != nil {
 		baseSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Base.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo.Config, op, p.OpInfo.OperationsSources, p.OpInfo.Method, p.OpInfo.Path, err).WithSources(baseSource, nil))
+		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo, op, err).WithSources(baseSource, nil))
 		return
 	}
 	revisionStability, err := stability.Level(p.PropertyDiff.Revision.Extensions)
 	if err != nil {
 		revisionSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Revision.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo.Config, op, p.OpInfo.OperationsSources, p.OpInfo.Method, p.OpInfo.Path, err).WithSources(nil, revisionSource))
+		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo, op, err).WithSources(nil, revisionSource))
 		return
 	}
 

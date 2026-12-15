@@ -1,0 +1,9 @@
+description: Lowering the stability level of a webhook operation from stable to draft is reported, as for an operation of a path.
+changes:
+    - id: api-stability-decreased
+      level: error
+      text: endpoint stability level decreased from `stable` to `draft`
+      operation: POST
+      path: webhook:petUpdated
+      base: "9:7"
+      revision: "9:7"
