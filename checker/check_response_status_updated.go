@@ -34,56 +34,47 @@ func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Diff, operationsSourc
 
 func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config, filter func(int) bool, id string) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.ResponsesDiff == nil {
+			return
 		}
-		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
-			if methodDiff.ResponsesDiff == nil {
+		if methodDiff.ResponsesDiff.Modified == nil {
+			return
+		}
+		for _, responseStatus := range methodDiff.ResponsesDiff.Deleted {
+			status, err := strconv.Atoi(responseStatus)
+			if err != nil {
 				continue
 			}
-			if methodDiff.ResponsesDiff.Modified == nil {
-				continue
-			}
-			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
-			for _, responseStatus := range methodDiff.ResponsesDiff.Deleted {
-				status, err := strconv.Atoi(responseStatus)
-				if err != nil {
-					continue
-				}
 
-				if filter(status) {
-					baseSource := location.ResponseSource(operationsSources, methodDiff.Base, responseStatus)
-					var revisionSource *Source
-					result = append(result, opInfo.NewApiChange(
-						id,
-						[]any{responseStatus},
-						"",
-					).WithSources(baseSource, revisionSource))
-				}
-			}
-
-			for _, responseStatus := range methodDiff.ResponsesDiff.Added {
-				addedId := strings.Replace(id, "removed", "added", 1)
-				status, err := strconv.Atoi(responseStatus)
-				if err != nil {
-					continue
-				}
-
-				if filter(status) {
-					var baseSource *Source
-					revisionSource := location.ResponseSource(operationsSources, methodDiff.Revision, responseStatus)
-					result = append(result, opInfo.NewApiChange(
-						addedId,
-						[]any{responseStatus},
-						"",
-					).WithSources(baseSource, revisionSource))
-				}
+			if filter(status) {
+				baseSource := location.ResponseSource(operationsSources, methodDiff.Base, responseStatus)
+				var revisionSource *Source
+				result = append(result, opInfo.NewApiChange(
+					id,
+					[]any{responseStatus},
+					"",
+				).WithSources(baseSource, revisionSource))
 			}
 		}
-	}
+
+		for _, responseStatus := range methodDiff.ResponsesDiff.Added {
+			addedId := strings.Replace(id, "removed", "added", 1)
+			status, err := strconv.Atoi(responseStatus)
+			if err != nil {
+				continue
+			}
+
+			if filter(status) {
+				var baseSource *Source
+				revisionSource := location.ResponseSource(operationsSources, methodDiff.Revision, responseStatus)
+				result = append(result, opInfo.NewApiChange(
+					addedId,
+					[]any{responseStatus},
+					"",
+				).WithSources(baseSource, revisionSource))
+			}
+		}
+	})
 	return result
 }
