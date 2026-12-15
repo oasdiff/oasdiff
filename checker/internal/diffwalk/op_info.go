@@ -39,6 +39,13 @@ func (o OpInfo) BaseOperation() *openapi3.Operation {
 	return base
 }
 
+// OnBase returns the OpInfo with the base side as the operation changes are
+// reported on, for a change to something that only the base operation has.
+func (o OpInfo) OnBase() OpInfo {
+	o.Operation = o.BaseOperation()
+	return o
+}
+
 func NewOpInfo(config *model.Config, operation *openapi3.Operation, operationsSources diff.OperationsSourcesMap, method, path string) OpInfo {
 	return OpInfo{
 		Config:            config,

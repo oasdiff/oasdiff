@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -12,45 +13,31 @@ const (
 
 func APIOperationIdUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.OperationIDDiff == nil {
+			return
 		}
 
-		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
-			if methodDiff.OperationIDDiff == nil {
-				continue
-			}
+		baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, "operationId")
 
-			baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, "operationId")
-
-			op := pathItem.Base.GetOperation(operation)
-			id := APIOperationIdRemovedId
-			args := []any{methodDiff.Base.OperationID, methodDiff.Revision.OperationID}
-			if methodDiff.OperationIDDiff.From == nil || methodDiff.OperationIDDiff.From == "" {
-				id = APIOperationIdAddId
-				op = pathItem.Revision.GetOperation(operation)
-				args = []any{methodDiff.Revision.OperationID}
-				baseSource = nil
-			} else {
-				revisionSource = nil
-			}
-
-			result = append(result, NewApiChange(
-				id,
-				config,
-				args,
-				"",
-				operationsSources,
-				op,
-				operation,
-				path,
-			).WithSources(baseSource, revisionSource))
+		// a removed id is reported on the base operation, which has it
+		op := opInfo.OnBase()
+		id := APIOperationIdRemovedId
+		args := []any{methodDiff.Base.OperationID, methodDiff.Revision.OperationID}
+		if methodDiff.OperationIDDiff.From == nil || methodDiff.OperationIDDiff.From == "" {
+			id = APIOperationIdAddId
+			op = opInfo
+			args = []any{methodDiff.Revision.OperationID}
+			baseSource = nil
+		} else {
+			revisionSource = nil
 		}
-	}
+
+		result = append(result, op.NewApiChange(
+			id,
+			args,
+			"",
+		).WithSources(baseSource, revisionSource))
+	})
 	return result
 }
