@@ -112,7 +112,5 @@ func TestComposed_DuplicateWebhook(t *testing.T) {
 	}
 
 	_, _, err := diff.GetPathsDiff(diff.NewConfig(), s1, s1)
-	var duplicate *diff.DuplicateEndpointError
-	require.ErrorAs(t, err, &duplicate)
-	require.Equal(t, "pet.updated", duplicate.Path1)
+	require.EqualError(t, err, "duplicate webhook operation: POST pet.updated in ../data/composed/webhooks/spec2.yaml and POST pet.updated in ../data/composed/webhooks/spec3.yaml. You may add the x-since-date extension to specify order")
 }

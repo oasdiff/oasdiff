@@ -205,9 +205,14 @@ func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Path
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
 func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
-	return mergePathItems(specs,
+	webhooks, operationsSources, err := mergePathItems(specs,
 		func(spec *openapi3.T) map[string]*openapi3.PathItem { return spec.Webhooks },
 		func(name string) string { return name })
+	var duplicate *DuplicateEndpointError
+	if errors.As(err, &duplicate) {
+		duplicate.Webhook = true
+	}
+	return webhooks, operationsSources, err
 }
 
 // mergePathItems merges the path items that items returns for each spec.

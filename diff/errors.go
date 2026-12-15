@@ -10,6 +10,8 @@ type DuplicateEndpointError struct {
 	Source1 string
 	Path2   string
 	Source2 string
+	// Webhook is true if the paths are webhook names
+	Webhook bool
 }
 
 func (e *DuplicateEndpointError) Error() string {
@@ -18,8 +20,12 @@ func (e *DuplicateEndpointError) Error() string {
 	if e.Path1 != e.Path2 {
 		hint += ", or include path parameter names in endpoint matching with --include-path-params"
 	}
-	return fmt.Sprintf("duplicate endpoint: %s %s in %s and %s %s in %s. You may %s",
-		e.Method, e.Path1, e.Source1, e.Method, e.Path2, e.Source2, hint)
+	kind := "endpoint"
+	if e.Webhook {
+		kind = "webhook operation"
+	}
+	return fmt.Sprintf("duplicate %s: %s %s in %s and %s %s in %s. You may %s",
+		kind, e.Method, e.Path1, e.Source1, e.Method, e.Path2, e.Source2, hint)
 }
 
 func invalidSinceDateError(source, op, path string, err error) error {
