@@ -1,0 +1,14 @@
+description: 'Removing one inline subschema of a response oneOf and removing an enum value in another: the edited subschema is matched to its earlier version, not reported as added.'
+changes:
+    - id: response-body-one-of-removed
+      level: info
+      text: 'removed `subschema #2` from the response body `oneOf` list for the response status `200`'
+      operation: GET
+      path: /events
+      base: "23:21"
+    - id: response-property-enum-value-removed
+      level: info
+      text: 'removed the `z` enum value from the `oneOf[subschema #3 -> subschema #2]/code` response property for the response status `200`'
+      operation: GET
+      path: /events
+      base: "44:29"
