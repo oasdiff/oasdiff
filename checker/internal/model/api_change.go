@@ -67,11 +67,6 @@ func NewApiChange(id string, config *Config, args []any, comment string, operati
 		rule:           config.rules[id],
 		levelSetByUser: config.overriddenLevels[id],
 	}
-	// The checks do not know that they run on a webhook: its operations
-	// reach them as paths whose name has this prefix.
-	if strings.HasPrefix(path, WebhookPathPrefix) {
-		change.adjustments = change.adjustments.With(adjust.Webhook{})
-	}
 	return change
 }
 

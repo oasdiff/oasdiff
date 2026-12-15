@@ -94,7 +94,8 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 	result = append(result, inherited...)
 
 	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
-		if methodDiff.SecurityDiff == nil || handled[diff.Endpoint{Method: opInfo.Method, Path: opInfo.Path}] {
+		// handled holds operations of paths only: a webhook can have the name of a path
+		if methodDiff.SecurityDiff == nil || !opInfo.Webhook && handled[diff.Endpoint{Method: opInfo.Method, Path: opInfo.Path}] {
 			return
 		}
 

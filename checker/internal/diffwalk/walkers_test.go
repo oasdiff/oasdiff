@@ -6,6 +6,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/stretchr/testify/require"
 )
@@ -104,4 +105,42 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 		added = append(added, o.Method+" "+o.Path+" "+o.RevisionOperation().OperationID)
 	})
 	require.ElementsMatch(t, []string{"GET /added addedWithPath", "POST /kept addedToPath"}, added)
+}
+
+// The walkers go over the webhooks as they do over the paths. The OpInfo of a
+// webhook's operation says that it is one and has the name of the webhook,
+// and a change built from it is printed with the name after "webhook:".
+func TestWalkersReachWebhooks(t *testing.T) {
+	operation := func(id string) *openapi3.Operation { return &openapi3.Operation{OperationID: id} }
+	webhook := &openapi3.PathItem{Post: operation("kept"), Put: operation("added")}
+	baseWebhook := &openapi3.PathItem{Post: operation("kept"), Delete: operation("removed")}
+
+	diffReport := &diff.Diff{WebhooksDiff: &diff.WebhooksDiff{Modified: diff.ModifiedWebhooks{
+		"orderUpdated": &diff.PathDiff{
+			Base:     baseWebhook,
+			Revision: webhook,
+			OperationsDiff: &diff.OperationsDiff{
+				Added:    []string{"PUT"},
+				Deleted:  []string{"DELETE"},
+				Modified: diff.ModifiedOperations{"POST": &diff.MethodDiff{Base: baseWebhook.Post, Revision: webhook.Post}},
+			},
+		},
+	}}}
+	rule := &rules.Rule{Id: "a-rule", Level: rules.INFO}
+	config := model.NewConfig(nil, map[string]*rules.Rule{rule.Id: rule})
+
+	var found []string
+	visit := func(o diffwalk.OpInfo) {
+		require.True(t, o.Webhook)
+		require.Equal(t, "orderUpdated", o.Path)
+		require.Equal(t, "webhook:orderUpdated", o.NewApiChange(rule.Id, nil, "").GetPath())
+		found = append(found, o.Method)
+	}
+	diffwalk.WalkModifiedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, _ *diff.MethodDiff) { visit(o) })
+	diffwalk.WalkAddedOperations(diffReport, nil, config, visit)
+	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathRemoved bool) {
+		require.False(t, pathRemoved)
+		visit(o)
+	})
+	require.Equal(t, []string{"POST", "PUT", "DELETE"}, found)
 }

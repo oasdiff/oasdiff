@@ -62,8 +62,8 @@ const (
 	ColorInvalid = colorize.ColorInvalid
 )
 
-// webhookPathPrefix marks the path of a webhook operation. The model reads it
-// to know that a change was found in a webhook.
+// webhookPathPrefix starts the path that a change in a webhook is printed
+// with.
 const webhookPathPrefix = model.WebhookPathPrefix
 
 // NewConfig creates a new configuration with default values, then

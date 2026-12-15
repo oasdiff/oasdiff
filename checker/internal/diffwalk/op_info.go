@@ -2,6 +2,7 @@ package diffwalk
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
@@ -13,7 +14,8 @@ type OpInfo struct {
 	Config            *model.Config
 	OperationsSources diff.OperationsSourcesMap
 	Method            string
-	Path              string
+	Path              string // the path, or the name of the webhook
+	Webhook           bool   // whether the operation is one of a webhook
 
 	base, revision *openapi3.Operation
 }
@@ -44,6 +46,10 @@ func (o OpInfo) NewApiChange(id string, args []any, comment string) model.ApiCha
 	operation := o.revision
 	if operation == nil {
 		operation = o.base
+	}
+	if o.Webhook {
+		return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, operation, o.Method, model.WebhookPath(o.Path)).
+			WithAdjustments(adjust.List{adjust.Webhook{}})
 	}
 	return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, operation, o.Method, o.Path)
 }
