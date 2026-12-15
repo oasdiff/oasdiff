@@ -29,13 +29,12 @@ func APIOperationIdUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Op
 			return
 		}
 
-		// the change carries the operationId that was removed, which only the
-		// base operation has
-		result = append(result, opInfo.NewApiChangeFromBase(
+		// the change carries the operationId that was removed
+		result = append(result, opInfo.NewApiChange(
 			APIOperationIdRemovedId,
 			[]any{methodDiff.Base.OperationID, methodDiff.Revision.OperationID},
 			"",
-		).WithSources(baseSource, nil))
+		).WithOperationId(methodDiff.Base.OperationID).WithSources(baseSource, nil))
 	})
 	return result
 }

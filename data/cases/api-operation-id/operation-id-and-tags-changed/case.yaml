@@ -1,4 +1,4 @@
-description: 'Changing the operationId and the tags of an operation together: the removed id and both tag changes are reported with the operationId of the base.'
+description: 'Changing the operationId and the tags of an operation together: the removed id and the removed tag carry the operationId of the base, and the added tag that of the revision.'
 changes:
     - id: api-operation-id-removed
       level: info
@@ -11,7 +11,7 @@ changes:
       level: info
       text: API tag `animals` added
       operation: GET
-      operationId: listPets
+      operationId: getPets
       path: /pets
       revision: "10:11"
     - id: api-tag-removed

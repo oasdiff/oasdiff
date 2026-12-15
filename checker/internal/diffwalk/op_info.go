@@ -34,13 +34,6 @@ func (o OpInfo) NewApiChange(id string, args []any, comment string) model.ApiCha
 	return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, o.Operation, o.Method, o.Path)
 }
 
-// NewApiChangeFromBase is NewApiChange with the operationId and the
-// --attributes values of the base side of a modified operation. It is for a
-// change that removes one of them, which the revision side no longer has.
-func (o OpInfo) NewApiChangeFromBase(id string, args []any, comment string) model.ApiChange {
-	return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, o.BaseOperation(), o.Method, o.Path)
-}
-
 // BaseOperation returns the base side of a modified operation.
 func (o OpInfo) BaseOperation() *openapi3.Operation {
 	base, _ := o.Operations.BaseAndRevision()

@@ -38,7 +38,8 @@ func Test_ChangelogWithAttributes(t *testing.T) {
 	cl := formatters.Changes{}
 	require.NoError(t, yaml.Unmarshal(stdout.Bytes(), &cl))
 	require.Len(t, cl, 26)
-	require.Equal(t, map[string]any{"x-beta": true, "x-extension-test": any(nil)}, cl[15].Attributes)
+	// the attributes are those of the revision operation, which has x-beta only
+	require.Equal(t, map[string]any{"x-beta": true}, cl[15].Attributes)
 }
 
 func Test_BreakingChangesChangelogOptionalCheckersAreInfoLevel(t *testing.T) {
