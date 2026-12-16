@@ -17,6 +17,12 @@ builds:
 release:
  prerelease: auto
 
+# The release starts with GitHub's own list, one line per merged pull request.
+# The default lists every commit, so a pull request appears as its merge
+# commit and again as each commit in it.
+changelog:
+ use: github-native
+
 universal_binaries:
  - replace: true
 
