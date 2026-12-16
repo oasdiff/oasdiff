@@ -22,7 +22,6 @@ func ApplyPolicy(config *model.Config, diffReport *diff.Diff, operationsSources 
 	// The property checks run on what remains, so a property of an operation
 	// below the threshold is not reported.
 	result = append(result, invalidPropertyLevels(config, diffReport, operationsSources)...)
-	result = append(result, requestPropertyLevelChanges(diffReport, operationsSources, config)...)
-	result = append(result, responsePropertyLevelChanges(diffReport, operationsSources, config)...)
+	result = append(result, propertyLevelChanges(config, diffReport, operationsSources)...)
 	return result
 }
