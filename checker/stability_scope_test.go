@@ -71,11 +71,9 @@ func TestStabilityScope(t *testing.T) {
 						if inScope || added {
 							want[id] = 1
 						}
-						if level.invalid {
+						// an invalid level is reported where the revision has it
+						if level.invalid && (added || change.how == modified) {
 							want[checker.APIInvalidStabilityLevelId] = 1
-							if change.how == modified {
-								want[checker.APIInvalidStabilityLevelId] = 2 // the base and the revision
-							}
 						}
 						require.Equal(t, want, found)
 					})
