@@ -1,0 +1,14 @@
+description: Removing a webhook is reported once for each of its operations.
+changes:
+    - id: webhook-removed
+      level: error
+      text: webhook `petUpdated` removed
+      operation: POST
+      path: webhook:petUpdated
+      base: "8:5"
+    - id: webhook-removed
+      level: error
+      text: webhook `petUpdated` removed
+      operation: PUT
+      path: webhook:petUpdated
+      base: "12:5"

@@ -195,7 +195,7 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(EndpointReactivatedId, INFO, APIDeprecationCheck, DirectionNone, AreaPaths, KindLifecycle, EffectNone, nil, "paths.*.*.deprecated:unset"),
 		newBackwardCompatibilityRule(APIDeprecatedSunsetParseId, ERR, APIDeprecationCheck, DirectionNone, AreaPaths, KindLifecycle, EffectViolation, nil, "paths.*.*.deprecated:set", "paths.*.*.x-*:add,change"),
 		newBackwardCompatibilityRule(APIDeprecatedSunsetMissingId, ERR, APIDeprecationCheck, DirectionNone, AreaPaths, KindLifecycle, EffectViolation, nil, "paths.*.*.deprecated:set"),
-		newBackwardCompatibilityRule(APIInvalidStabilityLevelId, ERR, APIDeprecationCheck, DirectionNone, AreaPaths, KindLifecycle, EffectViolation, nil, "paths.*.*.x-*:add,change"),
+		newBackwardCompatibilityRule(APIInvalidStabilityLevelId, ERR, nil, DirectionNone, AreaPaths, KindLifecycle, EffectViolation, nil, "paths.*.*.x-*:add,change"),
 		newBackwardCompatibilityRule(APISunsetDateTooSmallId, ERR, APIDeprecationCheck, DirectionNone, AreaPaths, KindLifecycle, EffectViolation, nil, "paths.*.*.deprecated:set", "paths.*.*.x-*:add,change"),
 		newBackwardCompatibilityRule(EndpointDeprecatedId, INFO, APIDeprecationCheck, DirectionNone, AreaPaths, KindLifecycle, EffectNone, nil, "paths.*.*.deprecated:set"),
 		newBackwardCompatibilityRule(EndpointDeprecatedWithSunsetId, INFO, APIDeprecationCheck, DirectionNone, AreaPaths, KindLifecycle, EffectNone, nil, "paths.*.*.deprecated:set"),
@@ -667,9 +667,10 @@ func handWrittenRules() BackwardCompatibilityRules {
 		// APITagUpdatedCheck
 		newBackwardCompatibilityRule(APITagRemovedId, INFO, APITagUpdatedCheck, DirectionNone, AreaTags, KindExistence, EffectNone, nil, "paths.*.*.tags:remove"),
 		newBackwardCompatibilityRule(APITagAddedId, INFO, APITagUpdatedCheck, DirectionNone, AreaTags, KindExistence, EffectNone, nil, "paths.*.*.tags:add"),
-		// WebhookUpdatedCheck
-		newBackwardCompatibilityRule(WebhookAddedId, INFO, WebhookUpdatedCheck, DirectionNone, AreaComponents, KindExistence, EffectWidens, nil, "webhooks.*:add", "webhooks.*.*:add"),
-		newBackwardCompatibilityRule(WebhookRemovedId, ERR, WebhookUpdatedCheck, DirectionNone, AreaComponents, KindExistence, EffectNarrows, nil, "webhooks.*:remove", "webhooks.*.*:remove"),
+		newBackwardCompatibilityRule(WebhookAddedId, INFO, APIAddedCheck, DirectionNone, AreaComponents, KindExistence, EffectWidens, nil, "webhooks.*:add", "webhooks.*.*:add"),
+		newBackwardCompatibilityRule(WebhookRemovedId, ERR, APIRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectNarrows, nil, "webhooks.*:remove", "webhooks.*.*:remove"),
+		newBackwardCompatibilityRule(WebhookRemovedWithDeprecationId, INFO, APIRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectNarrows, []Guard{GuardSanctioned}, "webhooks.*:remove"),
+		newBackwardCompatibilityRule(WebhookRemovedBeforeSunsetId, ERR, APIRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectViolation, nil, "webhooks.*:remove"),
 		// APIComponentsSchemaRemovedCheck
 		newBackwardCompatibilityRule(APISchemasRemovedId, INFO, APIComponentsSchemaRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectNone, nil, "components.schemas.*:remove"),
 		// ResponseParameterEnumValueRemovedCheck

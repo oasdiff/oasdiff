@@ -1,0 +1,16 @@
+description: An added webhook is reported once for each of its operations.
+changes:
+    - id: webhook-added
+      level: info
+      text: webhook `orderUpdated` added
+      operation: POST
+      operationId: orderUpdatedHandler
+      path: webhook:orderUpdated
+      revision: "8:5"
+    - id: webhook-added
+      level: info
+      text: webhook `orderUpdated` added
+      operation: PUT
+      operationId: orderReplacedHandler
+      path: webhook:orderUpdated
+      revision: "13:5"
