@@ -1,9 +1,9 @@
-package checker
+package stability
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/stability"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -14,58 +14,58 @@ const (
 	ResponsePropertyStabilityIncreasedId = "response-property-stability-increased"
 )
 
-// RequestPropertyStabilityUpdatedCheck detects request properties where x-stability-level changed.
-// Only emits changes when the property's base stability meets the configured threshold.
-func RequestPropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	result := make(Changes, 0)
+// requestPropertyLevelChanges reports each request property whose stability
+// level increased or decreased, where the level in the base is in scope.
+func requestPropertyLevelChanges(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config) model.Changes {
+	result := make(model.Changes, 0)
 	if config == nil {
 		return result
 	}
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			checkPropertyStabilityChange(p,
+			propertyLevelChange(p,
 				RequestPropertyStabilityDecreasedId, RequestPropertyStabilityIncreasedId, &result)
 		})
 	})
 	return result
 }
 
-// ResponsePropertyStabilityUpdatedCheck detects response properties where x-stability-level changed.
-// Only emits changes when the property's base stability meets the configured threshold.
-func ResponsePropertyStabilityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	result := make(Changes, 0)
+// responsePropertyLevelChanges does for the response properties what
+// requestPropertyLevelChanges does for the request properties.
+func responsePropertyLevelChanges(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config) model.Changes {
+	result := make(model.Changes, 0)
 	if config == nil {
 		return result
 	}
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			checkPropertyStabilityChange(p,
+			propertyLevelChange(p,
 				ResponsePropertyStabilityDecreasedId, ResponsePropertyStabilityIncreasedId, &result)
 		})
 	})
 	return result
 }
 
-func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId string, increasedId string, result *Changes) {
+func propertyLevelChange(p diffwalk.MediaTypePropertyInfo, decreasedId string, increasedId string, result *model.Changes) {
 	if p.PropertyDiff.ExtensionsDiff == nil {
 		return
 	}
 
 	op := p.OpInfo.RevisionOperation()
 
-	baseStability, err := stability.Level(p.PropertyDiff.Base.Extensions)
+	baseStability, err := Level(p.PropertyDiff.Base.Extensions)
 	if err != nil {
-		return // reported by checkInvalidPropertyStabilityLevels
+		return // reported by invalidPropertyLevels
 	}
-	revisionStability, err := stability.Level(p.PropertyDiff.Revision.Extensions)
+	revisionStability, err := Level(p.PropertyDiff.Revision.Extensions)
 	if err != nil {
-		return // reported by checkInvalidPropertyStabilityLevels
+		return // reported by invalidPropertyLevels
 	}
 
-	baseLabel := stability.Normalized(baseStability)
-	revisionLabel := stability.Normalized(revisionStability)
-	baseLevel := ParseStabilityLevel(baseLabel)
-	revisionLevel := ParseStabilityLevel(revisionLabel)
+	baseLabel := Normalized(baseStability)
+	revisionLabel := Normalized(revisionStability)
+	baseLevel := model.ParseStabilityLevel(baseLabel)
+	revisionLevel := model.ParseStabilityLevel(revisionLabel)
 
 	if baseLevel == revisionLevel {
 		return
