@@ -1,0 +1,10 @@
+description: In composed mode a webhook whose file is removed is reported as removed.
+options:
+    composed: true
+changes:
+    - id: webhook-removed
+      level: error
+      text: webhook `pet.updated` removed
+      operation: POST
+      path: webhook:pet.updated
+      base: base-webhooks.yaml:5:5
