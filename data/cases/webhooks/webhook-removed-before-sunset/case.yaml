@@ -1,0 +1,8 @@
+description: Removing a webhook before the sunset date of its deprecated operation is an error, as for a removed path.
+changes:
+    - id: webhook-removed-before-sunset
+      level: error
+      text: webhook `petUpdated` removed before the sunset date `9999-12-31`
+      operation: POST
+      path: webhook:petUpdated
+      base: "8:5"

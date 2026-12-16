@@ -1,6 +1,7 @@
 ## API Stability Levels
 When a new API is introduced, you may want to allow developers to change its behavior without triggering a breaking change error.  
 You can define an endpoint's stability level with the `x-stability-level` extension.  
+The extension works the same way on an operation of a webhook: everything below about an endpoint applies to it too.  
 There are four stability levels: `draft`->`alpha`->`beta`->`stable`.  
 
 ### Stability threshold (`--stability-level`)
@@ -22,6 +23,8 @@ oasdiff changelog base.yaml revision.yaml --stability-level draft
 ```
 
 Endpoints with **no** `x-stability-level` are treated as `stable` and are always included regardless of the threshold.
+
+An endpoint whose `x-stability-level` is not one of the four levels is always included, so a mistake in the level does not hide the changes to the endpoint. The level is reported as `api-invalid-stability-level` when the revised spec has it, on an added or a changed endpoint. An invalid level that the revision removes or corrects is not reported.
 
 Invalid values (e.g. `--stability-level=banana`) are rejected at flag-parse time.
 

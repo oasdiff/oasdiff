@@ -55,7 +55,7 @@ func TestWalkersPassOverWhatDidNotChange(t *testing.T) {
 			require.Equal(t, wantOperations[name], operations)
 
 			diffwalk.WalkRemovedOperations(diffReport, nil, config, func(diffwalk.OpInfo, bool) { called() })
-			diffwalk.WalkAddedOperations(diffReport, nil, config, func(diffwalk.OpInfo) { called() })
+			diffwalk.WalkAddedOperations(diffReport, nil, config, func(diffwalk.OpInfo, bool) { called() })
 			diffwalk.WalkModifiedRequestBodySchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
 			diffwalk.WalkModifiedResponseSchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
 			diffwalk.WalkModifiedResponseHeaders(diffReport, nil, config, func(diffwalk.HeaderInfo) { called() })
@@ -92,19 +92,22 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 	config := model.NewConfig(nil, nil)
 
 	removed := map[string]bool{}
-	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathRemoved bool) {
-		removed[o.Method+" "+o.Path+" "+o.BaseOperation().OperationID] = pathRemoved
+	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		removed[o.Method+" "+o.Path+" "+o.BaseOperation().OperationID] = withPathItem
 	})
 	require.Equal(t, map[string]bool{
 		"GET /removed removedWithPath": true,
 		"DELETE /kept removedFromPath": false,
 	}, removed)
 
-	var added []string
-	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo) {
-		added = append(added, o.Method+" "+o.Path+" "+o.RevisionOperation().OperationID)
+	added := map[string]bool{}
+	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		added[o.Method+" "+o.Path+" "+o.RevisionOperation().OperationID] = withPathItem
 	})
-	require.ElementsMatch(t, []string{"GET /added addedWithPath", "POST /kept addedToPath"}, added)
+	require.Equal(t, map[string]bool{
+		"GET /added addedWithPath": true,
+		"POST /kept addedToPath":   false,
+	}, added)
 }
 
 // The walkers go over the webhooks as they do over the paths. The OpInfo of a
@@ -137,9 +140,12 @@ func TestWalkersReachWebhooks(t *testing.T) {
 		found = append(found, o.Method)
 	}
 	diffwalk.WalkModifiedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, _ *diff.MethodDiff) { visit(o) })
-	diffwalk.WalkAddedOperations(diffReport, nil, config, visit)
-	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathRemoved bool) {
-		require.False(t, pathRemoved)
+	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		require.False(t, withPathItem)
+		visit(o)
+	})
+	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		require.False(t, withPathItem)
 		visit(o)
 	})
 	require.Equal(t, []string{"POST", "PUT", "DELETE"}, found)

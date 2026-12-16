@@ -1,0 +1,2 @@
+description: Removing a webhook after the sunset date of its deprecated operation is not reported, as for a removed path.
+changes: []
