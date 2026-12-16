@@ -56,7 +56,7 @@ OpenAPI 3 supports the `deprecated` flag on `Operations`, `Parameters`, `Headers
 
 - `Operations`: as an endpoint. Removing a whole path is reported once per endpoint under it, each according to its own flag.
 - `Parameters`: as a parameter.
-- `Schemas`: as a request property or a required response property.
+- `Schemas`: as a request property, a property of a parameter's schema, or a required response property.
 - `Headers`: not supported. Removing a response header is reported as `required-response-header-removed` or `optional-response-header-removed` whether or not it was deprecated.
 
 Removing one of them is reported as:
@@ -67,6 +67,7 @@ Removing one of them is reported as:
 | endpoint | `api-removed-without-deprecation` (error) | `api-removed-with-deprecation` (info) | `api-removed-before-sunset` (error) |
 | parameter | `request-parameter-removed` (warning) | `request-parameter-removed-with-deprecation` (info) | `request-parameter-removed-before-sunset` (error) |
 | request property | `request-property-removed` (warning) | `request-property-removed-with-deprecation` (info) | `request-property-removed-before-sunset` (error) |
+| property of a parameter's schema | `request-parameter-property-removed` (warning) | `request-parameter-property-removed-with-deprecation` (info) | `request-parameter-property-removed-before-sunset` (error) |
 | required response property | `response-required-property-removed` (error) | `response-required-property-removed-with-deprecation` (info) | `response-required-property-removed-before-sunset` (error) |
 
 At the sunset date or later, the removal isn't reported at all.
@@ -74,4 +75,4 @@ At the sunset date or later, the removal isn't reported at all.
 Notes:
 1. An `x-sunset` date which doesn't conform with RFC3339 is reported as `api-path-sunset-parse` for paths and endpoints, and as `request-parameter-sunset-parse` for parameters. For properties it is reported with the plain removal id, since the deprecation checks already report the invalid date.
 2. Removing an optional response property is reported as `response-optional-property-removed` whether or not it was deprecated, since that removal is not breaking either way.
-3. Removing a property from the schema of a parameter is reported as `request-parameter-property-removed` whether or not it was deprecated. The `deprecated` flag is read on a property of a request or response body only.
+3. Deprecating a property of a parameter's schema, or changing its sunset date, is not reported. The flag and the date are read only when the property is removed.
