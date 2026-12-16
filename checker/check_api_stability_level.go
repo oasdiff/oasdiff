@@ -20,22 +20,21 @@ const (
 
 // applyStabilityLevelPolicy reports the changes to stability levels and
 // leaves out of diffReport the operations below the configured threshold, so
-// that the checks that run after it do not see them. The order matters:
-//
-//  1. The operation checks run on the whole diff. An invalid level is reported
-//     wherever it is, and a level that changed is in scope by its base, so an
-//     operation that drops below the threshold is still reported.
-//  2. The operations below the threshold are left out.
-//  3. The property checks run on what remains, so a property of an operation
-//     below the threshold is not reported.
+// that the checks that run after it do not see them.
 func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Changes, operationsSources diff.OperationsSourcesMap) Changes {
+	// The operation checks run on the whole diff: an invalid level is reported
+	// wherever it is, and a level that changed is in scope by its base, so an
+	// operation that drops below the threshold is still reported.
 	result = append(result, checkInvalidStabilityLevels(config, diffReport, operationsSources)...)
 	result = append(result, checkStabilityLevelChanged(config, diffReport, operationsSources)...)
 
+	// The operations below the threshold are left out.
 	diffReport.PathsDiff = pathsWithoutBelowStabilityThreshold(config, diffReport.PathsDiff)
 	diffReport.WebhooksDiff = webhooksWithoutBelowStabilityThreshold(config, diffReport.WebhooksDiff)
 	filterContextsBelowStabilityThreshold(config, diffReport)
 
+	// The property checks run on what remains, so a property of an operation
+	// below the threshold is not reported.
 	result = append(result, RequestPropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
 	result = append(result, ResponsePropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
 	return result
