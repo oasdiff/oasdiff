@@ -4,7 +4,6 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -50,11 +49,10 @@ func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSou
 	result := make(Changes, 0)
 	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, pathRemoved bool) {
 		operation := opInfo.BaseOperation()
-		if pathRemoved {
-			stability, err := stability.Level(operation.Extensions)
-			if err != nil || stability == StabilityAlpha || stability == StabilityDraft {
-				return
-			}
+		if !inStabilityScope(config, operation) {
+			// a removed path or webhook is in the diff as a whole when one of
+			// its operations is in scope
+			return
 		}
 
 		ids := removedOperationIds
