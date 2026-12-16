@@ -39,9 +39,6 @@ func invalidOperationLevels(config *model.Config, diffReport *diff.Diff, operati
 // on the revision of a request or response property whose extensions changed.
 func invalidPropertyLevels(config *model.Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) model.Changes {
 	var result model.Changes
-	if config == nil {
-		return result
-	}
 
 	report := func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {

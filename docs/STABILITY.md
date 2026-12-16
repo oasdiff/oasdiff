@@ -28,6 +28,8 @@ An endpoint whose `x-stability-level` is not one of the four levels is always in
 
 Invalid values (e.g. `--stability-level=banana`) are rejected at flag-parse time.
 
+An added endpoint is reported as `endpoint-added` at any stability level. The changes to an endpoint below the threshold, and its removal, are not reported.
+
 ### Bidirectional stability-level change detection
 oasdiff detects changes to an endpoint's `x-stability-level` in **both** directions:
 
