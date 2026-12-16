@@ -14,17 +14,6 @@ type Operations interface {
 	RevisionOperation() *openapi3.Operation
 }
 
-// specFile names the spec an operation was loaded from, for a location that
-// origin data does not place in a file. A spec read from stdin has no file to
-// name, so it gets none.
-func specFile(operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation) string {
-	source := operationsSources.Source(operation)
-	if source.IsStdin() {
-		return ""
-	}
-	return source.DisplayPath()
-}
-
 // displayFilePath strips any git revision prefix from a file path.
 // e.g. "HEAD:openapi.yaml" → "openapi.yaml", "openapi.yaml" → "openapi.yaml"
 func displayFilePath(file string) string {
@@ -58,16 +47,11 @@ func (s *Source) WithEnd(endLine, endColumn int) *Source {
 
 func NewSourceFromOrigin(operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, origin *openapi3.Origin) *Source {
 	if origin == nil || origin.Key == nil {
-		return &Source{File: specFile(operationsSources, operation)}
-	}
-
-	file := displayFilePath(origin.Key.File)
-	if file == "" {
-		file = specFile(operationsSources, operation)
+		return &Source{}
 	}
 
 	return &Source{
-		File:      file,
+		File:      displayFilePath(origin.Key.File),
 		Line:      origin.Key.Line,
 		Column:    origin.Key.Column,
 		EndLine:   origin.Key.EndLine,
@@ -82,9 +66,6 @@ func NewSourceFromField(operationsSources diff.OperationsSourcesMap, operation *
 
 	if location, ok := origin.Fields.Lookup(field); ok {
 		file := displayFilePath(location.File)
-		if file == "" {
-			file = specFile(operationsSources, operation)
-		}
 		return &Source{
 			File:      file,
 			Line:      location.Line,
@@ -133,9 +114,6 @@ func NewSourceFromSequenceItem(operationsSources diff.OperationsSourcesMap, oper
 	for _, item := range items {
 		if item.Name == value {
 			file := displayFilePath(item.File)
-			if file == "" {
-				file = specFile(operationsSources, operation)
-			}
 			return &Source{
 				File:      file,
 				Line:      item.Line,
@@ -408,13 +386,8 @@ func subschemaSource(operationsSources diff.OperationsSourcesMap, operation *ope
 		}
 	}
 
-	file := displayFilePath(origin.Key.File)
-	if file == "" {
-		file = specFile(operationsSources, operation)
-	}
-
 	return &Source{
-		File:      file,
+		File:      displayFilePath(origin.Key.File),
 		Line:      origin.Key.Line,
 		Column:    origin.Key.Column,
 		EndLine:   origin.Key.EndLine,

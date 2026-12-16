@@ -131,36 +131,27 @@ References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
 func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, OperationsSourcesMap, error) {
+	base, err := newComposedSpecs(s1, config.IncludePathParams)
+	if err != nil {
+		return nil, nil, err
+	}
+	revision, err := newComposedSpecs(s2, config.IncludePathParams)
+	if err != nil {
+		return nil, nil, err
+	}
+
 	state := newState()
 	result := newDiff()
-	var err error
-	paths1, operationsSources1, err := mergedPaths(s1, config.IncludePathParams)
-	if err != nil {
-		return nil, nil, err
-	}
-	paths2, operationsSources2, err := mergedPaths(s2, config.IncludePathParams)
-	if err != nil {
+
+	if result.PathsDiff, err = getPathsDiff(config, state, base.paths, revision.paths); err != nil {
 		return nil, nil, err
 	}
 
-	webhooks1, webhooksSources1, err := mergedWebhooks(s1)
-	if err != nil {
-		return nil, nil, err
-	}
-	webhooks2, webhooksSources2, err := mergedWebhooks(s2)
-	if err != nil {
+	if result.WebhooksDiff, err = getWebhooksDiff(config, state, base.webhooks, revision.webhooks); err != nil {
 		return nil, nil, err
 	}
 
-	if result.PathsDiff, err = getPathsDiff(config, state, paths1, paths2); err != nil {
-		return nil, nil, err
-	}
-
-	if result.WebhooksDiff, err = getWebhooksDiff(config, state, webhooks1, webhooks2); err != nil {
-		return nil, nil, err
-	}
-
-	if result.EndpointsDiff, err = getEndpointsDiff(config, state, paths1, paths2); err != nil {
+	if result.EndpointsDiff, err = getEndpointsDiff(config, state, base.paths, revision.paths); err != nil {
 		return nil, nil, err
 	}
 
@@ -168,14 +159,13 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, OperationsSou
 		return nil, nil, nil
 	}
 
-	if result.ParametersContext, err = getParametersContext(config, state, matchPaths(config, paths1, paths2).pairs, getWebhookPairs(webhooks1, webhooks2)); err != nil {
+	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
+	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, getWebhookPairs(base.webhooks, revision.webhooks)); err != nil {
 		return nil, nil, err
 	}
 
-	operationsSources := operationsSources1
-	for _, sources := range []OperationsSourcesMap{operationsSources2, webhooksSources1, webhooksSources2} {
-		maps.Copy(operationsSources, sources)
-	}
+	operationsSources := base.operationsSources
+	maps.Copy(operationsSources, revision.operationsSources)
 	return result, operationsSources, nil
 }
 
@@ -202,8 +192,9 @@ func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Path
 }
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
-func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
-	return mergePathItems(specs, true, func(name string) string { return name })
+func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, error) {
+	webhooks, _, err := mergePathItems(specs, true, func(name string) string { return name })
+	return webhooks, err
 }
 
 // mergePathItems merges the path items of the specs: those of their webhooks, or of their paths.
