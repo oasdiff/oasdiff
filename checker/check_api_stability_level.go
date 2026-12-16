@@ -28,10 +28,7 @@ func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Cha
 	result = append(result, checkInvalidStabilityLevels(config, diffReport, operationsSources)...)
 	result = append(result, checkStabilityLevelChanged(config, diffReport, operationsSources)...)
 
-	// The operations below the threshold are left out.
-	diffReport.PathsDiff = pathsWithoutBelowStabilityThreshold(config, diffReport.PathsDiff)
-	diffReport.WebhooksDiff = webhooksWithoutBelowStabilityThreshold(config, diffReport.WebhooksDiff)
-	filterContextsBelowStabilityThreshold(config, diffReport)
+	leaveOutBelowStabilityThreshold(config, diffReport)
 
 	// The property checks run on what remains, so a property of an operation
 	// below the threshold is not reported.
@@ -127,7 +124,7 @@ func checkStabilityLevelChanged(config *Config, diffReport *diff.Diff, operation
 // pathsWithoutBelowStabilityThreshold returns a copy of pathsDiff that leaves
 // out the paths and operations below the configured stability threshold.
 func pathsWithoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDiff) *diff.PathsDiff {
-	if config == nil || pathsDiff == nil {
+	if pathsDiff == nil {
 		return pathsDiff
 	}
 	result := *pathsDiff
@@ -139,7 +136,7 @@ func pathsWithoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDi
 // webhooksWithoutBelowStabilityThreshold does for the webhooks what
 // pathsWithoutBelowStabilityThreshold does for the paths.
 func webhooksWithoutBelowStabilityThreshold(config *Config, webhooksDiff *diff.WebhooksDiff) *diff.WebhooksDiff {
-	if config == nil || webhooksDiff == nil {
+	if webhooksDiff == nil {
 		return webhooksDiff
 	}
 	result := *webhooksDiff
@@ -200,12 +197,15 @@ func modifiedWithoutBelowStabilityThreshold[M ~map[string]*diff.PathDiff](config
 	return result
 }
 
-// filterContextsBelowStabilityThreshold replaces the contexts with copies that
-// leave out the operations below the threshold.
-func filterContextsBelowStabilityThreshold(config *Config, diffReport *diff.Diff) {
+// leaveOutBelowStabilityThreshold replaces the parts of diffReport that hold
+// operations with copies that leave out the ones below the threshold.
+func leaveOutBelowStabilityThreshold(config *Config, diffReport *diff.Diff) {
 	if config == nil {
 		return
 	}
+	diffReport.PathsDiff = pathsWithoutBelowStabilityThreshold(config, diffReport.PathsDiff)
+	diffReport.WebhooksDiff = webhooksWithoutBelowStabilityThreshold(config, diffReport.WebhooksDiff)
+
 	below := func(pair diff.OperationPair) bool {
 		return belowStabilityThreshold(config, pair.Revision)
 	}
