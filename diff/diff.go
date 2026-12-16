@@ -210,11 +210,6 @@ func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, Oper
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
 func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
-	prefix := "" // of a path in an error
-	if webhook {
-		prefix = WebhookPathPrefix
-	}
-
 	result := map[string]*openapi3.PathItem{}
 	// Matching each name against result by its key would scan every name
 	// added so far, which is quadratic in the number of names.
@@ -257,11 +252,11 @@ func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) str
 
 				oldSince, err := sinceDateFrom(*p, *oldOperation)
 				if err != nil {
-					return nil, nil, invalidSinceDateError(operationsSources[oldOperation].DisplayPath(), op, prefix+operationPaths[oldOperation], err)
+					return nil, nil, invalidSinceDateError(operationsSources[oldOperation].DisplayPath(), op, getPathPrefix(webhook)+operationPaths[oldOperation], err)
 				}
 				newSince, err := sinceDateFrom(*pathItem, *opItem)
 				if err != nil {
-					return nil, nil, invalidSinceDateError(s.Source.DisplayPath(), op, prefix+path, err)
+					return nil, nil, invalidSinceDateError(s.Source.DisplayPath(), op, getPathPrefix(webhook)+path, err)
 				}
 				if newSince.After(oldSince) {
 					p.SetOperation(op, opItem)

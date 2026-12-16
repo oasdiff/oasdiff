@@ -6,6 +6,15 @@ import "fmt"
 // printed with: the name of the webhook follows it.
 const WebhookPathPrefix = "webhook:"
 
+// getPathPrefix returns what a path is printed after: nothing for a path,
+// and WebhookPathPrefix for the name of a webhook.
+func getPathPrefix(webhook bool) string {
+	if webhook {
+		return WebhookPathPrefix
+	}
+	return ""
+}
+
 // DuplicateEndpointError reports two operations that are the same endpoint
 // and have the same x-since-date, so neither can be chosen.
 type DuplicateEndpointError struct {
@@ -23,10 +32,7 @@ func (e *DuplicateEndpointError) Error() string {
 	if e.Path1 != e.Path2 {
 		hint += ", or include path parameter names in endpoint matching with --include-path-params"
 	}
-	prefix := ""
-	if e.Webhook {
-		prefix = WebhookPathPrefix
-	}
+	prefix := getPathPrefix(e.Webhook)
 	return fmt.Sprintf("duplicate endpoint: %s %s%s in %s and %s %s%s in %s. You may %s",
 		e.Method, prefix, e.Path1, e.Source1, e.Method, prefix, e.Path2, e.Source2, hint)
 }
