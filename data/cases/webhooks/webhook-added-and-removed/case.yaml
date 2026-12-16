@@ -10,4 +10,7 @@ changes:
     - id: webhook-added
       level: info
       text: webhook `orderUpdated` added
-      revision: "27:3"
+      operation: POST
+      operationId: orderUpdatedHandler
+      path: webhook:orderUpdated
+      revision: "28:5"

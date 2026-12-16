@@ -1,0 +1,30 @@
+description: An added webhook operation with a stability level that is not one of the four levels is reported, whether it is added to a webhook or with its webhook.
+changes:
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `"experimental"` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: POST
+      operationId: orderCreatedHandler
+      path: webhook:orderCreated
+      revision: "22:7"
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `"experimental"` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: PUT
+      operationId: orderReplacedHandler
+      path: webhook:orderUpdated
+      revision: "15:7"
+    - id: webhook-added
+      level: info
+      text: webhook `orderCreated` added
+      operation: POST
+      operationId: orderCreatedHandler
+      path: webhook:orderCreated
+      revision: "20:5"
+    - id: endpoint-added
+      level: info
+      text: endpoint added
+      operation: PUT
+      operationId: orderReplacedHandler
+      path: webhook:orderUpdated
+      revision: "13:5"
