@@ -7,7 +7,6 @@ import (
 
 const (
 	WebhookAddedId    = "webhook-added"
-	WebhookRemovedId  = "webhook-removed"
 	ComponentWebhooks = "webhooks"
 )
 
@@ -29,19 +28,6 @@ func WebhookUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operation
 			Args:      []any{addedWebhook},
 			Component: ComponentWebhooks,
 		}.WithSources(nil, revisionSource))
-	}
-
-	for _, deletedWebhook := range diffReport.WebhooksDiff.Deleted {
-		var baseSource *Source
-		if pathItem := diffReport.WebhooksDiff.Base[deletedWebhook]; pathItem != nil {
-			baseSource = location.SourceFromOrigin(pathItem.Origin)
-		}
-		result = append(result, ComponentChange{
-			Id:        WebhookRemovedId,
-			Level:     config.LevelOf(WebhookRemovedId),
-			Args:      []any{deletedWebhook},
-			Component: ComponentWebhooks,
-		}.WithSources(baseSource, nil))
 	}
 
 	return result
