@@ -7,6 +7,7 @@ Notes:
 1. Composed mode compares only [paths and endpoints](DIFF.md#paths-vs-endpoints), and webhooks, other resources are compared only if referenced from them. Webhooks are merged by name, as paths are merged by path.
 2. Composed mode doesn't support [Path Prefix Modification](PATH-PREFIX.md)
 3. Globs containing an asterisk (*) must be escaped or enclosed in quotes
+4. A change to the root `security` of a spec is not reported in composed mode. A change to the `security` of an operation is.
 
 Example:
 ```
