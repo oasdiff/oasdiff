@@ -11,10 +11,10 @@ const (
 	RequestPropertyBecameOptionalId            = "request-property-became-optional"
 )
 
-func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyRequiredUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkRequiredChanges(func(change diffwalk.RequiredChange) {
 			// a read-only property is not sent in a request
 			if change.Revision.ReadOnly {

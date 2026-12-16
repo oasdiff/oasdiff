@@ -743,6 +743,8 @@ request-body-removed: removido o corpo da requisição
 request-body-removed-description: corpo da requisição removido
 webhook-added: "webhook %s adicionado"
 webhook-removed: "webhook %s removido"
+webhook-removed-with-deprecation: "webhook %s removido com depreciação"
+webhook-removed-before-sunset: "webhook %s removido antes da data de expiração %s"
 request-body-const-added: "o corpo da requisição %s teve o valor const %s adicionado"
 request-body-const-removed: "o corpo da requisição %s teve o valor const %s removido"
 request-body-const-changed: "o corpo da requisição %s teve o valor const alterado de %s para %s"
@@ -757,6 +759,8 @@ response-property-const-removed: "a propriedade de resposta %s teve o valor cons
 response-property-const-changed: "a propriedade de resposta %s teve o valor const alterado de %s para %s para o status %s"
 webhook-added-description: webhook adicionado
 webhook-removed-description: webhook removido
+webhook-removed-with-deprecation-description: webhook removido com depreciação
+webhook-removed-before-sunset-description: webhook removido antes da data de expiração
 request-body-const-added-description: valor const do corpo da requisição definido
 request-body-const-changed-description: valor const do corpo da requisição modificado
 request-body-const-removed-description: valor const do corpo da requisição removido

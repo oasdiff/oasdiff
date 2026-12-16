@@ -14,10 +14,10 @@ const (
 	ResponseOptionalPropertyBecameNonReadOnlyId  = "response-optional-property-became-not-read-only"
 )
 
-func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if p.Parent.Revision.Properties[p.Name] == nil {
 				// removed properties processed by the ResponseOptionalPropertyUpdatedCheck check
@@ -31,7 +31,7 @@ func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 			propName := p.FullName()
 
 			if writeOnlyDiff := p.PropertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "writeOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "writeOnly")
 				id := ResponseOptionalPropertyBecameNonWriteOnlyId
 				if writeOnlyDiff.To == true {
 					id = ResponseOptionalPropertyBecameWriteOnlyId
@@ -44,7 +44,7 @@ func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, opera
 			}
 
 			if readOnlyDiff := p.PropertyDiff.ReadOnlyDiff; readOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "readOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "readOnly")
 				id := ResponseOptionalPropertyBecameNonReadOnlyId
 				if readOnlyDiff.To == true {
 					id = ResponseOptionalPropertyBecameReadOnlyId

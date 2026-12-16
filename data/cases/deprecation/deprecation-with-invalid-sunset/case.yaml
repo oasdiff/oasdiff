@@ -4,7 +4,7 @@ options:
 changes:
     - id: api-deprecated-sunset-parse
       level: error
-      text: 'sunset date doesn''t conform with RFC3339: `"invalid"`'
+      text: 'sunset date doesn''t conform with RFC3339: `invalid`'
       operation: GET
       path: /api/test
       revision: "13:7"

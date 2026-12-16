@@ -71,7 +71,6 @@ func getChangelog(flags *Flags, stdout, stderr io.Writer, level checker.Level, i
 		checker.CheckBackwardCompatibilityUntilLevel(
 			bcConfig,
 			diffResult.diffReport,
-			diffResult.operationsSources,
 			level),
 		flags.getWarnIgnoreFile(),
 		flags.getErrIgnoreFile(),

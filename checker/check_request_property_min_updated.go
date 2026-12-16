@@ -20,13 +20,13 @@ const (
 	RequestPropertyExclusiveMinDecreasedId         = "request-property-exclusive-min-decreased"
 )
 
-func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if minDiff := info.SchemaDiff.MinDiff; minDiff != nil &&
 			minDiff.From != nil && minDiff.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "minimum")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minimum")
 			if bound.Increased(minDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyMinIncreasedId,
@@ -44,7 +44,7 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 		if exMinDiff := info.SchemaDiff.ExclusiveMinDiff; exMinDiff != nil &&
 			exMinDiff.From != nil && exMinDiff.To != nil &&
 			(bound.Increased(exMinDiff) || bound.Decreased(exMinDiff)) {
-			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "exclusiveMinimum")
+			exBaseSource, exRevisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "exclusiveMinimum")
 			if bound.Increased(exMinDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyExclusiveMinIncreasedId,
@@ -65,7 +65,7 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 
 			if minDiff := p.PropertyDiff.MinDiff; minDiff != nil &&
 				minDiff.From != nil && minDiff.To != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "minimum")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minimum")
 				if bound.Increased(minDiff) {
 					id := RequestPropertyMinIncreasedId
 					if p.PropertyDiff.Revision.ReadOnly {
@@ -88,7 +88,7 @@ func RequestPropertyMinIncreasedCheck(diffReport *diff.Diff, operationsSources d
 			if exMinDiff := p.PropertyDiff.ExclusiveMinDiff; exMinDiff != nil &&
 				exMinDiff.From != nil && exMinDiff.To != nil &&
 				(bound.Increased(exMinDiff) || bound.Decreased(exMinDiff)) {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "exclusiveMinimum")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "exclusiveMinimum")
 				if bound.Increased(exMinDiff) {
 					id := RequestPropertyExclusiveMinIncreasedId
 					if p.PropertyDiff.Revision.ReadOnly {

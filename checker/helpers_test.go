@@ -120,7 +120,7 @@ func checkChanges(t *testing.T, check checker.BackwardCompatibilityCheck, base, 
 	require.NoError(t, err)
 	s2, err := open(revision)
 	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	return checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(check, opts...), d, osm, checker.INFO)
+	return checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(check, opts...), d, checker.INFO)
 }

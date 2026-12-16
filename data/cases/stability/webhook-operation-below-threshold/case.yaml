@@ -1,0 +1,2 @@
+description: An alpha webhook operation is below the default stability threshold, so changes to its request body and parameters are not reported, as for an alpha operation of a path.
+changes: []

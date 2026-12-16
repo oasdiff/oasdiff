@@ -17,9 +17,9 @@ func TestChangeUnderAllOf(t *testing.T) {
 	s2, err := open("../data/checker/change_under_all_of_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
 	for _, id := range []string{
 		checker.RequestParameterPropertyTypeSpecializedId,

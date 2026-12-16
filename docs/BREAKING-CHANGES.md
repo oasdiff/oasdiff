@@ -97,7 +97,7 @@ Align each spec before comparing so equivalent things line up.
 Communicate intent across versions.
 
 - [Deprecate APIs and parameters](DEPRECATION.md): remove an endpoint, parameter or property after giving clients time, set with `--deprecation-days-stable` and `--deprecation-days-beta`
-- [API stability levels](STABILITY.md): let draft, alpha and beta endpoints change freely, with `--stability-level`
+- [API stability levels](STABILITY.md): let endpoints below a stability level change freely, draft and alpha by default, with `--stability-level`
 - [Version bumps](VERSIONING.md): allow breaking changes only in a new major version, with `--fail-on MISSING-VERSION-BUMP`
 
 ### Filtering changes

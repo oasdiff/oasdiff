@@ -10,16 +10,16 @@ const (
 	RequestPropertyBecameEnumId = "request-property-became-enum"
 )
 
-func RequestPropertyBecameEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyBecameEnumCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if enumDiff := p.PropertyDiff.EnumDiff; enumDiff == nil || !enumDiff.EnumAdded {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "enum")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "enum")
 			result = append(result, p.NewChange(
 				RequestPropertyBecameEnumId,
 				[]any{p.FullName()},

@@ -279,9 +279,9 @@ func TestRulePositionSymmetry(t *testing.T) {
 		reportedAnywhere := false
 		var silent []string
 		for _, position := range schemaPositions {
-			d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), positionDoc(position, str(edit.base)), positionDoc(position, str(edit.revision)))
+			d, err := diff.GetFromSpecInfo(diff.NewConfig(), positionDoc(position, str(edit.base)), positionDoc(position, str(edit.revision)))
 			require.NoError(t, err)
-			if len(checker.CheckBackwardCompatibilityUntilLevel(config, d, osm, checker.INFO)) > 0 {
+			if len(checker.CheckBackwardCompatibilityUntilLevel(config, d, checker.INFO)) > 0 {
 				reportedAnywhere = true
 			} else {
 				silent = append(silent, position)

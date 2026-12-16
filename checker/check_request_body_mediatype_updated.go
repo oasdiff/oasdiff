@@ -11,9 +11,9 @@ const (
 	RequestBodyMediaTypeRemovedId = "request-body-media-type-removed"
 )
 
-func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.RequestBodyDiff == nil ||
 			methodDiff.RequestBodyDiff.ContentDiff == nil ||
 			methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
@@ -22,8 +22,8 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 
 		addedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeAdded
 		for _, mediaType := range addedMediaTypes {
-			revisionSource := location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)
-			result = append(result, opInfo.NewApiChange(
+			revisionSource := location.RequestBodyMediaTypeSource(methodDiff.Revision, mediaType)
+			result = append(result, opInfo.NewChange(
 				RequestBodyMediaTypeAddedId,
 				[]any{mediaType},
 				"",
@@ -32,8 +32,8 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 
 		removedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeDeleted
 		for _, mediaType := range removedMediaTypes {
-			baseSource := location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType)
-			result = append(result, opInfo.NewApiChange(
+			baseSource := location.RequestBodyMediaTypeSource(methodDiff.Base, mediaType)
+			result = append(result, opInfo.NewChange(
 				RequestBodyMediaTypeRemovedId,
 				[]any{mediaType},
 				"",

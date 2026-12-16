@@ -747,6 +747,8 @@ response-write-only-property-enum-value-added-description: добавлено en
 sunset-deleted-description: дата прекращения действия удалена
 webhook-added: "webhook %s добавлен"
 webhook-removed: "webhook %s удалён"
+webhook-removed-with-deprecation: "webhook %s удалён с процедурой deprecation"
+webhook-removed-before-sunset: "webhook %s удалён до даты sunset %s"
 request-body-const-added: "тело запроса %s получило значение const %s"
 request-body-const-removed: "у тела запроса %s удалено значение const %s"
 request-body-const-changed: "у тела запроса %s значение const изменено с %s на %s"
@@ -761,6 +763,8 @@ response-property-const-removed: "у свойства ответа %s удале
 response-property-const-changed: "у свойства ответа %s значение const изменено с %s на %s для статуса %s"
 webhook-added-description: webhook добавлен
 webhook-removed-description: webhook удалён
+webhook-removed-with-deprecation-description: webhook удалён после объявления устаревшим
+webhook-removed-before-sunset-description: webhook удалён до даты прекращения действия
 request-body-const-added-description: установлено значение const тела запроса
 request-body-const-changed-description: изменено значение const тела запроса
 request-body-const-removed-description: удалено значение const тела запроса

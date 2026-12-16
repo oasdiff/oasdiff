@@ -16,9 +16,9 @@ func sharedSchemaChanges(t *testing.T, fixture string, check checker.BackwardCom
 	require.NoError(t, err)
 	revision, err := open("../data/checker/" + fixture + "_revision.yaml")
 	require.NoError(t, err)
-	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
-	return checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(check), d, sources, checker.INFO)
+	return checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(check), d, checker.INFO)
 }
 
 // sharedAt returns, for each change, the property it is reported at and the

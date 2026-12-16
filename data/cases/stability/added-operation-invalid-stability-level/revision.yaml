@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info:
+  title: Orders
+  version: 1.0.0
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      responses:
+        "200":
+          description: OK
+    post:
+      operationId: createOrder
+      x-stability-level: experimental
+      responses:
+        "200":
+          description: OK
+  /customers:
+    get:
+      operationId: listCustomers
+      x-stability-level: experimental
+      responses:
+        "200":
+          description: OK

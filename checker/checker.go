@@ -5,13 +5,14 @@ import (
 	"slices"
 
 	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 // CheckBackwardCompatibility runs the checks and returns the changes with
 // level WARN or ERR; see CheckBackwardCompatibilityUntilLevel.
-func CheckBackwardCompatibility(config *Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) Changes {
-	return CheckBackwardCompatibilityUntilLevel(config, diffReport, operationsSources, WARN)
+func CheckBackwardCompatibility(config *Config, diffReport *diff.Diff) Changes {
+	return CheckBackwardCompatibilityUntilLevel(config, diffReport, WARN)
 }
 
 // CheckBackwardCompatibilityUntilLevel runs the checks and returns the changes
@@ -20,7 +21,7 @@ func CheckBackwardCompatibility(config *Config, diffReport *diff.Diff, operation
 // only by its own finding (see checker/internal/transition).
 // It does not modify the caller's diffReport: the pipeline works on a shallow
 // copy and replaces the parts it filters or extends with copies.
-func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, level Level) Changes {
+func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff, level Level) Changes {
 	result := make(Changes, 0)
 
 	if diffReport == nil {
@@ -30,13 +31,13 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 	report := *diffReport
 	diffReport = &report
 
-	result = applyStabilityLevelPolicy(config, diffReport, result, operationsSources)
+	result = append(result, stability.ApplyPolicy(config, diffReport)...)
 
 	for _, check := range config.Checks {
 		if check == nil {
 			continue
 		}
-		errs := check(diffReport, operationsSources, config)
+		errs := check(diffReport, config)
 		result = append(result, errs...)
 	}
 

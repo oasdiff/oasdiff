@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info:
+  title: Orders
+  version: 1.0.0
+paths: {}
+webhooks:
+  orderUpdated:
+    post:
+      operationId: orderUpdatedHandler
+      responses:
+        "200":
+          description: OK
+    put:
+      operationId: orderReplacedHandler
+      x-stability-level: experimental
+      responses:
+        "200":
+          description: OK
+  orderCreated:
+    post:
+      operationId: orderCreatedHandler
+      x-stability-level: experimental
+      responses:
+        "200":
+          description: OK

@@ -11,9 +11,9 @@ const (
 	RequestParameterPropertyBecameNotEnumId = "request-parameter-property-became-not-enum"
 )
 
-func RequestParameterPropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterPropertyBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
@@ -22,7 +22,7 @@ func RequestParameterPropertyBecameNotEnumCheck(diffReport *diff.Diff, operation
 			if !values.BecameNotEnum(prop.PropertyDiff) {
 				return
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, prop.PropertyDiff, "enum")
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, prop.PropertyDiff, "enum")
 			result = append(result, prop.NewChange(
 				RequestParameterPropertyBecameNotEnumId,
 				[]any{prop.FullName(), p.Location, p.ParamName},
