@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 
 	"cloud.google.com/go/civil"
@@ -20,9 +19,7 @@ func sunsetExtension(extensions map[string]any) (any, bool) {
 
 // InvalidSunsetDate reports a sunset extension value that is not an RFC3339 date.
 type InvalidSunsetDate struct {
-	// Value is the value the message reports, quoted when it is a string, so
-	// that an empty or space-padded date is visible in every output format.
-	Value string
+	Value string // as written in the spec
 }
 
 func (e *InvalidSunsetDate) Error() string {
@@ -45,7 +42,7 @@ func SunsetDate(sunset any) (civil.Date, error) {
 		if err := json.Unmarshal(sunsetJson, &sunset); err != nil {
 			// bytes that are not valid json are not a date either, and the value
 			// is what the message has to report
-			return civil.Date{}, &InvalidSunsetDate{Value: strconv.Quote(string(sunsetJson))}
+			return civil.Date{}, &InvalidSunsetDate{Value: string(sunsetJson)}
 		}
 	}
 
@@ -56,7 +53,6 @@ func SunsetDate(sunset any) (civil.Date, error) {
 		if date, err := time.Parse(time.RFC3339, sunsetStr); err == nil {
 			return civil.DateOf(date), nil
 		}
-		return civil.Date{}, &InvalidSunsetDate{Value: strconv.Quote(sunsetStr)}
 	}
 
 	return civil.Date{}, &InvalidSunsetDate{Value: extension.ValueText(sunset)}

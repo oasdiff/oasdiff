@@ -12,9 +12,9 @@ const (
 	RequestParameterDefaultValueRemovedId = "request-parameter-default-value-removed"
 )
 
-func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 
 		baseParam := p.ParamDiff.Base
 		if baseParam == nil || baseParam.Required {
@@ -35,7 +35,7 @@ func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, operationsS
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "default")
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "default")
 		appendResultItem := func(messageId string, a ...any) {
 			result = append(result, p.NewChange(
 				messageId,

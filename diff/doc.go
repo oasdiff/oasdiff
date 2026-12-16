@@ -8,13 +8,14 @@ describing all changes. It supports OpenAPI 3.0 and 3.1, including JSON Schema 2
 
 # Usage
 
-The main entry points are Get and GetWithOperationsSourcesMap:
+The main entry points are Get and GetFromSpecInfo:
 
 	config := diff.NewConfig()
 	diffReport, err := diff.Get(config, spec1, spec2)
 
-	// Or with operation source tracking for better error messages:
-	diffReport, operationsSources, err := diff.GetWithOperationsSourcesMap(config, specInfo1, specInfo2)
+	// Or from specs loaded with load.NewSpecInfo, which also fails on a spec
+	// that declares an endpoint twice:
+	diffReport, err := diff.GetFromSpecInfo(config, specInfo1, specInfo2)
 
 # Configuration
 

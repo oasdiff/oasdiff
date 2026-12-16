@@ -15,13 +15,13 @@ const (
 	ResponsePropertyConstChangedId = "response-property-const-changed"
 )
 
-func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.ConstDiff != nil {
 			constDiff := info.SchemaDiff.ConstDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "const")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "const")
 
 			if constDiff.From == nil {
 				result = append(result, info.NewChange(
@@ -50,7 +50,7 @@ func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, operationsSources 
 			}
 
 			constDiff := p.PropertyDiff.ConstDiff
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "const")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "const")
 
 			if constDiff.From == nil {
 				result = append(result, p.NewChange(

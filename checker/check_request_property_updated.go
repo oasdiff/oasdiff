@@ -36,10 +36,10 @@ const (
 	RequiredRequestPropertyWithDefaultCommentId = "required-request-property-with-default-error-comment"
 )
 
-func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property. Which one depends on
 		// whether an alternative still accepts everything the base did: if none
 		// does, a previously valid payload matches nothing; if one does, the
@@ -79,7 +79,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 			args := append([]any{prop.FullName()}, extra...)
 
-			baseSource := location.PropertySource(operationsSources, info.OpInfo.BaseOperation(), prop.Schema)
+			baseSource := location.PropertySource(info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				args,
@@ -93,7 +93,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 
 			propName := prop.FullName()
-			revisionSource := location.PropertySource(operationsSources, info.OpInfo.Operation, prop.Schema)
+			revisionSource := location.PropertySource(info.OpInfo.RevisionOperation(), prop.Schema)
 
 			if object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				if prop.Schema.Default == nil {

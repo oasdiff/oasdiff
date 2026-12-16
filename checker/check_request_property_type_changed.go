@@ -35,10 +35,10 @@ func requestTypeChangeId(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff,
 	return generalizedId, ""
 }
 
-func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		schemaDiff := info.SchemaDiff
 		typeDiff := schemaDiff.TypeDiff
 		formatDiff := schemaDiff.FormatDiff
@@ -46,7 +46,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 		if !typeDiff.Empty() || !formatDiff.Empty() {
 			id, comment := requestTypeChangeId(typeDiff, formatDiff, typeformat.StronglyTyped(info.MediaType), typeformat.LooselyTypedCommentId, schemaDiff,
 				RequestBodyTypeGeneralizedId, RequestBodyTypeCompatibleId, RequestBodyTypeChangedId)
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, schemaDiff, "type")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, schemaDiff, "type")
 			result = append(result, info.NewChange(
 				id,
 				[]any{typeformat.Dimension(schemaDiff), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},
@@ -66,7 +66,7 @@ func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, operationsSources di
 			if !propTypeDiff.Empty() || !propFormatDiff.Empty() {
 				id, comment := requestTypeChangeId(propTypeDiff, propFormatDiff, typeformat.StronglyTyped(info.MediaType), typeformat.LooselyTypedCommentId, propSchemaDiff,
 					RequestPropertyTypeGeneralizedId, RequestPropertyTypeCompatibleId, RequestPropertyTypeChangedId)
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "type")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "type")
 				result = append(result, p.NewChange(
 					id,
 					[]any{p.FullName(), typeformat.Dimension(propSchemaDiff), typeformat.Base(propSchemaDiff), typeformat.Revision(propSchemaDiff)},

@@ -10,9 +10,9 @@ const (
 	RequestParameterMaxLengthSetId = "request-parameter-max-length-set"
 )
 
-func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
@@ -25,7 +25,7 @@ func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, operationsSources 
 			return
 		}
 
-		_, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "maxLength")
+		_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "maxLength")
 		result = append(result, p.NewChange(
 			RequestParameterMaxLengthSetId,
 			[]any{p.Location, p.ParamName, maxLengthDiff.To},

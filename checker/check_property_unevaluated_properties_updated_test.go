@@ -14,9 +14,9 @@ func unevaluatedPropertiesChanges(t *testing.T, base, revision string) checker.C
 	require.NoError(t, err)
 	s2, err := open("../data/checker/unevaluated_properties_" + revision + ".yaml")
 	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 	result := checker.Changes{}
 	for _, e := range errs {
 		switch e.GetId() {

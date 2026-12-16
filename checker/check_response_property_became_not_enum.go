@@ -12,16 +12,16 @@ const (
 	ResponsePropertyBecameNotEnumCommentId = "response-property-became-not-enum-comment"
 )
 
-func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if !values.BecameNotEnum(p.PropertyDiff) {
 				return
 			}
 
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "enum")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "enum")
 			result = append(result, p.NewChange(
 				ResponsePropertyBecameNotEnumId,
 				[]any{p.FullName(), info.ResponseStatus},

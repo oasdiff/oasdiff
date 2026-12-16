@@ -16,9 +16,9 @@ func TestResponsePropertyOneOfDescriptionOnlyChange(t *testing.T) {
 	s2, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/x-of/inline-description-change-revision.yaml"), load.WithFlattenAllOf())
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyOneOfUpdated), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyOneOfUpdated), d, checker.INFO)
 
 	require.Empty(t, changes)
 }

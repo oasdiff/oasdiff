@@ -132,7 +132,7 @@ func TestFlattenedIdenticalCopies_NoDiff(t *testing.T) {
 	}
 
 	for range 50 {
-		d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), loadCopy(), loadCopy())
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), loadCopy(), loadCopy())
 		require.NoError(t, err)
 		require.True(t, d.Empty())
 	}

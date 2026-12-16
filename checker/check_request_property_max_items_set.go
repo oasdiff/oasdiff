@@ -11,13 +11,13 @@ const (
 	RequestPropertyMaxItemsSetId = "request-property-max-items-set"
 )
 
-func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if maxItemsDiff := info.SchemaDiff.MaxItemsDiff; maxItemsDiff != nil &&
 			maxItemsDiff.From == nil && maxItemsDiff.To != nil {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "maxItems")
+			_, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "maxItems")
 			result = append(result, info.NewChange(
 				RequestBodyMaxItemsSetId,
 				[]any{maxItemsDiff.To},
@@ -31,7 +31,7 @@ func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, operationsSources di
 				return
 			}
 
-			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "maxItems")
+			_, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "maxItems")
 			result = append(result, p.NewChange(
 				RequestPropertyMaxItemsSetId,
 				[]any{p.FullName(), maxItemsDiff.To},

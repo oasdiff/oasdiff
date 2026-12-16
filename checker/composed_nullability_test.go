@@ -54,13 +54,13 @@ func TestAnyOfNullBranch_NullabilityUnchanged(t *testing.T) {
 		checker.RequestPropertyBecameNotNullableCheck,
 		checker.ResponsePropertyBecameNullableCheck,
 	} {
-		d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 		require.NoError(t, err)
-		require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checkFn), d, osm, checker.INFO))
+		require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checkFn), d, checker.INFO))
 
-		d, osm, err = diff.GetWithOperationsSourcesMap(diff.NewConfig(), revision, base)
+		d, err = diff.GetFromSpecInfo(diff.NewConfig(), revision, base)
 		require.NoError(t, err)
-		require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checkFn), d, osm, checker.INFO))
+		require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checkFn), d, checker.INFO))
 	}
 }
 
@@ -75,9 +75,9 @@ func requestNullabilityAfter(t *testing.T, edit func(branch *openapi3.Schema)) c
 	require.NoError(t, err)
 	edit(addressSchemas(revision)[0].OneOf[1].Value)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
-	return checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, osm, checker.INFO)
+	return checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, checker.INFO)
 }
 
 var requestPropertyStoppedAcceptingNull = checker.ApiChange{

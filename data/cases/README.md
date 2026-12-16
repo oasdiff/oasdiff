@@ -35,7 +35,7 @@ changes:
 - `changes` lists every change, down to info, in the order oasdiff prints them.
 - `base` and `revision` are the line and column of the change in the two specs.
 - `flattened` lists the changes reported with `allOf` flattened, without locations. It is present only where they differ from `changes`.
-- `options` holds the options the case runs with, each named after its flag on the command line: `deprecation-days-beta`, `deprecation-days-stable`, `stability-level`, `flatten-params` and `case-insensitive-headers`. A case with none runs as the library does by default.
+- `options` holds the options the case runs with, each named after its flag on the command line: `deprecation-days-beta`, `deprecation-days-stable`, `stability-level`, `flatten-params`, `case-insensitive-headers` and `composed`. A case with none runs as the library does by default.
 
 ```yaml
 description: Removing a deprecated operation before its sunset date.
@@ -43,3 +43,15 @@ options:
     deprecation-days-stable: 180
 changes: []
 ```
+
+## A case in composed mode
+
+With `composed: true`, each side is several specs compared as one. The base is every file whose name begins with `base`, and the revision every file whose name begins with `revision`:
+
+```
+base.yaml
+base-customers.yaml
+revision.yaml
+```
+
+A location then begins with the name of its file: `base: base-customers.yaml:7:5`.

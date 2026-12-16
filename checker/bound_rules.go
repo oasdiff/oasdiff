@@ -257,22 +257,22 @@ func classifyBound(spec boundSpec, d *diff.SchemaDiff) (boundAction, []any, bool
 // response-header level. Parameter and header root schemas go through
 // p.newChange and h.newChange, which attach no guards: readOnly and writeOnly
 // are property-scoped, so there they declare nothing.
-func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func BoundCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		result = append(result, boundChanges(info, DirectionRequest, operationsSources)...)
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		result = append(result, boundChanges(info, DirectionRequest)...)
 	})
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		result = append(result, boundChanges(info, DirectionResponse, operationsSources)...)
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		result = append(result, boundChanges(info, DirectionResponse)...)
 	})
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
-		result = append(result, boundSchemaChanges(p.ParamDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.OpInfo.Operations,
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		result = append(result, boundSchemaChanges(p.ParamDiff.SchemaDiff, DirectionRequest, "parameter", p.OpInfo,
 			func(values []any) []any { return append([]any{p.Location, p.ParamName}, values...) },
 			p.NewChange)...)
 	})
-	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
-		result = append(result, boundSchemaChanges(h.HeaderDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.OpInfo.Operations,
+	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
+		result = append(result, boundSchemaChanges(h.HeaderDiff.SchemaDiff, DirectionResponse, "header", h.OpInfo,
 			func(values []any) []any { return append(append([]any{h.HeaderName}, values...), h.ResponseStatus) },
 			h.NewChange)...)
 	})
@@ -283,13 +283,13 @@ func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesM
 // boundChanges reports the body-level and property-level cells of one media
 // type; properties go through p.newChange, so the read-only and write-only
 // guards attach as for every property check.
-func boundChanges(info diffwalk.MediaTypeInfo, direction Direction, operationsSources diff.OperationsSourcesMap) Changes {
-	result := boundSchemaChanges(info.SchemaDiff, direction, "body", operationsSources, info.OpInfo.Operations,
+func boundChanges(info diffwalk.MediaTypeInfo, direction Direction) Changes {
+	result := boundSchemaChanges(info.SchemaDiff, direction, "body", info.OpInfo,
 		func(values []any) []any { return values },
 		info.NewChange)
 
 	info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-		result = append(result, boundSchemaChanges(p.PropertyDiff, direction, "property", operationsSources, info.OpInfo.Operations,
+		result = append(result, boundSchemaChanges(p.PropertyDiff, direction, "property", info.OpInfo,
 			func(values []any) []any {
 				args := append([]any{p.FullName()}, values...)
 				if direction == DirectionResponse {
@@ -310,7 +310,6 @@ func boundSchemaChanges(
 	schemaDiff *diff.SchemaDiff,
 	direction Direction,
 	scope string,
-	operationsSources diff.OperationsSourcesMap,
 	operations location.Operations,
 	args func(values []any) []any,
 	newChange diffwalk.NewChangeFunc,
@@ -328,7 +327,7 @@ func boundSchemaChanges(
 		if handWrittenIds()[id] {
 			continue
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, operations, schemaDiff, spec.keyword)
+		baseSource, revisionSource := location.SchemaFieldSources(operations, schemaDiff, spec.keyword)
 		var level Level
 		if rule, ok := rulesById()[id]; ok {
 			level = rule.Level

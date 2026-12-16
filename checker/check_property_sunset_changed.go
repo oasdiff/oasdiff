@@ -35,13 +35,13 @@ var responsePropertySunsetChangeIds = deprecation.SunsetChangeIds{
 }
 
 // RequestPropertySunsetChangedCheck detects changed sunset dates of deprecated properties in request bodies
-func RequestPropertySunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertySunsetChangedCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertySunsetChangeIds)
+func RequestPropertySunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+	return propertySunsetChangedCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, config, requestPropertySunsetChangeIds)
 }
 
 // ResponsePropertySunsetChangedCheck detects changed sunset dates of deprecated properties in response bodies
-func ResponsePropertySunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertySunsetChangedCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertySunsetChangeIds)
+func ResponsePropertySunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+	return propertySunsetChangedCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, config, responsePropertySunsetChangeIds)
 }
 
 // propertySunsetChangedCheck reports a changed sunset date on each property
@@ -49,18 +49,17 @@ func ResponsePropertySunsetChangedCheck(diffReport *diff.Diff, operationsSources
 // reports, request or response, so the two checks differ only in their walker
 // and ids.
 func propertySunsetChangedCheck(
-	walk func(*diff.Diff, diff.OperationsSourcesMap, *Config, func(diffwalk.MediaTypeInfo)),
+	walk func(*diff.Diff, *Config, func(diffwalk.MediaTypeInfo)),
 	diffReport *diff.Diff,
-	operationsSources diff.OperationsSourcesMap,
 	config *Config,
 	ids deprecation.SunsetChangeIds,
 ) Changes {
 	result := make(Changes, 0)
 
-	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	walk(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := stability.DeprecationDays(config, info.OpInfo.Operation.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, info.OpInfo.RevisionOperation().Extensions)
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			// a property deprecated or reactivated in this change is reported by
@@ -76,7 +75,7 @@ func propertySunsetChangedCheck(
 			}
 			args := append([]any{p.FullName()}, extra...)
 
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, diff.SunsetExtension)
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, diff.SunsetExtension)
 			if id == ids.SunsetParse {
 				// the revision's value is the one that failed to parse, so the base
 				// is not part of this finding

@@ -24,10 +24,10 @@ func TestDisclaimer_FlatteningRemovesIt(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/checker/disclaimer_allof_revision.yaml"), load.WithFlattenAllOf())
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO))
+	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO))
 }
 
 // A level the caller set explicitly is a decision about that rule, so a
@@ -38,12 +38,12 @@ func TestDisclaimer_ExplicitLevelWins(t *testing.T) {
 	s2, err := open("../data/checker/disclaimer_allof_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	config := checker.NewConfig(checker.GetAllChecks(),
 		checker.WithSeverityLevels(map[string]checker.Level{checker.ResponsePropertyMaxLengthIncreasedId: checker.ERR}))
-	changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, checker.INFO)
 
 	change := requireChange(t, changes, checker.ResponsePropertyMaxLengthIncreasedId)
 	require.Equal(t, checker.ERR, change.GetLevel())
@@ -67,10 +67,10 @@ func TestDisclaimersOmittedWhenNone(t *testing.T) {
 	s2, err := open("../data/checker/request_property_added_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 	require.NotEmpty(t, changes)
 
 	encoded, err := json.Marshal(formatters.NewChanges(changes, checker.NewDefaultLocalizer()))
@@ -89,9 +89,9 @@ func singleChange(t *testing.T, base, revision, id string) checker.Change {
 	s2, err := open(revision)
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	return requireSingleChange(t, checker.CheckBackwardCompatibilityUntilLevel(
-		allChecksConfig(), d, osm, checker.INFO), id)
+		allChecksConfig(), d, checker.INFO), id)
 }

@@ -10,9 +10,9 @@ const (
 	ResponseHeaderBecameOptionalId = "response-header-became-optional"
 )
 
-func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
+	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
 		requiredDiff := h.HeaderDiff.RequiredDiff
 		if requiredDiff == nil {
 			return
@@ -21,8 +21,8 @@ func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, operationsSources 
 			return
 		}
 
-		baseSource, revisionSource := location.HeaderSources(operationsSources, h.OpInfo.Operations, h.ResponseDiff, h.HeaderDiff)
-		result = append(result, h.OpInfo.NewApiChange(
+		baseSource, revisionSource := location.HeaderSources(h.OpInfo, h.ResponseDiff, h.HeaderDiff)
+		result = append(result, h.OpInfo.NewChange(
 			ResponseHeaderBecameOptionalId,
 			[]any{h.HeaderName, h.ResponseStatus},
 			"",

@@ -11,14 +11,14 @@ const (
 	RequestBodyBecameNotEnumId = "request-body-became-not-enum"
 )
 
-func RequestBodyBecameNotEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestBodyBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if !values.BecameNotEnum(info.SchemaDiff) {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "enum")
+		baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "enum")
 		result = append(result, info.NewChange(RequestBodyBecameNotEnumId, nil, "").
 			WithSources(baseSource, revisionSource))
 	})

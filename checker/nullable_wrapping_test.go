@@ -16,9 +16,9 @@ func nullableWrapChanges(t *testing.T, base, revision string) []string {
 	require.NoError(t, err)
 	s2, err := open(revision)
 	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)
 	ids := make([]string, 0, len(errs))
 	for _, e := range errs {
 		ids = append(ids, e.GetId())
@@ -117,9 +117,9 @@ func wrappedRefChange(t *testing.T, editBase, editRevision func(spec *openapi3.T
 	editBase(s1.Spec)
 	editRevision(s2.Spec)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, checker.INFO)
 	for _, e := range errs {
 		if change := e.(checker.ApiChange); change.Args[0] == "optionalRef" {
 			return &change

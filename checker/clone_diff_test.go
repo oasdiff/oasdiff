@@ -20,7 +20,7 @@ func TestBreaking_CheckDoesNotMutateCallerDiff(t *testing.T) {
 	s2, err := open("../data/checker/clone_diff_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	// The stability filter drops the alpha paths and operations, and the
@@ -40,7 +40,7 @@ func TestBreaking_CheckDoesNotMutateCallerDiff(t *testing.T) {
 	operationsDeleted := slices.Clone(pets.Deleted)
 	operationsModified := slices.Sorted(maps.Keys(pets.Modified))
 
-	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
 	require.Equal(t, pathsDeleted, d.PathsDiff.Deleted)
 	require.Equal(t, pathsModified, slices.Sorted(maps.Keys(d.PathsDiff.Modified)))
@@ -55,12 +55,12 @@ func TestBreaking_CheckDoesNotMutateCallerSecurityContext(t *testing.T) {
 	s2, err := open("../data/checker/api_security_anonymous_alpha_global_anonymous.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	require.NotNil(t, d.SecurityContext)
 	before := slices.Clone(d.SecurityContext.Operations)
 
-	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
 	require.Equal(t, before, d.SecurityContext.Operations, "the alpha operation was filtered out of the caller's security context")
 }
@@ -75,12 +75,12 @@ func TestBreaking_CheckDoesNotMutateCallerParametersContext(t *testing.T) {
 		return s
 	}
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), spec(false), spec(true))
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(false), spec(true))
 	require.NoError(t, err)
 	require.Len(t, d.ParametersContext.Operations, 2)
 	before := slices.Clone(d.ParametersContext.Operations)
 
-	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
 	require.Equal(t, before, d.ParametersContext.Operations, "the alpha operation was filtered out of the caller's parameters context")
 }

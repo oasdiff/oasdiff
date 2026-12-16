@@ -741,6 +741,8 @@ request-parameter-property-list-of-types-widened: "lista de tipos de la propieda
 request-parameter-property-list-of-types-narrowed: "lista de tipos de la propiedad %s del parámetro %s de solicitud %s fue reducida removiendo tipos %s"
 webhook-added: "webhook %s agregado"
 webhook-removed: "webhook %s removido"
+webhook-removed-with-deprecation: "webhook %s removido con deprecación"
+webhook-removed-before-sunset: "webhook %s removido antes de la fecha de expiración %s"
 request-body-const-added: "el cuerpo de solicitud %s tuvo el valor const %s agregado"
 request-body-const-removed: "el cuerpo de solicitud %s tuvo el valor const %s removido"
 request-body-const-changed: "el cuerpo de solicitud %s tuvo el valor const cambiado de %s a %s"
@@ -755,6 +757,8 @@ response-property-const-removed: "la propiedad de respuesta %s tuvo el valor con
 response-property-const-changed: "la propiedad de respuesta %s tuvo el valor const cambiado de %s a %s para el estado %s"
 webhook-added-description: webhook agregado
 webhook-removed-description: webhook removido
+webhook-removed-with-deprecation-description: webhook removido con deprecación
+webhook-removed-before-sunset-description: webhook removido antes de la fecha de expiración
 request-body-const-added-description: valor const del cuerpo de solicitud establecido
 request-body-const-changed-description: valor const del cuerpo de solicitud modificado
 request-body-const-removed-description: valor const del cuerpo de solicitud removido

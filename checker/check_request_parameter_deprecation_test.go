@@ -22,10 +22,10 @@ func TestBreaking_ParameterDeprecationWithEarlySunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").GetOperation("GET").Parameters.GetByInAndName("query", "id").Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.RequestParameterDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibility(c, d, osm)
+	errs := checker.CheckBackwardCompatibility(c, d)
 	require.NotEmpty(t, errs)
 	require.Len(t, errs, 1)
 	require.Equal(t, fmt.Sprintf("`query` request parameter `id` sunset date `%s` is too small, must be at least `10` days from now", sunsetDate), requireChange(t, errs, checker.RequestParameterSunsetDateTooSmallId).GetUncolorizedText(checker.NewDefaultLocalizer()))
@@ -42,10 +42,10 @@ func TestBreaking_ParameterDeprecationWithProperSunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").GetOperation("GET").Parameters.GetByInAndName("query", "id").Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(10).String())
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	c := singleCheckConfig(checker.RequestParameterDeprecationCheck, checker.WithDeprecation(0, 10))
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 	require.Len(t, errs, 1)
 	// only a non-breaking change detected
 	change := requireChange(t, errs, checker.RequestParameterDeprecatedId)
@@ -71,11 +71,11 @@ func TestParameterDeprecated_SourceLocation(t *testing.T) {
 			s2, err := open(paramDeprecationFile(revision), loader)
 			require.NoError(t, err)
 
-			d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+			d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 			require.NoError(t, err)
 
 			c := singleCheckConfig(checker.RequestParameterDeprecationCheck, checker.WithDeprecation(0, 0))
-			errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, osm, checker.INFO)
+			errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 			revSource := requireChange(t, errs, checker.RequestParameterDeprecatedId).GetRevisionSource()
 			require.NotNil(t, revSource)
 			require.Equal(t, 11, revSource.Line, "the `deprecated: true` line")

@@ -16,10 +16,10 @@ const (
 	ResponseOptionalWriteOnlyPropertyAddedId   = "response-optional-write-only-property-added"
 )
 
-func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkRemovedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
 			if object.RequiredInBase(prop.Referrers(), prop.Property) {
 				// covered by response-required-property-removed
@@ -38,7 +38,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyRemovedId
 			}
-			baseSource := location.PropertySource(operationsSources, info.OpInfo.BaseOperation(), prop.Schema)
+			baseSource := location.PropertySource(info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},
@@ -55,7 +55,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyAddedId
 			}
-			revisionSource := location.PropertySource(operationsSources, info.OpInfo.Operation, prop.Schema)
+			revisionSource := location.PropertySource(info.OpInfo.RevisionOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},

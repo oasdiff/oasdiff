@@ -21,96 +21,87 @@ const (
 	ResponseMediaTypeNameChangedCommentId = "response-media-type-name-changed-warning-comment"
 )
 
-func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.ResponsesDiff == nil {
+			return
 		}
-		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
-			if methodDiff.ResponsesDiff == nil {
+		if methodDiff.ResponsesDiff.Modified == nil {
+			return
+		}
+		for responseStatus, responsesDiff := range methodDiff.ResponsesDiff.Modified {
+			if responsesDiff.ContentDiff == nil {
 				continue
 			}
-			if methodDiff.ResponsesDiff.Modified == nil {
-				continue
-			}
-			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
-			for responseStatus, responsesDiff := range methodDiff.ResponsesDiff.Modified {
-				if responsesDiff.ContentDiff == nil {
+			for _, mediaType := range responsesDiff.ContentDiff.MediaTypeModified {
+				if mediaType.NameDiff == nil {
 					continue
 				}
-				for _, mediaType := range responsesDiff.ContentDiff.MediaTypeModified {
-					if mediaType.NameDiff == nil {
+
+				fromMediaType, _ := mediaType.NameDiff.NameDiff.From.(string)
+				toMediaType, _ := mediaType.NameDiff.NameDiff.To.(string)
+				baseSource, revisionSource := location.ResponseMediaTypeNameSources(methodDiff, responsesDiff, fromMediaType, toMediaType)
+
+				// A difference in the media type parameters, classified by
+				// what happened: a parameter appearing narrows what the
+				// server may return, one disappearing widens it, and a
+				// changed value is neither.
+				if pd := mediaType.NameDiff.ParametersDiff; !pd.Empty() {
+
+					// Mixed directions cannot be ordered and stay a warning.
+					if pd.Mixed() || mediaType.NameDiff.BareNameChanged() {
+						result = append(result, opInfo.NewChange(
+							ResponseMediaTypeNameChangedId,
+							[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
+							ResponseMediaTypeNameChangedCommentId,
+						).WithSources(baseSource, revisionSource))
 						continue
 					}
 
-					fromMediaType, _ := mediaType.NameDiff.NameDiff.From.(string)
-					toMediaType, _ := mediaType.NameDiff.NameDiff.To.(string)
-					baseSource, revisionSource := location.ResponseMediaTypeNameSources(operationsSources, methodDiff, responsesDiff, fromMediaType, toMediaType)
+					// the messages name the changed parameter in its own
+					// argument, so the media type argument omits the
+					// parameters: "parameter charset was removed from
+					// text/html", not "... from text/html; charset=utf-8"
+					bareName := mediaType.NameDiff.BaseBareName()
 
-					// A difference in the media type parameters, classified by
-					// what happened: a parameter appearing narrows what the
-					// server may return, one disappearing widens it, and a
-					// changed value is neither.
-					if pd := mediaType.NameDiff.ParametersDiff; !pd.Empty() {
-
-						// Mixed directions cannot be ordered and stay a warning.
-						if pd.Mixed() || mediaType.NameDiff.BareNameChanged() {
-							result = append(result, opInfo.NewApiChange(
-								ResponseMediaTypeNameChangedId,
-								[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
-								ResponseMediaTypeNameChangedCommentId,
-							).WithSources(baseSource, revisionSource))
-							continue
-						}
-
-						// the messages name the changed parameter in its own
-						// argument, so the media type argument omits the
-						// parameters: "parameter charset was removed from
-						// text/html", not "... from text/html; charset=utf-8"
-						bareName := mediaType.NameDiff.BaseBareName()
-
-						for _, param := range pd.Added {
-							result = append(result, opInfo.NewApiChange(
-								ResponseMediaTypeParameterAddedId,
-								[]any{param, bareName, responseStatus},
-								"",
-							).WithSources(baseSource, revisionSource))
-						}
-						for _, param := range pd.Deleted {
-							result = append(result, opInfo.NewApiChange(
-								ResponseMediaTypeParameterRemovedId,
-								[]any{param, bareName, responseStatus},
-								"",
-							).WithSources(baseSource, revisionSource))
-						}
-						for param, valueDiff := range pd.Modified {
-							result = append(result, opInfo.NewApiChange(
-								ResponseMediaTypeParameterChangedId,
-								[]any{param, bareName, valueDiff.From, valueDiff.To, responseStatus},
-								"",
-							).WithSources(baseSource, revisionSource))
-						}
-						continue
+					for _, param := range pd.Added {
+						result = append(result, opInfo.NewChange(
+							ResponseMediaTypeParameterAddedId,
+							[]any{param, bareName, responseStatus},
+							"",
+						).WithSources(baseSource, revisionSource))
 					}
-
-					// If params didn't change, check if the media type is a generalization or specialization
-					id := ResponseMediaTypeNameGeneralizedId
-					if mediaType.NameDiff.IsContained() {
-						id = ResponseMediaTypeNameSpecializedId
+					for _, param := range pd.Deleted {
+						result = append(result, opInfo.NewChange(
+							ResponseMediaTypeParameterRemovedId,
+							[]any{param, bareName, responseStatus},
+							"",
+						).WithSources(baseSource, revisionSource))
 					}
-
-					result = append(result, opInfo.NewApiChange(
-						id,
-						[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
-						"",
-					).WithSources(baseSource, revisionSource))
+					for param, valueDiff := range pd.Modified {
+						result = append(result, opInfo.NewChange(
+							ResponseMediaTypeParameterChangedId,
+							[]any{param, bareName, valueDiff.From, valueDiff.To, responseStatus},
+							"",
+						).WithSources(baseSource, revisionSource))
+					}
+					continue
 				}
+
+				// If params didn't change, check if the media type is a generalization or specialization
+				id := ResponseMediaTypeNameGeneralizedId
+				if mediaType.NameDiff.IsContained() {
+					id = ResponseMediaTypeNameSpecializedId
+				}
+
+				result = append(result, opInfo.NewChange(
+					id,
+					[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
+					"",
+				).WithSources(baseSource, revisionSource))
 			}
 		}
-	}
+	})
 	return result
 }
