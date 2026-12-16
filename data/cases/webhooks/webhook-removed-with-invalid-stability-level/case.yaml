@@ -1,4 +1,4 @@
-description: 'A stability level that does not parse on an operation of a removed webhook is reported, and the removal is not: the level decides whether the operation is in scope.'
+description: 'A stability level that does not parse on an operation of a removed webhook is reported, and so is the removal: an operation with an invalid level is in scope.'
 changes:
     - id: api-invalid-stability-level
       level: error
@@ -6,3 +6,9 @@ changes:
       operation: POST
       path: webhook:petUpdated
       base: "9:7"
+    - id: webhook-removed
+      level: error
+      text: webhook `petUpdated` removed
+      operation: POST
+      path: webhook:petUpdated
+      base: "8:5"

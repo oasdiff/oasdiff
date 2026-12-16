@@ -24,6 +24,8 @@ oasdiff changelog base.yaml revision.yaml --stability-level draft
 
 Endpoints with **no** `x-stability-level` are treated as `stable` and are always included regardless of the threshold.
 
+An endpoint whose `x-stability-level` is not one of the four levels is reported as `api-invalid-stability-level` and is always included, so a mistake in the level does not hide the changes to the endpoint.
+
 Invalid values (e.g. `--stability-level=banana`) are rejected at flag-parse time.
 
 ### Bidirectional stability-level change detection

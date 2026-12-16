@@ -53,20 +53,13 @@ func checkPropertyStabilityChange(p diffwalk.MediaTypePropertyInfo, decreasedId 
 
 	op := p.OpInfo.RevisionOperation()
 
-	// An unparseable x-stability-level on a property is reported here: unlike
-	// the endpoint case, checkInvalidStabilityLevels does not descend into
-	// property schemas, so there is no other backstop for it.
 	baseStability, err := stability.Level(p.PropertyDiff.Base.Extensions)
 	if err != nil {
-		baseSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Base.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo, op, err).WithSources(baseSource, nil))
-		return
+		return // reported by checkInvalidPropertyStabilityLevels
 	}
 	revisionStability, err := stability.Level(p.PropertyDiff.Revision.Extensions)
 	if err != nil {
-		revisionSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Revision.Origin)
-		*result = append(*result, getAPIInvalidStabilityLevel(p.OpInfo, op, err).WithSources(nil, revisionSource))
-		return
+		return // reported by checkInvalidPropertyStabilityLevels
 	}
 
 	baseLabel := stability.Normalized(baseStability)
