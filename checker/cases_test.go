@@ -22,6 +22,9 @@ import (
 //	revision.yaml  the spec after it
 //	case.yaml      what the case shows, and the changes oasdiff reports
 //
+// A case with the composed option has more specs on a side, each in a file
+// whose name begins with base or revision.
+//
 // TestCases runs every case, so adding one takes no Go code. To write or
 // refresh the expected changes from what oasdiff reports, run
 //
@@ -54,6 +57,7 @@ type caseOptions struct {
 	StabilityLevel         string `yaml:"stability-level,omitempty"`
 	FlattenParams          bool   `yaml:"flatten-params,omitempty"`
 	CaseInsensitiveHeaders bool   `yaml:"case-insensitive-headers,omitempty"`
+	Composed               bool   `yaml:"composed,omitempty"`
 }
 
 func (o caseOptions) load() []load.Option {
@@ -76,6 +80,8 @@ func (o caseOptions) checker() []checker.Option {
 
 // expectedChange is a change as a user sees it: the fields of the changelog,
 // with each location reduced to line:column since the file is the case's own.
+// In a composed case a side has several files, so the location begins with
+// the name of the file.
 type expectedChange struct {
 	Id          string `yaml:"id"`
 	Level       string `yaml:"level"`
@@ -135,10 +141,19 @@ func caseChanges(t *testing.T, dir string, options caseOptions, loadOptions ...l
 	t.Helper()
 
 	loadOptions = append(options.load(), loadOptions...)
-	base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), loadOptions...)
-	revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), loadOptions...)
 
-	diffReport, operationsSources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	var diffReport *diff.Diff
+	var operationsSources diff.OperationsSourcesMap
+	var err error
+	if options.Composed {
+		base := loadCaseSpecs(t, filepath.Join(dir, "base*.yaml"), loadOptions...)
+		revision := loadCaseSpecs(t, filepath.Join(dir, "revision*.yaml"), loadOptions...)
+		diffReport, operationsSources, err = diff.GetPathsDiff(diff.NewConfig(), base, revision)
+	} else {
+		base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), loadOptions...)
+		revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), loadOptions...)
+		diffReport, operationsSources, err = diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	}
 	require.NoError(t, err)
 
 	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(options.checker()...), diffReport, operationsSources, checker.INFO)
@@ -154,8 +169,8 @@ func caseChanges(t *testing.T, dir string, options caseOptions, loadOptions ...l
 			Operation:   change.GetOperation(),
 			OperationId: change.GetOperationId(),
 			Path:        change.GetPath(),
-			Base:        lineAndColumn(change.GetBaseSource()),
-			Revision:    lineAndColumn(change.GetRevisionSource()),
+			Base:        caseLocation(change.GetBaseSource(), options.Composed),
+			Revision:    caseLocation(change.GetRevisionSource(), options.Composed),
 		}
 	}
 	return result
@@ -169,11 +184,32 @@ func loadCaseSpec(t *testing.T, file string, options ...load.Option) *load.SpecI
 	return specInfo
 }
 
-func lineAndColumn(source *checker.Source) string {
+// loadCaseSpecs loads the specs of one side of a composed case, in the order
+// of their file names.
+func loadCaseSpecs(t *testing.T, pattern string, options ...load.Option) []*load.SpecInfo {
+	t.Helper()
+	files, err := filepath.Glob(pattern)
+	require.NoError(t, err)
+	require.NotEmpty(t, files, "no spec matches %s", pattern)
+
+	result := make([]*load.SpecInfo, len(files))
+	for i, file := range files {
+		result[i] = loadCaseSpec(t, file, options...)
+	}
+	return result
+}
+
+// caseLocation returns a location as a case.yaml states it: line:column, after
+// the name of the file where a side has several.
+func caseLocation(source *checker.Source, withFile bool) string {
 	if source == nil || source.Line == 0 {
 		return ""
 	}
-	return fmt.Sprintf("%d:%d", source.Line, source.Column)
+	location := fmt.Sprintf("%d:%d", source.Line, source.Column)
+	if withFile {
+		return filepath.Base(source.File) + ":" + location
+	}
+	return location
 }
 
 // withoutLocations returns the changes with no base or revision location.
