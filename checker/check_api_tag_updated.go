@@ -21,7 +21,7 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 		fieldBase, fieldRevision := location.OperationFieldSources(operationsSources, methodDiff, "tags")
 
 		for _, tag := range methodDiff.TagsDiff.Deleted {
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				APITagRemovedId,
 				[]any{tag},
 				"",
@@ -29,7 +29,7 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 		}
 
 		for _, tag := range methodDiff.TagsDiff.Added {
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				APITagAddedId,
 				[]any{tag},
 				"",

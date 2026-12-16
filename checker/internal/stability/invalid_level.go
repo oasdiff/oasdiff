@@ -68,7 +68,7 @@ func invalidLevelChange(opInfo diffwalk.OpInfo, extensions map[string]any, origi
 		return model.ApiChange{}, false
 	}
 	source := location.StabilityFieldSource(opInfo.OperationsSources, opInfo.RevisionOperation(), origin)
-	change := opInfo.NewApiChange(
+	change := opInfo.NewChange(
 		APIInvalidStabilityLevelId,
 		[]any{Value(err), model.StabilityDraft, model.StabilityAlpha, model.StabilityBeta, model.StabilityStable},
 		"",

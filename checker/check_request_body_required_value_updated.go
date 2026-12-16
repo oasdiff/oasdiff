@@ -28,7 +28,7 @@ func RequestBodyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSources di
 		}
 
 		baseSource, revisionSource := location.RequestBodyFieldSources(operationsSources, methodDiff, "required")
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, opInfo.NewChange(
 			id,
 			nil,
 			"",

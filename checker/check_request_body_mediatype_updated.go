@@ -23,7 +23,7 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 		addedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeAdded
 		for _, mediaType := range addedMediaTypes {
 			revisionSource := location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				RequestBodyMediaTypeAddedId,
 				[]any{mediaType},
 				"",
@@ -33,7 +33,7 @@ func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources d
 		removedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeDeleted
 		for _, mediaType := range removedMediaTypes {
 			baseSource := location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType)
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				RequestBodyMediaTypeRemovedId,
 				[]any{mediaType},
 				"",

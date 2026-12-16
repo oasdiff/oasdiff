@@ -136,7 +136,7 @@ func TestWalkersReachWebhooks(t *testing.T) {
 	visit := func(o diffwalk.OpInfo) {
 		require.True(t, o.Webhook)
 		require.Equal(t, "orderUpdated", o.Path)
-		require.Equal(t, "webhook:orderUpdated", o.NewApiChange(rule.Id, nil, "").GetPath())
+		require.Equal(t, "webhook:orderUpdated", o.NewChange(rule.Id, nil, "").GetPath())
 		found = append(found, o.Method)
 	}
 	diffwalk.WalkModifiedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, _ *diff.MethodDiff) { visit(o) })

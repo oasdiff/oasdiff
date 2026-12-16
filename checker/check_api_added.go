@@ -23,7 +23,7 @@ func APIAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourc
 		}
 
 		operation := opInfo.RevisionOperation()
-		result = append(result, opInfo.NewApiChange(id, args, "").WithSources(
+		result = append(result, opInfo.NewChange(id, args, "").WithSources(
 			location.NewEmptySource(),
 			location.NewSourceFromOrigin(operationsSources, operation, operation.Origin),
 		))

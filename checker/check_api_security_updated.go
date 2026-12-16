@@ -135,7 +135,7 @@ func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.Operat
 		}
 
 		handled[pair.Revision] = true
-		opInfo := diffwalk.NewOpInfoFromDiff(config, pair, operationsSources, pair.Method, pair.Path, false)
+		opInfo := diffwalk.NewModifiedOpInfo(config, pair, operationsSources, pair.Method, pair.Path, false)
 		baseSource := inheritedSecuritySource(operationsSources, pair.Base, diffReport.SecurityDiff, true)
 		revisionSource := inheritedSecuritySource(operationsSources, pair.Revision, diffReport.SecurityDiff, false)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)
@@ -177,9 +177,9 @@ func operationSecurityChanges(opInfo diffwalk.OpInfo, baseSource, revisionSource
 	// that changed with it.
 	if access.Changed() {
 		if access.Base {
-			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{security.Alternatives(*revisionSecurity)}, comment).WithSources(baseSource, revisionSource))
+			return append(result, opInfo.NewChange(APISecurityAnonymousAccessRemovedId, []any{security.Alternatives(*revisionSecurity)}, comment).WithSources(baseSource, revisionSource))
 		}
-		return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessAddedId, nil, comment).WithSources(baseSource, revisionSource))
+		return append(result, opInfo.NewChange(APISecurityAnonymousAccessAddedId, nil, comment).WithSources(baseSource, revisionSource))
 	}
 
 	if securityDiff == nil {
@@ -191,7 +191,7 @@ func operationSecurityChanges(opInfo diffwalk.OpInfo, baseSource, revisionSource
 		if len(addedSecurity.Schemes) == 0 {
 			continue
 		}
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, opInfo.NewChange(
 			APISecurityAddedCheckId,
 			[]any{addedSecurity.String()},
 			comment,
@@ -203,7 +203,7 @@ func operationSecurityChanges(opInfo diffwalk.OpInfo, baseSource, revisionSource
 			if len(deletedSecurity.Schemes) == 0 {
 				continue
 			}
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				APISecurityRemovedCheckId,
 				[]any{deletedSecurity.String()},
 				comment,
@@ -215,7 +215,7 @@ func operationSecurityChanges(opInfo diffwalk.OpInfo, baseSource, revisionSource
 		for securitySchemeName, updatedSecuritySchemeScopes := range updatedSecurity.Scopes {
 			if !access.RevisionAcceptsAll() {
 				for _, addedScope := range updatedSecuritySchemeScopes.Added {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						APISecurityScopeAddedId,
 						[]any{addedScope, securitySchemeName},
 						comment,
@@ -223,7 +223,7 @@ func operationSecurityChanges(opInfo diffwalk.OpInfo, baseSource, revisionSource
 				}
 			}
 			for _, deletedScope := range updatedSecuritySchemeScopes.Deleted {
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					APISecurityScopeRemovedId,
 					[]any{deletedScope, securitySchemeName},
 					comment,

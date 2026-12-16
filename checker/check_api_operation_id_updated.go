@@ -21,7 +21,7 @@ func APIOperationIdUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Op
 		baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, "operationId")
 
 		if methodDiff.OperationIDDiff.From == nil || methodDiff.OperationIDDiff.From == "" {
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				APIOperationIdAddId,
 				[]any{methodDiff.Revision.OperationID},
 				"",
@@ -30,7 +30,7 @@ func APIOperationIdUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Op
 		}
 
 		// the change carries the operationId that was removed
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, opInfo.NewChange(
 			APIOperationIdRemovedId,
 			[]any{methodDiff.Base.OperationID, methodDiff.Revision.OperationID},
 			"",

@@ -26,7 +26,7 @@ func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff
 			}
 			for _, mediaType := range responsesDiff.ContentDiff.MediaTypeDeleted {
 				baseSource := location.MediaTypeSource(operationsSources, methodDiff.Base, responsesDiff.Base, mediaType)
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					ResponseMediaTypeRemovedId,
 					[]any{mediaType, responseStatus},
 					"",
@@ -34,7 +34,7 @@ func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff
 			}
 			for _, mediaType := range responsesDiff.ContentDiff.MediaTypeAdded {
 				revisionSource := location.MediaTypeSource(operationsSources, methodDiff.Revision, responsesDiff.Revision, mediaType)
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					ResponseMediaTypeAddedId,
 					[]any{mediaType, responseStatus},
 					"",
