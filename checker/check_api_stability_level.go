@@ -13,22 +13,25 @@ import (
 )
 
 const (
-	APIStabilityDecreasedId = "api-stability-decreased"
-	APIStabilityIncreasedId = "api-stability-increased"
+	APIInvalidStabilityLevelId = "api-invalid-stability-level"
+	APIStabilityDecreasedId    = "api-stability-decreased"
+	APIStabilityIncreasedId    = "api-stability-increased"
 )
 
-// applyStabilityLevelPolicy is a thin pipeline that validates, detects changes, and filters.
+// applyStabilityLevelPolicy reports the changes to stability levels and
+// leaves out of diffReport the operations below the configured threshold, so
+// that the checks that run after it do not see them.
 func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Changes, operationsSources diff.OperationsSourcesMap) Changes {
-	filterContextsBelowStabilityThreshold(config, diffReport)
+	// The operation checks run on the whole diff: an invalid level is reported
+	// wherever it is, and a level that changed is in scope by its base, so an
+	// operation that drops below the threshold is still reported.
 	result = append(result, checkInvalidStabilityLevels(config, diffReport, operationsSources)...)
 	result = append(result, checkStabilityLevelChanged(config, diffReport, operationsSources)...)
-	diffReport.PathsDiff = pathsWithoutBelowStabilityThreshold(config, diffReport.PathsDiff)
-	diffReport.WebhooksDiff = webhooksWithoutBelowStabilityThreshold(config, diffReport.WebhooksDiff)
-	// Detect property-level stability changes after filtering, so a property
-	// change on an operation below the threshold (already removed from the diff)
-	// is not reported. Unlike an endpoint stability change, a property change
-	// never moves its operation out of scope, so an in-scope operation survives
-	// the filter and its property changes are still seen here.
+
+	leaveOutBelowStabilityThreshold(config, diffReport)
+
+	// The property checks run on what remains, so a property of an operation
+	// below the threshold is not reported.
 	result = append(result, RequestPropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
 	result = append(result, ResponsePropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
 	return result
@@ -121,7 +124,7 @@ func checkStabilityLevelChanged(config *Config, diffReport *diff.Diff, operation
 // pathsWithoutBelowStabilityThreshold returns a copy of pathsDiff that leaves
 // out the paths and operations below the configured stability threshold.
 func pathsWithoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDiff) *diff.PathsDiff {
-	if config == nil || pathsDiff == nil {
+	if pathsDiff == nil {
 		return pathsDiff
 	}
 	result := *pathsDiff
@@ -133,7 +136,7 @@ func pathsWithoutBelowStabilityThreshold(config *Config, pathsDiff *diff.PathsDi
 // webhooksWithoutBelowStabilityThreshold does for the webhooks what
 // pathsWithoutBelowStabilityThreshold does for the paths.
 func webhooksWithoutBelowStabilityThreshold(config *Config, webhooksDiff *diff.WebhooksDiff) *diff.WebhooksDiff {
-	if config == nil || webhooksDiff == nil {
+	if webhooksDiff == nil {
 		return webhooksDiff
 	}
 	result := *webhooksDiff
@@ -194,12 +197,15 @@ func modifiedWithoutBelowStabilityThreshold[M ~map[string]*diff.PathDiff](config
 	return result
 }
 
-// filterContextsBelowStabilityThreshold replaces the contexts with copies that
-// leave out the operations below the threshold.
-func filterContextsBelowStabilityThreshold(config *Config, diffReport *diff.Diff) {
+// leaveOutBelowStabilityThreshold replaces the parts of diffReport that hold
+// operations with copies that leave out the ones below the threshold.
+func leaveOutBelowStabilityThreshold(config *Config, diffReport *diff.Diff) {
 	if config == nil {
 		return
 	}
+	diffReport.PathsDiff = pathsWithoutBelowStabilityThreshold(config, diffReport.PathsDiff)
+	diffReport.WebhooksDiff = webhooksWithoutBelowStabilityThreshold(config, diffReport.WebhooksDiff)
+
 	below := func(pair diff.OperationPair) bool {
 		return belowStabilityThreshold(config, pair.Revision)
 	}
