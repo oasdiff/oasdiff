@@ -11,21 +11,21 @@ const (
 	APITagAddedId   = "api-tag-added"
 )
 
-func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APITagUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.TagsDiff == nil {
 			return
 		}
 
-		fieldBase, fieldRevision := location.OperationFieldSources(operationsSources, methodDiff, "tags")
+		fieldBase, fieldRevision := location.OperationFieldSources(methodDiff, "tags")
 
 		for _, tag := range methodDiff.TagsDiff.Deleted {
 			result = append(result, opInfo.NewChange(
 				APITagRemovedId,
 				[]any{tag},
 				"",
-			).WithSources(location.SequenceItemSource(operationsSources, methodDiff.Base, "tags", tag, fieldBase), nil))
+			).WithSources(location.SequenceItemSource(methodDiff.Base, "tags", tag, fieldBase), nil))
 		}
 
 		for _, tag := range methodDiff.TagsDiff.Added {
@@ -33,7 +33,7 @@ func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.Operations
 				APITagAddedId,
 				[]any{tag},
 				"",
-			).WithSources(nil, location.SequenceItemSource(operationsSources, methodDiff.Revision, "tags", tag, fieldRevision)))
+			).WithSources(nil, location.SequenceItemSource(methodDiff.Revision, "tags", tag, fieldRevision)))
 		}
 	})
 	return result

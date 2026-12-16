@@ -29,7 +29,7 @@ func TestComposed_Empty(t *testing.T) {
 		loadFrom(t, "../data/composed/base/", 1),
 	}
 
-	diffReport, _, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
+	diffReport, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	require.Nil(t, diffReport)
 }
@@ -43,7 +43,7 @@ func TestComposed_Duplicate(t *testing.T) {
 	s2 := []*load.SpecInfo{}
 
 	config := diff.NewConfig()
-	_, _, err := diff.GetPathsDiff(config, s1, s2)
+	_, err := diff.GetPathsDiff(config, s1, s2)
 	require.Error(t, err)
 }
 
@@ -54,7 +54,7 @@ func TestComposed_Issue500(t *testing.T) {
 	}
 
 	config := diff.NewConfig()
-	_, _, err := diff.GetPathsDiff(config, s1, s1)
+	_, err := diff.GetPathsDiff(config, s1, s1)
 	require.NoError(t, err)
 }
 
@@ -69,7 +69,7 @@ func TestComposed_CompareMostRecent(t *testing.T) {
 		loadFrom(t, "../data/composed/revision/", 2),
 	}
 
-	diffReport, _, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
+	diffReport, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	require.Nil(t, diffReport)
 }
@@ -84,7 +84,7 @@ func TestComposed_WebhookModified(t *testing.T) {
 		loadFrom(t, "../data/composed/webhooks/", 3),
 	}
 
-	diffReport, _, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
+	diffReport, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	require.Contains(t, diffReport.WebhooksDiff.Modified, "pet.updated")
 	require.Empty(t, diffReport.WebhooksDiff.Added)
@@ -100,7 +100,7 @@ func TestComposed_WebhookDeleted(t *testing.T) {
 		loadFrom(t, "../data/composed/webhooks/", 1),
 	}
 
-	diffReport, _, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
+	diffReport, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	require.Equal(t, []string{"pet.updated"}, diffReport.WebhooksDiff.Deleted)
 }
@@ -111,6 +111,6 @@ func TestComposed_DuplicateWebhook(t *testing.T) {
 		loadFrom(t, "../data/composed/webhooks/", 3),
 	}
 
-	_, _, err := diff.GetPathsDiff(diff.NewConfig(), s1, s1)
+	_, err := diff.GetPathsDiff(diff.NewConfig(), s1, s1)
 	require.EqualError(t, err, "duplicate endpoint: POST webhook:pet.updated in ../data/composed/webhooks/spec2.yaml and POST webhook:pet.updated in ../data/composed/webhooks/spec3.yaml. You may add the x-since-date extension to specify order")
 }

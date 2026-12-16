@@ -13,9 +13,9 @@ const (
 // ResponseHeaderAddedCheck reports a response header that was added. Adding a
 // response header is non-breaking, so it is reported at INFO. It is the mirror
 // of ResponseHeaderRemovedCheck.
-func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderAddedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {
 			return
 		}
@@ -32,7 +32,7 @@ func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.Oper
 					continue
 				}
 				header := responseDiff.Revision.Headers[headerName].Value
-				revisionSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Revision, header.Origin)
+				revisionSource := location.NewSourceFromOrigin(methodDiff.Revision, header.Origin)
 				result = append(result, opInfo.NewChange(
 					ResponseHeaderAddedId,
 					[]any{headerName, responseStatus},

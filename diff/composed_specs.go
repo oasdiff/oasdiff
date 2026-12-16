@@ -8,13 +8,12 @@ import (
 // composedSpecs is the specs of one side of a composed comparison, merged
 // into one set of paths and one of webhooks.
 type composedSpecs struct {
-	paths             *openapi3.Paths
-	webhooks          map[string]*openapi3.PathItem
-	operationsSources OperationsSourcesMap // of the operations of the paths
+	paths    *openapi3.Paths
+	webhooks map[string]*openapi3.PathItem
 }
 
 func newComposedSpecs(specs []*load.SpecInfo, includePathParams bool) (*composedSpecs, error) {
-	paths, operationsSources, err := mergedPaths(specs, includePathParams)
+	paths, err := mergedPaths(specs, includePathParams)
 	if err != nil {
 		return nil, err
 	}
@@ -22,5 +21,5 @@ func newComposedSpecs(specs []*load.SpecInfo, includePathParams bool) (*composed
 	if err != nil {
 		return nil, err
 	}
-	return &composedSpecs{paths: paths, webhooks: webhooks, operationsSources: operationsSources}, nil
+	return &composedSpecs{paths: paths, webhooks: webhooks}, nil
 }

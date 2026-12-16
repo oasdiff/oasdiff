@@ -14,10 +14,10 @@ const (
 
 // operationLevelChanges reports each modified operation whose stability
 // level increased or decreased.
-func operationLevelChanges(config *model.Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) model.Changes {
+func operationLevelChanges(config *model.Config, diffReport *diff.Diff) model.Changes {
 	var result model.Changes
 
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		change, ok := newLevelChange(config, methodDiff.Base.Extensions, methodDiff.Revision.Extensions)
 		if !ok {
 			return
@@ -28,8 +28,8 @@ func operationLevelChanges(config *model.Config, diffReport *diff.Diff, operatio
 			id = APIStabilityDecreasedId
 		}
 
-		baseSource := location.StabilityFieldSource(operationsSources, methodDiff.Base, methodDiff.Base.Origin)
-		revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
+		baseSource := location.StabilityFieldSource(methodDiff.Base, methodDiff.Base.Origin)
+		revisionSource := location.StabilityFieldSource(methodDiff.Revision, methodDiff.Revision.Origin)
 
 		result = append(result, opInfo.NewChange(id, []any{change.base, change.revision}, "").WithSources(baseSource, revisionSource))
 	})

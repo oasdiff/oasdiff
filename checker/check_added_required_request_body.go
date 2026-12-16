@@ -11,9 +11,9 @@ const (
 	AddedOptionalRequestBodyId = "request-body-added-optional"
 )
 
-func AddedRequestBodyCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func AddedRequestBodyCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.RequestBodyDiff == nil {
 			return
 		}
@@ -24,7 +24,7 @@ func AddedRequestBodyCheck(diffReport *diff.Diff, operationsSources diff.Operati
 				id = AddedRequiredRequestBodyId
 			}
 
-			revisionSource := location.RequestBodySource(operationsSources, methodDiff.Revision)
+			revisionSource := location.RequestBodySource(methodDiff.Revision)
 			result = append(result, opInfo.NewChange(
 				id,
 				nil,

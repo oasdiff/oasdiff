@@ -17,14 +17,14 @@ const (
 	ParameterRemovedBeforeSunsetId           = "request-parameter-removed-before-sunset"
 )
 
-func RequestParameterRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkOperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
+	diffwalk.WalkOperationsParameters(diffReport, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Deleted {
 			for _, paramName := range paramItems {
 				param := o.BaseParameters.GetByInAndName(paramLocation, paramName)
 				if change, ok := checkParameterRemoval(o.OpInfo, param); ok {
-					baseSource := location.ParameterSource(operationsSources, o.Base, param)
+					baseSource := location.ParameterSource(o.Base, param)
 					result = append(result, change.WithSources(baseSource, nil))
 				}
 			}

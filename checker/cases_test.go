@@ -139,8 +139,8 @@ func TestCases(t *testing.T) {
 func caseChanges(t *testing.T, dir string, options caseOptions, loadOptions ...load.Option) []expectedChange {
 	t.Helper()
 
-	diffReport, operationsSources := caseDiff(t, dir, options, append(options.load(), loadOptions...))
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(options.checker()...), diffReport, operationsSources, checker.INFO)
+	diffReport := caseDiff(t, dir, options, append(options.load(), loadOptions...))
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(options.checker()...), diffReport, checker.INFO)
 
 	localizer := checker.NewDefaultLocalizer()
 	result := make([]expectedChange, len(changes))
@@ -162,22 +162,22 @@ func caseChanges(t *testing.T, dir string, options caseOptions, loadOptions ...l
 
 // caseDiff returns the diff of the case in dir: of base.yaml and
 // revision.yaml, or in a composed case of the specs of each side.
-func caseDiff(t *testing.T, dir string, options caseOptions, loadOptions []load.Option) (*diff.Diff, diff.OperationsSourcesMap) {
+func caseDiff(t *testing.T, dir string, options caseOptions, loadOptions []load.Option) *diff.Diff {
 	t.Helper()
 
 	if options.Composed {
 		base := loadCaseSpecs(t, filepath.Join(dir, "base*.yaml"), loadOptions...)
 		revision := loadCaseSpecs(t, filepath.Join(dir, "revision*.yaml"), loadOptions...)
-		diffReport, operationsSources, err := diff.GetPathsDiff(diff.NewConfig(), base, revision)
+		diffReport, err := diff.GetPathsDiff(diff.NewConfig(), base, revision)
 		require.NoError(t, err)
-		return diffReport, operationsSources
+		return diffReport
 	}
 
 	base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), loadOptions...)
 	revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), loadOptions...)
-	diffReport, operationsSources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	diffReport, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
-	return diffReport, operationsSources
+	return diffReport
 }
 
 func loadCaseSpec(t *testing.T, file string, options ...load.Option) *load.SpecInfo {

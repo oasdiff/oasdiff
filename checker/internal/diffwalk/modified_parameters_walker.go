@@ -8,8 +8,8 @@ import (
 
 // WalkModifiedParameters invokes processor for every modified parameter of
 // every operation whose parameters changed.
-func WalkModifiedParameters(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(p ParamInfo)) {
-	WalkOperationsParameters(diffReport, operationsSources, config, func(o OperationParams) {
+func WalkModifiedParameters(diffReport *diff.Diff, config *model.Config, processor func(p ParamInfo)) {
+	WalkOperationsParameters(diffReport, config, func(o OperationParams) {
 		for location, params := range o.ParametersDiff.Modified {
 			for name, paramDiff := range params {
 				processor(ParamInfo{

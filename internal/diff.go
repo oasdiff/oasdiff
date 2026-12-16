@@ -83,20 +83,18 @@ func calcDiff(flags *Flags) (*diffResult, *ReturnError) {
 }
 
 type diffResult struct {
-	diffReport        *diff.Diff
-	operationsSources diff.OperationsSourcesMap
-	specInfoPair      *load.SpecInfoPair
+	diffReport   *diff.Diff
+	specInfoPair *load.SpecInfoPair
 	// The spec sets per side (one for a normal diff, N for composed); on the
 	// --open path each SpecInfo.Sources carries its captured file texts.
 	baseSpecs []*load.SpecInfo
 	revSpecs  []*load.SpecInfo
 }
 
-func newDiffResult(d *diff.Diff, o diff.OperationsSourcesMap, s *load.SpecInfoPair) *diffResult {
+func newDiffResult(d *diff.Diff, s *load.SpecInfoPair) *diffResult {
 	return &diffResult{
-		diffReport:        d,
-		operationsSources: o,
-		specInfoPair:      s,
+		diffReport:   d,
+		specInfoPair: s,
 	}
 }
 
@@ -141,12 +139,12 @@ func normalDiff(loader *openapi3.Loader, flags *Flags) (*diffResult, *ReturnErro
 
 	autoUpgradeSpecs(flags.getAutoUpgrade(), s1, s2)
 
-	diffReport, operationsSources, err := diff.GetWithOperationsSourcesMap(flags.toConfig(), s1, s2)
+	diffReport, err := diff.GetFromSpecInfo(flags.toConfig(), s1, s2)
 	if err != nil {
 		return nil, getErrDiffFailed(err)
 	}
 
-	r := newDiffResult(diffReport, operationsSources, load.NewSpecInfoPair(s1, s2))
+	r := newDiffResult(diffReport, load.NewSpecInfoPair(s1, s2))
 	r.baseSpecs, r.revSpecs = []*load.SpecInfo{s1}, []*load.SpecInfo{s2}
 	return r, nil
 }
@@ -174,12 +172,12 @@ func composedDiff(loader *openapi3.Loader, flags *Flags) (*diffResult, *ReturnEr
 		autoUpgradeSpecs(true, s2...)
 	}
 
-	diffReport, operationsSources, err := diff.GetPathsDiff(flags.toConfig(), s1, s2)
+	diffReport, err := diff.GetPathsDiff(flags.toConfig(), s1, s2)
 	if err != nil {
 		return nil, getErrDiffFailed(err)
 	}
 
-	r := newDiffResult(diffReport, operationsSources, nil)
+	r := newDiffResult(diffReport, nil)
 	r.baseSpecs, r.revSpecs = s1, s2
 	return r, nil
 }

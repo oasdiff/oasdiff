@@ -10,11 +10,10 @@ import (
 // request-body media type.
 func WalkModifiedRequestBodySchemas(
 	diffReport *diff.Diff,
-	operationsSources diff.OperationsSourcesMap,
 	config *model.Config,
 	processor func(info MediaTypeInfo),
 ) {
-	WalkModifiedOperations(diffReport, operationsSources, config, func(o OpInfo, methodDiff *diff.MethodDiff) {
+	WalkModifiedOperations(diffReport, config, func(o OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.RequestBodyDiff == nil || methodDiff.RequestBodyDiff.ContentDiff == nil {
 			return
 		}

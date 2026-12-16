@@ -28,7 +28,7 @@ func ExampleCheckBackwardCompatibility() {
 		return
 	}
 
-	diffRes, operationsSources, err := diff.GetPathsDiff(diff.NewConfig(),
+	diffRes, err := diff.GetPathsDiff(diff.NewConfig(),
 		[]*load.SpecInfo{s1},
 		[]*load.SpecInfo{s2},
 	)
@@ -38,7 +38,7 @@ func ExampleCheckBackwardCompatibility() {
 		return
 	}
 
-	errs := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), diffRes, operationsSources)
+	errs := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), diffRes)
 
 	// process configuration file for ignoring errors
 	errs, err = checker.ProcessIgnoredBackwardCompatibilityErrors(checker.ERR, errs, "../data/ignore-err-example.txt", checker.NewDefaultLocalizer())

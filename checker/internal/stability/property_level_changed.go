@@ -16,7 +16,7 @@ const (
 
 // propertyLevelChanges reports each request and response property whose
 // stability level increased or decreased.
-func propertyLevelChanges(config *model.Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) model.Changes {
+func propertyLevelChanges(config *model.Config, diffReport *diff.Diff) model.Changes {
 	var result model.Changes
 
 	report := func(increasedId, decreasedId string) func(diffwalk.MediaTypeInfo) {
@@ -37,17 +37,17 @@ func propertyLevelChanges(config *model.Config, diffReport *diff.Diff, operation
 				}
 
 				operation := p.OpInfo.RevisionOperation()
-				baseSource := location.StabilityFieldSource(operationsSources, operation, base.Origin)
-				revisionSource := location.StabilityFieldSource(operationsSources, operation, revision.Origin)
+				baseSource := location.StabilityFieldSource(operation, base.Origin)
+				revisionSource := location.StabilityFieldSource(operation, revision.Origin)
 
 				result = append(result, p.NewChange(id, []any{p.FullName(), change.base, change.revision}, "").WithSources(baseSource, revisionSource))
 			})
 		}
 	}
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config,
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config,
 		report(RequestPropertyStabilityIncreasedId, RequestPropertyStabilityDecreasedId))
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config,
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config,
 		report(ResponsePropertyStabilityIncreasedId, ResponsePropertyStabilityDecreasedId))
 	return result
 }

@@ -14,9 +14,9 @@ const (
 	RequestParameterExclusiveMinDecreasedId = "request-parameter-exclusive-min-decreased"
 )
 
-func RequestParameterMinUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMinUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
@@ -41,7 +41,7 @@ func RequestParameterMinUpdatedCheck(diffReport *diff.Diff, operationsSources di
 			if !bound.Increased(entry.diff) {
 				id = entry.decreasedId
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo, p.ParamDiff.SchemaDiff, entry.field)
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, entry.field)
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName, entry.diff.From, entry.diff.To},

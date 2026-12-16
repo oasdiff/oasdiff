@@ -21,9 +21,9 @@ func TestBreaking_RemovedPathForAlpha(t *testing.T) {
 
 	s2.Spec.Paths.Delete("/api/test")
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APIRemovedCheck), d, osm)
+	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APIRemovedCheck), d)
 	require.Empty(t, errs)
 }
 
@@ -40,8 +40,8 @@ func TestBreaking_RemovedPathForDraft(t *testing.T) {
 
 	s2.Spec.Paths.Delete("/api/test")
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APIRemovedCheck), d, osm)
+	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APIRemovedCheck), d)
 	require.Empty(t, errs)
 }

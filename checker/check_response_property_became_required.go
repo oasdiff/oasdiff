@@ -10,10 +10,10 @@ const (
 	ResponseWriteOnlyPropertyBecameRequiredId = "response-write-only-property-became-required"
 )
 
-func ResponsePropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyBecameRequiredCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkRequiredChanges(func(change diffwalk.RequiredChange) {
 			if !change.Added {
 				return

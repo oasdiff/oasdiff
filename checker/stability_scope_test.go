@@ -118,13 +118,12 @@ func stabilityScopeChanges(t *testing.T, how string, webhook bool, level any, th
 		base = &openapi3.PathItem{Post: operation(false)}
 	}
 
-	diffReport, operationsSources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(),
-		stabilityScopeSpec(base, webhook), stabilityScopeSpec(revision, webhook))
+	diffReport, err := diff.GetFromSpecInfo(diff.NewConfig(), stabilityScopeSpec(base, webhook), stabilityScopeSpec(revision, webhook))
 	require.NoError(t, err)
 
 	config := allChecksConfig(checker.WithStabilityLevel(threshold))
 	result := map[string]int{}
-	for _, change := range checker.CheckBackwardCompatibilityUntilLevel(config, diffReport, operationsSources, checker.INFO) {
+	for _, change := range checker.CheckBackwardCompatibilityUntilLevel(config, diffReport, checker.INFO) {
 		result[change.GetId()]++
 	}
 	return result

@@ -89,31 +89,21 @@ func Get(config *Config, s1, s2 *openapi3.T) (*Diff, error) {
 }
 
 /*
-GetWithOperationsSourcesMap calculates the diff between a pair of OpenAPI objects.
+GetFromSpecInfo calculates the diff between a pair of loaded OpenAPI specs.
+Unlike Get, it fails on a spec that declares an endpoint twice, in two paths
+that differ only in the names of their path parameters, and names the file.
 
-Note that GetWithOperationsSourcesMap expects OpenAPI References (https://swagger.io/docs/specification/using-ref/) to be resolved.
+Note that GetFromSpecInfo expects OpenAPI References (https://swagger.io/docs/specification/using-ref/) to be resolved.
 References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
-func GetWithOperationsSourcesMap(config *Config, s1, s2 *load.SpecInfo) (*Diff, OperationsSourcesMap, error) {
-	diff, err := getDiff(config, newState(), s1.Spec, s2.Spec)
-	if err != nil {
-		return nil, nil, err
+func GetFromSpecInfo(config *Config, s1, s2 *load.SpecInfo) (*Diff, error) {
+	for _, spec := range []*load.SpecInfo{s1, s2} {
+		if _, err := mergedPaths([]*load.SpecInfo{spec}, config.IncludePathParams); err != nil {
+			return nil, err
+		}
 	}
-
-	_, operationsSources1, err := mergedPaths([]*load.SpecInfo{s1}, config.IncludePathParams)
-	if err != nil {
-		return nil, nil, err
-	}
-	_, operationsSources2, err := mergedPaths([]*load.SpecInfo{s2}, config.IncludePathParams)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	operationsSources := operationsSources1
-	maps.Copy(operationsSources, operationsSources2)
-
-	return diff, operationsSources, nil
+	return getDiff(config, newState(), s1.Spec, s2.Spec)
 }
 
 /*
@@ -130,43 +120,41 @@ Note that Get expects OpenAPI References (https://swagger.io/docs/specification/
 References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
-func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, OperationsSourcesMap, error) {
+func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 	base, err := newComposedSpecs(s1, config.IncludePathParams)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	revision, err := newComposedSpecs(s2, config.IncludePathParams)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	state := newState()
 	result := newDiff()
 
 	if result.PathsDiff, err = getPathsDiff(config, state, base.paths, revision.paths); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	if result.WebhooksDiff, err = getWebhooksDiff(config, state, base.webhooks, revision.webhooks); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	if result.EndpointsDiff, err = getEndpointsDiff(config, state, base.paths, revision.paths); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	if result.Empty() {
-		return nil, nil, nil
+		return nil, nil
 	}
 
 	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
 	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, getWebhookPairs(base.webhooks, revision.webhooks)); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
-	operationsSources := base.operationsSources
-	maps.Copy(operationsSources, revision.operationsSources)
-	return result, operationsSources, nil
+	return result, nil
 }
 
 // pathKey returns the key under which mergedPaths matches path: the path
@@ -179,33 +167,33 @@ func pathKey(path string, includePathParams bool) string {
 	return normalized
 }
 
-func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Paths, OperationsSourcesMap, error) {
-	pathItems, operationsSources, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
+func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Paths, error) {
+	pathItems, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	result := openapi3.NewPaths()
 	for path, pathItem := range pathItems {
 		result.Set(path, pathItem)
 	}
-	return result, operationsSources, nil
+	return result, nil
 }
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
 func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, error) {
-	webhooks, _, err := mergePathItems(specs, true, func(name string) string { return name })
-	return webhooks, err
+	return mergePathItems(specs, true, func(name string) string { return name })
 }
 
 // mergePathItems merges the path items of the specs: those of their webhooks, or of their paths.
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
-func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
+func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, error) {
 	result := map[string]*openapi3.PathItem{}
 	// Matching each name against result by its key would scan every name
 	// added so far, which is quadratic in the number of names.
 	byKey := map[string]*openapi3.PathItem{}
-	operationsSources := make(OperationsSourcesMap)
+	// the spec each operation was declared in, to name both sides of a duplicate
+	sourceOf := map[*openapi3.Operation]*load.Source{}
 	// the path each operation was declared under, to name both sides of a duplicate
 	operationPaths := map[*openapi3.Operation]string{}
 	for _, s := range specs {
@@ -224,7 +212,7 @@ func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) str
 				result[path] = p
 				byKey[key] = p
 				for _, opItem := range pathItem.Operations() {
-					operationsSources[opItem] = s.Source
+					sourceOf[opItem] = s.Source
 					operationPaths[opItem] = path
 				}
 				continue
@@ -236,32 +224,32 @@ func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) str
 				oldOperation := p.GetOperation(op)
 				if oldOperation == nil {
 					p.SetOperation(op, opItem)
-					operationsSources[opItem] = s.Source
+					sourceOf[opItem] = s.Source
 					operationPaths[opItem] = path
 					continue
 				}
 
 				oldSince, err := sinceDateFrom(*p, *oldOperation)
 				if err != nil {
-					return nil, nil, invalidSinceDateError(operationsSources[oldOperation].DisplayPath(), op, getPathPrefix(webhook)+operationPaths[oldOperation], err)
+					return nil, invalidSinceDateError(sourceOf[oldOperation].DisplayPath(), op, getPathPrefix(webhook)+operationPaths[oldOperation], err)
 				}
 				newSince, err := sinceDateFrom(*pathItem, *opItem)
 				if err != nil {
-					return nil, nil, invalidSinceDateError(s.Source.DisplayPath(), op, getPathPrefix(webhook)+path, err)
+					return nil, invalidSinceDateError(s.Source.DisplayPath(), op, getPathPrefix(webhook)+path, err)
 				}
 				if newSince.After(oldSince) {
 					p.SetOperation(op, opItem)
-					operationsSources[opItem] = s.Source
+					sourceOf[opItem] = s.Source
 					operationPaths[opItem] = path
 				}
 
 				if newSince == oldSince {
-					return nil, nil, &DuplicateEndpointError{Method: op, Path1: operationPaths[oldOperation], Source1: operationsSources[oldOperation].DisplayPath(), Path2: path, Source2: s.Source.DisplayPath(), Webhook: webhook}
+					return nil, &DuplicateEndpointError{Method: op, Path1: operationPaths[oldOperation], Source1: sourceOf[oldOperation].DisplayPath(), Path2: path, Source2: s.Source.DisplayPath(), Webhook: webhook}
 				}
 			}
 		}
 	}
-	return result, operationsSources, nil
+	return result, nil
 }
 
 // copyPathItem returns a shallow copy of the path item.

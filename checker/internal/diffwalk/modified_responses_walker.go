@@ -7,8 +7,8 @@ import (
 
 // walkModifiedResponses invokes processor for every modified response of
 // every modified operation.
-func walkModifiedResponses(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config, processor func(o OpInfo, responseStatus string, responseDiff *diff.ResponseDiff)) {
-	WalkModifiedOperations(diffReport, operationsSources, config, func(o OpInfo, methodDiff *diff.MethodDiff) {
+func walkModifiedResponses(diffReport *diff.Diff, config *model.Config, processor func(o OpInfo, responseStatus string, responseDiff *diff.ResponseDiff)) {
+	WalkModifiedOperations(diffReport, config, func(o OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {
 			return
 		}

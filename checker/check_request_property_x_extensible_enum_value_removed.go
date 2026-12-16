@@ -13,10 +13,10 @@ const (
 	RequestPropertyXExtensibleEnumValueRemovedId = "request-property-x-extensible-enum-value-removed"
 )
 
-func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if p.PropertyDiff.ExtensionsDiff == nil {
 				return
@@ -54,7 +54,7 @@ func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, oper
 			}
 
 			for _, enumVal := range deletedVals {
-				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.OpInfo, p.PropertyDiff, diff.XExtensibleEnumExtension, enumVal)
+				baseSource, revisionSource := location.SchemaDeletedItemSources(info.OpInfo, p.PropertyDiff, diff.XExtensibleEnumExtension, enumVal)
 				result = append(result, p.NewChange(
 					RequestPropertyXExtensibleEnumValueRemovedId,
 					[]any{enumVal, p.FullName()},

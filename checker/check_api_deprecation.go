@@ -54,9 +54,9 @@ var apiDeprecationIds = deprecation.Ids{
 	SunsetTooSmall: APISunsetDateTooSmallId,
 }
 
-func APIDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APIDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.DeprecatedDiff == nil {
 			return
 		}
@@ -76,7 +76,7 @@ func APIDeprecationCheck(diffReport *diff.Diff, operationsSources diff.Operation
 			// A finding about the sunset date points at x-sunset, not at deprecated.
 			field = diff.SunsetExtension
 		}
-		baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, field)
+		baseSource, revisionSource := location.OperationFieldSources(methodDiff, field)
 
 		// The details describe the deprecation, so they are left off a
 		// finding about the sunset date.

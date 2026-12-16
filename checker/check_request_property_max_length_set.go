@@ -11,13 +11,13 @@ const (
 	RequestPropertyMaxLengthSetId = "request-property-max-length-set"
 )
 
-func RequestPropertyMaxLengthSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMaxLengthSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if maxLengthDiff := info.SchemaDiff.MaxLengthDiff; maxLengthDiff != nil &&
 			maxLengthDiff.From == nil && maxLengthDiff.To != nil {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "maxLength")
+			_, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "maxLength")
 			result = append(result, info.NewChange(
 				RequestBodyMaxLengthSetId,
 				[]any{maxLengthDiff.To},
@@ -31,7 +31,7 @@ func RequestPropertyMaxLengthSetCheck(diffReport *diff.Diff, operationsSources d
 				return
 			}
 
-			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "maxLength")
+			_, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "maxLength")
 			result = append(result, p.NewChange(
 				RequestPropertyMaxLengthSetId,
 				[]any{p.FullName(), maxLengthDiff.To},

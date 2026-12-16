@@ -17,11 +17,11 @@ func requiredChangeLevels(t *testing.T, baseFile, revisionFile string) map[strin
 	require.NoError(t, err)
 	revision, err := open("../data/checker/" + revisionFile + ".yaml")
 	require.NoError(t, err)
-	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
 
 	result := map[string]checker.Level{}
-	for _, change := range checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, sources, checker.INFO) {
+	for _, change := range checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO) {
 		require.NotContains(t, result, change.GetId())
 		require.Equal(t, []checker.Disclaimer{checker.DisclaimerAllOfNotFlattened}, change.GetDisclaimers(), change.GetId())
 		result[change.GetId()] = change.GetLevel()

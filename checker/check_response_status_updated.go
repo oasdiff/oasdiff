@@ -16,25 +16,25 @@ const (
 	ResponseNonSuccessStatusAddedId   = "response-non-success-status-added"
 )
 
-func ResponseSuccessStatusUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	success := func(status int) bool {
 		return status >= 200 && status <= 299
 	}
 
-	return responseStatusUpdated(diffReport, operationsSources, config, success, ResponseSuccessStatusRemovedId)
+	return responseStatusUpdated(diffReport, config, success, ResponseSuccessStatusRemovedId)
 }
 
-func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	notSuccess := func(status int) bool {
 		return status < 200 || status > 299
 	}
 
-	return responseStatusUpdated(diffReport, operationsSources, config, notSuccess, ResponseNonSuccessStatusRemovedId)
+	return responseStatusUpdated(diffReport, config, notSuccess, ResponseNonSuccessStatusRemovedId)
 }
 
-func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config, filter func(int) bool, id string) Changes {
+func responseStatusUpdated(diffReport *diff.Diff, config *Config, filter func(int) bool, id string) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {
 			return
 		}
@@ -48,7 +48,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 			}
 
 			if filter(status) {
-				baseSource := location.ResponseSource(operationsSources, methodDiff.Base, responseStatus)
+				baseSource := location.ResponseSource(methodDiff.Base, responseStatus)
 				var revisionSource *Source
 				result = append(result, opInfo.NewChange(
 					id,
@@ -67,7 +67,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 
 			if filter(status) {
 				var baseSource *Source
-				revisionSource := location.ResponseSource(operationsSources, methodDiff.Revision, responseStatus)
+				revisionSource := location.ResponseSource(methodDiff.Revision, responseStatus)
 				result = append(result, opInfo.NewChange(
 					addedId,
 					[]any{responseStatus},

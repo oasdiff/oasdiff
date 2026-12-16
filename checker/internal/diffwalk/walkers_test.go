@@ -51,16 +51,16 @@ func TestWalkersPassOverWhatDidNotChange(t *testing.T) {
 			called := func() { require.Fail(t, "the walker found something to report") }
 
 			operations := 0
-			diffwalk.WalkModifiedOperations(diffReport, nil, config, func(diffwalk.OpInfo, *diff.MethodDiff) { operations++ })
+			diffwalk.WalkModifiedOperations(diffReport, config, func(diffwalk.OpInfo, *diff.MethodDiff) { operations++ })
 			require.Equal(t, wantOperations[name], operations)
 
-			diffwalk.WalkRemovedOperations(diffReport, nil, config, func(diffwalk.OpInfo, bool) { called() })
-			diffwalk.WalkAddedOperations(diffReport, nil, config, func(diffwalk.OpInfo, bool) { called() })
-			diffwalk.WalkModifiedRequestBodySchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
-			diffwalk.WalkModifiedResponseSchemas(diffReport, nil, config, func(diffwalk.MediaTypeInfo) { called() })
-			diffwalk.WalkModifiedResponseHeaders(diffReport, nil, config, func(diffwalk.HeaderInfo) { called() })
-			diffwalk.WalkModifiedParameters(diffReport, nil, config, func(diffwalk.ParamInfo) { called() })
-			diffwalk.WalkOperationsParameters(diffReport, nil, config, func(diffwalk.OperationParams) { called() })
+			diffwalk.WalkRemovedOperations(diffReport, config, func(diffwalk.OpInfo, bool) { called() })
+			diffwalk.WalkAddedOperations(diffReport, config, func(diffwalk.OpInfo, bool) { called() })
+			diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(diffwalk.MediaTypeInfo) { called() })
+			diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(diffwalk.MediaTypeInfo) { called() })
+			diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(diffwalk.HeaderInfo) { called() })
+			diffwalk.WalkModifiedParameters(diffReport, config, func(diffwalk.ParamInfo) { called() })
+			diffwalk.WalkOperationsParameters(diffReport, config, func(diffwalk.OperationParams) { called() })
 		})
 	}
 }
@@ -92,7 +92,7 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 	config := model.NewConfig(nil, nil)
 
 	removed := map[string]bool{}
-	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+	diffwalk.WalkRemovedOperations(diffReport, config, func(o diffwalk.OpInfo, withPathItem bool) {
 		removed[o.Method+" "+o.Path+" "+o.BaseOperation().OperationID] = withPathItem
 	})
 	require.Equal(t, map[string]bool{
@@ -101,7 +101,7 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 	}, removed)
 
 	added := map[string]bool{}
-	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+	diffwalk.WalkAddedOperations(diffReport, config, func(o diffwalk.OpInfo, withPathItem bool) {
 		added[o.Method+" "+o.Path+" "+o.RevisionOperation().OperationID] = withPathItem
 	})
 	require.Equal(t, map[string]bool{
@@ -139,12 +139,12 @@ func TestWalkersReachWebhooks(t *testing.T) {
 		require.Equal(t, "webhook:orderUpdated", o.NewChange(rule.Id, nil, "").GetPath())
 		found = append(found, o.Method)
 	}
-	diffwalk.WalkModifiedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, _ *diff.MethodDiff) { visit(o) })
-	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(o diffwalk.OpInfo, _ *diff.MethodDiff) { visit(o) })
+	diffwalk.WalkAddedOperations(diffReport, config, func(o diffwalk.OpInfo, withPathItem bool) {
 		require.False(t, withPathItem)
 		visit(o)
 	})
-	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+	diffwalk.WalkRemovedOperations(diffReport, config, func(o diffwalk.OpInfo, withPathItem bool) {
 		require.False(t, withPathItem)
 		visit(o)
 	})

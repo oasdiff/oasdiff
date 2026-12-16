@@ -21,9 +21,9 @@ const (
 	ResponseMediaTypeNameChangedCommentId = "response-media-type-name-changed-warning-comment"
 )
 
-func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {
 			return
 		}
@@ -41,7 +41,7 @@ func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources 
 
 				fromMediaType, _ := mediaType.NameDiff.NameDiff.From.(string)
 				toMediaType, _ := mediaType.NameDiff.NameDiff.To.(string)
-				baseSource, revisionSource := location.ResponseMediaTypeNameSources(operationsSources, methodDiff, responsesDiff, fromMediaType, toMediaType)
+				baseSource, revisionSource := location.ResponseMediaTypeNameSources(methodDiff, responsesDiff, fromMediaType, toMediaType)
 
 				// A difference in the media type parameters, classified by
 				// what happened: a parameter appearing narrows what the
