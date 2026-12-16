@@ -380,6 +380,8 @@ write-only-comment: "The property is write-only, so it never appears in response
 negated-comment: "The schema is under `not`, which reverses the effect of the change."
 request-additional-properties-false-comment: "The object has `additionalProperties: false`, so a request that still sends the property is rejected."
 response-additional-properties-false-comment: "The object had `additionalProperties: false`, so a client that validates the response rejects the new property."
+request-additional-properties-false-uncompilable-pattern-comment: "The object has `additionalProperties: false`, but a `patternProperties` pattern could not be compiled by Go's regular expression engine, so the property may still be admitted."
+response-additional-properties-false-uncompilable-pattern-comment: "The object had `additionalProperties: false`, but a `patternProperties` pattern could not be compiled by Go's regular expression engine, so a client may admit the new property."
 webhook-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request."
 removed-required-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it."
 removed-optional-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it."

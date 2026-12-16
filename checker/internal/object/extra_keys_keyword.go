@@ -68,5 +68,19 @@ func (k ExtraKeysKeyword) Change(schemaDiff *diff.SchemaDiff) (from, to ExtraKey
 	}
 	from = k.Mode(schemaDiff.Base)
 	to = k.Mode(schemaDiff.Revision)
-	return from, to, from != to
+	if from == to {
+		return from, to, false
+	}
+	// additionalProperties applies only to names that patternProperties does
+	// not cover. When patternProperties provably matches every name, a
+	// restriction on that side applies to no key.
+	if k.Name == AdditionalProperties.Name {
+		if to > from && PatternPropertiesCoversAll(schemaDiff.Revision) {
+			return from, to, false
+		}
+		if to < from && PatternPropertiesCoversAll(schemaDiff.Base) {
+			return from, to, false
+		}
+	}
+	return from, to, true
 }
