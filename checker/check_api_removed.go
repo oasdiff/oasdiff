@@ -48,7 +48,7 @@ var (
 // path or a webhook that remains.
 func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, pathRemoved bool) {
+	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
 		operation := opInfo.BaseOperation()
 		if !stability.InScope(config, operation) {
 			// a removed path or webhook is in the diff as a whole when one of
@@ -57,11 +57,11 @@ func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSou
 		}
 
 		ids := removedOperationIds
-		webhookRemoved := pathRemoved && opInfo.Webhook
+		webhookRemoved := withPathItem && opInfo.Webhook
 		switch {
 		case webhookRemoved:
 			ids = removedWebhookIds
-		case pathRemoved:
+		case withPathItem:
 			ids = removedPathIds
 		}
 

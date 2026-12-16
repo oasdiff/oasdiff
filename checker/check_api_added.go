@@ -15,9 +15,9 @@ const (
 // its webhook, or to a path or a webhook that was there.
 func APIAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkAddedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, pathAdded bool) {
+	diffwalk.WalkAddedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
 		id, args := EndpointAddedId, []any(nil)
-		if pathAdded && opInfo.Webhook {
+		if withPathItem && opInfo.Webhook {
 			// the message for an added webhook names it
 			id, args = WebhookAddedId, []any{opInfo.Path}
 		}
