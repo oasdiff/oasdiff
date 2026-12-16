@@ -16,56 +16,67 @@ const (
 	APIRemovedWithoutDeprecationId     = "api-removed-without-deprecation"
 	APIRemovedWithDeprecationId        = "api-removed-with-deprecation"
 	APIRemovedBeforeSunsetId           = "api-removed-before-sunset"
+	WebhookRemovedId                   = "webhook-removed"
+	WebhookRemovedWithDeprecationId    = "webhook-removed-with-deprecation"
+	WebhookRemovedBeforeSunsetId       = "webhook-removed-before-sunset"
 )
 
+// The ids that report a removed operation, by what was removed with it.
+var (
+	removedPathIds = deprecation.RemovalIds{
+		Removed:         APIPathRemovedWithoutDeprecationId,
+		WithDeprecation: APIPathRemovedWithDeprecationId,
+		BeforeSunset:    APIPathRemovedBeforeSunsetId,
+		SunsetParse:     APIPathSunsetParseId,
+	}
+	removedWebhookIds = deprecation.RemovalIds{
+		Removed:         WebhookRemovedId,
+		WithDeprecation: WebhookRemovedWithDeprecationId,
+		BeforeSunset:    WebhookRemovedBeforeSunsetId,
+		SunsetParse:     APIPathSunsetParseId,
+	}
+	removedOperationIds = deprecation.RemovalIds{
+		Removed:         APIRemovedWithoutDeprecationId,
+		WithDeprecation: APIRemovedWithDeprecationId,
+		BeforeSunset:    APIRemovedBeforeSunsetId,
+		SunsetParse:     APIPathSunsetParseId,
+	}
+)
+
+// APIRemovedCheck reports each removed operation, following the deprecation
+// process: an operation removed with its path, with its webhook, or from a
+// path or a webhook that remains.
 func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, pathRemoved bool) {
+		operation := opInfo.BaseOperation()
 		if pathRemoved {
-			stability, err := stability.Level(opInfo.BaseOperation().Extensions)
+			stability, err := stability.Level(operation.Extensions)
 			if err != nil || stability == StabilityAlpha || stability == StabilityDraft {
 				return
 			}
 		}
-		if change := checkAPIRemoval(opInfo, pathRemoved); change != nil {
-			result = append(result, change)
+
+		ids := removedOperationIds
+		webhookRemoved := pathRemoved && opInfo.Webhook
+		switch {
+		case webhookRemoved:
+			ids = removedWebhookIds
+		case pathRemoved:
+			ids = removedPathIds
 		}
+
+		id, args, ok := deprecation.Removal(operation.Deprecated, operation.Extensions, ids)
+		if !ok {
+			return
+		}
+		if webhookRemoved && id != APIPathSunsetParseId {
+			// the messages for a removed webhook name it
+			args = append([]any{opInfo.Path}, args...)
+		}
+
+		baseSource := location.NewSourceFromOrigin(operationsSources, operation, operation.Origin)
+		result = append(result, opInfo.NewApiChange(id, args, "").WithSources(baseSource, location.NewEmptySource()))
 	})
 	return result
-}
-
-func checkAPIRemoval(opInfo diffwalk.OpInfo, isPath bool) Change {
-	id, extra, ok := deprecation.Removal(opInfo.BaseOperation().Deprecated, opInfo.BaseOperation().Extensions, deprecation.RemovalIds{
-		Removed:         getWithoutDeprecationId(isPath),
-		WithDeprecation: getWithDeprecationId(isPath),
-		BeforeSunset:    getBeforeSunsetId(isPath),
-		SunsetParse:     APIPathSunsetParseId,
-	})
-	if !ok {
-		return nil
-	}
-
-	baseSource := location.NewSourceFromOrigin(opInfo.OperationsSources, opInfo.BaseOperation(), opInfo.BaseOperation().Origin)
-	return opInfo.NewApiChange(id, extra, "").WithSources(baseSource, location.NewEmptySource())
-}
-
-func getWithDeprecationId(isPath bool) string {
-	if isPath {
-		return APIPathRemovedWithDeprecationId
-	}
-	return APIRemovedWithDeprecationId
-}
-
-func getWithoutDeprecationId(isPath bool) string {
-	if isPath {
-		return APIPathRemovedWithoutDeprecationId
-	}
-	return APIRemovedWithoutDeprecationId
-}
-
-func getBeforeSunsetId(isPath bool) string {
-	if isPath {
-		return APIPathRemovedBeforeSunsetId
-	}
-	return APIRemovedBeforeSunsetId
 }
