@@ -20,12 +20,12 @@ const (
 	RequestPropertyMultipleOfGeneralizedCommentId = "request-property-multiple-of-generalized-comment"
 )
 
-func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if multipleOfDiff := info.SchemaDiff.MultipleOfDiff; multipleOfDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "multipleOf")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.From == nil:
 				result = append(result, info.NewChange(
@@ -61,7 +61,7 @@ func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSour
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "multipleOf")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.From == nil:
 				result = append(result, p.NewChange(

@@ -1,0 +1,10 @@
+description: Increasing minItems value of request parameter.
+changes:
+    - id: request-parameter-min-items-increased
+      level: error
+      text: for the `query` request parameter `category`, the minItems was increased from `2` to `3`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "24:13"
+      revision: "24:13"

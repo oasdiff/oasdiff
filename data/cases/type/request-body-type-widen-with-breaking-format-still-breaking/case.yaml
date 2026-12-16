@@ -1,0 +1,9 @@
+description: A request type widening that co-occurs with a breaking format change is breaking; the safe type axis must not mask the format axis. [integer] -> [integer, string] widens the type (not breaking on its own), but int64 -> int32 narrows the format (a client sending an int64 value is now rejected), which is breaking.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type/format` changed from `integer/int64` to `integer, string/int32`
+      operation: POST
+      path: /test
+      base: "13:29"
+      revision: "13:29"

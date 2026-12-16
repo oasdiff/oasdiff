@@ -1,0 +1,17 @@
+description: Changing request body const value.
+changes:
+    - id: request-body-const-changed
+      level: error
+      text: the request body `text/plain` const value changed from `FixedValue` to `NewFixedValue`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:15"
+      revision: "15:15"
+    - id: request-body-media-type-removed
+      level: error
+      text: removed the media type `application/json` from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "16:11"

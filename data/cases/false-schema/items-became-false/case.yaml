@@ -1,0 +1,17 @@
+description: 'An items schema arriving as `false` closes the tuple: arrays longer than prefixItems were valid and no longer are. The diff records a one-sided items arrival with no schema attached, so the transition is detected at the parent schema, at the body level and inside properties alike.'
+changes:
+    - id: request-property-schema-became-false
+      level: error
+      text: 'the schema of the request property `items` became `false`: no value passes validation'
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "17:15"
+    - id: response-property-schema-became-false
+      level: info
+      text: 'the schema of the response property `tags/items` became `false` for the status `200`: no value passes validation'
+      comment: This is informational because narrowing what the server returns does not invalidate clients. A schema that accepts no value at all usually indicates an error in the specification, since the server cannot produce a conforming response.
+      operation: POST
+      operationId: createItem
+      path: /items
+      revision: "30:21"

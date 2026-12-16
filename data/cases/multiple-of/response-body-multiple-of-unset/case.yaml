@@ -1,0 +1,9 @@
+description: Unsetting response body multipleOf.
+changes:
+    - id: response-body-multiple-of-unset
+      level: error
+      text: the response's body multipleOf was unset from `5.00`
+      operation: PUT
+      operationId: setPrice
+      path: /price
+      base: "20:33"

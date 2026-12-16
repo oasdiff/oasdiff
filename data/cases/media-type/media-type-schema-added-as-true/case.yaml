@@ -1,0 +1,2 @@
+description: A body schema arriving as `true` accepts what the absent schema accepted, so the contract is unchanged and nothing is reported; the diff still shows the document change.
+changes: []

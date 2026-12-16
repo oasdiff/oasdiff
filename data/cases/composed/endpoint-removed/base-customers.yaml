@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: Customers
+  version: 1.0.0
+paths:
+  /customers:
+    get:
+      operationId: listCustomers
+      responses:
+        "200":
+          description: OK

@@ -1,0 +1,50 @@
+description: exclusiveMinimum and exclusiveMaximum are set on a request parameter and on a request body and property that had none.
+changes:
+    - id: request-body-exclusive-max-set
+      level: error
+      text: the request's body exclusiveMaximum was set to `100.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "22:15"
+    - id: request-body-exclusive-min-set
+      level: error
+      text: the request's body exclusiveMinimum was set to `0.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "21:15"
+    - id: request-parameter-exclusive-max-set
+      level: error
+      text: for the `query` request parameter `limit`, the exclusiveMaximum was set to `100.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "15:13"
+    - id: request-parameter-exclusive-min-set
+      level: error
+      text: for the `query` request parameter `limit`, the exclusiveMinimum was set to `0.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "14:13"
+    - id: request-property-exclusive-max-set
+      level: error
+      text: the `price` request property's exclusiveMaximum was set to `1000.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "27:19"
+    - id: request-property-exclusive-min-set
+      level: error
+      text: the `price` request property's exclusiveMinimum was set to `0.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "26:19"

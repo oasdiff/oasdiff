@@ -1,0 +1,9 @@
+description: Removing a required request property.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `description`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "17:17"

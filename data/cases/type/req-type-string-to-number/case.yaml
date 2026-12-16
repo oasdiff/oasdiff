@@ -1,0 +1,9 @@
+description: Changing request's body schema type from string to number is breaking.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type` changed from `string` to `number`
+      operation: POST
+      path: /test
+      base: "12:15"
+      revision: "12:29"

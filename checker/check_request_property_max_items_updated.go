@@ -15,14 +15,14 @@ const (
 	RequestPropertyMaxItemsIncreasedId         = "request-property-max-items-increased"
 )
 
-func RequestPropertyMaxItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMaxItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if maxItemsDiff := info.SchemaDiff.MaxItemsDiff; maxItemsDiff != nil &&
 			maxItemsDiff.From != nil &&
 			maxItemsDiff.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "maxItems")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "maxItems")
 			if bound.Decreased(maxItemsDiff) {
 				result = append(result, info.NewChange(
 					RequestBodyMaxItemsDecreasedId,
@@ -49,7 +49,7 @@ func RequestPropertyMaxItemsUpdatedCheck(diffReport *diff.Diff, operationsSource
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "maxItems")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "maxItems")
 
 			if bound.Decreased(maxItemsDiff) {
 

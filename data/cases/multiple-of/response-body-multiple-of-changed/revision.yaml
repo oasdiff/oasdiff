@@ -1,0 +1,22 @@
+info:
+    title: Sample API
+    version: 1.0.0
+openapi: 3.0.0
+paths:
+    /price:
+        put:
+            operationId: setPrice
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            type: number
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                multipleOf: 3
+                                type: number
+                    description: OK

@@ -13,12 +13,12 @@ const (
 	RequestPropertyUniqueItemsUnsetId = "request-property-unique-items-unset"
 )
 
-func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if uniqueItemsDiff := info.SchemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "uniqueItems")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "uniqueItems")
 			if uniqueItemsDiff.To == true {
 				result = append(result, info.NewChange(
 					RequestBodyUniqueItemsSetId,
@@ -41,7 +41,7 @@ func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "uniqueItems")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "uniqueItems")
 
 			if uniqueItemsDiff.To == true {
 				result = append(result, p.NewChange(

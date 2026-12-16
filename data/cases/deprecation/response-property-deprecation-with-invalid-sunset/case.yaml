@@ -1,0 +1,23 @@
+description: Deprecating a response property with an invalid sunset date format is breaking.
+options:
+    deprecation-days-stable: 10
+changes:
+    - id: request-property-deprecated-sunset-invalid
+      level: error
+      text: 'request property `oldField` deprecated with a sunset date that doesn''t conform with RFC3339: `invalid-date-format`'
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "36:11"
+    - id: response-property-deprecated-sunset-invalid
+      level: error
+      text: 'response property `legacyField` deprecated with a sunset date that doesn''t conform with RFC3339: `invalid-date-format`'
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "47:11"
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.0` to `1.0.1`
+      base: "4:3"
+      revision: "4:3"

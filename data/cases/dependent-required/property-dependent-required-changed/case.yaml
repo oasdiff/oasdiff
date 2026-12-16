@@ -1,0 +1,18 @@
+description: Changing dependentRequired on request and response property.
+changes:
+    - id: request-property-dependent-required-changed
+      level: error
+      text: 'the `address` request property dependentRequired for `street` was updated: `zip added`'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "24:19"
+      revision: "24:19"
+    - id: response-property-dependent-required-changed
+      level: error
+      text: 'the `address` response property dependentRequired for `street` was updated for the status `200`: `zip added`'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "44:21"
+      revision: "45:21"

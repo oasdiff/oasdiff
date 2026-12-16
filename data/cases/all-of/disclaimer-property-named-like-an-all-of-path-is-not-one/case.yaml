@@ -1,0 +1,8 @@
+description: A property whose name happens to look like a composition path is not one.
+changes:
+    - id: response-property-became-optional
+      level: error
+      text: the response property `allOf[fake]/inner` became optional for the status `200`
+      operation: GET
+      path: /x
+      base: "16:32"

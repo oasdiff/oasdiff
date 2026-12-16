@@ -1,0 +1,10 @@
+description: 'At Beta (default), a stable→draft decrease IS reported: the base (stable) is within the threshold, so leaving it is reported. Gating on the lower (draft) level instead would drop this and regress the existing api-stability-decreased ERR. At Draft, an endpoint stability decrease (stable→draft) is reported.'
+changes:
+    - id: api-stability-decreased
+      level: error
+      text: endpoint stability level decreased from `stable` to `draft`
+      operation: GET
+      operationId: getTest
+      path: /test
+      base: "9:7"
+      revision: "9:7"

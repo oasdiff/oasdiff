@@ -1,0 +1,16 @@
+description: Adding two new request properties, one required, one optional.
+changes:
+    - id: new-required-request-property
+      level: error
+      text: added the new required request property `description`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "17:17"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `info`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "19:17"

@@ -1,0 +1,9 @@
+description: Reducing min items in response is breaking.
+changes:
+    - id: response-body-min-items-decreased
+      level: error
+      text: the response's body minItems was decreased from `13` to `11`
+      operation: GET
+      path: /api/{domain}/{project}/badges/security-score
+      base: "13:33"
+      revision: "13:33"

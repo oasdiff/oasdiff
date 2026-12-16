@@ -1,0 +1,10 @@
+description: Increasing request body maximum value.
+changes:
+    - id: request-body-max-increased
+      level: info
+      text: the request's body max was increased from `20.00` to `25.00`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "13:29"
+      revision: "13:29"

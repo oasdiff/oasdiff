@@ -1,0 +1,10 @@
+description: Setting maxLength on a request property narrows what the server accepts.
+changes:
+    - id: request-property-max-length-set
+      level: error
+      text: the `age` request property's maxLength was set to `15`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: addPet
+      path: /pets
+      revision: "17:19"

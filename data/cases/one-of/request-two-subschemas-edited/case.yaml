@@ -1,0 +1,14 @@
+description: 'Editing two inline subschemas of a request oneOf so that each accepts more: each is matched to its earlier version, so no subschema is reported as removed.'
+changes:
+    - id: new-optional-request-property
+      level: info
+      text: 'added the new optional request property `oneOf[subschema #1]/count`'
+      operation: POST
+      path: /events
+      revision: "21:21"
+    - id: request-property-enum-value-added
+      level: info
+      text: 'added the new `z` enum value to the request property `oneOf[subschema #3]/code`'
+      operation: POST
+      path: /events
+      revision: "44:27"

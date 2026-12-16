@@ -18,10 +18,10 @@ const (
 	ResponsePropertyAdditionalPropertiesWidenedId  = "response-property-additional-properties-widened"
 )
 
-func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, extraKeysChanges(object.AdditionalProperties, info,
 			extraKeysIds{narrowed: RequestBodyAdditionalPropertiesNarrowedId, widened: RequestBodyAdditionalPropertiesWidenedId},
 			extraKeysIds{narrowed: RequestPropertyAdditionalPropertiesNarrowedId, widened: RequestPropertyAdditionalPropertiesWidenedId},
@@ -31,10 +31,10 @@ func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, oper
 	return result
 }
 
-func ResponsePropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, extraKeysChanges(object.AdditionalProperties, info,
 			extraKeysIds{narrowed: ResponseBodyAdditionalPropertiesNarrowedId, widened: ResponseBodyAdditionalPropertiesWidenedId},
 			extraKeysIds{narrowed: ResponsePropertyAdditionalPropertiesNarrowedId, widened: ResponsePropertyAdditionalPropertiesWidenedId},

@@ -12,18 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// A change compared branch by branch cannot be reported at error, whatever the
-// rule declares, because a sibling branch may already describe what changed
-// here. Here both branches limit id to 10 characters and one raises its limit,
-// so the merged schema is unchanged and the error would be a false positive.
-func TestDisclaimer_AllOfCapsSeverity(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_allof_base.yaml", "../data/checker/disclaimer_allof_revision.yaml", checker.ResponsePropertyMaxLengthIncreasedId)
-
-	require.Equal(t, checker.ERR, declaredLevel(t, change.GetId()), "the rule still declares the level it means when the whole schema is visible")
-	require.Equal(t, checker.WARN, change.GetLevel(), "the disclaimer caps the change")
-	require.Contains(t, change.GetComment(checker.NewDefaultLocalizer()), "`allOf` branches one at a time")
-}
-
 // Flattening removes the reason for the disclaimer, so the rule's own level
 // applies again. Here the merged schemas are identical, so nothing is reported
 // at all, which is the exact answer the capped warning stood in for.
@@ -36,10 +24,10 @@ func TestDisclaimer_FlatteningRemovesIt(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/checker/disclaimer_allof_revision.yaml"), load.WithFlattenAllOf())
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO))
+	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO))
 }
 
 // A level the caller set explicitly is a decision about that rule, so a
@@ -50,12 +38,12 @@ func TestDisclaimer_ExplicitLevelWins(t *testing.T) {
 	s2, err := open("../data/checker/disclaimer_allof_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	config := checker.NewConfig(checker.GetAllChecks(),
 		checker.WithSeverityLevels(map[string]checker.Level{checker.ResponsePropertyMaxLengthIncreasedId: checker.ERR}))
-	changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, checker.INFO)
 
 	change := requireChange(t, changes, checker.ResponsePropertyMaxLengthIncreasedId)
 	require.Equal(t, checker.ERR, change.GetLevel())
@@ -79,10 +67,10 @@ func TestDisclaimersOmittedWhenNone(t *testing.T) {
 	s2, err := open("../data/checker/request_property_added_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 	require.NotEmpty(t, changes)
 
 	encoded, err := json.Marshal(formatters.NewChanges(changes, checker.NewDefaultLocalizer()))
@@ -90,18 +78,20 @@ func TestDisclaimersOmittedWhenNone(t *testing.T) {
 	require.NotContains(t, string(encoded), "disclaimers")
 }
 
-// The allOf can be on an ancestor of the change rather than on the body, and
-// the branches are still compared one at a time. Here only the property "p"
-// composes, and a sibling branch still has the limit that one branch raised.
-func TestDisclaimer_AllOfOnAnAncestorProperty(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_nested_allof_base.yaml", "../data/checker/disclaimer_nested_allof_revision.yaml", checker.ResponsePropertyMaxLengthIncreasedId)
+// singleChange compares the two specs and asserts they produce exactly the one
+// change named, which is what makes the level assertions in these tests mean
+// something: nothing else is in the result to confuse them.
+func singleChange(t *testing.T, base, revision, id string) checker.Change {
+	t.Helper()
 
-	require.Equal(t, checker.WARN, change.GetLevel())
-}
+	s1, err := open(base)
+	require.NoError(t, err)
+	s2, err := open(revision)
+	require.NoError(t, err)
 
-// A property whose name happens to look like a composition path is not one.
-func TestDisclaimer_PropertyNamedLikeAnAllOfPathIsNotOne(t *testing.T) {
-	change := singleChange(t, "../data/checker/disclaimer_allof_lookalike_base.yaml", "../data/checker/disclaimer_allof_lookalike_revision.yaml", checker.ResponsePropertyBecameOptionalId)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
 
-	require.Equal(t, checker.ERR, change.GetLevel(), "nothing composes here, so nothing is uncertain")
+	return requireSingleChange(t, checker.CheckBackwardCompatibilityUntilLevel(
+		allChecksConfig(), d, checker.INFO), id)
 }

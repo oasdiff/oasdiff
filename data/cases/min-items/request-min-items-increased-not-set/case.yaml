@@ -1,0 +1,10 @@
+description: 'Tightening an existing bound stays with the increased checks: the set checks only cover the transition from no constraint.'
+changes:
+    - id: request-body-min-items-increased
+      level: error
+      text: the request's body minItems was increased to `5`
+      operation: POST
+      operationId: createBatch
+      path: /batch
+      base: "15:29"
+      revision: "15:29"

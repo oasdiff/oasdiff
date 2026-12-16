@@ -160,7 +160,7 @@ func getSecurityRequirementsDiffInternal(securityRequirements1, securityRequirem
 	// OR scope write" can only be written as `- petstore_auth: [read]` /
 	// `- petstore_auth: [write]`. Matching alternatives by scheme name alone
 	// collapses those together and invents a phantom scope add/remove, even when
-	// a spec is compared against itself (#1041). So match alternatives as whole
+	// a spec is compared against itself. So match alternatives as whole
 	// units (schemes AND scopes) first, and only fall back to a scope diff when
 	// the leftover's scheme set is unambiguous.
 	reqs1 := derefSecurityRequirements(securityRequirements1)

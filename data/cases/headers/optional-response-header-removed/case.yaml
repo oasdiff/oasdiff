@@ -1,0 +1,8 @@
+description: 'Removing an existing optional response header is not breaking: a client conforming to the old contract already tolerates the header being absent.'
+changes:
+    - id: optional-response-header-removed
+      level: info
+      text: the optional response header `X-RateLimit-Limit` removed for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "12:25"

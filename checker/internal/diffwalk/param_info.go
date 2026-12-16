@@ -14,12 +14,19 @@ type ParamInfo struct {
 	Location  string
 	ParamName string
 	ParamDiff *diff.ParameterDiff
+	referrers func() schemawalk.Referrers
 }
 
 // NewChange returns a change to the parameter's own schema.
 func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.OpInfo.NewApiChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
+	return p.OpInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
+}
+
+// Referrers returns the references to every schema under the parameter's
+// schema (see schemawalk.Referrers).
+func (p ParamInfo) Referrers() schemawalk.Referrers {
+	return p.referrers()
 }
 
 // WalkProperties invokes processor for every modified property under the
@@ -66,7 +73,7 @@ func (p ParamInfo) addedOrRemovedProperty(removed bool, processor func(prop Para
 // parameter's schema or of a schema under it that became required. A
 // read-only property is skipped: a parameter is sent in a request, and a
 // read-only property is not.
-func (p ParamInfo) WalkPropertiesBecameRequired(operationsSources diff.OperationsSourcesMap, processor func(change RequiredChange)) {
+func (p ParamInfo) WalkPropertiesBecameRequired(processor func(change RequiredChange)) {
 	becameRequired := func(change RequiredChange) {
 		if !change.Added || change.Revision.ReadOnly {
 			return
@@ -76,9 +83,9 @@ func (p ParamInfo) WalkPropertiesBecameRequired(operationsSources diff.Operation
 
 	root := p.ParamDiff.SchemaDiff
 	// the parameter's schema itself: its properties are named without a path
-	reportRequiredChanges(operationsSources, p.OpInfo.Operations, root, schemawalk.Property{}, p.NewChange, becameRequired)
+	reportRequiredChanges(p.OpInfo, root, schemawalk.Property{}, p.NewChange, becameRequired)
 	p.WalkProperties(func(prop ParamPropertyInfo) {
-		reportRequiredChanges(operationsSources, p.OpInfo.Operations, prop.PropertyDiff, prop.Property, prop.NewChange, func(change RequiredChange) {
+		reportRequiredChanges(p.OpInfo, prop.PropertyDiff, prop.Property, prop.NewChange, func(change RequiredChange) {
 			// The walk is at the schema that lists the property as required,
 			// and the change is about the property, so it is recorded there.
 			change.NewChange = change.NewChange.WithSchema(root, change.SchemaDiff, change.Path)

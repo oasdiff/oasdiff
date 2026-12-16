@@ -12,11 +12,11 @@ const (
 	ResponsePropertyListOfTypesNarrowedId = "response-property-list-of-types-narrowed"
 )
 
-func ResponsePropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyListOfTypesChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		opInfo := diffwalk.NewOpInfoFromDiff(config, info.MethodDiff, operationsSources, info.Method, info.OperationPath)
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		opInfo := info.OpInfo
 
 		// Body-level
 		result = append(result, checkBodyListOfTypesChange(

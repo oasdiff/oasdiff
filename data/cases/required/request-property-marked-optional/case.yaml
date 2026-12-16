@@ -1,0 +1,9 @@
+description: Changing request property required value to false.
+changes:
+    - id: request-property-became-optional
+      level: info
+      text: the request property `name` became optional
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "20:19"

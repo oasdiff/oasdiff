@@ -14,12 +14,12 @@ const (
 	ResponseMediaTypeEnumValueAddedCommentId = "response-mediatype-enum-value-added-comment"
 )
 
-func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		for _, enumVal := range values.AddedEnumValues(info.SchemaDiff) {
-			baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.MethodDiff, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
+			baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.NewChange(ResponseMediaTypeEnumValueAddedId, []any{enumVal, info.MediaType, info.ResponseStatus}, ResponseMediaTypeEnumValueAddedCommentId).
 				WithSources(baseSource, revisionSource))
 		}

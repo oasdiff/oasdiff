@@ -1,0 +1,16 @@
+info:
+  title: Tufin
+  version: 1.0.0
+openapi: 3.0.3
+paths:
+  /api/test:
+    get:
+      deprecated: true
+      responses:
+        200:
+          description: OK
+    post:
+      deprecated: true
+      responses:
+        201:
+          description: OK

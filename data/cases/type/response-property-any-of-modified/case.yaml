@@ -1,0 +1,33 @@
+description: Changing properties of subschemas under allOf.
+changes:
+    - id: response-body-any-of-added
+      level: error
+      text: added `#/components/schemas/Fox` to the response body `anyOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "20:21"
+    - id: response-property-type-changed
+      level: error
+      text: the `anyOf[#/components/schemas/Dog]/breed/anyOf[#/components/schemas/Breed2]/name` response's property `type` changed from `string` to `number` for status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "44:11"
+      revision: "45:11"
+    - id: response-property-type-changed
+      level: error
+      text: 'the `anyOf[subschema #3: Rabbit]` response''s property `type` changed from `string` to `number` for status `200`'
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "19:21"
+      revision: "19:21"
+    - id: response-property-type-changed
+      level: error
+      text: 'the `anyOf[subschema #4 -> subschema #5]` response''s property `type` changed from `string` to `number` for status `200`'
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "21:21"
+      revision: "22:21"

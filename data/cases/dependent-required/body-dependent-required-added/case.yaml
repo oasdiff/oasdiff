@@ -1,0 +1,16 @@
+description: Adding dependentRequired to request and response body.
+changes:
+    - id: request-body-dependent-required-added
+      level: error
+      text: 'the request body dependentRequired was added: when `name` is present, `email` are required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "19:15"
+    - id: response-body-dependent-required-added
+      level: info
+      text: 'the response body dependentRequired was added for the status `200`: when `name` is present, `email` are required'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "34:17"

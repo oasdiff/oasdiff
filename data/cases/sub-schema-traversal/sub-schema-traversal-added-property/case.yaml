@@ -1,0 +1,58 @@
+description: Exercise processAddedPropertiesDiff through 3.1 sub-schema paths.
+changes:
+    - id: new-required-request-property
+      level: error
+      text: added the new required request property `data/else/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "33:23"
+    - id: new-required-request-property
+      level: error
+      text: added the new required request property `data/then/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "25:23"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `data/contains/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "42:23"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `data/contentSchema/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "65:23"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `data/dependentSchemas[name]/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "81:25"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `data/patternProperties[^x-]/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "73:25"
+    - id: new-optional-request-property
+      level: info
+      text: 'added the new optional request property `data/prefixItems[subschema #1]/newField`'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "49:25"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `data/unevaluatedProperties/newField`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "58:23"

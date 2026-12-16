@@ -1,0 +1,11 @@
+description: Deprecating a parameter with a deprecation policy but without specifying sunset date is breaking.
+options:
+    deprecation-days-beta: 30
+    deprecation-days-stable: 100
+changes:
+    - id: request-parameter-deprecated-sunset-missing
+      level: error
+      text: '`query` request parameter `id` was deprecated without sunset date'
+      operation: GET
+      path: /api/test
+      revision: "22:7"

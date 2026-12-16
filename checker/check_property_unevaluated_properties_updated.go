@@ -29,10 +29,10 @@ const (
 // RequestPropertyUnevaluatedPropertiesUpdatedCheck reports a request body or
 // property whose unevaluatedProperties changed between true, false and a
 // subschema.
-func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, extraKeysChanges(object.UnevaluatedProperties, info,
 			extraKeysIds{
 				narrowed: RequestBodyUnevaluatedPropertiesNarrowedId,
@@ -55,10 +55,10 @@ func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, ope
 // ResponsePropertyUnevaluatedPropertiesUpdatedCheck reports a response body or
 // property whose unevaluatedProperties changed between true, false and a
 // subschema.
-func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, extraKeysChanges(object.UnevaluatedProperties, info,
 			extraKeysIds{
 				narrowed: ResponseBodyUnevaluatedPropertiesNarrowedId,

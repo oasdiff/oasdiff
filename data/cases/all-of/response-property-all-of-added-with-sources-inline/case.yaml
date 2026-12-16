@@ -1,0 +1,16 @@
+description: Adding an inline allOf subschema to a response body. The change points at the subschema.
+changes:
+    - id: response-body-all-of-added
+      level: info
+      text: 'added `subschema #3` to the response body `allOf` list for the response status `200`'
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "25:21"
+flattened:
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `prop3` to the response with the `200` status
+      operation: GET
+      operationId: listPets
+      path: /pets

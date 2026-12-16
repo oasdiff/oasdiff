@@ -1,0 +1,8 @@
+description: Changing an existing header param from optional to required. Changing an existing header param from optional to required is breaking.
+changes:
+    - id: request-parameter-became-required
+      level: error
+      text: the `header` request parameter `network-policies` became required
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      revision: "46:11"

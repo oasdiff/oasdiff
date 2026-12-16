@@ -1,0 +1,18 @@
+description: Reordering prefixItems entries changes which schema validates each position, so both positions are reported as type changes; the previous content-based pairing matched each entry with its identical twin and reported nothing.
+changes:
+    - id: request-property-type-changed
+      level: error
+      text: 'the `/prefixItems[subschema #1]` request property `type` changed from `string` to `integer`'
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "15:19"
+      revision: "15:19"
+    - id: request-property-type-changed
+      level: error
+      text: 'the `/prefixItems[subschema #2]` request property `type` changed from `integer` to `string`'
+      operation: POST
+      operationId: createItem
+      path: /items
+      base: "16:19"
+      revision: "16:19"

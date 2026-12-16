@@ -1,0 +1,10 @@
+description: '(guard): the widening is only safe when the item type accepts every base value. [string, integer] -> array<integer> drops the string branch, so a value like ?token=abc that validated under the base (string) is rejected by the integer item. It must stay breaking.'
+changes:
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `query` request parameter `token`, the `type` was changed from `string, integer` to `array<integer>`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "13:13"
+      revision: "13:13"

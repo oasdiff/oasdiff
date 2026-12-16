@@ -1,0 +1,12 @@
+description: The specs of list-of-types-list-to-list, swapped.
+changes:
+    - id: response-property-list-of-types-widened
+      level: error
+      text: response property `data` list-of-types was widened by adding types `integer` to media type `application/json` of response `200`
+      operation: GET
+      path: /api
+    - id: response-property-list-of-types-widened
+      level: error
+      text: response property `metadata` list-of-types was widened by adding types `object` to media type `application/json` of response `200`
+      operation: GET
+      path: /api

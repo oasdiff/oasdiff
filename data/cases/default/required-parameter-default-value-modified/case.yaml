@@ -1,0 +1,2 @@
+description: Modifying the default value of a required request parameter is not breaking.
+changes: []

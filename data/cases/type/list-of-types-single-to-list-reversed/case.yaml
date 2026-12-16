@@ -1,0 +1,14 @@
+description: The specs of list-of-types-single-to-list, swapped.
+changes:
+    - id: response-property-list-of-types-narrowed
+      level: info
+      text: response property `id` list-of-types was narrowed by removing types `integer` from media type `application/json` of response `200`
+      operation: GET
+      path: /test
+      revision: "17:21"
+    - id: response-property-list-of-types-narrowed
+      level: info
+      text: response property `status` list-of-types was narrowed by removing types `number` from media type `application/json` of response `200`
+      operation: GET
+      path: /test
+      revision: "19:21"

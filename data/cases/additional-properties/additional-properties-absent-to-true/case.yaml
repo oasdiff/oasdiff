@@ -1,0 +1,2 @@
+description: Absent and true admit the same keys, so switching between them is not a change.
+changes: []

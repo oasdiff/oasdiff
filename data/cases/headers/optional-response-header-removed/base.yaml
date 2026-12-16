@@ -1,0 +1,12 @@
+info:
+    title: Sample API
+    version: 1.0.0
+openapi: 3.0.3
+paths:
+    /api/{domain}/{project}/install-command:
+        get:
+            responses:
+                default:
+                    description: OK
+                    headers:
+                        X-RateLimit-Limit: {}

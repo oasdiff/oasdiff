@@ -1,0 +1,8 @@
+description: Adding a value to a request body enum accepts more, so it is safe.
+changes:
+    - id: request-body-enum-value-added
+      level: info
+      text: request body enum value added `c`
+      operation: POST
+      path: /t
+      revision: "15:35"

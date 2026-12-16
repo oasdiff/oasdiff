@@ -1,0 +1,9 @@
+description: Unsetting request property multipleOf.
+changes:
+    - id: request-property-multiple-of-unset
+      level: info
+      text: the `amount` request property's multipleOf was unset from `5.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:37"

@@ -16,17 +16,17 @@ const (
 	ResponseOptionalWriteOnlyPropertyAddedId   = "response-optional-write-only-property-added"
 )
 
-func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkRemovedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
-			if object.RequiredInBase(prop.Property) {
+			if object.RequiredInBase(prop.Referrers(), prop.Property) {
 				// covered by response-required-property-removed
 				return
 			}
 
-			// A property that moved into a oneOf wrapping (#702) was not
+			// A property that moved into a oneOf wrapping was not
 			// removed from the contract, so the raw "property removed"
 			// finding is a false positive. Suppress it; the breaking nature
 			// of the wrapping is reported once per body as
@@ -38,7 +38,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyRemovedId
 			}
-			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			baseSource := location.PropertySource(info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},
@@ -47,7 +47,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 		})
 
 		info.WalkAddedProperties(func(prop diffwalk.MediaTypeAddedOrRemovedPropertyInfo) {
-			if object.RequiredInRevision(prop.Property) {
+			if object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				// covered by response-required-property-added
 				return
 			}
@@ -55,7 +55,7 @@ func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseOptionalWriteOnlyPropertyAddedId
 			}
-			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
+			revisionSource := location.PropertySource(info.OpInfo.RevisionOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},

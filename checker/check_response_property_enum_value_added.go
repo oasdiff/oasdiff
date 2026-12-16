@@ -5,7 +5,6 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -16,18 +15,10 @@ const (
 	ResponseWriteOnlyPropertyEnumValueAddedId = "response-write-only-property-enum-value-added"
 )
 
-func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		var references *schemawalk.References
-		referencesOnce := func() schemawalk.References {
-			if references == nil {
-				r := schemawalk.NewReferences(info.SchemaDiff)
-				references = &r
-			}
-			return *references
-		}
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			id := ResponsePropertyEnumValueAddedId
 			comment := ResponsePropertyEnumValueAddedCommentId
@@ -39,10 +30,10 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 			}
 
 			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
-				if values.OpenUnionAccepted(p.Property, p.PropertyDiff, enumVal, referencesOnce) {
+				if values.OpenUnionAccepted(p.Property, p.PropertyDiff, enumVal, info.Referrers) {
 					continue
 				}
-				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.MethodDiff, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.NewChange(
 					id,
 					[]any{enumVal, p.FullName(), info.ResponseStatus},

@@ -1,0 +1,9 @@
+description: No change to headers for a deprecated parameter is not breaking.
+changes:
+    - id: request-parameter-became-optional
+      level: info
+      text: the `query` request parameter `id` became optional
+      operation: GET
+      path: /api/test
+      base: "18:7"
+      revision: "18:7"

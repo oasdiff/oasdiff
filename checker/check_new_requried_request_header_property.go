@@ -11,18 +11,18 @@ const (
 	NewRequiredRequestHeaderPropertyId = "new-required-request-header-property"
 )
 
-func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.Location != "header" {
 			return
 		}
-		baseSource, revisionSource := location.ParameterSources(operationsSources, p.OpInfo.Operations, p.ParamDiff)
+		baseSource, revisionSource := location.ParameterSources(p.OpInfo, p.ParamDiff)
 		p.WalkAddedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {
 			if prop.Schema.ReadOnly {
 				return
 			}
-			if !object.RequiredInRevision(prop.Property) {
+			if !object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				return
 			}
 

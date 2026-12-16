@@ -1,0 +1,8 @@
+description: A description beside each $ref to Address makes the parser copy Address once per property. The copies share their children, so zip is what both properties reach, and it is named after Address, the schema it belongs to.
+changes:
+    - id: response-property-pattern-added
+      level: info
+      text: 'the `billing/zip` response''s property pattern `^[0-9]{5}$` was added for the status `200` (shared schema: `Address`, also at `shipping/zip`)'
+      operation: GET
+      path: /orders
+      revision: "29:11"

@@ -1,0 +1,25 @@
+description: Widening a query parameter from a scalar to a form/explode array of the same type is backwards-compatible (one-element array on the wire), so it should be reported as a generalization rather than a breaking change. Reproduces .
+changes:
+    - id: request-parameter-max-length-unset
+      level: info
+      text: for the `query` request parameter `token`, the maxLength was unset from `29`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "30:13"
+    - id: request-parameter-pattern-removed
+      level: info
+      text: removed the pattern `^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12})$` from the `query` request parameter `token`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "28:13"
+    - id: request-parameter-type-generalized
+      level: info
+      text: for the `query` request parameter `token`, the `type/format` was widened from `string/uuid` to `array<string/uuid>`
+      comment: This parameter uses form/explode serialization, where a single value is a valid one-element array, so widening it to an array whose items still accept the previous values does not break existing clients.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "29:13"
+      revision: "45:13"

@@ -1,0 +1,34 @@
+description: Increasing maxContains on request and response property. Increasing minContains on request and response property.
+changes:
+    - id: request-property-min-contains-increased
+      level: error
+      text: the `tags` request property minContains was increased from `1` to `2`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:19"
+      revision: "21:19"
+    - id: response-property-max-contains-increased
+      level: error
+      text: the `tags` response property maxContains was increased from `3` to `5` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "38:21"
+      revision: "38:21"
+    - id: request-property-max-contains-increased
+      level: info
+      text: the `tags` request property maxContains was increased from `3` to `5`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "22:19"
+      revision: "22:19"
+    - id: response-property-min-contains-increased
+      level: info
+      text: the `tags` response property minContains was increased from `1` to `2` for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "37:21"
+      revision: "37:21"

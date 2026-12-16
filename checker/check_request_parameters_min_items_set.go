@@ -11,9 +11,9 @@ const (
 	RequestParameterMinItemsSetId = "request-parameter-min-items-set"
 )
 
-func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
@@ -25,7 +25,7 @@ func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, operationsSources d
 			return
 		}
 
-		_, revisionSource := location.SchemaFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, "minItems")
+		_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "minItems")
 		result = append(result, p.NewChange(
 			RequestParameterMinItemsSetId,
 			[]any{p.Location, p.ParamName, minItemsDiff.To},

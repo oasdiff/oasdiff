@@ -1,0 +1,16 @@
+description: 'Editing two inline subschemas of a response oneOf and swapping them: each is matched to the earlier subschema of its own type.'
+changes:
+    - id: response-property-max-decreased
+      level: info
+      text: 'the `oneOf[subschema #2 -> subschema #1]` response property''s max was decreased from `100.00` to `50.00` for the response status `200`'
+      operation: GET
+      path: /events
+      base: "18:21"
+      revision: "16:21"
+    - id: response-property-max-length-decreased
+      level: info
+      text: 'the `oneOf[subschema #1 -> subschema #2]` response property''s maxLength was decreased from `10` to `5` for the response status `200`'
+      operation: GET
+      path: /events
+      base: "16:21"
+      revision: "18:21"

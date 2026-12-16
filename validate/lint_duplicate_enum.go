@@ -13,7 +13,7 @@ import (
 // DuplicateEnumValueID flags an enum array that contains the same value more
 // than once. JSON Schema says enum elements SHOULD be unique (a recommendation,
 // not a MUST), so kin-openapi does not reject them; this is an oasdiff-native
-// SHOULD-level lint. See oasdiff/oasdiff#980.
+// SHOULD-level lint.
 const DuplicateEnumValueID = "duplicate-enum-value"
 
 // lintDuplicateEnums reports, at WARN, every enum that contains duplicate

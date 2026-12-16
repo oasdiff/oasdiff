@@ -1,0 +1,28 @@
+description: Reopening a closed object and relaxing false to a subschema both widen, and the subschema appearing is not also reported as added.
+changes:
+    - id: response-body-unevaluated-properties-widened
+      level: error
+      text: widened 'unevaluatedProperties' of the response body from `false` to `true` for the status `200`
+      operation: POST
+      path: /m
+      base: "23:17"
+    - id: response-property-unevaluated-properties-widened
+      level: error
+      text: widened 'unevaluatedProperties' of the `details` response property from `false` to `schema` for the status `200`
+      operation: POST
+      path: /m
+      base: "27:21"
+      revision: "27:21"
+    - id: request-body-unevaluated-properties-widened
+      level: info
+      text: widened 'unevaluatedProperties' of the request body from `false` to `true`
+      operation: POST
+      path: /m
+      base: "11:15"
+    - id: request-property-unevaluated-properties-widened
+      level: info
+      text: widened 'unevaluatedProperties' of the request property `details` from `false` to `schema`
+      operation: POST
+      path: /m
+      base: "15:19"
+      revision: "15:19"

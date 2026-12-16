@@ -1,0 +1,66 @@
+description: 'The specs of the updated case, swapped: the request bounds loosen and the response bounds tighten.'
+changes:
+    - id: request-body-exclusive-max-increased
+      level: info
+      text: the request's body exclusiveMaximum was increased from `50.00` to `100.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "22:15"
+      revision: "22:15"
+    - id: request-body-exclusive-min-decreased
+      level: info
+      text: the request's body exclusiveMinimum was decreased from `5.00` to `0.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:15"
+      revision: "21:15"
+    - id: request-parameter-exclusive-max-increased
+      level: info
+      text: for the `query` request parameter `limit`, the exclusiveMaximum was increased from `50.00` to `100.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "15:13"
+      revision: "15:13"
+    - id: request-parameter-exclusive-min-decreased
+      level: info
+      text: for the `query` request parameter `limit`, the exclusiveMinimum was decreased from `5.00` to `0.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "14:13"
+      revision: "14:13"
+    - id: request-property-exclusive-max-increased
+      level: info
+      text: the `price` request property's exclusiveMaximum was increased from `500.00` to `1000.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "27:19"
+      revision: "27:19"
+    - id: request-property-exclusive-min-decreased
+      level: info
+      text: the `price` request property's exclusiveMinimum was decreased from `10.00` to `0.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "26:19"
+      revision: "26:19"
+    - id: response-body-exclusive-max-decreased
+      level: info
+      text: the response's body exclusiveMaximum was decreased from `200.00` to `100.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "36:17"
+      revision: "36:17"
+    - id: response-property-exclusive-max-decreased
+      level: info
+      text: the `price` response property's exclusiveMaximum was decreased from `2000.00` to `1000.00` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "41:21"
+      revision: "41:21"

@@ -13,19 +13,19 @@ const (
 	ResponsePropertyOneOfRemovedId = "response-property-one-of-removed"
 )
 
-func ResponsePropertyOneOfUpdated(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyOneOfUpdated(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 
 		if info.SchemaDiff.OneOfDiff != nil {
 			if added := info.SchemaDiff.OneOfDiff.Added; len(added) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "oneOf", -1, added[0].Index)
+				baseSource, revisionSource := location.SubschemaSources(info.OpInfo, info.SchemaDiff, "oneOf", -1, added[0].Index)
 				result = append(result, info.NewChange(ResponseBodyOneOfAddedId, []any{added.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
 			if deleted := info.SchemaDiff.OneOfDiff.Deleted; len(deleted) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, info.SchemaDiff, "oneOf", deleted[0].Index, -1)
+				baseSource, revisionSource := location.SubschemaSources(info.OpInfo, info.SchemaDiff, "oneOf", deleted[0].Index, -1)
 				result = append(result, info.NewChange(ResponseBodyOneOfRemovedId, []any{deleted.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
@@ -38,12 +38,12 @@ func ResponsePropertyOneOfUpdated(diffReport *diff.Diff, operationsSources diff.
 			propName := p.FullName()
 
 			if added := p.PropertyDiff.OneOfDiff.Added; len(added) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "oneOf", -1, added[0].Index)
+				propBaseSource, propRevisionSource := location.SubschemaSources(info.OpInfo, p.PropertyDiff, "oneOf", -1, added[0].Index)
 				result = append(result, p.NewChange(ResponsePropertyOneOfAddedId, []any{added.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 			if deleted := p.PropertyDiff.OneOfDiff.Deleted; len(deleted) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.MethodDiff, p.PropertyDiff, "oneOf", deleted[0].Index, -1)
+				propBaseSource, propRevisionSource := location.SubschemaSources(info.OpInfo, p.PropertyDiff, "oneOf", deleted[0].Index, -1)
 				result = append(result, p.NewChange(ResponsePropertyOneOfRemovedId, []any{deleted.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}

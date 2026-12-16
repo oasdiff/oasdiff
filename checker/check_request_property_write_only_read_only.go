@@ -23,10 +23,10 @@ const (
 	RequestPropertyBecameReadOnlyCommentId           = "request-property-became-read-only-comment"
 )
 
-func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if p.Parent.Revision.Properties[p.Name] == nil {
 				// removed properties processed by the RequestOptionalPropertyUpdatedCheck check
@@ -34,12 +34,12 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 			}
 			// a property added to or removed from required is reported by
 			// RequestPropertyRequiredUpdatedCheck
-			requiredOnBothSides := object.RequiredInBase(p.Property) &&
-				object.RequiredInRevision(p.Property)
+			requiredOnBothSides := object.RequiredInBase(p.Referrers(), p.Property) &&
+				object.RequiredInRevision(p.Referrers(), p.Property)
 			propName := p.FullName()
 
 			if writeOnlyDiff := p.PropertyDiff.WriteOnlyDiff; writeOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "writeOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "writeOnly")
 				var id string
 				if requiredOnBothSides {
 					id = RequestRequiredPropertyBecameNonWriteOnlyCheckId
@@ -60,7 +60,7 @@ func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, operationsSour
 			}
 
 			if readOnlyDiff := p.PropertyDiff.ReadOnlyDiff; readOnlyDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "readOnly")
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "readOnly")
 				var id, comment string
 				if requiredOnBothSides {
 					id = RequestRequiredPropertyBecameNonReadOnlyCheckId

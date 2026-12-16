@@ -1,0 +1,2 @@
+description: Removing a webhook whose only operation is alpha is not reported, as for a removed path whose operations are below the stability threshold.
+changes: []

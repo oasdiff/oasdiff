@@ -1,0 +1,59 @@
+description: A breaking change under the QUERY method and under a custom method of OpenAPI 3.2 is reported with the method as its operation.
+changes:
+    - id: api-path-removed-without-deprecation
+      level: error
+      text: API path removed without deprecation
+      operation: LOCK
+      operationId: lockGone
+      path: /gone
+      base: "41:7"
+    - id: api-path-removed-without-deprecation
+      level: error
+      text: API path removed without deprecation
+      operation: QUERY
+      operationId: goneQuery
+      path: /gone
+      base: "35:5"
+    - id: api-removed-without-deprecation
+      level: error
+      text: API removed without deprecation
+      operation: PURGE
+      operationId: purgeSearch
+      path: /search
+      base: "29:7"
+    - id: request-property-type-changed
+      level: error
+      text: the `term` request property `type` changed from `string` to `integer`
+      operation: QUERY
+      operationId: search
+      path: /search
+      base: "17:19"
+      revision: "17:19"
+    - id: endpoint-added
+      level: info
+      text: endpoint added
+      operation: QUERY
+      operationId: newQuery
+      path: /new
+      revision: "34:5"
+    - id: endpoint-deprecated
+      level: info
+      text: endpoint deprecated
+      operation: COPY
+      operationId: copySearch
+      path: /search
+      revision: "24:9"
+    - id: endpoint-added
+      level: info
+      text: endpoint added
+      operation: MOVE
+      operationId: moveSearch
+      path: /search
+      revision: "28:7"
+    - id: response-non-success-status-removed
+      level: info
+      text: removed the non-success response with the status `418`
+      operation: QUERY
+      operationId: search
+      path: /search
+      base: "21:9"

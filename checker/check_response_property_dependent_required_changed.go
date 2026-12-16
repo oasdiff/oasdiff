@@ -3,6 +3,8 @@ package checker
 import (
 	"strings"
 
+	"github.com/oasdiff/oasdiff/checker/internal/object"
+
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
@@ -17,13 +19,13 @@ const (
 	ResponsePropertyDependentRequiredChangedId = "response-property-dependent-required-changed"
 )
 
-func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.DependentRequiredDiff != nil {
 			depReqDiff := info.SchemaDiff.DependentRequiredDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "dependentRequired")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, info.NewChange(
 					ResponseBodyDependentRequiredAddedId,
@@ -41,7 +43,7 @@ func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operat
 			for key, stringsDiff := range depReqDiff.Modified {
 				result = append(result, info.NewChange(
 					ResponseBodyDependentRequiredChangedId,
-					[]any{key, info.ResponseStatus, formatDependentRequiredModification(stringsDiff)},
+					[]any{key, info.ResponseStatus, object.DependentRequiredChange(stringsDiff)},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}
@@ -53,7 +55,7 @@ func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operat
 			}
 			depReqDiff := p.PropertyDiff.DependentRequiredDiff
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "dependentRequired")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, p.NewChange(
 					ResponsePropertyDependentRequiredAddedId,
@@ -71,7 +73,7 @@ func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operat
 			for key, stringsDiff := range depReqDiff.Modified {
 				result = append(result, p.NewChange(
 					ResponsePropertyDependentRequiredChangedId,
-					[]any{propName, key, info.ResponseStatus, formatDependentRequiredModification(stringsDiff)},
+					[]any{propName, key, info.ResponseStatus, object.DependentRequiredChange(stringsDiff)},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

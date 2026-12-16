@@ -1,0 +1,10 @@
+description: Changing request's body to required is breaking.
+changes:
+    - id: request-body-became-required
+      level: error
+      text: request body became required
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "17:9"
+      revision: "35:9"

@@ -1,0 +1,8 @@
+description: Decreasing maxItems of request parameters.
+changes:
+    - id: request-parameter-max-items-decreased
+      level: error
+      text: for the `query` request parameter `category`, the maxItems was decreased from `20` to `10`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups

@@ -1,0 +1,9 @@
+description: Widening a request type set ([string] -> [string, integer]) is not breaking; the server accepts every type it did before plus more. Mirror of the response narrowing case.
+changes:
+    - id: request-body-type-generalized
+      level: info
+      text: the request's body `type` was widened from `string` to `string, integer`
+      operation: POST
+      path: /test
+      base: "12:15"
+      revision: "12:29"

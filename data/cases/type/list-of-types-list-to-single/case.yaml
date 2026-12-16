@@ -1,0 +1,14 @@
+description: A list of types becomes a single type from the list.
+changes:
+    - id: request-property-list-of-types-narrowed
+      level: error
+      text: request property `userId` list-of-types was narrowed by removing types `string` from media type `application/json`
+      operation: POST
+      path: /test
+      revision: "15:19"
+    - id: request-property-list-of-types-narrowed
+      level: error
+      text: request property `value` list-of-types was narrowed by removing types `number and boolean` from media type `application/json`
+      operation: POST
+      path: /test
+      revision: "17:19"

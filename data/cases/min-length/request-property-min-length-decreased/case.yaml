@@ -1,0 +1,10 @@
+description: Decreasing minLength of request property.
+changes:
+    - id: request-property-min-length-decreased
+      level: info
+      text: the `name` request property's minLength was decreased from `3` to `2`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "20:19"
+      revision: "22:19"

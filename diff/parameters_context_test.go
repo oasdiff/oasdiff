@@ -20,14 +20,14 @@ func loadCommonParams(t *testing.T, file string) *load.SpecInfo {
 // moving parameters from the path item to the operation is a change to the
 // document but not to the parameters the operation has
 func TestParametersContext_Moved(t *testing.T) {
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml"), loadCommonParams(t, "params_in_op.yaml"))
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml"), loadCommonParams(t, "params_in_op.yaml"))
 	require.NoError(t, err)
 	require.NotEmpty(t, d.PathsDiff.Modified["/admin/v0/abc/{id}"].ParametersDiff.Deleted)
 	require.Empty(t, d.ParametersContext.Operations)
 }
 
 func TestParametersContext_Deleted(t *testing.T) {
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml"), loadCommonParams(t, "no_params.yaml"))
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml"), loadCommonParams(t, "no_params.yaml"))
 	require.NoError(t, err)
 	require.Len(t, d.ParametersContext.Operations, 1)
 	operation := d.ParametersContext.Operations[0]
@@ -39,7 +39,7 @@ func TestParametersContext_Deleted(t *testing.T) {
 }
 
 func TestParametersContext_Composed(t *testing.T) {
-	d, _, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{loadCommonParams(t, "params_in_path.yaml")}, []*load.SpecInfo{loadCommonParams(t, "no_params.yaml")})
+	d, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{loadCommonParams(t, "params_in_path.yaml")}, []*load.SpecInfo{loadCommonParams(t, "no_params.yaml")})
 	require.NoError(t, err)
 	require.Len(t, d.ParametersContext.Operations, 1)
 	require.Equal(t, diff.ParamNamesByLocation{"header": {"tenant-id"}, "path": {"id"}}, d.ParametersContext.Operations[0].ParametersDiff.Deleted)
@@ -52,7 +52,7 @@ func TestParametersContext_Webhook(t *testing.T) {
 		s.Spec.Webhooks["newPet"].Parameters = openapi3.Parameters{{Value: &openapi3.Parameter{Name: "limit", In: openapi3.ParameterInQuery, Required: required, Schema: openapi3.NewIntegerSchema().NewRef()}}}
 		return s
 	}
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), spec(false), spec(true))
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(false), spec(true))
 	require.NoError(t, err)
 	require.Len(t, d.ParametersContext.Operations, 1)
 	operation := d.ParametersContext.Operations[0]
@@ -64,7 +64,7 @@ func TestParametersContext_Webhook(t *testing.T) {
 
 func TestParametersContextWithout(t *testing.T) {
 	operation := func(path string, webhook bool) diff.OperationParameters {
-		return diff.OperationParameters{OperationPair: diff.OperationPair{Path: path}, Webhook: webhook}
+		return diff.OperationParameters{OperationPair: diff.OperationPair{Path: path, Webhook: webhook}}
 	}
 	parametersContext := &diff.ParametersContext{
 		Operations: []diff.OperationParameters{operation("/a", false), operation("/b", false), operation("a", true), operation("b", true)},

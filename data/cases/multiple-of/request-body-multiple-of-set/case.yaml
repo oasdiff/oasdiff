@@ -1,0 +1,10 @@
+description: Setting request body multipleOf.
+changes:
+    - id: request-body-multiple-of-set
+      level: error
+      text: the request's body multipleOf was set to `5.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: PUT
+      operationId: setPrice
+      path: /price
+      revision: "13:29"

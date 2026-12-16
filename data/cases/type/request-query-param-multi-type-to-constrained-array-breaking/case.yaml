@@ -1,0 +1,10 @@
+description: '(soundness): the two safety axes are independent. Here the type axis passes via weak typing ([string,integer] is accepted as string on the wire), but the item adds a pattern that rejects previously-valid values like "5", so the constraint axis fails and the widening is breaking. Guards that the "anything to string" type rule does not short-circuit the value-constraint check.'
+changes:
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `query` request parameter `token`, the `type` was changed from `string, integer` to `array<string>`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "13:13"
+      revision: "13:13"

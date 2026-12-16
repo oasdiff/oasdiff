@@ -1,0 +1,9 @@
+description: Reducing max in response is not breaking.
+changes:
+    - id: response-header-max-decreased
+      level: info
+      text: the `X-RateLimit-Limit` response header's max was decreased from `13.00` to `11.00` for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "14:33"
+      revision: "14:33"

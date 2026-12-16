@@ -1,0 +1,9 @@
+description: 'The reverse direction: the echoes of a `false` schema being replaced read as narrowings (the type as changed, the required property as newly required), which would be spurious errors on a change that only widens.'
+changes:
+    - id: request-body-schema-became-not-false
+      level: info
+      text: the request body schema is no longer `false` and accepts request bodies again
+      operation: POST
+      operationId: op
+      path: /t
+      revision: "11:15"

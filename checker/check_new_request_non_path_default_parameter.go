@@ -13,9 +13,9 @@ const (
 
 // NewRequestNonPathDefaultParameterCheck reports a parameter added to a path
 // item at each operation that didn't have it before.
-func NewRequestNonPathDefaultParameterCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func NewRequestNonPathDefaultParameterCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkOperationsParameters(diffReport, operationsSources, config, func(o diffwalk.OperationParams) {
+	diffwalk.WalkOperationsParameters(diffReport, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Added {
 			if paramLocation == "path" {
 				continue
@@ -30,8 +30,8 @@ func NewRequestNonPathDefaultParameterCheck(diffReport *diff.Diff, operationsSou
 				if !param.Required {
 					id = NewOptionalRequestDefaultParameterToExistingPathId
 				}
-				revisionSource := location.ParameterSource(operationsSources, o.Revision, param)
-				result = append(result, o.OpInfo.NewApiChange(
+				revisionSource := location.ParameterSource(o.Revision, param)
+				result = append(result, o.OpInfo.NewChange(
 					id,
 					[]any{paramLocation, paramName},
 					"",

@@ -1,0 +1,30 @@
+description: Adding unevaluated constraints to request and response property.
+changes:
+    - id: request-property-unevaluated-items-added
+      level: error
+      text: added 'unevaluatedItems' constraint to the request property `meta`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "20:19"
+    - id: request-property-unevaluated-properties-added
+      level: error
+      text: added 'unevaluatedProperties' constraint to the request property `meta`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "22:19"
+    - id: response-property-unevaluated-items-added
+      level: info
+      text: added 'unevaluatedItems' constraint to the `meta` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "37:21"
+    - id: response-property-unevaluated-properties-added
+      level: info
+      text: added 'unevaluatedProperties' constraint to the `meta` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "39:21"

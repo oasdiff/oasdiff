@@ -11,68 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// changing request property required value to true
-func TestRequestPropertyMarkedRequired(t *testing.T) {
-	s1, err := open("../data/checker/request_property_became_required_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/request_property_became_required_base.yaml")
-	require.NoError(t, err)
-
-	s1.Spec.Paths.Value("/products").Post.RequestBody.Value.Content["application/json"].Schema.Value.Required = []string{""}
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), d, osm, checker.INFO)
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:          checker.RequestPropertyBecameRequiredId,
-		Args:        []any{"name"},
-		Operation:   "POST",
-		Path:        "/products",
-		OperationId: "addProduct",
-	}, errs)
-}
-
-// changing request property required value to false
-func TestRequestPropertyMarkedOptional(t *testing.T) {
-	s1, err := open("../data/checker/request_property_became_required_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/request_property_became_required_base.yaml")
-	require.NoError(t, err)
-
-	s2.Spec.Paths.Value("/products").Post.RequestBody.Value.Content["application/json"].Schema.Value.Required = []string{""}
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), d, osm, checker.INFO)
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:          checker.RequestPropertyBecameOptionalId,
-		Args:        []any{"name"},
-		Operation:   "POST",
-		Path:        "/products",
-		OperationId: "addProduct",
-	}, errs)
-}
-
-// making request property required, while also giving it a default value
-func TestRequestPropertyWithDefaultMarkedRequired(t *testing.T) {
-	s1, err := open("../data/checker/request_property_became_required_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/request_property_became_required_base.yaml")
-	require.NoError(t, err)
-
-	s1.Spec.Paths.Value("/products").Post.RequestBody.Value.Content["application/json"].Schema.Value.Required = []string{""}
-	s2.Spec.Paths.Value("/products").Post.RequestBody.Value.Content["application/json"].Schema.Value.Properties["name"].Value.Default = "default"
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), d, osm, checker.INFO)
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:          checker.RequestPropertyBecameRequiredWithDefaultId,
-		Args:        []any{"name"},
-		Comment:     checker.RequiredRequestPropertyWithDefaultCommentId,
-		Operation:   "POST",
-		Path:        "/products",
-		OperationId: "addProduct",
-	}, errs)
-}
-
 // A property that became required inside a read-only property never appears
 // in a request, so the change cannot invalidate one.
 func TestRequestPropertyBecameRequiredInAReadOnlyProperty(t *testing.T) {
@@ -117,9 +55,9 @@ func TestRequestPropertyRequiredAcrossAllOf(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			base := positionDoc("request-property", schema(tc.base))
 			revision := positionDoc("request-property", schema(tc.revision))
-			report, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+			report, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 			require.NoError(t, err)
-			changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), report, sources, checker.INFO)
+			changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), report, checker.INFO)
 			if tc.wantID == "" {
 				require.Empty(t, changes)
 				return
@@ -163,9 +101,9 @@ func TestRequestPropertyRequiredInParentAndBranch(t *testing.T) {
 				{optional, required, checker.RequestPropertyBecameRequiredId},
 				{required, optional, checker.RequestPropertyBecameOptionalId},
 			} {
-				report, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), pair.base, pair.revision)
+				report, err := diff.GetFromSpecInfo(diff.NewConfig(), pair.base, pair.revision)
 				require.NoError(t, err)
-				changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), report, sources, checker.INFO)
+				changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), report, checker.INFO)
 				requireSingleChange(t, changes, pair.wantID)
 			}
 		})

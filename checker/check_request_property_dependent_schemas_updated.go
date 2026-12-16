@@ -13,19 +13,19 @@ const (
 	RequestPropertyDependentSchemaRemovedId = "request-property-dependent-schema-removed"
 )
 
-func RequestPropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.DependentSchemasDiff != nil {
 			depSchemasDiff := info.SchemaDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				revisionSource := location.SchemaMapItemSource(info.OpInfo.RevisionOperation(), depSchemasDiff.Revision, name)
 				result = append(result, info.NewChange(RequestBodyDependentSchemaAddedId, []any{name}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				baseSource := location.SchemaMapItemSource(info.OpInfo.BaseOperation(), depSchemasDiff.Base, name)
 				result = append(result, info.NewChange(RequestBodyDependentSchemaRemovedId, []any{name}, "").
 					WithSources(baseSource, nil))
 			}
@@ -38,12 +38,12 @@ func RequestPropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, operatio
 			propName := p.FullName()
 			depSchemasDiff := p.PropertyDiff.DependentSchemasDiff
 			for _, name := range depSchemasDiff.Added {
-				revisionSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Revision, depSchemasDiff.Revision, name)
+				revisionSource := location.SchemaMapItemSource(info.OpInfo.RevisionOperation(), depSchemasDiff.Revision, name)
 				result = append(result, p.NewChange(RequestPropertyDependentSchemaAddedId, []any{name, propName}, "").
 					WithSources(nil, revisionSource))
 			}
 			for _, name := range depSchemasDiff.Deleted {
-				baseSource := location.SchemaMapItemSource(operationsSources, info.MethodDiff.Base, depSchemasDiff.Base, name)
+				baseSource := location.SchemaMapItemSource(info.OpInfo.BaseOperation(), depSchemasDiff.Base, name)
 				result = append(result, p.NewChange(RequestPropertyDependentSchemaRemovedId, []any{name, propName}, "").
 					WithSources(baseSource, nil))
 			}

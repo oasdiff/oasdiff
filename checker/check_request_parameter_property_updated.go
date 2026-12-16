@@ -19,10 +19,10 @@ const (
 // Unlike RequestPropertyUpdatedCheck for a request body, it does not read the
 // deprecated flag or the sunset date of a removed property, and it does not
 // tell a new required property with a default value from one without.
-func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
-		baseSource, revisionSource := location.ParameterSources(operationsSources, p.OpInfo.Operations, p.ParamDiff)
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		baseSource, revisionSource := location.ParameterSources(p.OpInfo, p.ParamDiff)
 
 		p.WalkRemovedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {
 			if prop.Schema.ReadOnly {
@@ -40,7 +40,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 			id := NewOptionalRequestParameterPropertyId
-			if object.RequiredInRevision(prop.Property) {
+			if object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				if p.Location == "header" {
 					// Reported as new-required-request-header-property.
 					return

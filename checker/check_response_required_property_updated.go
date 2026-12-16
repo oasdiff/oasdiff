@@ -23,10 +23,10 @@ const (
 	ResponseRequiredPropertyRemovedBeforeSunsetId    = "response-required-property-removed-before-sunset"
 )
 
-func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property, and the single
 		// emission point for the response side. Which one depends on whether an
 		// alternative still describes everything the base did: if none does, a
@@ -49,12 +49,12 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyRemovedId
 			}
-			if !object.RequiredInBase(prop.Property) {
+			if !object.RequiredInBase(prop.Referrers(), prop.Property) {
 				// Covered by response-optional-property-removed
 				return
 			}
 
-			// A property that moved into a oneOf wrapping (#702) was not
+			// A property that moved into a oneOf wrapping was not
 			// removed from the contract, so the raw "property removed"
 			// finding is a false positive. Suppress it; the breaking nature
 			// of the wrapping is reported once per body as
@@ -77,7 +77,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id, args = stageId, append(args, extra...)
 			}
 
-			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			baseSource := location.PropertySource(info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				args,
@@ -89,12 +89,12 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			if prop.Schema.WriteOnly {
 				id = ResponseRequiredWriteOnlyPropertyAddedId
 			}
-			if !object.RequiredInRevision(prop.Property) {
+			if !object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				// Covered by response-optional-property-added
 				return
 			}
 
-			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
+			revisionSource := location.PropertySource(info.OpInfo.RevisionOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},

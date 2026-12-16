@@ -1,0 +1,61 @@
+description: 'The enum keyword is removed from a request parameter, body and property and from a response body and property. Each is reported once, by a became-not-enum rule: not as one removed value per enum entry. A request accepts every value it accepted before, and a response may now hold values a client does not expect, except in a write-only property, which a response does not carry.'
+changes:
+    - id: response-mediatype-became-not-enum
+      level: error
+      text: removed the enum constraint from the response schema `text/plain` for the response status `200`
+      comment: The server may now return any value of the schema's type, including values the previous enum excluded, so a client written against it may not handle the response.
+      operation: PUT
+      operationId: setMode
+      path: /mode
+      base: "56:38"
+    - id: response-property-became-not-enum
+      level: error
+      text: removed the enum constraint from the `status` response property for the response status `200`
+      comment: The server may now return any value of the property's type, including values the previous enum excluded, so a client written against it may not handle the response.
+      operation: POST
+      operationId: createPet
+      path: /pets
+      base: "41:42"
+    - id: request-body-became-not-enum
+      level: info
+      text: removed the enum constraint from the request body
+      operation: PUT
+      operationId: setMode
+      path: /mode
+      base: "50:36"
+    - id: request-parameter-became-not-enum
+      level: info
+      text: removed the enum constraint from the `query` request parameter `status`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "10:34"
+    - id: request-parameter-property-became-not-enum
+      level: info
+      text: removed the enum constraint from the property `origin` of the `query` request parameter `filter`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: "18:38"
+    - id: request-property-became-not-enum
+      level: info
+      text: removed the enum constraint from the request property `kind`
+      operation: POST
+      operationId: createPet
+      path: /pets
+      base: "32:54"
+    - id: request-property-became-not-enum
+      level: info
+      text: removed the enum constraint from the request property `status`
+      operation: POST
+      operationId: createPet
+      path: /pets
+      base: "31:40"
+    - id: response-property-became-not-enum
+      level: info
+      text: removed the enum constraint from the `secret` response property for the response status `200`
+      comment: The property is write-only, so it never appears in responses and this change cannot invalidate one.
+      operation: POST
+      operationId: createPet
+      path: /pets
+      base: "42:59"

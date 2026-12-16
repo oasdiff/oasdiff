@@ -1,0 +1,8 @@
+description: Message includes stability when parameter deprecated with stability but no sunset.
+changes:
+    - id: request-parameter-deprecated
+      level: info
+      text: '`query` request parameter `id` was deprecated (stability: beta)'
+      operation: GET
+      path: /api/test
+      revision: "23:7"

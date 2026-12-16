@@ -22,8 +22,8 @@ import (
 //
 // property is where the walk found the schema that has the enum, and
 // propertyDiff is the diff of that schema.
-func OpenUnionAccepted(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, references func() schemawalk.References) bool {
-	return everyUnionAccepts(property, propertyDiff, value, references, func(union *diff.SchemaDiff) *openapi3.Schema { return union.Base })
+func OpenUnionAccepted(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, referrers func() schemawalk.Referrers) bool {
+	return everyUnionAccepts(property, propertyDiff, value, referrers, func(union *diff.SchemaDiff) *openapi3.Schema { return union.Base })
 }
 
 // OpenUnionStillAccepts is OpenUnionAccepted for a value removed from the
@@ -32,21 +32,17 @@ func OpenUnionAccepted(property schemawalk.Property, propertyDiff *diff.SchemaDi
 // response may still carry it, so removing it from the enum narrows nothing.
 // The revision decides because it is the schema the server validates with
 // after the change.
-func OpenUnionStillAccepts(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, references func() schemawalk.References) bool {
-	return everyUnionAccepts(property, propertyDiff, value, references, func(union *diff.SchemaDiff) *openapi3.Schema { return union.Revision })
+func OpenUnionStillAccepts(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, referrers func() schemawalk.Referrers) bool {
+	return everyUnionAccepts(property, propertyDiff, value, referrers, func(union *diff.SchemaDiff) *openapi3.Schema { return union.Revision })
 }
 
 // everyUnionAccepts reports whether every union around the enum accepts value
 // through a sibling anyOf branch, in the schema side picks from the union.
-func everyUnionAccepts(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, references func() schemawalk.References, side func(*diff.SchemaDiff) *openapi3.Schema) bool {
+func everyUnionAccepts(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, referrers func() schemawalk.Referrers, side func(*diff.SchemaDiff) *openapi3.Schema) bool {
 	if property.Name != "" {
 		return false
 	}
-	parents, shared := references().Parents(property.FullName())
-	if !shared {
-		parents = []*diff.SchemaDiff{property.Parent}
-	}
-	return !slices.ContainsFunc(parents, func(parent *diff.SchemaDiff) bool {
+	return !slices.ContainsFunc(referrers().Parents(propertyDiff), func(parent *diff.SchemaDiff) bool {
 		return !anyOfSiblingAccepts(parent, propertyDiff, value, side)
 	})
 }

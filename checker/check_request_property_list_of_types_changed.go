@@ -12,11 +12,11 @@ const (
 	RequestPropertyListOfTypesNarrowedId = "request-property-list-of-types-narrowed"
 )
 
-func RequestPropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyListOfTypesChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		opInfo := diffwalk.NewOpInfoFromDiff(config, info.MethodDiff, operationsSources, info.Method, info.OperationPath)
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		opInfo := info.OpInfo
 
 		// Body-level
 		result = append(result, checkBodyListOfTypesChange(

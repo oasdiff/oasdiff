@@ -22,17 +22,17 @@ var requestParameterSunsetChangeIds = deprecation.SunsetChangeIds{
 	ChangedTooSmall:       RequestParameterSunsetDateChangedTooSmallId,
 }
 
-func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if !p.ParamDiff.Revision.Deprecated {
 			return
 		}
 
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := stability.DeprecationDays(config, p.OpInfo.Operation.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, p.OpInfo.RevisionOperation().Extensions)
 
 		id, extra, comment, ok := deprecation.SunsetChange(p.ParamDiff.ExtensionsDiff, p.ParamDiff.Base.Extensions, p.ParamDiff.Revision.Extensions, days, daysKnown, requestParameterSunsetChangeIds)
 		if !ok {
@@ -40,13 +40,13 @@ func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources
 		}
 		args := append([]any{p.Location, p.ParamName}, extra...)
 
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff, diff.SunsetExtension)
+		baseSource, revisionSource := location.ParameterFieldSources(p.OpInfo, p.ParamDiff, diff.SunsetExtension)
 		if id == RequestParameterSunsetParseId {
 			// the revision's value is the one that failed to parse, so the base
 			// is not part of this finding
 			baseSource = nil
 		}
-		result = append(result, p.OpInfo.NewApiChange(id, args, comment).WithSources(baseSource, revisionSource))
+		result = append(result, p.OpInfo.NewChange(id, args, comment).WithSources(baseSource, revisionSource))
 	})
 
 	return result

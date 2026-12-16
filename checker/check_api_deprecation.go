@@ -16,7 +16,6 @@ const (
 	EndpointReactivatedId          = "endpoint-reactivated"
 	APIDeprecatedSunsetParseId     = "api-deprecated-sunset-parse"
 	APIDeprecatedSunsetMissingId   = "api-deprecated-sunset-missing"
-	APIInvalidStabilityLevelId     = "api-invalid-stability-level"
 	APISunsetDateTooSmallId        = "api-sunset-date-too-small"
 	EndpointDeprecatedId           = "endpoint-deprecated"
 	EndpointDeprecatedWithSunsetId = "endpoint-deprecated-with-sunset"
@@ -55,50 +54,41 @@ var apiDeprecationIds = deprecation.Ids{
 	SunsetTooSmall: APISunsetDateTooSmallId,
 }
 
-func APIDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APIDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.DeprecatedDiff == nil {
+			return
 		}
-		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
-			if methodDiff.DeprecatedDiff == nil {
-				continue
-			}
 
-			op := pathItem.Revision.GetOperation(operation)
+		op := methodDiff.Revision
 
-			days, ok := stability.DeprecationDays(config, op.Extensions)
-			if !ok && deprecation.NowDeprecated(methodDiff.DeprecatedDiff) {
-				// handled in CheckBackwardCompatibility
-				continue
-			}
-
-			stage := deprecation.Announce(methodDiff.DeprecatedDiff, op.Extensions, days, apiDeprecationIds)
-
-			field := "deprecated"
-			if stage.AtSunset {
-				// A finding about the sunset date points at x-sunset, not at deprecated.
-				field = diff.SunsetExtension
-			}
-			baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, field)
-
-			// The details describe the deprecation, so they are left off a
-			// finding about the sunset date.
-			details := ""
-			switch stage.Id {
-			case EndpointReactivatedId, EndpointDeprecatedId, EndpointDeprecatedWithSunsetId:
-				details = formatDeprecationDetails(op.Extensions)
-			}
-
-			result = append(result, diffwalk.NewOpInfo(config, op, operationsSources, operation, path).NewApiChange(stage.Id, stage.Args, "").
-				WithSources(baseSource, revisionSource).WithDetails(details))
+		days, ok := stability.DeprecationDays(config, op.Extensions)
+		if !ok && deprecation.NowDeprecated(methodDiff.DeprecatedDiff) {
+			// handled in CheckBackwardCompatibility
+			return
 		}
-	}
+
+		stage := deprecation.Announce(methodDiff.DeprecatedDiff, op.Extensions, days, apiDeprecationIds)
+
+		field := "deprecated"
+		if stage.AtSunset {
+			// A finding about the sunset date points at x-sunset, not at deprecated.
+			field = diff.SunsetExtension
+		}
+		baseSource, revisionSource := location.OperationFieldSources(methodDiff, field)
+
+		// The details describe the deprecation, so they are left off a
+		// finding about the sunset date.
+		details := ""
+		switch stage.Id {
+		case EndpointReactivatedId, EndpointDeprecatedId, EndpointDeprecatedWithSunsetId:
+			details = formatDeprecationDetails(op.Extensions)
+		}
+
+		result = append(result, opInfo.NewChange(stage.Id, stage.Args, "").
+			WithSources(baseSource, revisionSource).WithDetails(details))
+	})
 
 	return result
 }

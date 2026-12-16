@@ -1,0 +1,18 @@
+description: 'A property inside an OpenAPI 3.2 itemSchema, which types one item of a streamed body, is checked by the same rules as a body property: both checks reach it through the media-type walkers, and the "(item schema)" detail tells the two apart.'
+changes:
+    - id: request-property-stability-decreased
+      level: error
+      text: request property `name` stability level decreased from `stable` to `draft` (item schema)
+      operation: POST
+      operationId: streamTest
+      path: /stream
+      base: "17:19"
+      revision: "17:19"
+    - id: response-property-stability-decreased
+      level: error
+      text: response property `id` stability level decreased from `stable` to `draft` (item schema)
+      operation: POST
+      operationId: streamTest
+      path: /stream
+      base: "28:21"
+      revision: "28:21"

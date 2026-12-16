@@ -12,13 +12,13 @@ const (
 	RequestPropertyMinItemsIncreasedId = "request-property-min-items-increased"
 )
 
-func RequestPropertyMinItemsIncreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMinItemsIncreasedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if minItemsDiff := info.SchemaDiff.MinItemsDiff; minItemsDiff != nil &&
 			!bound.UintSet(minItemsDiff) && bound.Increased(minItemsDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "minItems")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minItems")
 			result = append(result, info.NewChange(
 				RequestBodyMinItemsIncreasedId,
 				[]any{minItemsDiff.To},
@@ -35,7 +35,7 @@ func RequestPropertyMinItemsIncreasedCheck(diffReport *diff.Diff, operationsSour
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "minItems")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minItems")
 			result = append(result, p.NewChange(
 				RequestPropertyMinItemsIncreasedId,
 				[]any{p.FullName(), minItemsDiff.To},

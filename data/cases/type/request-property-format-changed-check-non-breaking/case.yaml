@@ -1,0 +1,10 @@
+description: Generalizing request property format.
+changes:
+    - id: request-property-type-generalized
+      level: info
+      text: the `age` request property `type` was widened from `integer` to `number`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "21:19"
+      revision: "16:37"

@@ -1,0 +1,16 @@
+description: Adding discriminator to the request body or request body property.
+changes:
+    - id: request-body-discriminator-added
+      level: info
+      text: added request discriminator
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "17:15"
+    - id: request-property-discriminator-added
+      level: info
+      text: added discriminator to `oneOf[#/components/schemas/Dog]/breed` request property
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "37:11"

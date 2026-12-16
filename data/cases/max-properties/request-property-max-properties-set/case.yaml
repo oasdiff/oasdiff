@@ -1,0 +1,10 @@
+description: Setting request property maxProperties.
+changes:
+    - id: request-property-max-properties-set
+      level: error
+      text: the `filter` request property's maxProperties was set to `10`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "17:37"

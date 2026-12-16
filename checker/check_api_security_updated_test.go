@@ -10,207 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// adding a new global security to the API
-func TestAPIGlobalSecurityyAdded(t *testing.T) {
-	s1, err := open("../data/checker/api_security_global_added_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_global_added_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	removed := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessRemovedId)
-	require.Equal(t, "POST", removed.GetOperation())
-	require.Equal(t, "/subscribe", removed.GetPath())
-	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `petstore_auth[read:pets, write:pets]`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// adding a global security that no endpoint inherits
-func TestAPIGlobalSecurityAddedNotInherited(t *testing.T) {
-	errs := checkChanges(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_anonymous_op_api_key.yaml", "../data/checker/api_security_anonymous_global_api_key_op_api_key.yaml")
-	added := requireSingleChange(t, errs, checker.APIGlobalSecurityAddedCheckId)
-	require.Equal(t, "the security scheme `apiKey` was added to the API", added.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing a global security from the API
-func TestAPIGlobalSecurityyDeleted(t *testing.T) {
-	s1, err := open("../data/checker/api_security_global_added_revision.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_global_added_base.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	added := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessAddedId)
-	require.Equal(t, "/subscribe", added.GetPath())
-}
-
-// removing a global security that no endpoint inherits
-func TestAPIGlobalSecurityRemovedNotInherited(t *testing.T) {
-	errs := checkChanges(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_anonymous_global_api_key_op_api_key.yaml", "../data/checker/api_security_anonymous_op_api_key.yaml")
-	removed := requireSingleChange(t, errs, checker.APIGlobalSecurityRemovedCheckId)
-	require.Equal(t, "the security scheme `apiKey` was removed from the API", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing a security scope from an API global security
-func TestAPIGlobalSecurityScopeRemoved(t *testing.T) {
-	s1, err := open("../data/checker/api_security_global_added_revision.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_global_added_revision.yaml")
-	require.NoError(t, err)
-
-	s2.Spec.Security[0]["petstore_auth"] = s2.Spec.Security[0]["petstore_auth"][:1]
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	removed := requireSingleChange(t, errs, checker.APISecurityScopeRemovedId)
-	require.Equal(t, checker.INFO, removed.GetLevel())
-	require.Equal(t, "/subscribe", removed.GetPath())
-	require.Equal(t, checker.APISecurityInheritedCommentId, removed.(checker.ApiChange).Comment)
-}
-
-// adding a security scope from an API global security
-func TestAPIGlobalSecurityScopeAdded(t *testing.T) {
-	s1, err := open("../data/checker/api_security_global_added_revision.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_global_added_revision.yaml")
-	require.NoError(t, err)
-
-	s1.Spec.Security[0]["petstore_auth"] = s2.Spec.Security[0]["petstore_auth"][:1]
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	added := requireSingleChange(t, errs, checker.APISecurityScopeAddedId)
-	require.Equal(t, checker.ERR, added.GetLevel())
-	require.Equal(t, "/subscribe", added.GetPath())
-}
-
-// replacing the top-level requirement rejects clients of every operation that
-// inherits it
-func TestAPIGlobalSecurityReplaced(t *testing.T) {
-	require.ElementsMatch(t, []securityFinding{
-		{checker.APISecurityRemovedCheckId, checker.ERR, "/pets"},
-		{checker.APISecurityAddedCheckId, checker.INFO, "/pets"},
-	}, securityFindings(t, "global_api_key", "global_bearer"))
-}
-
-// a top-level change that no operation inherits affects no client
-func TestAPIGlobalSecurityNotInherited(t *testing.T) {
-	errs := checkChanges(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_anonymous_op_api_key.yaml", "../data/checker/api_security_anonymous_global_api_key_op_api_key.yaml")
-	added := requireSingleChange(t, errs, checker.APIGlobalSecurityAddedCheckId)
-	require.Equal(t, checker.INFO, added.GetLevel())
-	require.Equal(t, "No endpoint inherits the API's top-level security requirements, so this change affects no client.", added.GetComment(checker.NewDefaultLocalizer()))
-}
-
-// adding a new security to the API endpoint
-func TestAPISecurityAdded(t *testing.T) {
-	s1, err := open("../data/checker/api_security_added_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_added_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	removed := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessRemovedId)
-	requireApiChange(t, checker.ApiChange{
-		Id:        checker.APISecurityAnonymousAccessRemovedId,
-		Args:      []any{"petstore_auth[read:pets, write:pets]"},
-		Operation: "POST",
-		Path:      "/subscribe",
-	}, removed)
-	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `petstore_auth[read:pets, write:pets]`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// adding an alternative to an endpoint that already requires security
-func TestAPISecurityAddedToSecuredEndpoint(t *testing.T) {
-	errs := checkChanges(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_anonymous_global_api_key.yaml", "../data/checker/api_security_anonymous_global_api_key_op_bearer.yaml")
-	added := requireChange(t, errs, checker.APISecurityAddedCheckId)
-	require.Equal(t, "the endpoint scheme security `bearer` was added to the API", added.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing the only security requirement of an API endpoint makes it anonymous,
-// which accepts every request, so the removed requirement is not an error
-func TestAPISecurityDeleted(t *testing.T) {
-	s1, err := open("../data/checker/api_security_added_revision.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_added_base.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:        checker.APISecurityAnonymousAccessAddedId,
-		Operation: "POST",
-		Path:      "/subscribe",
-	}, errs)
-	require.Equal(t, "the endpoint now allows anonymous access", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing a security scope from an API endpoint security
-func TestAPISecurityScopeRemoved(t *testing.T) {
-	s1, err := open("../data/checker/api_security_updated_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_updated_revision.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:        checker.APISecurityScopeRemovedId,
-		Args:      []any{"read:pets", "petstore_auth"},
-		Operation: "POST",
-		Path:      "/subscribe",
-	}, errs)
-	require.Equal(t, "the security scope `read:pets` was removed from the endpoint's security scheme `petstore_auth`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// adding a security scope to an API endpoint security
-func TestAPISecurityScopeAdded(t *testing.T) {
-	s1, err := open("../data/checker/api_security_updated_revision.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/api_security_updated_base.yaml")
-	require.NoError(t, err)
-
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO)
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:        checker.APISecurityScopeAddedId,
-		Args:      []any{"read:pets", "petstore_auth"},
-		Operation: "POST",
-		Path:      "/subscribe",
-	}, errs)
-	require.Equal(t, "the security scope `read:pets` was added to the endpoint's security scheme `petstore_auth`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
-// removing a global security, with source tracking: the change points at the
-// document-root "security" field of the base spec.
-func TestAPIGlobalSecurityDeleted_WithSources(t *testing.T) {
-	errs := checkChangesWithOrigins(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_global_added_revision.yaml", "../data/checker/api_security_global_added_base.yaml")
-	anonymous := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessAddedId)
-	require.NotEmpty(t, anonymous.GetBaseSource())
-	require.Equal(t, "../data/checker/api_security_global_added_revision.yaml", anonymous.GetBaseSource().File)
-	require.Equal(t, 5, anonymous.GetBaseSource().Line)
-}
-
-// removing an endpoint security, with source tracking: the change points at the
-// operation's "security" field of the base spec, and at the operation in the
-// revision, which has no "security" field.
-func TestAPISecurityDeleted_WithSources(t *testing.T) {
-	errs := checkChangesWithOrigins(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_added_revision.yaml", "../data/checker/api_security_added_base.yaml")
-	requireSingleChange(t, errs, checker.APISecurityAnonymousAccessAddedId)
-
-	require.NotEmpty(t, errs[0].GetBaseSource())
-	require.Equal(t, "../data/checker/api_security_added_revision.yaml", errs[0].GetBaseSource().File)
-	require.Equal(t, 23, errs[0].GetBaseSource().Line)
-	require.Equal(t, "../data/checker/api_security_added_base.yaml", errs[0].GetRevisionSource().File)
-}
-
 // No security requirement means anonymous access, so the first requirement
 // narrows access and removing the last one widens it. Each fixture has a
 // /pets operation that varies and a /health operation that always declares
@@ -341,14 +140,6 @@ func TestAPIInheritedSecurityAnonymousAccessStability(t *testing.T) {
 	require.Contains(t, securityFindingIds(t, "alpha_global_api_key", "alpha_global_anonymous", checker.WithStabilityLevel(checker.StabilityAlpha)), checker.APISecurityAnonymousAccessAddedId)
 }
 
-// each alternative the endpoint now accepts is listed
-func TestAPISecurityAnonymousAccessRemovedAlternatives(t *testing.T) {
-	errs := checkChanges(t, checker.APISecurityUpdatedCheck, "../data/checker/api_security_anonymous_none.yaml", "../data/checker/api_security_anonymous_op_api_key_or_bearer.yaml")
-	removed := requireSingleChange(t, errs, checker.APISecurityAnonymousAccessRemovedId)
-	require.Equal(t, []any{"apiKey | bearer"}, removed.GetArgs())
-	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts `apiKey | bearer`", removed.GetUncolorizedText(checker.NewDefaultLocalizer()))
-}
-
 func TestAPISecurityAnonymousAccessText(t *testing.T) {
 	l := checker.NewDefaultLocalizer()
 	require.Equal(t, "the endpoint no longer allows anonymous access and now only accepts apiKey", l(checker.APISecurityAnonymousAccessRemovedId, "apiKey"))
@@ -435,10 +226,10 @@ func TestAPISecurityListPositions(t *testing.T) {
 			}
 			return s
 		}
-		d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), spec(base), spec(revision))
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(base), spec(revision))
 		require.NoError(t, err)
 		result := []securityFinding{}
-		for _, change := range checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO) {
+		for _, change := range checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, checker.INFO) {
 			result = append(result, securityFinding{Id: change.GetId(), Level: change.GetLevel(), Path: change.GetPath()})
 		}
 		return result
@@ -451,4 +242,34 @@ func TestAPISecurityListPositions(t *testing.T) {
 			require.ElementsMatch(t, tc.want, findings(t, base, revision, true), "top level")
 		})
 	}
+}
+
+type securityFinding struct {
+	Id    string
+	Level checker.Level
+	Path  string
+}
+
+// securityFindings runs APISecurityUpdatedCheck over two api_security_anonymous_ fixtures.
+func securityFindings(t *testing.T, base, revision string, opts ...checker.Option) []securityFinding {
+	t.Helper()
+	changes := checkChanges(t, checker.APISecurityUpdatedCheck,
+		"../data/checker/api_security_anonymous_"+base+".yaml",
+		"../data/checker/api_security_anonymous_"+revision+".yaml",
+		opts...)
+
+	result := []securityFinding{}
+	for _, change := range changes {
+		result = append(result, securityFinding{Id: change.GetId(), Level: change.GetLevel(), Path: change.GetPath()})
+	}
+	return result
+}
+
+func securityFindingIds(t *testing.T, base, revision string, opts ...checker.Option) []string {
+	t.Helper()
+	result := []string{}
+	for _, finding := range securityFindings(t, base, revision, opts...) {
+		result = append(result, finding.Id)
+	}
+	return result
 }

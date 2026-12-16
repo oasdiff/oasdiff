@@ -1,0 +1,52 @@
+description: Restricting a property of a request parameter to an enum narrows what the server accepts.
+changes:
+    - id: request-header-property-became-enum
+      level: error
+      text: the `X-Meta` request header's property `kind` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets/{coords}
+      revision: "54:17"
+    - id: request-parameter-became-enum
+      level: error
+      text: the `header` request parameter `X-Kind` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets/{coords}
+      revision: "59:13"
+    - id: request-parameter-property-became-enum
+      level: error
+      text: the property `inner/kind` of the `query` request parameter `filter` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets/{coords}
+      revision: "38:21"
+    - id: request-parameter-property-became-enum
+      level: error
+      text: the property `kind` of the `query` request parameter `filter` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets/{coords}
+      revision: "28:17"
+    - id: request-parameter-property-became-enum
+      level: error
+      text: the property `theme` of the `cookie` request parameter `prefs` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets/{coords}
+      revision: "46:17"
+    - id: request-parameter-property-became-enum
+      level: error
+      text: the property `unit` of the `path` request parameter `coords` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets/{coords}
+      revision: "18:17"
+    - id: request-parameter-property-became-enum
+      level: info
+      text: the property `internal` of the `query` request parameter `filter` was restricted to a list of enum values
+      comment: The property is read-only, so it never appears in requests and this change cannot invalidate one.
+      operation: GET
+      operationId: listPets
+      path: /pets/{coords}
+      revision: "32:17"

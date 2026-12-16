@@ -1,0 +1,7 @@
+description: Removing a global security that no endpoint inherits.
+changes:
+    - id: api-global-security-removed
+      level: info
+      text: the security scheme `apiKey` was removed from the API
+      comment: No endpoint inherits the API's top-level security requirements, so this change affects no client.
+      base: "5:1"

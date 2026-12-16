@@ -1,0 +1,10 @@
+description: Setting the maximum of a request body.
+changes:
+    - id: request-body-max-set
+      level: error
+      text: the request's body max was set to `15.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: addPet
+      path: /pets
+      revision: "14:15"

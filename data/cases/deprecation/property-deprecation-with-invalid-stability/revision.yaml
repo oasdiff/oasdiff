@@ -1,0 +1,66 @@
+components:
+    schemas:
+        TestRequest:
+            properties:
+                name:
+                    description: Name property
+                    type: string
+                oldField:
+                    deprecated: true
+                    description: Old field that is now deprecated with future sunset
+                    type: string
+                    x-sunset: "2099-12-31"
+            type: object
+        TestResponse:
+            properties:
+                id:
+                    description: ID property
+                    type: string
+                legacyField:
+                    deprecated: true
+                    description: Legacy field that is now deprecated with future sunset
+                    type: string
+                    x-sunset: "2099-12-31"
+            type: object
+info:
+    title: Property Deprecation Test
+    version: 1.0.1
+openapi: 3.0.0
+paths:
+    /test:
+        post:
+            operationId: createTest
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TestRequest'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TestResponse'
+                    description: Success
+            summary: Test endpoint
+            x-stability-level:
+                - 34
+                - 105
+                - 110
+                - 118
+                - 97
+                - 108
+                - 105
+                - 100
+                - 45
+                - 115
+                - 116
+                - 97
+                - 98
+                - 105
+                - 108
+                - 105
+                - 116
+                - 121
+                - 34

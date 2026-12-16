@@ -1,0 +1,16 @@
+description: Removing pattern property from request and response body.
+changes:
+    - id: response-body-pattern-property-removed
+      level: error
+      text: removed the pattern property `^x-` from the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:19"
+    - id: request-body-pattern-property-removed
+      level: info
+      text: removed the pattern property `^x-` from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "18:17"

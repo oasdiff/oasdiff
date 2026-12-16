@@ -1,0 +1,74 @@
+description: Changing discriminator propertyName in the response body or response property.
+changes:
+    - id: response-body-discriminator-property-name-changed
+      level: info
+      text: response discriminator property name changed from `petType` to `petType2` for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "18:17"
+      revision: "18:17"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `oneOf[#/components/schemas/Cat]/petType2` to the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "59:9"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed1]/name2` to the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "47:9"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed2]/name2` to the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "53:9"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `oneOf[#/components/schemas/Dog]/petType2` to the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      revision: "29:9"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `oneOf[#/components/schemas/Cat]/petType` from the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "59:9"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed1]/name` from the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "47:9"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `oneOf[#/components/schemas/Dog]/breed/oneOf[#/components/schemas/Breed2]/name` from the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "53:9"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `oneOf[#/components/schemas/Dog]/petType` from the response with the `200` status
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "29:9"
+    - id: response-property-discriminator-property-name-changed
+      level: info
+      text: response discriminator property name changed for `oneOf[#/components/schemas/Dog]/breed` response property from `name` to `name2` for the response status `200`
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "38:11"
+      revision: "38:11"

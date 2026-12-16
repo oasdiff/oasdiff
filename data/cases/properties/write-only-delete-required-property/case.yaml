@@ -1,0 +1,23 @@
+description: Deleting a required write-only property in response body is not breaking.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `test`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "58:9"
+    - id: response-required-write-only-property-removed
+      level: info
+      text: removed the required write-only property `test` from the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "58:9"
+    - id: response-required-write-only-property-removed
+      level: info
+      text: removed the required write-only property `test` from the response with the `200` status
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      base: "58:9"

@@ -3,6 +3,7 @@ package checker
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -19,12 +20,12 @@ const (
 	PrefixItemsChangedCommentId = "prefix-items-changed-warning-comment"
 )
 
-func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		if prefixItemsChangedContract(info.SchemaDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, info.SchemaDiff, "prefixItems")
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if values.PrefixItemsChanged(info.SchemaDiff) {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "prefixItems")
 			if len(info.SchemaDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, info.NewChange(RequestBodyPrefixItemsAddedId, []any{info.SchemaDiff.PrefixItemsDiff.Added.String()}, PrefixItemsChangedCommentId).
 					WithSources(nil, revisionSource))
@@ -36,11 +37,11 @@ func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 		}
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			if !prefixItemsChangedContract(p.PropertyDiff) {
+			if !values.PrefixItemsChanged(p.PropertyDiff) {
 				return
 			}
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.MethodDiff, p.PropertyDiff, "prefixItems")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "prefixItems")
 
 			if len(p.PropertyDiff.PrefixItemsDiff.Added) > 0 {
 				result = append(result, p.NewChange(RequestPropertyPrefixItemsAddedId, []any{p.PropertyDiff.PrefixItemsDiff.Added.String(), propName}, PrefixItemsChangedCommentId).

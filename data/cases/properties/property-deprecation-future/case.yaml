@@ -1,0 +1,23 @@
+description: Deleting a deprecated property before its sunset date is breaking.
+changes:
+    - id: request-property-removed-before-sunset
+      level: error
+      text: removed the request property `created` before the sunset date `9999-08-10`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "49:9"
+    - id: response-required-property-removed-before-sunset
+      level: error
+      text: removed the required property `created` from the response with the `200` status before the sunset date `9999-08-10`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "49:9"
+    - id: response-required-property-removed-before-sunset
+      level: error
+      text: removed the required property `created` from the response with the `200` status before the sunset date `9999-08-10`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      base: "49:9"

@@ -10,24 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// changing required response property to optional
-func TestResponsePropertyBecameOptionalCheck(t *testing.T) {
-	s1, err := open("../data/checker/response_property_became_optional_base.yaml")
-	require.NoError(t, err)
-	s2, err := open("../data/checker/response_property_became_optional_revision.yaml")
-	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
-	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, osm, checker.ERR)
-	requireSingleApiChange(t, checker.ApiChange{
-		Id:          checker.ResponsePropertyBecameOptionalId,
-		Args:        []any{"data/name", "200"},
-		Operation:   "POST",
-		Path:        "/api/v1.0/groups",
-		OperationId: "createOneGroup",
-	}, errs)
-}
-
 // changing required response property to optional — schema defined in an external $ref file.
 // Verifies that revision.yaml tracking (base source) points to the correct line in the $ref'd file.
 // This exercises the yaml3 root-mapping origin fix: previously, schemas loaded from $ref'd files
@@ -42,10 +24,10 @@ func TestResponsePropertyBecameOptionalCheck_ExternalRef(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/ref-chain-example/revision/openapi.yaml"))
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, osm, checker.ERR)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, checker.ERR)
 	require.NotEmpty(t, errs)
 
 	// Find an error for "id" becoming optional
@@ -73,12 +55,12 @@ func TestResponseWriteOnlyPropertyBecameOptionalCheck(t *testing.T) {
 	require.NoError(t, err)
 	s2, err := open("../data/checker/response_property_became_optional_revision.yaml")
 	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	s1.Spec.Components.Schemas["GroupView"].Value.Properties["data"].Value.Properties["name"].Value.WriteOnly = true
 
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, checker.INFO)
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.ResponseWriteOnlyPropertyBecameOptionalId,
 		Args:        []any{"data/name", "200"},
@@ -86,15 +68,4 @@ func TestResponseWriteOnlyPropertyBecameOptionalCheck(t *testing.T) {
 		Path:        "/api/v1.0/groups",
 		OperationId: "createOneGroup",
 	}, errs)
-}
-
-// A required list can name a property the schema does not declare, and the
-// object must still have it. Declaring it while dropping the requirement
-// makes it optional.
-func TestResponseUndeclaredPropertyBecameOptional(t *testing.T) {
-	changes := sharedSchemaChanges(t, "response_undeclared_property_became_optional", checker.ResponsePropertyBecameOptionalCheck)
-
-	require.Len(t, changes, 1)
-	require.Equal(t, checker.ResponsePropertyBecameOptionalId, changes[0].GetId())
-	require.Equal(t, checker.ERR, changes[0].GetLevel())
 }

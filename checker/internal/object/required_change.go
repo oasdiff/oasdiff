@@ -9,7 +9,7 @@ import (
 // RequiredChangeAt returns the property of object named by a change to
 // schemaDiff's required list, and whether the change is one to report here.
 // schemaDiff is object or one of its allOf branches.
-func RequiredChangeAt(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (Property, Property, bool) {
+func RequiredChangeAt(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (PropertyFacts, PropertyFacts, bool) {
 	base, revision, relevant := effectiveRequiredChange(object, schemaDiff, name, added)
 	if !relevant || schemaDiff.AllOfDiff == nil {
 		return base, revision, relevant
@@ -44,9 +44,9 @@ func branchReportsRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.Schem
 	return false
 }
 
-func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision Property, relevant bool) {
-	base = Lookup(object.Base, schemaDiff.Base, name)
-	revision = Lookup(object.Revision, schemaDiff.Revision, name)
+func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision PropertyFacts, relevant bool) {
+	base = Lookup(object.Base, name)
+	revision = Lookup(object.Revision, name)
 	// A property that is not declared in the revision was removed, and a
 	// property that became required without being declared in the base was
 	// added. Both have their own checks. A property that became optional needs
@@ -56,9 +56,10 @@ func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDif
 		return base, revision, false
 	}
 	// The change has no effect on a property that another required list of
-	// the object names.
+	// the object names: one that named it in the base, when this list added
+	// it, or one that names it in the revision, when this list dropped it.
 	if added {
-		return base, revision, !base.RequiredElsewhere
+		return base, revision, !base.Required
 	}
-	return base, revision, !revision.RequiredElsewhere
+	return base, revision, !revision.Required
 }

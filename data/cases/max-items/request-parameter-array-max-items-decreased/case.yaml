@@ -1,0 +1,10 @@
+description: Decreasing maxItems on array parameter schema itself.
+changes:
+    - id: request-parameter-max-items-decreased
+      level: error
+      text: for the `query` request parameter `ids`, the maxItems was decreased from `50` to `10`
+      operation: GET
+      operationId: testOperation
+      path: /test
+      base: "14:13"
+      revision: "14:13"

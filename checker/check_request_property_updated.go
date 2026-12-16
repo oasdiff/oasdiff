@@ -36,10 +36,10 @@ const (
 	RequiredRequestPropertyWithDefaultCommentId = "required-request-property-with-default-error-comment"
 )
 
-func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property. Which one depends on
 		// whether an alternative still accepts everything the base did: if none
 		// does, a previously valid payload matches nothing; if one does, the
@@ -61,7 +61,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 				return
 			}
 
-			// A property that moved into a oneOf wrapping (#702) was not
+			// A property that moved into a oneOf wrapping was not
 			// removed from the contract, so the raw "property removed" finding
 			// is a false positive. Suppress it; the breaking nature of the
 			// wrapping is reported once per body as request-body-wrapped-in-one-of.
@@ -79,7 +79,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 			args := append([]any{prop.FullName()}, extra...)
 
-			baseSource := location.PropertySource(operationsSources, info.MethodDiff.Base, prop.Schema)
+			baseSource := location.PropertySource(info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				args,
@@ -93,9 +93,9 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 
 			propName := prop.FullName()
-			revisionSource := location.PropertySource(operationsSources, info.MethodDiff.Revision, prop.Schema)
+			revisionSource := location.PropertySource(info.OpInfo.RevisionOperation(), prop.Schema)
 
-			if object.RequiredInRevision(prop.Property) {
+			if object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				if prop.Schema.Default == nil {
 					result = append(result, prop.NewChange(
 						NewRequiredRequestPropertyId,

@@ -1,0 +1,10 @@
+description: Changing response's embedded property schema type from string/none to integer/int32 is breaking.
+changes:
+    - id: response-property-type-changed
+      level: error
+      text: the `items/testField` response's property `type/format` changed from `string` to `integer/int32` for status `200`
+      operation: GET
+      operationId: getTest
+      path: /api/atlas/v2/changeOfResponseArrayFieldTest
+      base: "36:11"
+      revision: "36:11"

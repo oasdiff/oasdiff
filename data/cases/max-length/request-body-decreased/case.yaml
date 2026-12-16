@@ -1,0 +1,10 @@
+description: Decreasing the maxLength of a request body narrows what the server accepts.
+changes:
+    - id: request-body-max-length-decreased
+      level: error
+      text: the request's body maxLength was decreased to `50`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "14:15"
+      revision: "14:15"

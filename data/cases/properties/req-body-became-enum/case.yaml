@@ -1,0 +1,9 @@
+description: Changing a request body to enum is breaking.
+changes:
+    - id: request-body-became-enum
+      level: error
+      text: request body was restricted to a list of enum values
+      operation: GET
+      operationId: getTest
+      path: /api/v2/changeOfRequestFieldValueTiedToEnumTest
+      revision: "20:15"

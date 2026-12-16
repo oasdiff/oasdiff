@@ -1,0 +1,10 @@
+description: Changing request property pattern.
+changes:
+    - id: request-property-pattern-changed
+      level: warning
+      text: changed the pattern of the request property `name` from `^\w+$` to `^[\w\s]+$`
+      comment: This is a warning because adding or changing a pattern may restrict the accepted values and break existing clients. For pattern changes, it is difficult to automatically analyze if the new pattern is a superset of the previous pattern (e.g. changed from '[0-9]+' to '[0-9]*')
+      operation: POST
+      path: /test
+      base: "23:11"
+      revision: "8:21"

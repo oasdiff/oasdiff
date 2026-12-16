@@ -1,0 +1,9 @@
+description: Changing an embedded response property to nullable is breaking.
+changes:
+    - id: response-property-became-nullable
+      level: error
+      text: the response property `name/name` became nullable for the status `201`
+      operation: POST
+      path: /payments/{id}
+      base: "19:23"
+      revision: "21:25"
