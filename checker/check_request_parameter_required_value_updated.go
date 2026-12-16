@@ -11,14 +11,14 @@ const (
 	RequestParameterBecomeOptionalId = "request-parameter-became-optional"
 )
 
-func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		requiredDiff := p.ParamDiff.RequiredDiff
 		if requiredDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo, p.ParamDiff, "required")
+		baseSource, revisionSource := location.ParameterFieldSources(p.OpInfo, p.ParamDiff, "required")
 
 		id := RequestParameterBecomeRequiredId
 

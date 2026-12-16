@@ -10,11 +10,10 @@ import (
 // response bodies, setting ResponseStatus on the info it passes.
 func WalkModifiedResponseSchemas(
 	diffReport *diff.Diff,
-	operationsSources diff.OperationsSourcesMap,
 	config *model.Config,
 	processor func(info MediaTypeInfo),
 ) {
-	walkModifiedResponses(diffReport, operationsSources, config, func(o OpInfo, responseStatus string, responseDiff *diff.ResponseDiff) {
+	walkModifiedResponses(diffReport, config, func(o OpInfo, responseStatus string, responseDiff *diff.ResponseDiff) {
 		if responseDiff.ContentDiff == nil {
 			return
 		}

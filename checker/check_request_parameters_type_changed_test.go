@@ -30,9 +30,9 @@ func TestRequestQueryParamScalarToFormExplodeArray_31Nullable(t *testing.T) {
 			s2, err := open("../data/checker/" + tc.revision)
 			require.NoError(t, err)
 
-			d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+			d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 			require.NoError(t, err)
-			errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterTypeChangedCheck), d, osm, checker.INFO)
+			errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterTypeChangedCheck), d, checker.INFO)
 			require.Len(t, errs, 1)
 			require.Equal(t, checker.RequestParameterTypeGeneralizedId, errs[0].GetId(),
 				"nullable scalar->form/explode array widening must be a generalization, not breaking")

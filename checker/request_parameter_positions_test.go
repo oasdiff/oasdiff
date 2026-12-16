@@ -45,10 +45,10 @@ func parameterPositionsSpec(t *testing.T, param *openapi3.Parameter, pathLevel b
 
 func parameterFindings(t *testing.T, base, revision *load.SpecInfo) []parameterFinding {
 	t.Helper()
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
 	result := []parameterFinding{}
-	for _, change := range checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO) {
+	for _, change := range checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO) {
 		result = append(result, parameterFinding{change.GetId(), change.GetOperation()})
 	}
 	slices.SortFunc(result, func(a, b parameterFinding) int {
@@ -131,9 +131,9 @@ func TestRequestParameterWebhookPathLevel(t *testing.T) {
 		s.Spec.Webhooks["newPet"].Parameters = openapi3.Parameters{{Value: limitParameter(required, nil)}}
 		return s
 	}
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), spec(false), spec(true))
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(false), spec(true))
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterRequiredValueUpdatedCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterRequiredValueUpdatedCheck), d, checker.INFO)
 	require.Len(t, errs, 1)
 	require.Equal(t, checker.RequestParameterBecomeRequiredId, errs[0].GetId())
 	require.Equal(t, "webhook:newPet", errs[0].GetPath())
@@ -162,9 +162,9 @@ func TestRequestParameterPathLevelSource(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Paths.Value("/api/v1.0/groups").Parameters = nil
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterRemovedCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterRemovedCheck), d, checker.INFO)
 	require.Len(t, errs, 1)
 	require.Equal(t, checker.RequestParameterRemovedId, errs[0].GetId())
 	require.Equal(t, file, errs[0].GetBaseSource().File)

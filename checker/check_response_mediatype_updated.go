@@ -11,9 +11,9 @@ const (
 	ResponseMediaTypeAddedId   = "response-media-type-added"
 )
 
-func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {
 			return
 		}
@@ -25,7 +25,7 @@ func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff
 				continue
 			}
 			for _, mediaType := range responsesDiff.ContentDiff.MediaTypeDeleted {
-				baseSource := location.MediaTypeSource(operationsSources, methodDiff.Base, responsesDiff.Base, mediaType)
+				baseSource := location.MediaTypeSource(methodDiff.Base, responsesDiff.Base, mediaType)
 				result = append(result, opInfo.NewChange(
 					ResponseMediaTypeRemovedId,
 					[]any{mediaType, responseStatus},
@@ -33,7 +33,7 @@ func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, operationsSources diff
 				).WithSources(baseSource, nil))
 			}
 			for _, mediaType := range responsesDiff.ContentDiff.MediaTypeAdded {
-				revisionSource := location.MediaTypeSource(operationsSources, methodDiff.Revision, responsesDiff.Revision, mediaType)
+				revisionSource := location.MediaTypeSource(methodDiff.Revision, responsesDiff.Revision, mediaType)
 				result = append(result, opInfo.NewChange(
 					ResponseMediaTypeAddedId,
 					[]any{mediaType, responseStatus},

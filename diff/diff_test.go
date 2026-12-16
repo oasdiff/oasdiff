@@ -881,7 +881,7 @@ func TestDiff_PathParamInMethodRenamed(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/param-rename/method-revision.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	dd := d.PathsDiff.Modified["/books/{bookId}"].ParametersDiff.Modified["path"]["bookId"].NameDiff
@@ -898,7 +898,7 @@ func TestDiff_PathParamInOperationRenamed(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/param-rename/op-revision.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	dd := d.PathsDiff.Modified["/books/{bookId}"].OperationsDiff.Modified["GET"].ParametersDiff.Modified["path"]["bookId"].NameDiff
@@ -915,7 +915,7 @@ func TestDiff_PathParamRefInOperationRenamed(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/param-rename/op-revision-ref.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	dd := d.PathsDiff.Modified["/books/{bookId}"].OperationsDiff.Modified["GET"].ParametersDiff.Modified["path"]["bookId"].NameDiff
@@ -932,7 +932,7 @@ func TestDiff_TwoPathParamsRenamed(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/param-rename/two-revision.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	dd := d.PathsDiff.Modified["/books/{bookId}/{libraryId}"].OperationsDiff.Modified["GET"].ParametersDiff.Modified["path"]["bookId"].NameDiff
@@ -953,7 +953,7 @@ func TestDiff_TwoPathParamsOneRenamed(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/param-rename/one-of-two-revision.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	dd := d.PathsDiff.Modified["/books/{bookId}/{libraryId}"].OperationsDiff.Modified["GET"].ParametersDiff.Modified["path"]["libraryId"].NameDiff
@@ -967,7 +967,7 @@ func TestDiff_DifferentComponentSameParam(t *testing.T) {
 	s1, err := load.NewSpecInfo(loader, load.NewSource("../data/different_component_same_parameter.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.NoError(t, err)
 	require.Empty(t, d)
 }
@@ -981,7 +981,7 @@ func TestDiff_DifferentComponentModifiedParam(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/different_component_modified_parameter.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	dd := d.ComponentsDiff.ParametersDiff.Modified["differentComponentName_A"].InDiff
 	require.Equal(t, "header", dd.From)
@@ -992,7 +992,7 @@ func TestDiff_DifferentComponentSameSchema(t *testing.T) {
 	s1, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/different_component_same_schema.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.NoError(t, err)
 	require.Empty(t, d)
 }
@@ -1001,7 +1001,7 @@ func TestDiff_DifferentComponentSameHeader(t *testing.T) {
 	s1, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/different_component_same_header.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.NoError(t, err)
 	require.Empty(t, d)
 }
@@ -1015,7 +1015,7 @@ func TestDiff_Extensions(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/extensions/revision.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	dd := d.PathsDiff.Modified["/example/callback"].OperationsDiff.Modified["POST"].ExtensionsDiff.Modified["x-amazon-apigateway-integration"]
 	require.Len(t, dd, 2)
@@ -1034,7 +1034,7 @@ func TestDiff_ExtensionsExcluded(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/extensions/revision.yaml"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(diff.WithExcludeElements([]string{diff.ExcludeExtensionsOption})), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(diff.WithExcludeElements([]string{diff.ExcludeExtensionsOption})), s1, s2)
 	require.NoError(t, err)
 	require.Empty(t, d)
 }
@@ -1049,7 +1049,7 @@ func TestDiff_ExtensionsExcludeSpecificName(t *testing.T) {
 	require.NoError(t, err)
 
 	// Exclude the specific extension that has changes
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(diff.WithExcludeExtensions([]string{"x-amazon-apigateway-integration"})), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(diff.WithExcludeExtensions([]string{"x-amazon-apigateway-integration"})), s1, s2)
 	require.NoError(t, err)
 	require.Empty(t, d)
 }
@@ -1064,7 +1064,7 @@ func TestDiff_ExtensionsExcludeUnrelatedName(t *testing.T) {
 	require.NoError(t, err)
 
 	// Exclude a different extension name - should still show the diff for x-amazon-apigateway-integration
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(diff.WithExcludeExtensions([]string{"x-unrelated"})), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(diff.WithExcludeExtensions([]string{"x-unrelated"})), s1, s2)
 	require.NoError(t, err)
 	dd := d.PathsDiff.Modified["/example/callback"].OperationsDiff.Modified["POST"].ExtensionsDiff.Modified["x-amazon-apigateway-integration"]
 	require.Len(t, dd, 2)
@@ -1079,7 +1079,7 @@ func TestDiff_ExtensionsInvalid(t *testing.T) {
 	newPathItem.Post.Extensions["x-amazon-apigateway-integration"] = any(make(chan int))
 	s1.Spec.Paths.Set("/example/callback", newPathItem)
 
-	_, _, err = diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	_, err = diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.EqualError(t, err, "json: unsupported type: chan int")
 }
 
@@ -1090,7 +1090,7 @@ func TestDiff_ExtensionsInvalidSecuritySchemes(t *testing.T) {
 	// Add invalid extension
 	s1.Spec.Components.SecuritySchemes["petstore_auth"].Value.Extensions = map[string]any{"invalid": any(make(chan int))}
 
-	_, _, err = diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	_, err = diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.EqualError(t, err, "json: unsupported type: chan int")
 }
 
@@ -1101,7 +1101,7 @@ func TestDiff_ExtensionsInvalidFlows(t *testing.T) {
 	// Add invalid extension
 	s1.Spec.Components.SecuritySchemes["petstore_auth"].Value.Flows.Extensions = map[string]any{"invalid": any(make(chan int))}
 
-	_, _, err = diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	_, err = diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.EqualError(t, err, "json: unsupported type: chan int")
 }
 
@@ -1112,7 +1112,7 @@ func TestDiff_ExtensionsInvalidImplicit(t *testing.T) {
 	// Add invalid extension
 	s1.Spec.Components.SecuritySchemes["petstore_auth"].Value.Flows.Implicit.Extensions = map[string]any{"invalid": any(make(chan int))}
 
-	_, _, err = diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	_, err = diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.EqualError(t, err, "json: unsupported type: chan int")
 }
 
@@ -1122,7 +1122,7 @@ func TestDiff_ExtensionsIssue519(t *testing.T) {
 	s1, err := load.NewSpecInfo(loader, load.NewSource("../data/extensions/openapi-2.json"))
 	require.NoError(t, err)
 
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s1)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s1)
 	require.NoError(t, err)
 	require.Empty(t, d)
 }
@@ -1136,10 +1136,9 @@ func TestGetPathsDiff_BasicDiff(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/simple2.yaml"))
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1}, []*load.SpecInfo{s2})
+	d, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1}, []*load.SpecInfo{s2})
 	require.NoError(t, err)
 	require.NotNil(t, d)
-	require.NotNil(t, osm)
 	require.NotNil(t, d.PathsDiff)
 }
 
@@ -1149,10 +1148,9 @@ func TestGetPathsDiff_NoDiff(t *testing.T) {
 	s1, err := load.NewSpecInfo(loader, load.NewSource("../data/simple1.yaml"))
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1}, []*load.SpecInfo{s1})
+	d, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1}, []*load.SpecInfo{s1})
 	require.NoError(t, err)
 	require.Nil(t, d)
-	require.Nil(t, osm)
 }
 
 func TestGetPathsDiff_WithSinceDate(t *testing.T) {
@@ -1165,10 +1163,9 @@ func TestGetPathsDiff_WithSinceDate(t *testing.T) {
 	require.NoError(t, err)
 
 	// Test with multiple specs that have x-since-date extensions
-	d, osm, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1, s2}, []*load.SpecInfo{s1, s2})
+	d, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1, s2}, []*load.SpecInfo{s1, s2})
 	require.NoError(t, err)
 	require.Nil(t, d)
-	require.Nil(t, osm)
 }
 
 // The spec has three paths that are the same endpoint once parameter names are
@@ -1179,7 +1176,7 @@ func TestGetPathsDiff_DuplicateEndpoint(t *testing.T) {
 	require.NoError(t, err)
 
 	for range 10 {
-		_, _, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
+		_, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
 		require.EqualError(t, err, "duplicate endpoint: GET /pet/{petId2} in "+spec+" and GET /pet/{petId3} in "+spec+". You may add the x-since-date extension to specify order, or include path parameter names in endpoint matching with --include-path-params")
 	}
 }
@@ -1194,7 +1191,7 @@ func TestGetPathsDiff_DuplicateEndpointSamePath(t *testing.T) {
 	b, err := load.NewSpecInfo(loader, load.NewSource(dir+"b.yaml"))
 	require.NoError(t, err)
 
-	_, _, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{a, b}, []*load.SpecInfo{a})
+	_, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{a, b}, []*load.SpecInfo{a})
 	require.EqualError(t, err, "duplicate endpoint: GET /pets in "+dir+"a.yaml and GET /pets in "+dir+"b.yaml. You may add the x-since-date extension to specify order")
 }
 
@@ -1315,7 +1312,7 @@ func TestGetPathsDiff_InvalidSinceDateOld(t *testing.T) {
 	s, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(spec))
 	require.NoError(t, err)
 
-	_, _, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
+	_, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
 	require.EqualError(t, err, "invalid x-since-date extension value in "+spec+" (GET /pet/{a}), \"not a date\" is not a date in YYYY-MM-DD format")
 }
 
@@ -1324,7 +1321,7 @@ func TestGetPathsDiff_InvalidSinceDateNew(t *testing.T) {
 	s, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(spec))
 	require.NoError(t, err)
 
-	_, _, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
+	_, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
 	require.EqualError(t, err, "invalid x-since-date extension value in "+spec+" (GET /pet/{b}), \"not a date\" is not a date in YYYY-MM-DD format")
 }
 
@@ -1334,6 +1331,6 @@ func TestGetPathsDiff_InvalidSinceDateNumber(t *testing.T) {
 	s, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(spec))
 	require.NoError(t, err)
 
-	_, _, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
+	_, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
 	require.EqualError(t, err, "invalid x-since-date extension value in "+spec+" (GET /pet/{a}), 12345 is not a date in YYYY-MM-DD format")
 }

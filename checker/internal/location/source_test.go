@@ -6,7 +6,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
-	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 )
 
@@ -17,7 +16,6 @@ func TestSchemaSources(t *testing.T) {
 			Key: &openapi3.Location{File: "spec.yaml", Line: 1, Column: 1},
 		},
 	}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	baseSchema := &openapi3.Schema{
@@ -33,7 +31,7 @@ func TestSchemaSources(t *testing.T) {
 
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
-	baseSource, revisionSource := location.SchemaSources(sources, methodDiff, schemaDiff)
+	baseSource, revisionSource := location.SchemaSources(methodDiff, schemaDiff)
 	require.Equal(t, "base.yaml", baseSource.File)
 	require.Equal(t, 10, baseSource.Line)
 	require.Equal(t, 5, baseSource.Column)
@@ -53,13 +51,12 @@ func TestSchemaSources_NoOrigin_FallsBackToOperation(t *testing.T) {
 			Key: &openapi3.Location{File: "revision.yaml", Line: 5, Column: 1},
 		},
 	}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	// Schema without origin data
 	schemaDiff := &diff.SchemaDiff{Base: &openapi3.Schema{}, Revision: &openapi3.Schema{}}
 
-	baseSource, revisionSource := location.SchemaSources(sources, methodDiff, schemaDiff)
+	baseSource, revisionSource := location.SchemaSources(methodDiff, schemaDiff)
 	require.Equal(t, "base.yaml", baseSource.File)
 	require.Equal(t, 3, baseSource.Line)
 	require.Equal(t, "revision.yaml", revisionSource.File)
@@ -77,10 +74,9 @@ func TestSchemaSources_NilDiff_FallsBackToOperation(t *testing.T) {
 			Key: &openapi3.Location{File: "revision.yaml", Line: 5, Column: 1},
 		},
 	}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
-	baseSource, revisionSource := location.SchemaSources(sources, methodDiff, nil)
+	baseSource, revisionSource := location.SchemaSources(methodDiff, nil)
 	require.Equal(t, "base.yaml", baseSource.File)
 	require.Equal(t, 3, baseSource.Line)
 	require.Equal(t, "revision.yaml", revisionSource.File)
@@ -94,7 +90,6 @@ func TestParameterSources(t *testing.T) {
 			Key: &openapi3.Location{File: "spec.yaml", Line: 1, Column: 1},
 		},
 	}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	baseParam := &openapi3.Parameter{
@@ -110,7 +105,7 @@ func TestParameterSources(t *testing.T) {
 
 	paramDiff := &diff.ParameterDiff{Base: baseParam, Revision: revisionParam}
 
-	baseSource, revisionSource := location.ParameterSources(sources, methodDiff, paramDiff)
+	baseSource, revisionSource := location.ParameterSources(methodDiff, paramDiff)
 	require.Equal(t, "base.yaml", baseSource.File)
 	require.Equal(t, 20, baseSource.Line)
 	require.Equal(t, 9, baseSource.Column)
@@ -125,7 +120,6 @@ func TestResponseSources(t *testing.T) {
 			Key: &openapi3.Location{File: "spec.yaml", Line: 1, Column: 1},
 		},
 	}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	baseResp := &openapi3.Response{
@@ -141,7 +135,7 @@ func TestResponseSources(t *testing.T) {
 
 	respDiff := &diff.ResponseDiff{Base: baseResp, Revision: revisionResp}
 
-	baseSource, revisionSource := location.ResponseSources(sources, methodDiff, respDiff)
+	baseSource, revisionSource := location.ResponseSources(methodDiff, respDiff)
 	require.Equal(t, "base.yaml", baseSource.File)
 	require.Equal(t, 30, baseSource.Line)
 	require.Equal(t, 7, baseSource.Column)
@@ -156,7 +150,6 @@ func TestSchemaFieldSources(t *testing.T) {
 			Key: &openapi3.Location{File: "spec.yaml", Line: 1, Column: 1},
 		},
 	}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	baseSchema := &openapi3.Schema{
@@ -175,7 +168,7 @@ func TestSchemaFieldSources(t *testing.T) {
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
 	// Field-level precision
-	baseSource, revisionSource := location.SchemaFieldSources(sources, methodDiff, schemaDiff, "type")
+	baseSource, revisionSource := location.SchemaFieldSources(methodDiff, schemaDiff, "type")
 	require.Equal(t, "base.yaml", baseSource.File)
 	require.Equal(t, 11, baseSource.Line)
 	require.Equal(t, 7, baseSource.Column)
@@ -184,29 +177,18 @@ func TestSchemaFieldSources(t *testing.T) {
 	require.Equal(t, 7, revisionSource.Column)
 
 	// Missing field returns nil (field doesn't exist in YAML)
-	baseSource, revisionSource = location.SchemaFieldSources(sources, methodDiff, schemaDiff, "format")
+	baseSource, revisionSource = location.SchemaFieldSources(methodDiff, schemaDiff, "format")
 	require.Nil(t, baseSource)
 	require.Nil(t, revisionSource)
 }
 
-// A spec read from stdin has no file, so a location that falls back to the
-// spec gets no file name rather than the word oasdiff displays for stdin.
-func TestNewSourceFromOrigin_StdinHasNoFile(t *testing.T) {
-	op := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{op: load.NewSource("-")}
-
-	source := location.NewSourceFromOrigin(sources, op, nil)
-	require.Empty(t, source.File)
-}
-
 func TestNewSourceFromOrigin_StripsGitRevisionPrefix(t *testing.T) {
 	op := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{op: load.NewFileSource("openapi.yaml")}
 	origin := &openapi3.Origin{
 		Key: &openapi3.Location{File: "HEAD:openapi.yaml", Line: 10, Column: 5},
 	}
 
-	source := location.NewSourceFromOrigin(sources, op, origin)
+	source := location.NewSourceFromOrigin(op, origin)
 	require.Equal(t, "openapi.yaml", source.File)
 	require.Equal(t, 10, source.Line)
 	require.Equal(t, 5, source.Column)
@@ -214,7 +196,6 @@ func TestNewSourceFromOrigin_StripsGitRevisionPrefix(t *testing.T) {
 
 func TestNewSourceFromField_StripsGitRevisionPrefix(t *testing.T) {
 	op := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{op: load.NewFileSource("openapi.yaml")}
 	origin := &openapi3.Origin{
 		Key: &openapi3.Location{File: "HEAD:openapi.yaml", Line: 1, Column: 1},
 		Fields: openapi3.FieldLocations{
@@ -222,7 +203,7 @@ func TestNewSourceFromField_StripsGitRevisionPrefix(t *testing.T) {
 		},
 	}
 
-	source := location.NewSourceFromField(sources, op, origin, "pattern")
+	source := location.NewSourceFromField(op, origin, "pattern")
 	require.Equal(t, "openapi.yaml", source.File)
 	require.Equal(t, 15, source.Line)
 	require.Equal(t, 14, source.Column)
@@ -250,14 +231,13 @@ func TestInfoFieldSource(t *testing.T) {
 
 func TestNewSourceFromSequenceItem_StripsGitRevisionPrefix(t *testing.T) {
 	op := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{op: load.NewFileSource("openapi.yaml")}
 	origin := &openapi3.Origin{
 		Sequences: map[string][]openapi3.Location{
 			"type": {{File: "HEAD:openapi.yaml", Line: 4, Column: 11, Name: "string"}},
 		},
 	}
 
-	source := location.NewSourceFromSequenceItem(sources, op, origin, "type", "string")
+	source := location.NewSourceFromSequenceItem(op, origin, "type", "string")
 	require.Equal(t, "openapi.yaml", source.File)
 	require.Equal(t, 4, source.Line)
 	require.Equal(t, 11, source.Column)
@@ -266,7 +246,6 @@ func TestNewSourceFromSequenceItem_StripsGitRevisionPrefix(t *testing.T) {
 func TestSubschemaSources_AllOf_Added_Inline(t *testing.T) {
 	baseOp := &openapi3.Operation{}
 	revisionOp := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	// Inline subschemas: SchemaRef.Origin points to the inline definition
@@ -295,7 +274,7 @@ func TestSubschemaSources_AllOf_Added_Inline(t *testing.T) {
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
 	// Added inline subschema at revision index 2 (baseIndex=-1)
-	baseSource, revisionSource := location.SubschemaSources(sources, methodDiff, schemaDiff, "allOf", -1, 2)
+	baseSource, revisionSource := location.SubschemaSources(methodDiff, schemaDiff, "allOf", -1, 2)
 	require.Nil(t, baseSource)
 	require.NotNil(t, revisionSource)
 	require.Equal(t, "revision.yaml", revisionSource.File)
@@ -306,7 +285,6 @@ func TestSubschemaSources_AllOf_Added_Inline(t *testing.T) {
 func TestSubschemaSources_AllOf_Added_Ref(t *testing.T) {
 	baseOp := &openapi3.Operation{}
 	revisionOp := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	// $ref subschemas: SchemaRef.Origin points to the $ref line in the allOf array;
@@ -356,7 +334,7 @@ func TestSubschemaSources_AllOf_Added_Ref(t *testing.T) {
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
 	// Added $ref subschema at revision index 2: should point to line 17 ($ref line), NOT line 66 (component def)
-	baseSource, revisionSource := location.SubschemaSources(sources, methodDiff, schemaDiff, "allOf", -1, 2)
+	baseSource, revisionSource := location.SubschemaSources(methodDiff, schemaDiff, "allOf", -1, 2)
 	require.Nil(t, baseSource)
 	require.NotNil(t, revisionSource)
 	require.Equal(t, "revision.yaml", revisionSource.File)
@@ -367,7 +345,6 @@ func TestSubschemaSources_AllOf_Added_Ref(t *testing.T) {
 func TestSubschemaSources_OneOf_Deleted(t *testing.T) {
 	baseOp := &openapi3.Operation{}
 	revisionOp := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	// Base schema has 3 oneOf subschemas; the 3rd is deleted
@@ -396,7 +373,7 @@ func TestSubschemaSources_OneOf_Deleted(t *testing.T) {
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
 	// Deleted subschema at base index 2 (revisionIndex=-1)
-	baseSource, revisionSource := location.SubschemaSources(sources, methodDiff, schemaDiff, "oneOf", 2, -1)
+	baseSource, revisionSource := location.SubschemaSources(methodDiff, schemaDiff, "oneOf", 2, -1)
 	require.NotNil(t, baseSource)
 	require.Nil(t, revisionSource)
 	require.Equal(t, "base.yaml", baseSource.File)
@@ -407,7 +384,6 @@ func TestSubschemaSources_OneOf_Deleted(t *testing.T) {
 func TestSubschemaSources_AnyOf_NoOrigin_FallsBack(t *testing.T) {
 	baseOp := &openapi3.Operation{}
 	revisionOp := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	// Subschemas have no Origin — should fall back to field-level source
@@ -434,7 +410,7 @@ func TestSubschemaSources_AnyOf_NoOrigin_FallsBack(t *testing.T) {
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
 	// Subschema has no origin → falls back to field-level source
-	baseSource, revisionSource := location.SubschemaSources(sources, methodDiff, schemaDiff, "anyOf", -1, 1)
+	baseSource, revisionSource := location.SubschemaSources(methodDiff, schemaDiff, "anyOf", -1, 1)
 	// Fallback to field-level: both base and revision should have anyOf field source
 	require.NotNil(t, baseSource)
 	require.Equal(t, 10, baseSource.Line) // anyOf field line, not schema key line
@@ -449,11 +425,10 @@ func TestSubschemaSources_NilSchemaDiff(t *testing.T) {
 	revisionOp := &openapi3.Operation{
 		Origin: &openapi3.Origin{Key: &openapi3.Location{File: "revision.yaml", Line: 5, Column: 1}},
 	}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	// Nil schemaDiff falls back to operation sources
-	baseSource, revisionSource := location.SubschemaSources(sources, methodDiff, nil, "allOf", -1, 0)
+	baseSource, revisionSource := location.SubschemaSources(methodDiff, nil, "allOf", -1, 0)
 	require.Equal(t, "base.yaml", baseSource.File)
 	require.Equal(t, 3, baseSource.Line)
 	require.Equal(t, "revision.yaml", revisionSource.File)
@@ -463,7 +438,6 @@ func TestSubschemaSources_NilSchemaDiff(t *testing.T) {
 func TestSubschemaSources_InvalidField(t *testing.T) {
 	baseOp := &openapi3.Operation{}
 	revisionOp := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	revisionSchema := &openapi3.Schema{
@@ -483,7 +457,7 @@ func TestSubschemaSources_InvalidField(t *testing.T) {
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
 	// Invalid field name returns nil from subschemaSource, falls back to field-level (also nil for invalid field)
-	baseSource, revisionSource := location.SubschemaSources(sources, methodDiff, schemaDiff, "invalid", -1, 0)
+	baseSource, revisionSource := location.SubschemaSources(methodDiff, schemaDiff, "invalid", -1, 0)
 	require.Nil(t, baseSource)
 	require.Nil(t, revisionSource)
 }
@@ -491,7 +465,6 @@ func TestSubschemaSources_InvalidField(t *testing.T) {
 func TestSubschemaSources_IndexOutOfRange(t *testing.T) {
 	baseOp := &openapi3.Operation{}
 	revisionOp := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{baseOp: load.NewFileSource("base.yaml"), revisionOp: load.NewFileSource("revision.yaml")}
 	methodDiff := &diff.MethodDiff{Base: baseOp, Revision: revisionOp}
 
 	revisionSchema := &openapi3.Schema{
@@ -513,7 +486,7 @@ func TestSubschemaSources_IndexOutOfRange(t *testing.T) {
 	schemaDiff := &diff.SchemaDiff{Base: baseSchema, Revision: revisionSchema}
 
 	// Index 99 is out of range → falls back to field-level source
-	baseSource, revisionSource := location.SubschemaSources(sources, methodDiff, schemaDiff, "allOf", -1, 99)
+	baseSource, revisionSource := location.SubschemaSources(methodDiff, schemaDiff, "allOf", -1, 99)
 	require.NotNil(t, baseSource)
 	require.Equal(t, 14, baseSource.Line)
 	require.NotNil(t, revisionSource)
@@ -522,7 +495,6 @@ func TestSubschemaSources_IndexOutOfRange(t *testing.T) {
 
 func TestNewSourceFromSequenceItem(t *testing.T) {
 	op := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{op: load.NewFileSource("spec.yaml")}
 
 	origin := &openapi3.Origin{
 		Sequences: map[string][]openapi3.Location{
@@ -535,31 +507,30 @@ func TestNewSourceFromSequenceItem(t *testing.T) {
 	}
 
 	// Lookup existing item
-	source := location.NewSourceFromSequenceItem(sources, op, origin, "type", "null")
+	source := location.NewSourceFromSequenceItem(op, origin, "type", "null")
 	require.Equal(t, "spec.yaml", source.File)
 	require.Equal(t, 5, source.Line)
 	require.Equal(t, 11, source.Column)
 
 	// Lookup first item
-	source = location.NewSourceFromSequenceItem(sources, op, origin, "type", "string")
+	source = location.NewSourceFromSequenceItem(op, origin, "type", "string")
 	require.Equal(t, 4, source.Line)
 
 	// Lookup missing item returns nil
-	source = location.NewSourceFromSequenceItem(sources, op, origin, "type", "boolean")
+	source = location.NewSourceFromSequenceItem(op, origin, "type", "boolean")
 	require.Nil(t, source)
 
 	// Lookup missing field returns nil
-	source = location.NewSourceFromSequenceItem(sources, op, origin, "enum", "foo")
+	source = location.NewSourceFromSequenceItem(op, origin, "enum", "foo")
 	require.Nil(t, source)
 
 	// Nil origin returns nil
-	source = location.NewSourceFromSequenceItem(sources, op, nil, "type", "string")
+	source = location.NewSourceFromSequenceItem(op, nil, "type", "string")
 	require.Nil(t, source)
 }
 
 func TestSchemaKeywordSource(t *testing.T) {
 	op := &openapi3.Operation{}
-	sources := diff.OperationsSourcesMap{op: load.NewFileSource("spec.yaml")}
 	schema := &openapi3.Schema{
 		Origin: &openapi3.Origin{
 			Key: &openapi3.Location{File: "spec.yaml", Line: 10, Column: 5},
@@ -571,10 +542,10 @@ func TestSchemaKeywordSource(t *testing.T) {
 	}
 
 	// the first keyword the schema has, in the order asked for
-	require.Equal(t, 12, location.SchemaKeywordSource(sources, op, schema, "nullable", "oneOf", "type").Line)
+	require.Equal(t, 12, location.SchemaKeywordSource(op, schema, "nullable", "oneOf", "type").Line)
 	// the schema itself when it has none of them
-	require.Equal(t, 10, location.SchemaKeywordSource(sources, op, schema, "nullable").Line)
+	require.Equal(t, 10, location.SchemaKeywordSource(op, schema, "nullable").Line)
 	// nothing to locate without origin data
-	require.Nil(t, location.SchemaKeywordSource(sources, op, &openapi3.Schema{}, "type"))
-	require.Nil(t, location.SchemaKeywordSource(sources, op, nil, "type"))
+	require.Nil(t, location.SchemaKeywordSource(op, &openapi3.Schema{}, "type"))
+	require.Nil(t, location.SchemaKeywordSource(op, nil, "type"))
 }

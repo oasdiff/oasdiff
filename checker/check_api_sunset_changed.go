@@ -26,9 +26,9 @@ var apiSunsetChangeIds = deprecation.SunsetChangeIds{
 	ChangedTooSmall:       APISunsetDateChangedTooSmallId,
 }
 
-func APISunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APISunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		opRevision := methodDiff.Revision
 		if !opRevision.Deprecated {
 			return
@@ -43,7 +43,7 @@ func APISunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.Operati
 			return
 		}
 
-		baseSource, revisionSource := location.OperationFieldSources(operationsSources, methodDiff, diff.SunsetExtension)
+		baseSource, revisionSource := location.OperationFieldSources(methodDiff, diff.SunsetExtension)
 		if id == APIPathSunsetParseId {
 			// the revision's value is the one that failed to parse, so the base
 			// is not part of this finding

@@ -47,9 +47,9 @@ const (
 // The itemSchema variants are classified by shape alone: an item schema added
 // or removed as `false`, or as one equivalent to the empty schema, is reported
 // as a plain addition or removal.
-func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.RequestBodyDiff != nil && methodDiff.RequestBodyDiff.ContentDiff != nil {
 			for mediaType, mediaTypeDiff := range methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified {
 				for _, schema := range requestSchemaKinds(mediaTypeDiff) {
@@ -67,14 +67,14 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 						}
 						result = append(result, opInfo.NewChange(
 							id, mediaTypeSchemaArgs(id, mediaType, ""), "",
-						).WithSources(nil, location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)))
+						).WithSources(nil, location.RequestBodyMediaTypeSource(methodDiff.Revision, mediaType)))
 					} else if removed {
 						if regular && classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Base, mediaType)) == oneSidedSchemaNoContract {
 							continue
 						}
 						result = append(result, opInfo.NewChange(
 							schema.removedId, []any{mediaType}, "",
-						).WithSources(location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType), nil))
+						).WithSources(location.RequestBodyMediaTypeSource(methodDiff.Base, mediaType), nil))
 					}
 				}
 			}
@@ -88,8 +88,8 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 				continue
 			}
 			for mediaType, mediaTypeDiff := range responseDiff.ContentDiff.MediaTypeModified {
-				addedSource := location.MediaTypeSource(operationsSources, methodDiff.Revision, responseDiff.Revision, mediaType)
-				removedSource := location.MediaTypeSource(operationsSources, methodDiff.Base, responseDiff.Base, mediaType)
+				addedSource := location.MediaTypeSource(methodDiff.Revision, responseDiff.Revision, mediaType)
+				removedSource := location.MediaTypeSource(methodDiff.Base, responseDiff.Base, mediaType)
 
 				// Regular schema
 				if added, removed := schemaSideAddedRemoved(mediaTypeDiff.SchemaDiff); added {
