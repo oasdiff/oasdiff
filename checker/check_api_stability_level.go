@@ -38,7 +38,8 @@ func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Cha
 }
 
 // checkInvalidStabilityLevels reports each x-stability-level that does not
-// parse: on either side of a modified operation, and on a removed one.
+// parse: on either side of a modified operation, and on a removed or an
+// added one.
 func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) Changes {
 	var result Changes
 
@@ -64,6 +65,10 @@ func checkInvalidStabilityLevels(config *Config, diffReport *diff.Diff, operatio
 
 	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
 		invalidLevel(opInfo.BaseOperation(), opInfo, true)
+	})
+
+	diffwalk.WalkAddedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
+		invalidLevel(opInfo.RevisionOperation(), opInfo, false)
 	})
 
 	return result
