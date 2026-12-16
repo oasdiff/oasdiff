@@ -18,7 +18,7 @@ func TestWebhookRemovedComposed(t *testing.T) {
 
 	d, osm, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{paths, webhooks}, []*load.SpecInfo{paths})
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.WebhookUpdatedCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APIRemovedCheck), d, osm, checker.INFO)
 	require.Len(t, errs, 1)
 	require.Equal(t, checker.WebhookRemovedId, errs[0].GetId())
 	require.Equal(t, checker.ERR, errs[0].GetLevel())
