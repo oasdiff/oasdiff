@@ -226,10 +226,10 @@ func TestAPISecurityListPositions(t *testing.T) {
 			}
 			return s
 		}
-		d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), spec(base), spec(revision))
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(base), spec(revision))
 		require.NoError(t, err)
 		result := []securityFinding{}
-		for _, change := range checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, osm, checker.INFO) {
+		for _, change := range checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISecurityUpdatedCheck), d, checker.INFO) {
 			result = append(result, securityFinding{Id: change.GetId(), Level: change.GetLevel(), Path: change.GetPath()})
 		}
 		return result

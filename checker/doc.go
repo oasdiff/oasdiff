@@ -11,7 +11,7 @@ breaking changes and other notable differences. It supports both path operations
 The main entry point is CheckBackwardCompatibility:
 
 	diffReport, _ := diff.Get(config, spec1, spec2)
-	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllRules()), diffReport, operationsSources)
+	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllRules()), diffReport)
 
 # Configuration
 

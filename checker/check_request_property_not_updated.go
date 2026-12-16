@@ -12,10 +12,10 @@ const (
 	RequestPropertyNotRemovedId = "request-property-not-removed"
 )
 
-func RequestPropertyNotUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyNotUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		result = append(result, singleSchemaKeywordChanges(info, DirectionRequest, notKeyword)...)
 	})
 

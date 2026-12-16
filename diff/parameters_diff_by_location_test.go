@@ -35,7 +35,7 @@ func TestExplodedParameterEquivalence(t *testing.T) {
 	require.NoError(t, err)
 
 	// Get the diff
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	// Check that parameters are not flagged as deleted
@@ -65,7 +65,7 @@ func TestExplodedParameterEquivalenceReverse(t *testing.T) {
 	require.NoError(t, err)
 
 	// Get the diff
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	// In the reverse direction, we should also see no deleted parameters
@@ -98,7 +98,7 @@ func TestPartialExplodedParameterConversion(t *testing.T) {
 	require.NoError(t, err)
 
 	// Get the diff
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	// Check that only the exploded parameters are flagged as modified, not deleted/added
@@ -144,7 +144,7 @@ func TestParameterStyleDefaults(t *testing.T) {
 
 		// The isExplodedObjectParam function should return false for this path parameter
 		// because path parameters default to "simple" style, not "form"
-		d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 		require.NoError(t, err)
 		require.NotNil(t, d)
 
@@ -169,7 +169,7 @@ func TestIssue767_ExplodedParamWithSameNameProperty(t *testing.T) {
 	require.NoError(t, err)
 
 	// Get the diff
-	d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	// The key assertion: identical specs should have no diff
@@ -194,7 +194,7 @@ func TestExplodedParameterLocationMatching(t *testing.T) {
 		require.NoError(t, err)
 
 		// Get the diff
-		d, _, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 		require.NoError(t, err)
 
 		// The key assertion: the cookie "userId" parameter should be DELETED and query exploded param ADDED

@@ -20,10 +20,10 @@ func TestBreaking_RequestBodyBecameNotEnum(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/v2/changeOfRequestFieldValueTiedToEnumTest").Get.RequestBody.Value.Content["application/json"].Schema.Value.Enum = []any{}
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d, osm)
+	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d)
 	for _, err := range errs {
 		require.Equal(t, checker.ERR, err.GetLevel())
 	}
@@ -44,9 +44,9 @@ func TestBreaking_SchemaRemoved(t *testing.T) {
 		delete(s2.Spec.Components.Schemas, k)
 	}
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 	for _, err := range errs {
 		require.Equal(t, checker.INFO, err.GetLevel())
 	}

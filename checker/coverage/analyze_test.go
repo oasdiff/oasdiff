@@ -36,6 +36,27 @@ func TestAnalyze_Covered(t *testing.T) {
 	require.NotEqual(t, coverage.Covered, sibling.Status, "the claim names one action")
 }
 
+// an edit in a webhook is decided as the same edit in a path: the rule that
+// claims the one covers the other, and so does the waiver. A rule that claims
+// the webhook's own location comes first.
+func TestAnalyze_WebhookAsPath(t *testing.T) {
+	edits := coverage.Analyze([]rules.Rule{
+		{Id: "path-rule", Locations: []string{"paths.*.*.requestBody.content.*.schema.maxLength:decrease", "paths.*:add"}},
+		{Id: "webhook-rule", Locations: []string{"webhooks.*:add"}},
+	})
+
+	covered := find(t, edits, "webhooks.*.*.requestBody.content.*.schema.maxLength", "decrease")
+	require.Equal(t, coverage.Covered, covered.Status)
+	require.Equal(t, []string{"path-rule"}, covered.Checks)
+
+	waived := find(t, edits, "webhooks.*.*.parameters.*.style", "change")
+	require.Equal(t, coverage.Waived, waived.Status)
+	require.Equal(t, find(t, edits, "paths.*.*.parameters.*.style", "change").Reason, waived.Reason)
+
+	own := find(t, edits, "webhooks.*", "add")
+	require.Equal(t, []string{"webhook-rule"}, own.Checks)
+}
+
 // an edit no rule claims and no waiver explains fails the audit, and carries
 // a suggested id for the check that would cover it. Removing a path is
 // checked in practice, so no waiver accounts for it: passing no rules is
@@ -55,11 +76,11 @@ func TestAnalyze_Uncovered(t *testing.T) {
 func TestAnalyze_Waived(t *testing.T) {
 	edits := coverage.Analyze(nil)
 
-	open := find(t, edits, "webhooks.*.*.requestBody.content.*.schema.maxLength", "decrease")
+	open := find(t, edits, "paths.*.*.parameters.*.style", "change")
 	require.Equal(t, coverage.Waived, open.Status)
 	require.Equal(t, coverage.CategoryOpen, open.Category)
 	require.NotEmpty(t, open.Reason)
-	require.Equal(t, "webhook-max-length-decreased", open.SuggestedId)
+	require.Equal(t, "request-parameter-style-changed", open.SuggestedId)
 
 	resolved := find(t, edits, "components.schemas.*.maxLength", "decrease")
 	require.Equal(t, coverage.Waived, resolved.Status)

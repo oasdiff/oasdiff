@@ -17,10 +17,10 @@ func TestRequestBodyAnyOfMultiMediaTypeOrderIsStable(t *testing.T) {
 	require.NoError(t, err)
 
 	details := func() []string {
-		d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 		require.NoError(t, err)
 		var result []string
-		for _, change := range checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyAnyOfUpdatedCheck), d, osm, checker.INFO) {
+		for _, change := range checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyAnyOfUpdatedCheck), d, checker.INFO) {
 			result = append(result, change.GetId()+" "+change.(checker.ApiChange).Details)
 		}
 		return result

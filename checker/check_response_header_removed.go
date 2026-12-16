@@ -22,9 +22,9 @@ var requiredResponseHeaderRemovalIds = deprecation.RemovalIds{
 	BeforeSunset:    RequiredResponseHeaderRemovedBeforeSunsetId,
 }
 
-func ResponseHeaderRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {
 			return
 		}
@@ -41,19 +41,19 @@ func ResponseHeaderRemovedCheck(diffReport *diff.Diff, operationsSources diff.Op
 					continue
 				}
 				header := responseDiff.Base.Headers[headerName].Value
-				baseSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Base, header.Origin)
+				baseSource := location.NewSourceFromOrigin(methodDiff.Base, header.Origin)
 				if header.Required {
 					id, extra, ok := deprecation.Removal(header.Deprecated, header.Extensions, requiredResponseHeaderRemovalIds)
 					if !ok {
 						continue
 					}
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						id,
 						append([]any{headerName, responseStatus}, extra...),
 						"",
 					).WithSources(baseSource, nil))
 				} else {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						OptionalResponseHeaderRemovedId,
 						[]any{headerName, responseStatus},
 						"",

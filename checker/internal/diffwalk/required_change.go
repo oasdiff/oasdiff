@@ -43,9 +43,9 @@ func reportRequiredChanges(
 			if !relevant {
 				continue
 			}
-			baseSource, revisionSource := location.SchemaAddedItemSources(opInfo.OperationsSources, opInfo, schemaDiff, "required", name)
+			baseSource, revisionSource := location.SchemaAddedItemSources(opInfo, schemaDiff, "required", name)
 			if !added {
-				baseSource, revisionSource = location.SchemaDeletedItemSources(opInfo.OperationsSources, opInfo, schemaDiff, "required", name)
+				baseSource, revisionSource = location.SchemaDeletedItemSources(opInfo, schemaDiff, "required", name)
 			}
 			processor(RequiredChange{
 				Added:      added,

@@ -50,10 +50,10 @@ func TestRequestParameterPropertyBecameEnum_WithConst(t *testing.T) {
 				}}
 			}
 
-			d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), spec(nil), spec(tc.enum))
+			d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(nil), spec(tc.enum))
 			require.NoError(t, err)
 
-			changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, sources, checker.ERR)
+			changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.ERR)
 			require.Empty(t, changes)
 		})
 	}

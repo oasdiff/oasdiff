@@ -674,8 +674,8 @@ func handWrittenRules() BackwardCompatibilityRules {
 		// APITagUpdatedCheck
 		newBackwardCompatibilityRule(APITagRemovedId, INFO, APITagUpdatedCheck, DirectionNone, AreaTags, KindExistence, EffectNone, nil, "paths.*.*.tags:remove"),
 		newBackwardCompatibilityRule(APITagAddedId, INFO, APITagUpdatedCheck, DirectionNone, AreaTags, KindExistence, EffectNone, nil, "paths.*.*.tags:add"),
-		newBackwardCompatibilityRule(WebhookAddedId, INFO, APIAddedCheck, DirectionNone, AreaComponents, KindExistence, EffectWidens, nil, "webhooks.*:add", "webhooks.*.*:add"),
-		newBackwardCompatibilityRule(WebhookRemovedId, ERR, APIRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectNarrows, nil, "webhooks.*:remove", "webhooks.*.*:remove"),
+		newBackwardCompatibilityRule(WebhookAddedId, INFO, APIAddedCheck, DirectionNone, AreaComponents, KindExistence, EffectWidens, nil, "webhooks.*:add"),
+		newBackwardCompatibilityRule(WebhookRemovedId, ERR, APIRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectNarrows, nil, "webhooks.*:remove"),
 		newBackwardCompatibilityRule(WebhookRemovedWithDeprecationId, INFO, APIRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectNarrows, []Guard{GuardSanctioned}, "webhooks.*:remove"),
 		newBackwardCompatibilityRule(WebhookRemovedBeforeSunsetId, ERR, APIRemovedCheck, DirectionNone, AreaComponents, KindExistence, EffectViolation, nil, "webhooks.*:remove"),
 		// APIComponentsSchemaRemovedCheck

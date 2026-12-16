@@ -28,9 +28,9 @@ var responseHeaderDeprecationIds = deprecation.Ids{
 
 // ResponseHeaderDeprecationCheck reports where each response header with a
 // changed deprecated flag stands in the deprecation process.
-func ResponseHeaderDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
+	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
 		deprecatedDiff := h.HeaderDiff.DeprecatedDiff
 		if deprecatedDiff == nil {
 			return
@@ -50,7 +50,7 @@ func ResponseHeaderDeprecationCheck(diffReport *diff.Diff, operationsSources dif
 			// A finding about the sunset date points at x-sunset, not at deprecated.
 			field = diff.SunsetExtension
 		}
-		baseSource, revisionSource := location.HeaderFieldSources(operationsSources, h.OpInfo, h.ResponseDiff, h.HeaderDiff, field)
+		baseSource, revisionSource := location.HeaderFieldSources(h.OpInfo, h.ResponseDiff, h.HeaderDiff, field)
 
 		// The stability level describes the deprecation, so it is left off a
 		// finding about the sunset date, and off a reactivation.
@@ -59,7 +59,7 @@ func ResponseHeaderDeprecationCheck(diffReport *diff.Diff, operationsSources dif
 			details = formatDeprecationDetails(op.Extensions)
 		}
 
-		result = append(result, h.OpInfo.NewApiChange(
+		result = append(result, h.OpInfo.NewChange(
 			stage.Id,
 			append([]any{h.HeaderName, h.ResponseStatus}, stage.Args...),
 			"",

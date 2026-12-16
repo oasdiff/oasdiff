@@ -12,9 +12,9 @@ const (
 // RequestParameterPropertyBecameRequiredCheck reports a property of a request
 // parameter's schema that became required. A header's property is reported
 // by RequestHeaderPropertyBecameRequiredCheck.
-func RequestParameterPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterPropertyBecameRequiredCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.Location == "header" {
 			return
 		}

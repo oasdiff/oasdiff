@@ -11,13 +11,13 @@ const (
 	ResponsePropertyMaxLengthUnsetId = "response-property-max-length-unset"
 )
 
-func ResponsePropertyMaxLengthUnsetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyMaxLengthUnsetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if maxLengthDiff := info.SchemaDiff.MaxLengthDiff; maxLengthDiff != nil &&
 			maxLengthDiff.From != nil && maxLengthDiff.To == nil {
-			baseSource, _ := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "maxLength")
+			baseSource, _ := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "maxLength")
 			result = append(result, info.NewChange(
 				ResponseBodyMaxLengthUnsetId,
 				[]any{maxLengthDiff.From},
@@ -31,7 +31,7 @@ func ResponsePropertyMaxLengthUnsetCheck(diffReport *diff.Diff, operationsSource
 				return
 			}
 
-			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "maxLength")
+			propBaseSource, _ := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "maxLength")
 			result = append(result, p.NewChange(
 				ResponsePropertyMaxLengthUnsetId,
 				[]any{p.FullName(), maxLengthDiff.From, info.ResponseStatus},

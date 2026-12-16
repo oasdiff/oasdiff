@@ -16,7 +16,7 @@ const APIInvalidStabilityLevelId = "api-invalid-stability-level"
 
 // invalidOperationLevels reports each x-stability-level that does not parse
 // on an added operation and on the revision of a modified one.
-func invalidOperationLevels(config *model.Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) model.Changes {
+func invalidOperationLevels(config *model.Config, diffReport *diff.Diff) model.Changes {
 	var result model.Changes
 
 	report := func(opInfo diffwalk.OpInfo) {
@@ -26,10 +26,10 @@ func invalidOperationLevels(config *model.Config, diffReport *diff.Diff, operati
 		}
 	}
 
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, _ *diff.MethodDiff) {
 		report(opInfo)
 	})
-	diffwalk.WalkAddedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
+	diffwalk.WalkAddedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, _ bool) {
 		report(opInfo)
 	})
 	return result
@@ -37,11 +37,8 @@ func invalidOperationLevels(config *model.Config, diffReport *diff.Diff, operati
 
 // invalidPropertyLevels reports each x-stability-level that does not parse
 // on the revision of a request or response property whose extensions changed.
-func invalidPropertyLevels(config *model.Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) model.Changes {
+func invalidPropertyLevels(config *model.Config, diffReport *diff.Diff) model.Changes {
 	var result model.Changes
-	if config == nil {
-		return result
-	}
 
 	report := func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
@@ -54,8 +51,8 @@ func invalidPropertyLevels(config *model.Config, diffReport *diff.Diff, operatio
 			}
 		})
 	}
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, report)
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, report)
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, report)
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, report)
 	return result
 }
 
@@ -67,8 +64,8 @@ func invalidLevelChange(opInfo diffwalk.OpInfo, extensions map[string]any, origi
 	if err == nil {
 		return model.ApiChange{}, false
 	}
-	source := location.StabilityFieldSource(opInfo.OperationsSources, opInfo.RevisionOperation(), origin)
-	change := opInfo.NewApiChange(
+	source := location.StabilityFieldSource(opInfo.RevisionOperation(), origin)
+	change := opInfo.NewChange(
 		APIInvalidStabilityLevelId,
 		[]any{Value(err), model.StabilityDraft, model.StabilityAlpha, model.StabilityBeta, model.StabilityStable},
 		"",
