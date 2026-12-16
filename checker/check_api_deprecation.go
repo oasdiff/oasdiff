@@ -86,7 +86,7 @@ func APIDeprecationCheck(diffReport *diff.Diff, operationsSources diff.Operation
 			details = formatDeprecationDetails(op.Extensions)
 		}
 
-		result = append(result, opInfo.NewApiChange(stage.Id, stage.Args, "").
+		result = append(result, opInfo.NewChange(stage.Id, stage.Args, "").
 			WithSources(baseSource, revisionSource).WithDetails(details))
 	})
 

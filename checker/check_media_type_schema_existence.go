@@ -65,14 +65,14 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 								id = RequestBodySchemaBecameFalseId
 							}
 						}
-						result = append(result, opInfo.NewApiChange(
+						result = append(result, opInfo.NewChange(
 							id, mediaTypeSchemaArgs(id, mediaType, ""), "",
 						).WithSources(nil, location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)))
 					} else if removed {
 						if regular && classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Base, mediaType)) == oneSidedSchemaNoContract {
 							continue
 						}
-						result = append(result, opInfo.NewApiChange(
+						result = append(result, opInfo.NewChange(
 							schema.removedId, []any{mediaType}, "",
 						).WithSources(location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType), nil))
 					}
@@ -100,21 +100,21 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 					case oneSidedSchemaFalse:
 						id = ResponseBodySchemaBecameFalseId
 					}
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						id, mediaTypeSchemaArgs(id, mediaType, responseStatus), "",
 					).WithSources(nil, addedSource))
 				} else if removed {
 					if classifyOneSidedSchema(responseMediaTypeSchema(responseDiff.Base, mediaType)) == oneSidedSchemaNoContract {
 						continue
 					}
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						ResponseBodyMediaTypeSchemaRemovedId, []any{mediaType, responseStatus}, "",
 					).WithSources(removedSource, nil))
 				}
 
 				// OpenAPI 3.2 itemSchema
 				if added, removed := schemaSideAddedRemoved(mediaTypeDiff.ItemSchemaDiff); added {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						ResponseBodyMediaTypeItemSchemaAddedId, []any{mediaType, responseStatus}, "",
 					).WithSources(nil, addedSource))
 				} else if removed {
@@ -128,7 +128,7 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff
 						// Nothing types the body at all now, not just its items.
 						id = ResponseBodyMediaTypeItemSchemaRemovedUntypedId
 					}
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						id, []any{mediaType, responseStatus}, "",
 					).WithSources(removedSource, nil))
 				}

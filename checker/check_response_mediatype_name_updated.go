@@ -51,7 +51,7 @@ func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources 
 
 					// Mixed directions cannot be ordered and stay a warning.
 					if pd.Mixed() || mediaType.NameDiff.BareNameChanged() {
-						result = append(result, opInfo.NewApiChange(
+						result = append(result, opInfo.NewChange(
 							ResponseMediaTypeNameChangedId,
 							[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
 							ResponseMediaTypeNameChangedCommentId,
@@ -66,21 +66,21 @@ func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources 
 					bareName := mediaType.NameDiff.BaseBareName()
 
 					for _, param := range pd.Added {
-						result = append(result, opInfo.NewApiChange(
+						result = append(result, opInfo.NewChange(
 							ResponseMediaTypeParameterAddedId,
 							[]any{param, bareName, responseStatus},
 							"",
 						).WithSources(baseSource, revisionSource))
 					}
 					for _, param := range pd.Deleted {
-						result = append(result, opInfo.NewApiChange(
+						result = append(result, opInfo.NewChange(
 							ResponseMediaTypeParameterRemovedId,
 							[]any{param, bareName, responseStatus},
 							"",
 						).WithSources(baseSource, revisionSource))
 					}
 					for param, valueDiff := range pd.Modified {
-						result = append(result, opInfo.NewApiChange(
+						result = append(result, opInfo.NewChange(
 							ResponseMediaTypeParameterChangedId,
 							[]any{param, bareName, valueDiff.From, valueDiff.To, responseStatus},
 							"",
@@ -95,7 +95,7 @@ func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, operationsSources 
 					id = ResponseMediaTypeNameSpecializedId
 				}
 
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					id,
 					[]any{mediaType.NameDiff.NameDiff.From, mediaType.NameDiff.NameDiff.To, responseStatus},
 					"",

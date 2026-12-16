@@ -25,7 +25,7 @@ func AddedRequestBodyCheck(diffReport *diff.Diff, operationsSources diff.Operati
 			}
 
 			revisionSource := location.RequestBodySource(operationsSources, methodDiff.Revision)
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				id,
 				nil,
 				"",

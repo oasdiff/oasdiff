@@ -48,6 +48,6 @@ func checkParameterRemoval(opInfo diffwalk.OpInfo, param *openapi3.Parameter) (A
 	if id == RequestParameterRemovedId {
 		comment = RequestParameterRemovedCommentId
 	}
-	return opInfo.NewApiChange(id, append([]any{param.In, param.Name}, extra...), comment).
+	return opInfo.NewChange(id, append([]any{param.In, param.Name}, extra...), comment).
 		WithAdjustments(adjust.List{adjust.Removal{Required: param.Required}}), true
 }

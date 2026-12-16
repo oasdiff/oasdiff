@@ -19,7 +19,7 @@ func RequestBodyRemovedCheck(diffReport *diff.Diff, operationsSources diff.Opera
 
 		if methodDiff.RequestBodyDiff.Deleted {
 			baseSource := location.RequestBodySource(operationsSources, methodDiff.Base)
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				RequestBodyRemovedId,
 				nil,
 				"",

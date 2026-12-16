@@ -37,11 +37,11 @@ func (o OpInfo) BaseAndRevision() (base, revision *openapi3.Operation) {
 	return o.base, o.revision
 }
 
-// NewApiChange returns a change in the operation. The change takes its
+// NewChange returns a change in the operation. The change takes its
 // operationId and its --attributes values from the revision operation, or
 // from the base operation when the operation was removed. The caller adds the
 // locations with WithSources.
-func (o OpInfo) NewApiChange(id string, args []any, comment string) model.ApiChange {
+func (o OpInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	operation := o.revision
 	if operation == nil {
 		operation = o.base
@@ -49,10 +49,10 @@ func (o OpInfo) NewApiChange(id string, args []any, comment string) model.ApiCha
 	return model.NewApiChange(id, o.Config, args, comment, o.OperationsSources, operation, o.Method, o.Path, o.Webhook)
 }
 
-// NewOpInfoFromDiff returns the OpInfo of a modified operation, from its two
+// NewModifiedOpInfo returns the OpInfo of a modified operation, from its two
 // sides: a *diff.MethodDiff, or a diff.OperationPair. path is the path, or
 // the name of the webhook when webhook is true.
-func NewOpInfoFromDiff(config *model.Config, operations location.Operations, operationsSources diff.OperationsSourcesMap, method, path string, webhook bool) OpInfo {
+func NewModifiedOpInfo(config *model.Config, operations location.Operations, operationsSources diff.OperationsSourcesMap, method, path string, webhook bool) OpInfo {
 	base, revision := operations.BaseAndRevision()
 	return OpInfo{
 		Config:            config,

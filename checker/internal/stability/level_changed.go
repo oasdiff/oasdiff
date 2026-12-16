@@ -55,7 +55,7 @@ func operationLevelChanges(config *model.Config, diffReport *diff.Diff, operatio
 		baseSource := location.StabilityFieldSource(operationsSources, methodDiff.Base, methodDiff.Base.Origin)
 		revisionSource := location.StabilityFieldSource(operationsSources, methodDiff.Revision, methodDiff.Revision.Origin)
 
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, opInfo.NewChange(
 			changeId,
 			[]any{baseLabel, revisionLabel},
 			"",

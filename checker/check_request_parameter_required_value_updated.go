@@ -26,7 +26,7 @@ func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, operations
 			id = RequestParameterBecomeOptionalId
 		}
 
-		result = append(result, p.OpInfo.NewApiChange(
+		result = append(result, p.OpInfo.NewChange(
 			id,
 			[]any{p.Location, p.ParamName},
 			"",

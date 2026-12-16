@@ -50,7 +50,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 			if filter(status) {
 				baseSource := location.ResponseSource(operationsSources, methodDiff.Base, responseStatus)
 				var revisionSource *Source
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					id,
 					[]any{responseStatus},
 					"",
@@ -68,7 +68,7 @@ func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.Operati
 			if filter(status) {
 				var baseSource *Source
 				revisionSource := location.ResponseSource(operationsSources, methodDiff.Revision, responseStatus)
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					addedId,
 					[]any{responseStatus},
 					"",

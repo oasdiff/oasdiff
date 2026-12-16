@@ -75,7 +75,7 @@ func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSou
 		}
 
 		baseSource := location.NewSourceFromOrigin(operationsSources, operation, operation.Origin)
-		result = append(result, opInfo.NewApiChange(id, args, "").WithSources(baseSource, location.NewEmptySource()))
+		result = append(result, opInfo.NewChange(id, args, "").WithSources(baseSource, location.NewEmptySource()))
 	})
 	return result
 }

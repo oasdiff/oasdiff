@@ -22,7 +22,7 @@ func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, operationsSources 
 		}
 
 		baseSource, revisionSource := location.HeaderSources(operationsSources, h.OpInfo, h.ResponseDiff, h.HeaderDiff)
-		result = append(result, h.OpInfo.NewApiChange(
+		result = append(result, h.OpInfo.NewChange(
 			ResponseHeaderBecameOptionalId,
 			[]any{h.HeaderName, h.ResponseStatus},
 			"",

@@ -49,7 +49,7 @@ func checkPropertyListOfTypesChange(opInfo diffwalk.OpInfo, p diffwalk.MediaType
 	}
 
 	baseSource, revisionSource := location.SchemaFieldSources(opInfo.OperationsSources, opInfo, propertyDiff, "type")
-	result = append(result, opInfo.NewApiChange(
+	result = append(result, opInfo.NewChange(
 		messageId,
 		args,
 		"",
@@ -95,7 +95,7 @@ func checkBodyListOfTypesChange(opInfo diffwalk.OpInfo, schemaDiff *diff.SchemaD
 	}
 
 	baseSource, revisionSource := location.SchemaFieldSources(opInfo.OperationsSources, opInfo, schemaDiff, "type")
-	result = append(result, opInfo.NewApiChange(
+	result = append(result, opInfo.NewChange(
 		messageId,
 		args,
 		"",

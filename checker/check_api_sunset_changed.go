@@ -49,7 +49,7 @@ func APISunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.Operati
 			// is not part of this finding
 			baseSource = nil
 		}
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, opInfo.NewChange(
 			id,
 			args,
 			comment,

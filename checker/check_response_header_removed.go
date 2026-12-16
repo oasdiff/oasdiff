@@ -33,13 +33,13 @@ func ResponseHeaderRemovedCheck(diffReport *diff.Diff, operationsSources diff.Op
 				baseSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Base, header.Origin)
 				required := header.Required
 				if required {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						RequiredResponseHeaderRemovedId,
 						[]any{headerName, responseStatus},
 						"",
 					).WithSources(baseSource, nil))
 				} else {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						OptionalResponseHeaderRemovedId,
 						[]any{headerName, responseStatus},
 						"",

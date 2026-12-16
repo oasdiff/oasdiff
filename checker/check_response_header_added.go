@@ -33,7 +33,7 @@ func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.Oper
 				}
 				header := responseDiff.Revision.Headers[headerName].Value
 				revisionSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Revision, header.Origin)
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					ResponseHeaderAddedId,
 					[]any{headerName, responseStatus},
 					"",

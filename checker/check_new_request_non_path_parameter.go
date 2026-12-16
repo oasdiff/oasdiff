@@ -30,7 +30,7 @@ func NewRequestNonPathParameterCheck(diffReport *diff.Diff, operationsSources di
 					id = NewOptionalRequestParameterId
 				}
 				revisionSource := location.ParameterSource(operationsSources, o.Revision, param)
-				result = append(result, o.OpInfo.NewApiChange(
+				result = append(result, o.OpInfo.NewChange(
 					id,
 					[]any{paramLocation, paramName},
 					"",
