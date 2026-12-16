@@ -135,7 +135,7 @@ func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.Operat
 		}
 
 		handled[pair.Revision] = true
-		opInfo := diffwalk.NewModifiedOpInfo(config, pair, operationsSources, pair.Method, pair.Path, false)
+		opInfo := diffwalk.NewModifiedOpInfo(config, pair, operationsSources, pair.Method, pair.Path, pair.Webhook)
 		baseSource := inheritedSecuritySource(operationsSources, pair.Base, diffReport.SecurityDiff, true)
 		revisionSource := inheritedSecuritySource(operationsSources, pair.Revision, diffReport.SecurityDiff, false)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)
