@@ -101,17 +101,20 @@ func GetWithOperationsSourcesMap(config *Config, s1, s2 *load.SpecInfo) (*Diff, 
 		return nil, nil, err
 	}
 
-	_, operationsSources1, err := mergedPaths([]*load.SpecInfo{s1}, config.IncludePathParams)
-	if err != nil {
-		return nil, nil, err
+	// the operations of the paths and of the webhooks of both specs
+	operationsSources := OperationsSourcesMap{}
+	for _, spec := range []*load.SpecInfo{s1, s2} {
+		_, pathsSources, err := mergedPaths([]*load.SpecInfo{spec}, config.IncludePathParams)
+		if err != nil {
+			return nil, nil, err
+		}
+		_, webhooksSources, err := mergedWebhooks([]*load.SpecInfo{spec})
+		if err != nil {
+			return nil, nil, err
+		}
+		maps.Copy(operationsSources, pathsSources)
+		maps.Copy(operationsSources, webhooksSources)
 	}
-	_, operationsSources2, err := mergedPaths([]*load.SpecInfo{s2}, config.IncludePathParams)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	operationsSources := operationsSources1
-	maps.Copy(operationsSources, operationsSources2)
 
 	return diff, operationsSources, nil
 }
