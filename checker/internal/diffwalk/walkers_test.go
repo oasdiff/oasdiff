@@ -92,8 +92,8 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 	config := model.NewConfig(nil, nil)
 
 	removed := map[string]bool{}
-	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathRemoved bool) {
-		removed[o.Method+" "+o.Path+" "+o.BaseOperation().OperationID] = pathRemoved
+	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		removed[o.Method+" "+o.Path+" "+o.BaseOperation().OperationID] = withPathItem
 	})
 	require.Equal(t, map[string]bool{
 		"GET /removed removedWithPath": true,
@@ -101,8 +101,8 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 	}, removed)
 
 	added := map[string]bool{}
-	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathAdded bool) {
-		added[o.Method+" "+o.Path+" "+o.RevisionOperation().OperationID] = pathAdded
+	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		added[o.Method+" "+o.Path+" "+o.RevisionOperation().OperationID] = withPathItem
 	})
 	require.Equal(t, map[string]bool{
 		"GET /added addedWithPath": true,
@@ -140,12 +140,12 @@ func TestWalkersReachWebhooks(t *testing.T) {
 		found = append(found, o.Method)
 	}
 	diffwalk.WalkModifiedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, _ *diff.MethodDiff) { visit(o) })
-	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathAdded bool) {
-		require.False(t, pathAdded)
+	diffwalk.WalkAddedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		require.False(t, withPathItem)
 		visit(o)
 	})
-	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, pathRemoved bool) {
-		require.False(t, pathRemoved)
+	diffwalk.WalkRemovedOperations(diffReport, nil, config, func(o diffwalk.OpInfo, withPathItem bool) {
+		require.False(t, withPathItem)
 		visit(o)
 	})
 	require.Equal(t, []string{"POST", "PUT", "DELETE"}, found)
