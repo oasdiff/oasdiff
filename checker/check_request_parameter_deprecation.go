@@ -25,9 +25,9 @@ var requestParameterDeprecationIds = deprecation.Ids{
 	SunsetTooSmall: RequestParameterSunsetDateTooSmallId,
 }
 
-func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.ParamDiff.DeprecatedDiff == nil {
 			return
 		}
@@ -42,7 +42,7 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 
 		// Every stage points at the deprecated field, the sunset ones included.
 		// deprecated is a field of the Parameter Object, not of its schema.
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo, p.ParamDiff, "deprecated")
+		baseSource, revisionSource := location.ParameterFieldSources(p.OpInfo, p.ParamDiff, "deprecated")
 
 		// The details describe the deprecation, so they are left off a finding
 		// about the sunset date.
@@ -58,7 +58,7 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 			}
 		}
 
-		result = append(result, p.OpInfo.NewApiChange(stage.Id, append([]any{p.Location, p.ParamName}, stage.Args...), "").
+		result = append(result, p.OpInfo.NewChange(stage.Id, append([]any{p.Location, p.ParamName}, stage.Args...), "").
 			WithSources(baseSource, revisionSource).WithDetails(details))
 	})
 

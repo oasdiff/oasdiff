@@ -12,12 +12,12 @@ const (
 	RequestPropertyMinItemsSetId = "request-property-min-items-set"
 )
 
-func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if minItemsDiff := info.SchemaDiff.MinItemsDiff; bound.UintSet(minItemsDiff) {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "minItems")
+			_, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minItems")
 			result = append(result, info.NewChange(
 				RequestBodyMinItemsSetId,
 				[]any{minItemsDiff.To},
@@ -31,7 +31,7 @@ func RequestPropertyMinItemsSetCheck(diffReport *diff.Diff, operationsSources di
 				return
 			}
 
-			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "minItems")
+			_, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minItems")
 			result = append(result, p.NewChange(
 				RequestPropertyMinItemsSetId,
 				[]any{p.FullName(), minItemsDiff.To},

@@ -9,8 +9,9 @@ import (
 
 // OperationPair is an operation present in both specs.
 type OperationPair struct {
-	Path     string
+	Path     string // the path, or the name of the webhook
 	Method   string
+	Webhook  bool
 	Base     *openapi3.Operation
 	Revision *openapi3.Operation
 }
@@ -25,9 +26,9 @@ func (pair OperationPair) RevisionOperation() *openapi3.Operation {
 	return pair.Revision
 }
 
-// getOperationPairs returns the operations of pathItemPairs, sorted by path
-// and method.
-func getOperationPairs(pathItemPairs pathItemPairs) []OperationPair {
+// getOperationPairs returns the operations of pathItemPairs, which are those
+// of paths or of webhooks, sorted by path and method.
+func getOperationPairs(pathItemPairs pathItemPairs, webhook bool) []OperationPair {
 	result := []OperationPair{}
 	for path, pathItemPair := range pathItemPairs {
 		for _, method := range methodsToCompare(pathItemPair.PathItem1, pathItemPair.PathItem2) {
@@ -39,6 +40,7 @@ func getOperationPairs(pathItemPairs pathItemPairs) []OperationPair {
 			result = append(result, OperationPair{
 				Path:     path,
 				Method:   method,
+				Webhook:  webhook,
 				Base:     operation1,
 				Revision: operation2,
 			})

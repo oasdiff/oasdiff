@@ -6,23 +6,23 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// WalkModifiedRequestBodySchemas invokes processor for each modified
-// request-body media type.
-func WalkModifiedRequestBodySchemas(
+// WalkModifiedResponseSchemas mirrors WalkModifiedRequestBodySchemas for
+// response bodies, setting ResponseStatus on the info it passes.
+func WalkModifiedResponseSchemas(
 	diffReport *diff.Diff,
-	operationsSources diff.OperationsSourcesMap,
 	config *model.Config,
 	processor func(info MediaTypeInfo),
 ) {
-	WalkModifiedOperations(diffReport, operationsSources, config, func(o OpInfo, methodDiff *diff.MethodDiff) {
-		if methodDiff.RequestBodyDiff == nil || methodDiff.RequestBodyDiff.ContentDiff == nil {
+	walkModifiedResponses(diffReport, config, func(o OpInfo, responseStatus string, responseDiff *diff.ResponseDiff) {
+		if responseDiff.ContentDiff == nil {
 			return
 		}
-		modifiedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified
+		modifiedMediaTypes := responseDiff.ContentDiff.MediaTypeModified
 		for mediaType, mediaTypeDiff := range modifiedMediaTypes {
 			walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
-				direction:        rules.DirectionRequest,
+				direction:        rules.DirectionResponse,
 				OpInfo:           o,
+				ResponseStatus:   responseStatus,
 				MediaType:        mediaType,
 				MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
 			}, processor)

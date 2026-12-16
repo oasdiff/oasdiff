@@ -13,9 +13,9 @@ const (
 
 // APIAddedCheck reports each added operation: one added with its path, with
 // its webhook, or to a path or a webhook that was there.
-func APIAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APIAddedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkAddedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
+	diffwalk.WalkAddedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
 		id, args := EndpointAddedId, []any(nil)
 		if withPathItem && opInfo.Webhook {
 			// the message for an added webhook names it
@@ -23,9 +23,9 @@ func APIAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourc
 		}
 
 		operation := opInfo.RevisionOperation()
-		result = append(result, opInfo.NewApiChange(id, args, "").WithSources(
+		result = append(result, opInfo.NewChange(id, args, "").WithSources(
 			location.NewEmptySource(),
-			location.NewSourceFromOrigin(operationsSources, operation, operation.Origin),
+			location.NewSourceFromOrigin(operation, operation.Origin),
 		))
 	})
 	return result

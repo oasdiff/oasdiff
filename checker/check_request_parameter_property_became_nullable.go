@@ -11,16 +11,16 @@ const (
 	RequestParameterPropertyBecameNotNullableId = "request-parameter-property-became-not-nullable"
 )
 
-func RequestParameterPropertyBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterPropertyBecameNullableCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.ParamDiff.SchemaDiff == nil {
 			return
 		}
 
 		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
 			if id, comment := nullchange.ChangeId(prop.Parent, prop.PropertyDiff, RequestParameterPropertyBecameNullableId, RequestParameterPropertyBecameNotNullableId); id != "" {
-				baseSource, revisionSource := nullchange.Sources(operationsSources, p.OpInfo, prop.PropertyDiff)
+				baseSource, revisionSource := nullchange.Sources(p.OpInfo, prop.PropertyDiff)
 				result = append(result, prop.NewChange(
 					id,
 					[]any{prop.FullName(), p.Location, p.ParamName},

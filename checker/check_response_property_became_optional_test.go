@@ -24,10 +24,10 @@ func TestResponsePropertyBecameOptionalCheck_ExternalRef(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/ref-chain-example/revision/openapi.yaml"))
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, osm, checker.ERR)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, checker.ERR)
 	require.NotEmpty(t, errs)
 
 	// Find an error for "id" becoming optional
@@ -55,12 +55,12 @@ func TestResponseWriteOnlyPropertyBecameOptionalCheck(t *testing.T) {
 	require.NoError(t, err)
 	s2, err := open("../data/checker/response_property_became_optional_revision.yaml")
 	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	s1.Spec.Components.Schemas["GroupView"].Value.Properties["data"].Value.Properties["name"].Value.WriteOnly = true
 
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, checker.INFO)
 	requireSingleApiChange(t, checker.ApiChange{
 		Id:          checker.ResponseWriteOnlyPropertyBecameOptionalId,
 		Args:        []any{"data/name", "200"},

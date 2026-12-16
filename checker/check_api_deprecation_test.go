@@ -23,9 +23,9 @@ func TestBreaking_DeprecationForDraft(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions["x-stability-level"] = draft
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APIDeprecationCheck), d, osm)
+	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APIDeprecationCheck), d)
 	require.Empty(t, errs)
 }
 
@@ -46,10 +46,10 @@ func TestBreaking_DeprecationWithEarlySunset(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(9).String()
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibility(c, d, osm)
+	errs := checker.CheckBackwardCompatibility(c, d)
 	require.NotEmpty(t, errs)
 	require.Len(t, errs, 1)
 	require.Equal(t, fmt.Sprintf("sunset date `%s` is too small, must be at least `10` days from now", sunsetDate), requireChange(t, errs, checker.APISunsetDateTooSmallId).GetUncolorizedText(checker.NewDefaultLocalizer()))
@@ -66,10 +66,10 @@ func TestBreaking_DeprecationWithProperSunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(10).String())
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 	require.Len(t, errs, 1)
 	// only a non-breaking change detected
 	change := requireChange(t, errs, checker.EndpointDeprecatedWithSunsetId)
@@ -90,10 +90,10 @@ func TestBreaking_DeprecationWithRFC3339Sunset(t *testing.T) {
 	sunsetRFC3339 := time.Date(sunsetDate.Year, sunsetDate.Month, sunsetDate.Day, 12, 0, 0, 0, time.UTC).Format(time.RFC3339)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, sunsetRFC3339)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 	require.Len(t, errs, 1)
 	// only a non-breaking change detected
 	change := requireChange(t, errs, checker.EndpointDeprecatedWithSunsetId)
@@ -110,10 +110,10 @@ func TestBreaking_DeprecationWithInvalidJsonSunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = json.RawMessage(`{"invalid": "object"}`)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibility(c, d, osm)
+	errs := checker.CheckBackwardCompatibility(c, d)
 	requireSingleChange(t, errs, checker.APIDeprecatedSunsetParseId)
 	require.Equal(t, "sunset date doesn't conform with RFC3339: `{\"invalid\":\"object\"}`", errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
@@ -131,10 +131,10 @@ func TestEndpointDeprecation_MessageWithSunsetDate(t *testing.T) {
 	sunsetRFC3339 := time.Date(sunsetDate.Year, sunsetDate.Month, sunsetDate.Day, 12, 0, 0, 0, time.UTC).Format(time.RFC3339)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, sunsetRFC3339)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 
 	// Find the endpoint-deprecated-with-sunset change
 	var sunsetChange checker.Change
@@ -160,10 +160,10 @@ func TestDeprecation_SunsetFindingsPointAtSunset(t *testing.T) {
 		s2, err := open(deprecationFile("deprecated-with-invalid-sunset.yaml"), loader)
 		require.NoError(t, err)
 
-		d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 		require.NoError(t, err)
 		c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
-		errs := checker.CheckBackwardCompatibility(c, d, osm)
+		errs := checker.CheckBackwardCompatibility(c, d)
 
 		source := requireChange(t, errs, checker.APIDeprecatedSunsetParseId).GetRevisionSource()
 		require.NotNil(t, source)
@@ -178,10 +178,10 @@ func TestDeprecation_SunsetFindingsPointAtSunset(t *testing.T) {
 		require.NoError(t, err)
 		s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(9).String())
 
-		d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 		require.NoError(t, err)
 		c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
-		errs := checker.CheckBackwardCompatibility(c, d, osm)
+		errs := checker.CheckBackwardCompatibility(c, d)
 
 		source := requireChange(t, errs, checker.APISunsetDateTooSmallId).GetRevisionSource()
 		require.NotNil(t, source)

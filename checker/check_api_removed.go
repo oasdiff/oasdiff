@@ -46,9 +46,9 @@ var (
 // APIRemovedCheck reports each removed operation, following the deprecation
 // process: an operation removed with its path, with its webhook, or from a
 // path or a webhook that remains.
-func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APIRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
+	diffwalk.WalkRemovedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
 		operation := opInfo.BaseOperation()
 		if !stability.InScope(config, operation) {
 			// a removed path or webhook is in the diff as a whole when one of
@@ -74,8 +74,8 @@ func APIRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSou
 			args = append([]any{opInfo.Path}, args...)
 		}
 
-		baseSource := location.NewSourceFromOrigin(operationsSources, operation, operation.Origin)
-		result = append(result, opInfo.NewApiChange(id, args, "").WithSources(baseSource, location.NewEmptySource()))
+		baseSource := location.NewSourceFromOrigin(operation, operation.Origin)
+		result = append(result, opInfo.NewChange(id, args, "").WithSources(baseSource, location.NewEmptySource()))
 	})
 	return result
 }

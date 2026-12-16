@@ -20,9 +20,6 @@ func InScope(config *model.Config, operation *openapi3.Operation) bool {
 // leaveOutBelowThreshold replaces the parts of diffReport that hold
 // operations with copies that leave out the ones below the threshold.
 func leaveOutBelowThreshold(config *model.Config, diffReport *diff.Diff) {
-	if config == nil {
-		return
-	}
 	diffReport.PathsDiff = pathsWithoutBelowThreshold(config, diffReport.PathsDiff)
 	diffReport.WebhooksDiff = webhooksWithoutBelowThreshold(config, diffReport.WebhooksDiff)
 

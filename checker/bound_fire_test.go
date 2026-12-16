@@ -214,9 +214,9 @@ func TestBoundCellsFire(t *testing.T) {
 		base := boundCellDoc(t, cell, pair[0])
 		revision := boundCellDoc(t, cell, pair[1])
 
-		d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+		d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 		require.NoError(t, err, cell.id)
-		changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, osm, checker.INFO)
+		changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, checker.INFO)
 
 		require.Len(t, changes, 1, "%s (%s %s): the edit must be reported exactly once", cell.id, cell.keyword, cell.action)
 		change := changes[0]
@@ -278,9 +278,9 @@ func exclusiveBoolDoc(set *bool) *load.SpecInfo {
 
 func exclusiveBoolChanges(t *testing.T, base, revision *bool) checker.Changes {
 	t.Helper()
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), exclusiveBoolDoc(base), exclusiveBoolDoc(revision))
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), exclusiveBoolDoc(base), exclusiveBoolDoc(revision))
 	require.NoError(t, err)
-	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 }
 
 // The OpenAPI 3.0 boolean form through the checks. exclusiveMaximum: false

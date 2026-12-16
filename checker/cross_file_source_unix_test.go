@@ -58,9 +58,9 @@ func crossFileTypeChange(t *testing.T, ref, schemaFile, baseSchema, revSchema st
 	s1, _ := loadSide(baseSchema)
 	s2, revSchemaPath := loadSide(revSchema)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), d, osm)
+	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), d)
 	require.Len(t, changes, 1)
 	require.Equal(t, "request-property-type-changed", changes[0].GetId())
 	return changes[0], revSchemaPath

@@ -21,9 +21,9 @@ func TestRequestPropertySunsetChanged_TooSmall(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(9).String()
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d, osm)
+	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d)
 	change := requireSingleChange(t, errs, checker.RequestPropertySunsetDateChangedTooSmallId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.Equal(t, fmt.Sprintf("request property `oldField` sunset date changed to an earlier date, from `2099-12-31` to `%s`, new sunset date must be not earlier than `2099-12-31` and at least `10` days from now", sunsetDate), change.GetUncolorizedText(checker.NewDefaultLocalizer()))
@@ -39,9 +39,9 @@ func TestRequestPropertySunsetChanged_FromInvalid(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(9).String())
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d, osm, checker.INFO))
+	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d, checker.INFO))
 }
 
 // moving a request property's sunset date earlier is breaking even when the new
@@ -55,9 +55,9 @@ func TestRequestPropertySunsetChanged_Earlier(t *testing.T) {
 	earlier := civil.DateOf(time.Now()).AddDays(100).String()
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, earlier)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d, osm)
+	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d)
 	change := requireSingleChange(t, errs, checker.RequestPropertySunsetDateChangedEarlierId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.Equal(t, fmt.Sprintf("request property `oldField` sunset date changed to an earlier date, from `2099-12-31` to `%s`", earlier), change.GetUncolorizedText(checker.NewDefaultLocalizer()))
