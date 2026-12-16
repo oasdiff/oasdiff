@@ -10,87 +10,68 @@ import (
 
 const APIInvalidStabilityLevelId = "api-invalid-stability-level"
 
-// invalidOperationLevels reports each x-stability-level that does not
-// parse: on either side of a modified operation, and on a removed or an
-// added one.
+// An x-stability-level that does not parse is reported where it is in the
+// revision. One that is only in the base is not: the revision removed or
+// corrected it, so nothing is left to fix.
+
+// invalidOperationLevels reports each x-stability-level that does not parse
+// on an added operation and on the revision of a modified one.
 func invalidOperationLevels(config *model.Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) model.Changes {
 	var result model.Changes
 
-	// reports the level of one side of an operation, at its place in that side
-	report := func(operation *openapi3.Operation, opInfo diffwalk.OpInfo, base bool) {
-		_, err := Level(operation.Extensions)
-		if err == nil {
-			return
-		}
-		source := location.StabilityFieldSource(operationsSources, operation, operation.Origin)
-		change := newInvalidLevelChange(opInfo, operation, err)
-		if base {
-			result = append(result, change.WithSources(source, nil))
-		} else {
-			result = append(result, change.WithSources(nil, source))
+	report := func(opInfo diffwalk.OpInfo) {
+		operation := opInfo.RevisionOperation()
+		if change, ok := invalidLevelChange(opInfo, operation.Extensions, operation.Origin); ok {
+			result = append(result, change)
 		}
 	}
 
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
-		report(methodDiff.Base, opInfo, true)
-		report(methodDiff.Revision, opInfo, false)
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ *diff.MethodDiff) {
+		report(opInfo)
 	})
-
-	diffwalk.WalkRemovedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
-		report(opInfo.BaseOperation(), opInfo, true)
-	})
-
 	diffwalk.WalkAddedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, _ bool) {
-		report(opInfo.RevisionOperation(), opInfo, false)
+		report(opInfo)
 	})
-
 	return result
 }
 
 // invalidPropertyLevels reports each x-stability-level that does not parse
-// on a property of a request or response body whose extensions changed.
+// on the revision of a request or response property whose extensions changed.
 func invalidPropertyLevels(config *model.Config, diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap) model.Changes {
 	var result model.Changes
 	if config == nil {
 		return result
 	}
 
-	invalidLevels := func(info diffwalk.MediaTypeInfo) {
+	report := func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			if p.PropertyDiff.ExtensionsDiff == nil {
 				return
 			}
-			operation := p.OpInfo.RevisionOperation()
-			// the level in the base is reported, or else the one in the revision
-			if _, err := Level(p.PropertyDiff.Base.Extensions); err != nil {
-				source := location.StabilityFieldSource(operationsSources, operation, p.PropertyDiff.Base.Origin)
-				result = append(result, newInvalidLevelChange(p.OpInfo, operation, err).WithSources(source, nil))
-				return
-			}
-			if _, err := Level(p.PropertyDiff.Revision.Extensions); err != nil {
-				source := location.StabilityFieldSource(operationsSources, operation, p.PropertyDiff.Revision.Origin)
-				result = append(result, newInvalidLevelChange(p.OpInfo, operation, err).WithSources(nil, source))
+			property := p.PropertyDiff.Revision
+			if change, ok := invalidLevelChange(p.OpInfo, property.Extensions, property.Origin); ok {
+				result = append(result, change)
 			}
 		})
 	}
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, invalidLevels)
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, invalidLevels)
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, report)
+	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, report)
 	return result
 }
 
-// newInvalidLevelChange returns the change for a stability level that does
-// not parse, in the operation of opInfo. operation is the side of it that
-// the change takes its operationId and attributes from.
-func newInvalidLevelChange(opInfo diffwalk.OpInfo, operation *openapi3.Operation, err error) model.ApiChange {
-	return model.NewApiChange(
+// invalidLevelChange returns the change for the stability level in
+// extensions, which are those of the revision operation of opInfo or of a
+// property in it, if the level does not parse.
+func invalidLevelChange(opInfo diffwalk.OpInfo, extensions map[string]any, origin *openapi3.Origin) (model.ApiChange, bool) {
+	_, err := Level(extensions)
+	if err == nil {
+		return model.ApiChange{}, false
+	}
+	source := location.StabilityFieldSource(opInfo.OperationsSources, opInfo.RevisionOperation(), origin)
+	change := opInfo.NewApiChange(
 		APIInvalidStabilityLevelId,
-		opInfo.Config,
 		[]any{Value(err), model.StabilityDraft, model.StabilityAlpha, model.StabilityBeta, model.StabilityStable},
 		"",
-		opInfo.OperationsSources,
-		operation,
-		opInfo.Method,
-		opInfo.Path,
-		opInfo.Webhook,
 	)
+	return change.WithSources(nil, source), true
 }
