@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -30,7 +31,7 @@ func CheckBackwardCompatibilityUntilLevel(config *Config, diffReport *diff.Diff,
 	report := *diffReport
 	diffReport = &report
 
-	result = applyStabilityLevelPolicy(config, diffReport, result, operationsSources)
+	result = append(result, stability.ApplyPolicy(config, diffReport, operationsSources)...)
 
 	for _, check := range config.Checks {
 		if check == nil {
