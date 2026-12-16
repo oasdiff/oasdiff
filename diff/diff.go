@@ -190,9 +190,7 @@ func pathKey(path string, includePathParams bool) string {
 }
 
 func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Paths, OperationsSourcesMap, error) {
-	pathItems, operationsSources, err := mergePathItems(specs,
-		func(spec *openapi3.T) map[string]*openapi3.PathItem { return spec.Paths.Map() },
-		func(path string) string { return pathKey(path, includePathParams) })
+	pathItems, operationsSources, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
 	if err != nil {
 		return nil, nil, err
 	}
@@ -205,19 +203,18 @@ func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Path
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
 func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
-	webhooks, operationsSources, err := mergePathItems(specs,
-		func(spec *openapi3.T) map[string]*openapi3.PathItem { return spec.Webhooks },
-		func(name string) string { return name })
-	if duplicate, ok := errors.AsType[*DuplicateEndpointError](err); ok {
-		duplicate.Webhook = true
-	}
-	return webhooks, operationsSources, err
+	return mergePathItems(specs, true, func(name string) string { return name })
 }
 
-// mergePathItems merges the path items that items returns for each spec.
+// mergePathItems merges the path items of the specs: those of their webhooks, or of their paths.
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
-func mergePathItems(specs []*load.SpecInfo, items func(*openapi3.T) map[string]*openapi3.PathItem, keyOf func(string) string) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
+func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, OperationsSourcesMap, error) {
+	prefix := "" // of a path in an error
+	if webhook {
+		prefix = WebhookPathPrefix
+	}
+
 	result := map[string]*openapi3.PathItem{}
 	// Matching each name against result by its key would scan every name
 	// added so far, which is quadratic in the number of names.
@@ -226,7 +223,10 @@ func mergePathItems(specs []*load.SpecInfo, items func(*openapi3.T) map[string]*
 	// the path each operation was declared under, to name both sides of a duplicate
 	operationPaths := map[*openapi3.Operation]string{}
 	for _, s := range specs {
-		specItems := items(s.Spec)
+		specItems := s.Spec.Paths.Map()
+		if webhook {
+			specItems = s.Spec.Webhooks
+		}
 		// sorted, so a duplicate is reported the same way on every run
 		for _, path := range slices.Sorted(maps.Keys(specItems)) {
 			pathItem := specItems[path]
@@ -257,11 +257,11 @@ func mergePathItems(specs []*load.SpecInfo, items func(*openapi3.T) map[string]*
 
 				oldSince, err := sinceDateFrom(*p, *oldOperation)
 				if err != nil {
-					return nil, nil, invalidSinceDateError(operationsSources[oldOperation].DisplayPath(), op, operationPaths[oldOperation], err)
+					return nil, nil, invalidSinceDateError(operationsSources[oldOperation].DisplayPath(), op, prefix+operationPaths[oldOperation], err)
 				}
 				newSince, err := sinceDateFrom(*pathItem, *opItem)
 				if err != nil {
-					return nil, nil, invalidSinceDateError(s.Source.DisplayPath(), op, path, err)
+					return nil, nil, invalidSinceDateError(s.Source.DisplayPath(), op, prefix+path, err)
 				}
 				if newSince.After(oldSince) {
 					p.SetOperation(op, opItem)
@@ -270,7 +270,7 @@ func mergePathItems(specs []*load.SpecInfo, items func(*openapi3.T) map[string]*
 				}
 
 				if newSince == oldSince {
-					return nil, nil, &DuplicateEndpointError{Method: op, Path1: operationPaths[oldOperation], Source1: operationsSources[oldOperation].DisplayPath(), Path2: path, Source2: s.Source.DisplayPath()}
+					return nil, nil, &DuplicateEndpointError{Method: op, Path1: operationPaths[oldOperation], Source1: operationsSources[oldOperation].DisplayPath(), Path2: path, Source2: s.Source.DisplayPath(), Webhook: webhook}
 				}
 			}
 		}

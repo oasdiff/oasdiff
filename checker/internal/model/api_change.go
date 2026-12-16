@@ -53,7 +53,7 @@ type ApiChange struct {
 
 // WebhookPathPrefix starts the path that a change in a webhook is printed
 // with, where a change in a path has the path.
-const WebhookPathPrefix = "webhook:"
+const WebhookPathPrefix = diff.WebhookPathPrefix
 
 // NewApiChange returns a change in an operation. path is the path of the
 // operation, or the name of its webhook when webhook is true: the change is
