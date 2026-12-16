@@ -19,7 +19,7 @@ func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, operationsSou
 	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			for _, enumVal := range values.DeletedEnumValues(p.PropertyDiff) {
-				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.NewChange(
 					ResponsePropertyEnumValueRemovedId,
 					[]any{enumVal, p.FullName(), info.ResponseStatus},

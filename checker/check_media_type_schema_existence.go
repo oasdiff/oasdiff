@@ -49,104 +49,92 @@ const (
 // as a plain addition or removal.
 func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
-		}
-		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
-
-			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
-
-			if methodDiff.RequestBodyDiff != nil && methodDiff.RequestBodyDiff.ContentDiff != nil {
-				for mediaType, mediaTypeDiff := range methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified {
-					for _, schema := range requestSchemaKinds(mediaTypeDiff) {
-						added, removed := schemaSideAddedRemoved(schema.diff)
-						regular := schema.addedId == RequestBodyMediaTypeSchemaAddedId
-						if added {
-							id := schema.addedId
-							if regular {
-								switch classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Revision, mediaType)) {
-								case oneSidedSchemaNoContract:
-									continue
-								case oneSidedSchemaFalse:
-									id = RequestBodySchemaBecameFalseId
-								}
-							}
-							result = append(result, opInfo.NewApiChange(
-								id, mediaTypeSchemaArgs(id, mediaType, ""), "",
-							).WithSources(nil, location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)))
-						} else if removed {
-							if regular && classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Base, mediaType)) == oneSidedSchemaNoContract {
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.RequestBodyDiff != nil && methodDiff.RequestBodyDiff.ContentDiff != nil {
+			for mediaType, mediaTypeDiff := range methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified {
+				for _, schema := range requestSchemaKinds(mediaTypeDiff) {
+					added, removed := schemaSideAddedRemoved(schema.diff)
+					regular := schema.addedId == RequestBodyMediaTypeSchemaAddedId
+					if added {
+						id := schema.addedId
+						if regular {
+							switch classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Revision, mediaType)) {
+							case oneSidedSchemaNoContract:
 								continue
+							case oneSidedSchemaFalse:
+								id = RequestBodySchemaBecameFalseId
 							}
-							result = append(result, opInfo.NewApiChange(
-								schema.removedId, []any{mediaType}, "",
-							).WithSources(location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType), nil))
 						}
+						result = append(result, opInfo.NewChange(
+							id, mediaTypeSchemaArgs(id, mediaType, ""), "",
+						).WithSources(nil, location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Revision, mediaType)))
+					} else if removed {
+						if regular && classifyOneSidedSchema(requestMediaTypeSchema(methodDiff.Base, mediaType)) == oneSidedSchemaNoContract {
+							continue
+						}
+						result = append(result, opInfo.NewChange(
+							schema.removedId, []any{mediaType}, "",
+						).WithSources(location.RequestBodyMediaTypeSource(operationsSources, methodDiff.Base, mediaType), nil))
 					}
 				}
 			}
+		}
 
-			if methodDiff.ResponsesDiff == nil {
+		if methodDiff.ResponsesDiff == nil {
+			return
+		}
+		for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
+			if responseDiff.ContentDiff == nil {
 				continue
 			}
-			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
-				if responseDiff.ContentDiff == nil {
-					continue
+			for mediaType, mediaTypeDiff := range responseDiff.ContentDiff.MediaTypeModified {
+				addedSource := location.MediaTypeSource(operationsSources, methodDiff.Revision, responseDiff.Revision, mediaType)
+				removedSource := location.MediaTypeSource(operationsSources, methodDiff.Base, responseDiff.Base, mediaType)
+
+				// Regular schema
+				if added, removed := schemaSideAddedRemoved(mediaTypeDiff.SchemaDiff); added {
+					id := ResponseBodyMediaTypeSchemaAddedId
+					switch classifyOneSidedSchema(responseMediaTypeSchema(responseDiff.Revision, mediaType)) {
+					case oneSidedSchemaNoContract:
+						continue
+					case oneSidedSchemaFalse:
+						id = ResponseBodySchemaBecameFalseId
+					}
+					result = append(result, opInfo.NewChange(
+						id, mediaTypeSchemaArgs(id, mediaType, responseStatus), "",
+					).WithSources(nil, addedSource))
+				} else if removed {
+					if classifyOneSidedSchema(responseMediaTypeSchema(responseDiff.Base, mediaType)) == oneSidedSchemaNoContract {
+						continue
+					}
+					result = append(result, opInfo.NewChange(
+						ResponseBodyMediaTypeSchemaRemovedId, []any{mediaType, responseStatus}, "",
+					).WithSources(removedSource, nil))
 				}
-				for mediaType, mediaTypeDiff := range responseDiff.ContentDiff.MediaTypeModified {
-					addedSource := location.MediaTypeSource(operationsSources, methodDiff.Revision, responseDiff.Revision, mediaType)
-					removedSource := location.MediaTypeSource(operationsSources, methodDiff.Base, responseDiff.Base, mediaType)
 
-					// Regular schema
-					if added, removed := schemaSideAddedRemoved(mediaTypeDiff.SchemaDiff); added {
-						id := ResponseBodyMediaTypeSchemaAddedId
-						switch classifyOneSidedSchema(responseMediaTypeSchema(responseDiff.Revision, mediaType)) {
-						case oneSidedSchemaNoContract:
-							continue
-						case oneSidedSchemaFalse:
-							id = ResponseBodySchemaBecameFalseId
-						}
-						result = append(result, opInfo.NewApiChange(
-							id, mediaTypeSchemaArgs(id, mediaType, responseStatus), "",
-						).WithSources(nil, addedSource))
-					} else if removed {
-						if classifyOneSidedSchema(responseMediaTypeSchema(responseDiff.Base, mediaType)) == oneSidedSchemaNoContract {
-							continue
-						}
-						result = append(result, opInfo.NewApiChange(
-							ResponseBodyMediaTypeSchemaRemovedId, []any{mediaType, responseStatus}, "",
-						).WithSources(removedSource, nil))
+				// OpenAPI 3.2 itemSchema
+				if added, removed := schemaSideAddedRemoved(mediaTypeDiff.ItemSchemaDiff); added {
+					result = append(result, opInfo.NewChange(
+						ResponseBodyMediaTypeItemSchemaAddedId, []any{mediaType, responseStatus}, "",
+					).WithSources(nil, addedSource))
+				} else if removed {
+					// A remaining whole-body schema does not soften this. It and itemSchema
+					// constrain different things, so `type: object` over a stream says nothing
+					// about one item, and dropping the item schema widens what the server may
+					// send either way. The id is separate only so a team that has decided this
+					// case is safe for their ecosystem can downgrade it alone.
+					id := ResponseBodyMediaTypeItemSchemaRemovedId
+					if !responseMediaTypeHasSchema(responseDiff.Revision, mediaType) {
+						// Nothing types the body at all now, not just its items.
+						id = ResponseBodyMediaTypeItemSchemaRemovedUntypedId
 					}
-
-					// OpenAPI 3.2 itemSchema
-					if added, removed := schemaSideAddedRemoved(mediaTypeDiff.ItemSchemaDiff); added {
-						result = append(result, opInfo.NewApiChange(
-							ResponseBodyMediaTypeItemSchemaAddedId, []any{mediaType, responseStatus}, "",
-						).WithSources(nil, addedSource))
-					} else if removed {
-						// A remaining whole-body schema does not soften this. It and itemSchema
-						// constrain different things, so `type: object` over a stream says nothing
-						// about one item, and dropping the item schema widens what the server may
-						// send either way. The id is separate only so a team that has decided this
-						// case is safe for their ecosystem can downgrade it alone.
-						id := ResponseBodyMediaTypeItemSchemaRemovedId
-						if !responseMediaTypeHasSchema(responseDiff.Revision, mediaType) {
-							// Nothing types the body at all now, not just its items.
-							id = ResponseBodyMediaTypeItemSchemaRemovedUntypedId
-						}
-						result = append(result, opInfo.NewApiChange(
-							id, []any{mediaType, responseStatus}, "",
-						).WithSources(removedSource, nil))
-					}
+					result = append(result, opInfo.NewChange(
+						id, []any{mediaType, responseStatus}, "",
+					).WithSources(removedSource, nil))
 				}
 			}
 		}
-	}
+	})
 
 	return result
 }

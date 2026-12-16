@@ -15,40 +15,31 @@ const (
 // of ResponseHeaderRemovedCheck.
 func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.ResponsesDiff == nil {
+			return
 		}
-		for operation, methodDiff := range pathItem.OperationsDiff.Modified {
-			if methodDiff.ResponsesDiff == nil {
+		if methodDiff.ResponsesDiff.Modified == nil {
+			return
+		}
+		for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
+			if responseDiff.HeadersDiffIgnoringCase == nil {
 				continue
 			}
-			if methodDiff.ResponsesDiff.Modified == nil {
-				continue
-			}
-			opInfo := diffwalk.NewOpInfoFromDiff(config, methodDiff, operationsSources, operation, path)
-			for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
-				if responseDiff.HeadersDiffIgnoringCase == nil {
+
+			for _, headerName := range responseDiff.HeadersDiffIgnoringCase.Added {
+				if responseDiff.Revision.Headers[headerName] == nil {
 					continue
 				}
-
-				for _, headerName := range responseDiff.HeadersDiffIgnoringCase.Added {
-					if responseDiff.Revision.Headers[headerName] == nil {
-						continue
-					}
-					header := responseDiff.Revision.Headers[headerName].Value
-					revisionSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Revision, header.Origin)
-					result = append(result, opInfo.NewApiChange(
-						ResponseHeaderAddedId,
-						[]any{headerName, responseStatus},
-						"",
-					).WithSources(nil, revisionSource))
-				}
+				header := responseDiff.Revision.Headers[headerName].Value
+				revisionSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Revision, header.Origin)
+				result = append(result, opInfo.NewChange(
+					ResponseHeaderAddedId,
+					[]any{headerName, responseStatus},
+					"",
+				).WithSources(nil, revisionSource))
 			}
 		}
-	}
+	})
 	return result
 }

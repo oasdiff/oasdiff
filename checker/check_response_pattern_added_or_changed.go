@@ -22,7 +22,7 @@ func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, operationsSources
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "pattern")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "pattern")
 			propName := p.FullName()
 
 			id := ResponsePropertyPatternChangedId

@@ -93,7 +93,7 @@ func RequestPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.O
 			}
 
 			propName := prop.FullName()
-			revisionSource := location.PropertySource(operationsSources, info.OpInfo.Operation, prop.Schema)
+			revisionSource := location.PropertySource(operationsSources, info.OpInfo.RevisionOperation(), prop.Schema)
 
 			if object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				if prop.Schema.Default == nil {

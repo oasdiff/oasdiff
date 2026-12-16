@@ -55,7 +55,7 @@ func RequestParameterXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, ope
 		}
 
 		for _, enumVal := range deletedVals {
-			baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, p.OpInfo.Operations, p.ParamDiff.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
+			baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, p.OpInfo, p.ParamDiff.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
 			result = append(result, p.NewChange(
 				RequestParameterXExtensibleEnumValueRemovedId,
 				[]any{enumVal, p.Location, p.ParamName},

@@ -18,7 +18,7 @@ func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, operations
 		if requiredDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff, "required")
+		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo, p.ParamDiff, "required")
 
 		id := RequestParameterBecomeRequiredId
 
@@ -26,7 +26,7 @@ func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, operations
 			id = RequestParameterBecomeOptionalId
 		}
 
-		result = append(result, p.OpInfo.NewApiChange(
+		result = append(result, p.OpInfo.NewChange(
 			id,
 			[]any{p.Location, p.ParamName},
 			"",

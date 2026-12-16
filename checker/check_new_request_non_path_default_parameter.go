@@ -31,7 +31,7 @@ func NewRequestNonPathDefaultParameterCheck(diffReport *diff.Diff, operationsSou
 					id = NewOptionalRequestDefaultParameterToExistingPathId
 				}
 				revisionSource := location.ParameterSource(operationsSources, o.Revision, param)
-				result = append(result, o.OpInfo.NewApiChange(
+				result = append(result, o.OpInfo.NewChange(
 					id,
 					[]any{paramLocation, paramName},
 					"",

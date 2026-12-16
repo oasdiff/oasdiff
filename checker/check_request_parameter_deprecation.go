@@ -32,7 +32,7 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 			return
 		}
 
-		days, ok := stability.DeprecationDays(config, p.OpInfo.Operation.Extensions)
+		days, ok := stability.DeprecationDays(config, p.OpInfo.RevisionOperation().Extensions)
 		if !ok && deprecation.NowDeprecated(p.ParamDiff.DeprecatedDiff) {
 			// handled in CheckBackwardCompatibility
 			return
@@ -42,23 +42,23 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, operationsSources d
 
 		// Every stage points at the deprecated field, the sunset ones included.
 		// deprecated is a field of the Parameter Object, not of its schema.
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo.Operations, p.ParamDiff, "deprecated")
+		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.OpInfo, p.ParamDiff, "deprecated")
 
 		// The details describe the deprecation, so they are left off a finding
 		// about the sunset date.
 		details := ""
 		switch stage.Id {
 		case RequestParameterReactivatedId:
-			details = formatDeprecationDetails(p.OpInfo.Operation.Extensions)
+			details = formatDeprecationDetails(p.OpInfo.RevisionOperation().Extensions)
 		case RequestParameterDeprecatedId:
 			if stage.Sunset.IsValid() {
-				details = formatDeprecationDetailsWithSunset(stage.Sunset, p.OpInfo.Operation.Extensions)
+				details = formatDeprecationDetailsWithSunset(stage.Sunset, p.OpInfo.RevisionOperation().Extensions)
 			} else {
-				details = formatDeprecationDetails(p.OpInfo.Operation.Extensions)
+				details = formatDeprecationDetails(p.OpInfo.RevisionOperation().Extensions)
 			}
 		}
 
-		result = append(result, p.OpInfo.NewApiChange(stage.Id, append([]any{p.Location, p.ParamName}, stage.Args...), "").
+		result = append(result, p.OpInfo.NewChange(stage.Id, append([]any{p.Location, p.ParamName}, stage.Args...), "").
 			WithSources(baseSource, revisionSource).WithDetails(details))
 	})
 

@@ -1,0 +1,8 @@
+description: Removing a webhook whose operation was deprecated, with no sunset date, is reported as info, as for a removed path.
+changes:
+    - id: webhook-removed-with-deprecation
+      level: info
+      text: webhook `petUpdated` removed with deprecation
+      operation: POST
+      path: webhook:petUpdated
+      base: "8:5"

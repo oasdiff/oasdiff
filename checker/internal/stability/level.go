@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 
 	"github.com/oasdiff/oasdiff/checker/internal/extension"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
@@ -23,20 +22,17 @@ func Level(i map[string]any) (string, error) {
 		if err := json.Unmarshal(jsonStabilityRaw, &value); err != nil {
 			// bytes that are not valid json are not a level either, and the value
 			// is what the message has to report
-			return "", &invalidLevel{Value: strconv.Quote(string(jsonStabilityRaw))}
+			return "", &invalidLevel{Value: string(jsonStabilityRaw)}
 		}
 	}
 
 	stabilityLevel, ok := value.(string)
-	if !ok {
+	if !ok ||
+		stabilityLevel != model.StabilityDraft &&
+			stabilityLevel != model.StabilityAlpha &&
+			stabilityLevel != model.StabilityBeta &&
+			stabilityLevel != model.StabilityStable {
 		return "", &invalidLevel{Value: extension.ValueText(value)}
-	}
-
-	if stabilityLevel != model.StabilityDraft &&
-		stabilityLevel != model.StabilityAlpha &&
-		stabilityLevel != model.StabilityBeta &&
-		stabilityLevel != model.StabilityStable {
-		return "", &invalidLevel{Value: strconv.Quote(stabilityLevel)}
 	}
 
 	return stabilityLevel, nil
@@ -54,9 +50,7 @@ func Normalized(label string) string {
 // invalidLevel reports an x-stability-level value that is not one of
 // the levels oasdiff knows.
 type invalidLevel struct {
-	// Value is the value the message reports, quoted when it is a string, so
-	// that an empty or space-padded level is visible in every output format.
-	Value string
+	Value string // as written in the spec
 }
 
 func (e *invalidLevel) Error() string {

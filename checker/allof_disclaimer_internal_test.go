@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"strings"
 	"testing"
 
@@ -11,7 +12,7 @@ import (
 // changeOfRule returns a change with the given id, built the way a check
 // builds one, so it has the rule of the id.
 func changeOfRule(id string) ApiChange {
-	return NewApiChange(id, NewConfig(GetAllChecks()), nil, "", nil, &openapi3.Operation{}, "", "")
+	return model.NewApiChange(id, NewConfig(GetAllChecks()), nil, "", nil, &openapi3.Operation{}, "", "", false)
 }
 
 // The all-of-not-flattened disclaimer says a sibling branch may still

@@ -18,7 +18,7 @@ func ResponseMediaTypeBecameEnumCheck(diffReport *diff.Diff, operationsSources d
 		if !values.BecameEnum(info.SchemaDiff) {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "enum")
+		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "enum")
 		result = append(result, info.NewChange(ResponseMediaTypeBecameEnumId, []any{info.MediaType, info.ResponseStatus}, "").
 			WithSources(baseSource, revisionSource))
 	})

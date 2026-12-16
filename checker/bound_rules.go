@@ -267,12 +267,12 @@ func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesM
 		result = append(result, boundChanges(info, DirectionResponse, operationsSources)...)
 	})
 	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
-		result = append(result, boundSchemaChanges(p.ParamDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.OpInfo.Operations,
+		result = append(result, boundSchemaChanges(p.ParamDiff.SchemaDiff, DirectionRequest, "parameter", operationsSources, p.OpInfo,
 			func(values []any) []any { return append([]any{p.Location, p.ParamName}, values...) },
 			p.NewChange)...)
 	})
 	diffwalk.WalkModifiedResponseHeaders(diffReport, operationsSources, config, func(h diffwalk.HeaderInfo) {
-		result = append(result, boundSchemaChanges(h.HeaderDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.OpInfo.Operations,
+		result = append(result, boundSchemaChanges(h.HeaderDiff.SchemaDiff, DirectionResponse, "header", operationsSources, h.OpInfo,
 			func(values []any) []any { return append(append([]any{h.HeaderName}, values...), h.ResponseStatus) },
 			h.NewChange)...)
 	})
@@ -284,12 +284,12 @@ func BoundCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesM
 // type; properties go through p.newChange, so the read-only and write-only
 // guards attach as for every property check.
 func boundChanges(info diffwalk.MediaTypeInfo, direction Direction, operationsSources diff.OperationsSourcesMap) Changes {
-	result := boundSchemaChanges(info.SchemaDiff, direction, "body", operationsSources, info.OpInfo.Operations,
+	result := boundSchemaChanges(info.SchemaDiff, direction, "body", operationsSources, info.OpInfo,
 		func(values []any) []any { return values },
 		info.NewChange)
 
 	info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-		result = append(result, boundSchemaChanges(p.PropertyDiff, direction, "property", operationsSources, info.OpInfo.Operations,
+		result = append(result, boundSchemaChanges(p.PropertyDiff, direction, "property", operationsSources, info.OpInfo,
 			func(values []any) []any {
 				args := append([]any{p.FullName()}, values...)
 				if direction == DirectionResponse {

@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info:
+  title: Pets
+  version: 1.0.0
+paths: {}
+webhooks:
+  petUpdated:
+    post:
+      x-stability-level: bogus
+      responses:
+        "200":
+          description: OK
