@@ -208,8 +208,7 @@ func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, Oper
 	webhooks, operationsSources, err := mergePathItems(specs,
 		func(spec *openapi3.T) map[string]*openapi3.PathItem { return spec.Webhooks },
 		func(name string) string { return name })
-	var duplicate *DuplicateEndpointError
-	if errors.As(err, &duplicate) {
+	if duplicate, ok := errors.AsType[*DuplicateEndpointError](err); ok {
 		duplicate.Webhook = true
 	}
 	return webhooks, operationsSources, err
