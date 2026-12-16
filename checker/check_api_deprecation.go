@@ -16,7 +16,6 @@ const (
 	EndpointReactivatedId          = "endpoint-reactivated"
 	APIDeprecatedSunsetParseId     = "api-deprecated-sunset-parse"
 	APIDeprecatedSunsetMissingId   = "api-deprecated-sunset-missing"
-	APIInvalidStabilityLevelId     = "api-invalid-stability-level"
 	APISunsetDateTooSmallId        = "api-sunset-date-too-small"
 	EndpointDeprecatedId           = "endpoint-deprecated"
 	EndpointDeprecatedWithSunsetId = "endpoint-deprecated-with-sunset"

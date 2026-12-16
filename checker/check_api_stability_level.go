@@ -13,22 +13,29 @@ import (
 )
 
 const (
-	APIStabilityDecreasedId = "api-stability-decreased"
-	APIStabilityIncreasedId = "api-stability-increased"
+	APIInvalidStabilityLevelId = "api-invalid-stability-level"
+	APIStabilityDecreasedId    = "api-stability-decreased"
+	APIStabilityIncreasedId    = "api-stability-increased"
 )
 
-// applyStabilityLevelPolicy is a thin pipeline that validates, detects changes, and filters.
+// applyStabilityLevelPolicy reports the changes to stability levels and
+// leaves out of diffReport the operations below the configured threshold, so
+// that the checks that run after it do not see them. The order matters:
+//
+//  1. The operation checks run on the whole diff. An invalid level is reported
+//     wherever it is, and a level that changed is in scope by its base, so an
+//     operation that drops below the threshold is still reported.
+//  2. The operations below the threshold are left out.
+//  3. The property checks run on what remains, so a property of an operation
+//     below the threshold is not reported.
 func applyStabilityLevelPolicy(config *Config, diffReport *diff.Diff, result Changes, operationsSources diff.OperationsSourcesMap) Changes {
-	filterContextsBelowStabilityThreshold(config, diffReport)
 	result = append(result, checkInvalidStabilityLevels(config, diffReport, operationsSources)...)
 	result = append(result, checkStabilityLevelChanged(config, diffReport, operationsSources)...)
+
 	diffReport.PathsDiff = pathsWithoutBelowStabilityThreshold(config, diffReport.PathsDiff)
 	diffReport.WebhooksDiff = webhooksWithoutBelowStabilityThreshold(config, diffReport.WebhooksDiff)
-	// Detect property-level stability changes after filtering, so a property
-	// change on an operation below the threshold (already removed from the diff)
-	// is not reported. Unlike an endpoint stability change, a property change
-	// never moves its operation out of scope, so an in-scope operation survives
-	// the filter and its property changes are still seen here.
+	filterContextsBelowStabilityThreshold(config, diffReport)
+
 	result = append(result, RequestPropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
 	result = append(result, ResponsePropertyStabilityUpdatedCheck(diffReport, operationsSources, config)...)
 	return result
