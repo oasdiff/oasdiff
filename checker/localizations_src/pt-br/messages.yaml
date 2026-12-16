@@ -183,8 +183,16 @@ request-property-type-compatible: o %s da propriedade de requisição %s mudou d
 request-property-x-extensible-enum-value-removed: valor x-extensible-enum %s removido da propriedade de requisição %s
 response-header-became-optional: o cabeçalho de resposta %s tornou-se opcional para o status %s
 required-response-header-removed: o cabeçalho de resposta obrigatório %s foi removido para o status %s
+required-response-header-removed-with-deprecation: o cabeçalho de resposta obrigatório depreciado %s foi removido para o status %s
+required-response-header-removed-before-sunset: o cabeçalho de resposta obrigatório %s foi removido para o status %s antes da data de expiração %s
 optional-response-header-removed: o cabeçalho de resposta opcional %s foi removido para o status %s
 response-header-added: o cabeçalho de resposta %s foi adicionado para o status %s
+response-header-deprecated: "o cabeçalho de resposta %s foi depreciado para o status %s"
+response-header-deprecated-with-sunset: "o cabeçalho de resposta %s foi depreciado para o status %s com data de expiração %s"
+response-header-deprecated-sunset-missing: "o cabeçalho de resposta %s foi depreciado para o status %s sem data de expiração"
+response-header-deprecated-sunset-invalid: "o cabeçalho de resposta %s foi depreciado para o status %s com uma data de expiração que não está em conformidade com RFC3339: %s"
+response-header-reactivated: "o cabeçalho de resposta %s foi reativado para o status %s"
+response-header-sunset-date-too-small: "o cabeçalho de resposta %s para o status %s tem uma data de expiração %s muito próxima, deve ser pelo menos %s dias a partir de agora"
 response-header-type-changed: o %s do cabeçalho de resposta %s foi alterado de %s para %s para o status %s
 response-header-type-changed-description: o tipo do cabeçalho de resposta mudou
 response-header-type-generalized: o %s do cabeçalho de resposta %s foi expandido de %s para %s para o status %s
@@ -464,6 +472,12 @@ new-required-request-property-description: propriedade obrigatória adicionada �
 new-required-request-property-with-default-description: propriedade obrigatória com valor padrão adicionada à requisição
 optional-response-header-removed-description: cabeçalho de resposta opcional removido
 response-header-added-description: cabeçalho de resposta adicionado
+response-header-deprecated-description: cabeçalho de resposta depreciado
+response-header-deprecated-with-sunset-description: cabeçalho de resposta depreciado com data de expiração
+response-header-deprecated-sunset-missing-description: cabeçalho de resposta depreciado sem data de expiração
+response-header-deprecated-sunset-invalid-description: cabeçalho de resposta depreciado com data de expiração inválida
+response-header-reactivated-description: cabeçalho de resposta reativado (depreciação definida como falsa)
+response-header-sunset-date-too-small-description: cabeçalho de resposta depreciado antes do número mínimo de dias exigidos
 api-invalid-stability-level-description: nível de estabilidade inválido
 request-body-all-of-added-description: subesquema adicionado ao allOf no corpo da requisição
 request-body-all-of-removed-description: subesquema removido do allOf no corpo da requisição
@@ -623,6 +637,8 @@ request-required-property-became-not-write-only-description: propriedade obrigat
 request-required-property-became-read-only-description: propriedade obrigatória da requisição tornou-se somente leitura
 request-required-property-became-write-only-description: propriedade obrigatória da requisição tornou-se somente escrita
 required-response-header-removed-description: cabeçalho de resposta obrigatório removido
+required-response-header-removed-with-deprecation-description: cabeçalho de resposta obrigatório removido com depreciação
+required-response-header-removed-before-sunset-description: cabeçalho de resposta obrigatório removido antes da data de expiração
 response-body-all-of-added-description: subesquema adicionado ao allOf no corpo da resposta
 response-body-all-of-removed-description: subesquema removido do allOf no corpo da resposta
 response-body-any-of-added-description: subesquema adicionado ao anyOf no corpo da resposta

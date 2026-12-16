@@ -191,8 +191,16 @@ request-property-type-compatible: the %s request property %s changed from %s to 
 request-property-x-extensible-enum-value-removed: removed the x-extensible-enum value %s of the request property %s
 response-header-became-optional: the response header %s became optional for the status %s
 required-response-header-removed: the mandatory response header %s removed for the status %s
+required-response-header-removed-with-deprecation: removed the deprecated mandatory response header %s for the status %s
+required-response-header-removed-before-sunset: the mandatory response header %s removed for the status %s before the sunset date %s
 optional-response-header-removed: the optional response header %s removed for the status %s
 response-header-added: the response header %s was added for the status %s
+response-header-deprecated: "the response header %s was deprecated for the status %s"
+response-header-deprecated-with-sunset: "the response header %s was deprecated for the status %s with sunset date %s"
+response-header-deprecated-sunset-missing: "the response header %s was deprecated for the status %s without sunset date"
+response-header-deprecated-sunset-invalid: "the response header %s was deprecated for the status %s with a sunset date that doesn't conform with RFC3339: %s"
+response-header-reactivated: "the response header %s was reactivated for the status %s"
+response-header-sunset-date-too-small: "the response header %s for the status %s has a sunset date %s that is too small, must be at least %s days from now"
 response-header-type-changed: the %s response header's %s changed from %s to %s for the status %s
 response-header-type-changed-description: response header type changed
 response-header-type-generalized: the %s response header's %s was widened from %s to %s for the status %s
@@ -476,6 +484,12 @@ new-required-request-property-description: required property added to request
 new-required-request-property-with-default-description: required property with default value added to request
 optional-response-header-removed-description: optional response header deleted
 response-header-added-description: response header added
+response-header-deprecated-description: response header deprecated
+response-header-deprecated-with-sunset-description: response header deprecated with sunset date
+response-header-deprecated-sunset-missing-description: response header deprecated without sunset date
+response-header-deprecated-sunset-invalid-description: response header deprecated with invalid sunset date
+response-header-reactivated-description: response header reactivated (deprecation set to false)
+response-header-sunset-date-too-small-description: deprecated response header sunset before min required deprecation days
 api-invalid-stability-level-description: invalid stability level
 request-body-all-of-added-description: sub-schema added to allOf in request body
 request-body-all-of-removed-description: sub-schema deleted from allOf in request body
@@ -641,6 +655,8 @@ request-required-property-became-not-write-only-description: request required pr
 request-required-property-became-read-only-description: request required property became read-only
 request-required-property-became-write-only-description: request required property became write-only
 required-response-header-removed-description: required response header removed
+required-response-header-removed-with-deprecation-description: required response header removed after deprecation
+required-response-header-removed-before-sunset-description: required response header removed before sunset date
 response-body-all-of-added-description: sub-schema added to allOf in response body
 response-body-all-of-removed-description: sub-schema removed from allOf in response body
 response-body-any-of-added-description: sub-schema added to anyOf in response body

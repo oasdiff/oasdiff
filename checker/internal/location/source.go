@@ -529,6 +529,18 @@ func HeaderSources(operationsSources diff.OperationsSourcesMap, operations Opera
 	return baseSource, revisionSource
 }
 
+// HeaderFieldSources returns source locations from a specific field within header Origins.
+// Falls back to response-level sources when header origin data is unavailable.
+func HeaderFieldSources(operationsSources diff.OperationsSourcesMap, operations Operations, responseDiff *diff.ResponseDiff, headerDiff *diff.HeaderDiff, field string) (*Source, *Source) {
+	if headerDiff.Base.Origin == nil && headerDiff.Revision.Origin == nil {
+		return ResponseSources(operationsSources, operations, responseDiff)
+	}
+
+	base, revision := operations.BaseAndRevision()
+	return NewSourceFromField(operationsSources, base, headerDiff.Base.Origin, field),
+		NewSourceFromField(operationsSources, revision, headerDiff.Revision.Origin, field)
+}
+
 // PropertySource returns the source location of a specific property schema.
 // Returns nil when the schema has no origin data.
 func PropertySource(operationsSources diff.OperationsSourcesMap, op *openapi3.Operation, schema *openapi3.Schema) *Source {
