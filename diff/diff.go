@@ -299,12 +299,13 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	// getDiffInternal has filtered s1.Paths and s2.Paths in place, so the
 	// pairs leave out the operations excluded by the path and extension filters.
 	pathItemPairs := matchPaths(config, s1.Paths, s2.Paths).pairs
+	webhookPairs := getWebhookPairs(s1.Webhooks, s2.Webhooks)
 	diff.SecurityContext = &SecurityContext{
 		Base:       s1.Security,
 		Revision:   s2.Security,
-		Operations: getOperationPairs(pathItemPairs),
+		Operations: append(getOperationPairs(pathItemPairs, false), getOperationPairs(webhookPairs, true)...),
 	}
-	if diff.ParametersContext, err = getParametersContext(config, state, pathItemPairs, getWebhookPairs(s1.Webhooks, s2.Webhooks)); err != nil {
+	if diff.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs); err != nil {
 		return nil, err
 	}
 
