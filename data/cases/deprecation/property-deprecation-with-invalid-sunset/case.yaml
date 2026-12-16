@@ -2,14 +2,14 @@ description: A finding about a property's sunset date points at x-sunset, not at
 changes:
     - id: request-property-deprecated-sunset-invalid
       level: error
-      text: 'request property `oldField` deprecated with a sunset date that doesn''t conform with RFC3339: `"invalid-date-format"`'
+      text: 'request property `oldField` deprecated with a sunset date that doesn''t conform with RFC3339: `invalid-date-format`'
       operation: POST
       operationId: createTest
       path: /test
       revision: "36:11"
     - id: response-property-deprecated-sunset-invalid
       level: error
-      text: 'response property `legacyField` deprecated with a sunset date that doesn''t conform with RFC3339: `"invalid-date-format"`'
+      text: 'response property `legacyField` deprecated with a sunset date that doesn''t conform with RFC3339: `invalid-date-format`'
       operation: POST
       operationId: createTest
       path: /test
