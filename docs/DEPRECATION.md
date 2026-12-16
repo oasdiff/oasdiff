@@ -65,6 +65,7 @@ Removing one of them is reported as:
 |---|---|---|---|
 | path, with the endpoints under it | `api-path-removed-without-deprecation` (error) | `api-path-removed-with-deprecation` (info) | `api-path-removed-before-sunset` (error) |
 | endpoint | `api-removed-without-deprecation` (error) | `api-removed-with-deprecation` (info) | `api-removed-before-sunset` (error) |
+| webhook, once for each of its operations | `webhook-removed` (error) | `webhook-removed-with-deprecation` (info) | `webhook-removed-before-sunset` (error) |
 | parameter | `request-parameter-removed` (warning) | `request-parameter-removed-with-deprecation` (info) | `request-parameter-removed-before-sunset` (error) |
 | request property | `request-property-removed` (warning) | `request-property-removed-with-deprecation` (info) | `request-property-removed-before-sunset` (error) |
 | required response property | `response-required-property-removed` (error) | `response-required-property-removed-with-deprecation` (info) | `response-required-property-removed-before-sunset` (error) |

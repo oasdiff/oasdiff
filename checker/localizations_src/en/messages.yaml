@@ -757,6 +757,8 @@ response-write-only-property-enum-value-added-description: response write-only p
 sunset-deleted-description: sunset deleted
 webhook-added-description: webhook added
 webhook-removed-description: webhook removed
+webhook-removed-with-deprecation-description: webhook deleted after deprecation
+webhook-removed-before-sunset-description: webhook deleted before sunset date
 request-body-list-of-types-widened-description: request body list-of-types widened
 request-body-list-of-types-narrowed-description: request body list-of-types narrowed
 request-property-list-of-types-widened-description: request property list-of-types widened
@@ -783,6 +785,8 @@ request-parameter-property-list-of-types-widened: "property %s of %s request par
 request-parameter-property-list-of-types-narrowed: "property %s of %s request parameter %s list-of-types was narrowed by removing types %s"
 webhook-added: "webhook %s added"
 webhook-removed: "webhook %s removed"
+webhook-removed-with-deprecation: "webhook %s removed with deprecation"
+webhook-removed-before-sunset: "webhook %s removed before the sunset date %s"
 request-body-const-added: "the request body %s const value %s was added"
 request-body-const-removed: "the request body %s const value %s was removed"
 request-body-const-changed: "the request body %s const value changed from %s to %s"

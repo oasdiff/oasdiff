@@ -46,7 +46,8 @@ This metadata enables filtering and categorization of changes.
 The walkers that give the checks their operations go over the modified webhooks after the
 modified paths, so every rule about an operation applies to the operations of a webhook. A
 change in a webhook is printed with the path "webhook:" followed by the name of the webhook.
-Added and removed webhooks are reported by WebhookUpdatedCheck.
+An added or removed webhook is reported once for each of its operations, as an added or
+removed path is. A removed one follows the deprecation process.
 
 A webhook reverses the roles of an operation: the API provider sends the request and the API
 consumer receives it. ApiChange.adjustLevel therefore derives the level of a change in a webhook with the
