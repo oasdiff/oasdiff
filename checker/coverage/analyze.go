@@ -2,6 +2,7 @@ package coverage
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/oasdiff/oasdiff/checker/metaschema"
 	"github.com/oasdiff/oasdiff/checker/rules"
@@ -57,6 +58,12 @@ func decide(edit metaschema.Edit, claims []claimant) Edit {
 		return row
 	}
 
+	if inPath, ok := webhookEditInPath(edit); ok {
+		row = decide(inPath, claims)
+		row.Location = edit.Location
+		return row
+	}
+
 	if reason, ok := metaschema.NonContractReason(edit); ok {
 		row.Status = NonContract
 		row.Reason = reason
@@ -90,4 +97,17 @@ func claimingChecks(edit metaschema.Edit, claims []claimant) []string {
 	}
 	sort.Strings(ids)
 	return ids
+}
+
+// webhookEditInPath returns the same edit in a path, for an edit in a
+// webhook. A webhook holds a path item as a path does, and the walkers that
+// give the checks their operations go over both, so an edit in a webhook that
+// no rule claims by its own location is decided as the edit in a path is.
+func webhookEditInPath(edit metaschema.Edit) (metaschema.Edit, bool) {
+	rest, ok := strings.CutPrefix(edit.Location, "webhooks.")
+	if !ok {
+		return edit, false
+	}
+	edit.Location = "paths." + rest
+	return edit, true
 }
