@@ -2,7 +2,7 @@ description: Removing a deprecated enpoint with an invalid date is breaking.
 changes:
     - id: api-path-sunset-parse
       level: error
-      text: 'sunset date doesn''t conform with RFC3339: `"invalid-date"`'
+      text: 'sunset date doesn''t conform with RFC3339: `invalid-date`'
       operation: GET
       path: /api/test
       base: "11:5"

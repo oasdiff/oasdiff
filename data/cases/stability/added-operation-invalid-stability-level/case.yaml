@@ -2,14 +2,14 @@ description: An added operation with a stability level that is not one of the fo
 changes:
     - id: api-invalid-stability-level
       level: error
-      text: stability level `"experimental"` is not one of `draft`, `alpha`, `beta` or `stable`
+      text: stability level `experimental` is not one of `draft`, `alpha`, `beta` or `stable`
       operation: GET
       operationId: listCustomers
       path: /customers
       revision: "21:7"
     - id: api-invalid-stability-level
       level: error
-      text: stability level `"experimental"` is not one of `draft`, `alpha`, `beta` or `stable`
+      text: stability level `experimental` is not one of `draft`, `alpha`, `beta` or `stable`
       operation: POST
       operationId: createOrder
       path: /orders

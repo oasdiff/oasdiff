@@ -4,7 +4,7 @@ options:
 changes:
     - id: request-parameter-sunset-parse
       level: error
-      text: 'sunset date of the `query` request parameter `id` doesn''t conform with RFC3339: `"invalid-date"`'
+      text: 'sunset date of the `query` request parameter `id` doesn''t conform with RFC3339: `invalid-date`'
       operation: GET
       path: /api/test
       revision: "22:7"
