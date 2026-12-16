@@ -2,14 +2,28 @@ package diff
 
 import "fmt"
 
+// WebhookPathPrefix starts the path that an operation of a webhook is
+// printed with: the name of the webhook follows it.
+const WebhookPathPrefix = "webhook:"
+
+// getPathPrefix returns what a path is printed after: nothing for a path,
+// and WebhookPathPrefix for the name of a webhook.
+func getPathPrefix(webhook bool) string {
+	if webhook {
+		return WebhookPathPrefix
+	}
+	return ""
+}
+
 // DuplicateEndpointError reports two operations that are the same endpoint
 // and have the same x-since-date, so neither can be chosen.
 type DuplicateEndpointError struct {
 	Method  string
-	Path1   string
+	Path1   string // the path, or the name of the webhook
 	Source1 string
 	Path2   string
 	Source2 string
+	Webhook bool
 }
 
 func (e *DuplicateEndpointError) Error() string {
@@ -18,8 +32,9 @@ func (e *DuplicateEndpointError) Error() string {
 	if e.Path1 != e.Path2 {
 		hint += ", or include path parameter names in endpoint matching with --include-path-params"
 	}
-	return fmt.Sprintf("duplicate endpoint: %s %s in %s and %s %s in %s. You may %s",
-		e.Method, e.Path1, e.Source1, e.Method, e.Path2, e.Source2, hint)
+	prefix := getPathPrefix(e.Webhook)
+	return fmt.Sprintf("duplicate endpoint: %s %s%s in %s and %s %s%s in %s. You may %s",
+		e.Method, prefix, e.Path1, e.Source1, e.Method, prefix, e.Path2, e.Source2, hint)
 }
 
 func invalidSinceDateError(source, op, path string, err error) error {

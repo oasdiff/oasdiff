@@ -23,10 +23,10 @@ const (
 	ResponseRequiredPropertyRemovedBeforeSunsetId    = "response-required-property-removed-before-sunset"
 )
 
-func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		// One finding per wrapped body, not per property, and the single
 		// emission point for the response side. Which one depends on whether an
 		// alternative still describes everything the base did: if none does, a
@@ -77,7 +77,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				id, args = stageId, append(args, extra...)
 			}
 
-			baseSource := location.PropertySource(operationsSources, info.OpInfo.BaseOperation(), prop.Schema)
+			baseSource := location.PropertySource(info.OpInfo.BaseOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				args,
@@ -94,7 +94,7 @@ func ResponseRequiredPropertyUpdatedCheck(diffReport *diff.Diff, operationsSourc
 				return
 			}
 
-			revisionSource := location.PropertySource(operationsSources, info.OpInfo.Operation, prop.Schema)
+			revisionSource := location.PropertySource(info.OpInfo.RevisionOperation(), prop.Schema)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), info.ResponseStatus},

@@ -12,17 +12,17 @@ const (
 	ResponsePropertyPatternRemovedId = "response-property-pattern-removed"
 )
 
-func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			patternDiff := p.PropertyDiff.PatternDiff
 			if patternDiff == nil {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "pattern")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "pattern")
 			propName := p.FullName()
 
 			id := ResponsePropertyPatternChangedId

@@ -1,0 +1,8 @@
+description: Removing a webhook with a stable operation is reported.
+changes:
+    - id: webhook-removed
+      level: error
+      text: webhook `petUpdated` removed
+      operation: POST
+      path: webhook:petUpdated
+      base: "8:5"

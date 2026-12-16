@@ -22,10 +22,10 @@ func TestResponsePropertyDeprecation_WithEarlySunset(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(9).String()
 	s2.Spec.Components.Schemas["TestResponse"].Value.Properties["legacyField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.ResponsePropertyDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibility(c, d, osm)
+	errs := checker.CheckBackwardCompatibility(c, d)
 	requireSingleChange(t, errs, checker.ResponsePropertySunsetDateTooSmallId)
 	require.Equal(t, fmt.Sprintf("response property `legacyField` sunset date `%s` is too small, must be at least `10` days from now", sunsetDate), errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
@@ -41,10 +41,10 @@ func TestResponsePropertyDeprecation_WithProperSunset(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(10).String()
 	s2.Spec.Components.Schemas["TestResponse"].Value.Properties["legacyField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.ResponsePropertyDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 	requireSingleChange(t, errs, checker.ResponsePropertyDeprecatedWithSunsetId)
 	require.Equal(t, checker.INFO, errs[0].GetLevel())
 	require.Contains(t, errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()), "response property `legacyField` deprecated")
@@ -61,11 +61,11 @@ func TestResponsePropertyDeprecation_MessageWithSunsetDate(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(30).String()
 	s2.Spec.Components.Schemas["TestResponse"].Value.Properties["legacyField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	c := singleCheckConfig(checker.ResponsePropertyDeprecationCheck, checker.WithDeprecation(0, 10))
-	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 	requireSingleChange(t, errs, checker.ResponsePropertyDeprecatedWithSunsetId)
 	require.Equal(t, fmt.Sprintf("response property `legacyField` deprecated with sunset date `%s` (stability: stable)", sunsetDate), errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }

@@ -29,10 +29,10 @@ func versionChanges(t *testing.T, baseVersion, revisionVersion string, newLoader
 	s1.Spec.Info.Version = baseVersion
 	s2.Spec.Info.Version = revisionVersion
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 }
 
 // Any change to info.version is reported, whether or not anything breaking

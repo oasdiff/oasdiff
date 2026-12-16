@@ -9,9 +9,9 @@ const (
 	RequestHeaderPropertyBecameRequiredId = "request-header-property-became-required"
 )
 
-func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestHeaderPropertyBecameRequiredCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.Location != "header" {
 			return
 		}

@@ -19,7 +19,7 @@ type ParamInfo struct {
 
 // NewChange returns a change to the parameter's own schema.
 func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.OpInfo.NewApiChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
+	return p.OpInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
 }
 

@@ -1,0 +1,8 @@
+description: A stability level that does not parse on a webhook operation is reported, as for an operation of a path.
+changes:
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `bogus` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: POST
+      path: webhook:petUpdated
+      revision: "9:7"

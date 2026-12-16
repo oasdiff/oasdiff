@@ -22,9 +22,9 @@ import (
 //     keyword when no single branch changed
 //
 // A side that does not have the keyword is located at the schema itself.
-func Sources(operationsSources diff.OperationsSourcesMap, operationItem location.Operations, d *diff.SchemaDiff) (*location.Source, *location.Source) {
+func Sources(operationItem location.Operations, d *diff.SchemaDiff) (*location.Source, *location.Source) {
 	if d == nil || !hasOrigin(d.Base) && !hasOrigin(d.Revision) {
-		return location.SchemaFieldSources(operationsSources, operationItem, d, "nullable")
+		return location.SchemaFieldSources(operationItem, d, "nullable")
 	}
 
 	var keywords []string
@@ -39,14 +39,14 @@ func Sources(operationsSources diff.OperationsSourcesMap, operationItem location
 		keywords = []string{"type", "oneOf"}
 	default:
 		if branch := branchThatChangedNullability(d); branch != nil {
-			return Sources(operationsSources, operationItem, branch)
+			return Sources(operationItem, branch)
 		}
 		keywords = []string{"oneOf", "anyOf"}
 	}
 
 	base, revision := operationItem.BaseAndRevision()
-	return source(operationsSources, base, d.Base, keywords),
-		source(operationsSources, revision, d.Revision, keywords)
+	return source(base, d.Base, keywords),
+		source(revision, d.Revision, keywords)
 }
 
 func hasOrigin(schema *openapi3.Schema) bool {
@@ -55,16 +55,16 @@ func hasOrigin(schema *openapi3.Schema) bool {
 
 // source locates the first of the keywords the schema has, and for
 // type, the "null" entry of the type array when there is one.
-func source(operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, schema *openapi3.Schema, keywords []string) *location.Source {
+func source(operation *openapi3.Operation, schema *openapi3.Schema, keywords []string) *location.Source {
 	if operation == nil || !hasOrigin(schema) {
 		return nil
 	}
 	if slices.Contains(keywords, "type") {
-		if source := location.NewSourceFromSequenceItem(operationsSources, operation, schema.Origin, "type", "null"); source != nil {
+		if source := location.NewSourceFromSequenceItem(operation, schema.Origin, "type", "null"); source != nil {
 			return source
 		}
 	}
-	return location.SchemaKeywordSource(operationsSources, operation, schema, keywords...)
+	return location.SchemaKeywordSource(operation, schema, keywords...)
 }
 
 // branchThatChangedNullability returns the oneOf or anyOf branch whose own

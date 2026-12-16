@@ -21,10 +21,10 @@ func changesBetween(t *testing.T, config *checker.Config, base, revision string)
 	s2, err := open(revision)
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	return checker.CheckBackwardCompatibilityUntilLevel(config, d, osm, checker.INFO)
+	return checker.CheckBackwardCompatibilityUntilLevel(config, d, checker.INFO)
 }
 
 // findChangeByText returns the first change with the given id whose rendered

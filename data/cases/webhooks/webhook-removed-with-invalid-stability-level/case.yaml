@@ -1,0 +1,8 @@
+description: 'The removal of a webhook whose operation has an invalid stability level is reported, and the level is not: the revision no longer has it.'
+changes:
+    - id: webhook-removed
+      level: error
+      text: webhook `petUpdated` removed
+      operation: POST
+      path: webhook:petUpdated
+      base: "8:5"

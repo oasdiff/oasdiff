@@ -44,29 +44,28 @@ var responsePropertyDeprecationIds = deprecation.Ids{
 }
 
 // RequestPropertyDeprecationCheck detects deprecated properties in request bodies
-func RequestPropertyDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertyDeprecationCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, operationsSources, config, requestPropertyDeprecationIds)
+func RequestPropertyDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
+	return propertyDeprecationCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, config, requestPropertyDeprecationIds)
 }
 
 // ResponsePropertyDeprecationCheck detects deprecated properties in response bodies
-func ResponsePropertyDeprecationCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
-	return propertyDeprecationCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, operationsSources, config, responsePropertyDeprecationIds)
+func ResponsePropertyDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
+	return propertyDeprecationCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, config, responsePropertyDeprecationIds)
 }
 
 // propertyDeprecationCheck reports where each property the walker reaches
 // stands in the deprecation process. The ids decide which side it reports,
 // request or response, so the two checks differ only in their walker and ids.
 func propertyDeprecationCheck(
-	walk func(*diff.Diff, diff.OperationsSourcesMap, *Config, func(diffwalk.MediaTypeInfo)),
+	walk func(*diff.Diff, *Config, func(diffwalk.MediaTypeInfo)),
 	diffReport *diff.Diff,
-	operationsSources diff.OperationsSourcesMap,
 	config *Config,
 	ids deprecation.Ids,
 ) Changes {
 	result := make(Changes, 0)
 
-	walk(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		op := info.OpInfo.Operation
+	walk(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		op := info.OpInfo.RevisionOperation()
 
 		days, ok := stability.DeprecationDays(config, op.Extensions)
 		if !ok {
@@ -86,7 +85,7 @@ func propertyDeprecationCheck(
 				// A finding about the sunset date points at x-sunset, not at deprecated.
 				field = diff.SunsetExtension
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, field)
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, field)
 
 			propName := p.FullName()
 			change := p.NewChange(stage.Id, append([]any{propName}, stage.Args...), "").

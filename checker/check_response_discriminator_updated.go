@@ -21,11 +21,11 @@ const (
 	ResponsePropertyDiscriminatorMappingChangedId      = "response-property-discriminator-mapping-changed"
 )
 
-func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, info.SchemaDiff, "discriminator")
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "discriminator")
 		appendResultItem := func(messageId string, a ...any) {
 			result = append(result, info.NewChange(messageId, a, "").
 				WithSources(baseSource, revisionSource))
@@ -38,7 +38,7 @@ func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources 
 			appendResultItem)
 
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo.Operations, p.PropertyDiff, "discriminator")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "discriminator")
 			propAppendResultItem := func(messageId string, a ...any) {
 				result = append(result, p.NewChange(messageId, a, "").
 					WithSources(propBaseSource, propRevisionSource))

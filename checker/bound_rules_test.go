@@ -85,9 +85,9 @@ func TestBoundChangeOnSchemaWithAllOf(t *testing.T) {
 	require.NoError(t, err)
 	revision, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/change_under_all_of_revision.yaml"))
 	require.NoError(t, err)
-	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), base, revision)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
-	changes := CheckBackwardCompatibilityUntilLevel(NewConfig(GetAllChecks()), d, sources, INFO)
+	changes := CheckBackwardCompatibilityUntilLevel(NewConfig(GetAllChecks()), d, INFO)
 
 	for _, id := range []string{
 		boundRuleId(DirectionRequest, "parameter", "max-properties", "decreased"),

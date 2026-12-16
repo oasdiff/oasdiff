@@ -15,8 +15,9 @@ type SecurityContext struct {
 	Base     openapi3.SecurityRequirements
 	Revision openapi3.SecurityRequirements
 
-	// Operations holds every operation present in both specs, matched and
-	// filtered the same way as PathsDiff, whether or not it changed.
+	// Operations holds every operation present in both specs, whether or not
+	// it changed: those of paths, matched and filtered the same way as
+	// PathsDiff, then those of webhooks.
 	Operations []OperationPair
 }
 

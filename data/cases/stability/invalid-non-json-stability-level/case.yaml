@@ -1,4 +1,4 @@
-description: Specifying a non-text, not-json stability level in base is breaking.
+description: An x-stability-level that is not text, in the revision, is reported as invalid.
 changes:
     - id: api-invalid-stability-level
       level: error
