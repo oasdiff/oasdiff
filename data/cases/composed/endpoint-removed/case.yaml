@@ -1,0 +1,11 @@
+description: In composed mode the specs of a side are compared as one, so an endpoint whose file is removed is reported as removed.
+options:
+    composed: true
+changes:
+    - id: api-path-removed-without-deprecation
+      level: error
+      text: API path removed without deprecation
+      operation: GET
+      operationId: listCustomers
+      path: /customers
+      base: base-customers.yaml:7:5

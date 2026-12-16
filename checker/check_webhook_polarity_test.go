@@ -17,9 +17,9 @@ func webhookPolarityChanges(t *testing.T, opts ...checker.Option) checker.Change
 	require.NoError(t, err)
 	s2, err := open("../data/checker/webhook_polarity_revision.yaml")
 	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(opts...), d, osm, checker.INFO)
+	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(opts...), d, checker.INFO)
 }
 
 // changeAt returns the change with the given id, path, and text fragment.

@@ -1,0 +1,36 @@
+openapi: 3.1.0
+info:
+  title: Orders
+  version: 1.0.0
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    basic:
+      type: http
+      scheme: basic
+    bearer:
+      type: http
+      scheme: bearer
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      responses:
+        "200":
+          description: OK
+webhooks:
+  orderUpdated:
+    post:
+      operationId: orderUpdatedHandler
+      responses:
+        "200":
+          description: OK
+  orderDeleted:
+    post:
+      operationId: orderDeletedHandler
+      security:
+        - basic: []
+      responses:
+        "200":
+          description: OK

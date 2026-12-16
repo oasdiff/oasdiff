@@ -11,9 +11,9 @@ const (
 	OptionalResponseHeaderRemovedId = "optional-response-header-removed"
 )
 
-func ResponseHeaderRemovedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {
 			return
 		}
@@ -30,16 +30,16 @@ func ResponseHeaderRemovedCheck(diffReport *diff.Diff, operationsSources diff.Op
 					continue
 				}
 				header := responseDiff.Base.Headers[headerName].Value
-				baseSource := location.NewSourceFromOrigin(operationsSources, methodDiff.Base, header.Origin)
+				baseSource := location.NewSourceFromOrigin(methodDiff.Base, header.Origin)
 				required := header.Required
 				if required {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						RequiredResponseHeaderRemovedId,
 						[]any{headerName, responseStatus},
 						"",
 					).WithSources(baseSource, nil))
 				} else {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						OptionalResponseHeaderRemovedId,
 						[]any{headerName, responseStatus},
 						"",

@@ -9,18 +9,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// the value a message reports is quoted when it is a string, so that a value
-// which is empty, or a valid date padded with spaces, is visible
+// the value a message reports is the one written in the spec
 func TestSunsetDate_InvalidValue(t *testing.T) {
 	for _, test := range []struct {
 		value any
 		want  string
 	}{
-		{value: "not-a-date", want: `"not-a-date"`},
-		{value: "", want: `""`},
-		{value: " ", want: `" "`},
-		{value: "2099-12-31 ", want: `"2099-12-31 "`},
-		{value: json.RawMessage(`"2099-12-31 "`), want: `"2099-12-31 "`},
+		{value: "not-a-date", want: "not-a-date"},
+		{value: "", want: ""},
+		{value: " ", want: " "},
+		{value: "2099-12-31 ", want: "2099-12-31 "},
+		{value: json.RawMessage(`"2099-12-31 "`), want: "2099-12-31 "},
 		{value: nil, want: "null"},
 		{value: json.RawMessage(`{"invalid":"object"}`), want: `{"invalid":"object"}`},
 	} {
@@ -34,7 +33,7 @@ func TestSunsetDate_InvalidValue(t *testing.T) {
 // a caller that prints the error, rather than reporting a change, gets a sentence
 func TestSunsetDate_ErrorText(t *testing.T) {
 	_, err := deprecation.SunsetDate("not-a-date")
-	require.EqualError(t, err, `sunset date doesn't conform with RFC3339: "not-a-date"`)
+	require.EqualError(t, err, "sunset date doesn't conform with RFC3339: not-a-date")
 }
 
 // a date that parses reports no error, whether written as a plain date or with a time
@@ -51,5 +50,5 @@ func TestSunsetDate_InvalidJson(t *testing.T) {
 	_, err := deprecation.SunsetDate(json.RawMessage(`{"unterminated":`))
 	invalid, ok := errors.AsType[*deprecation.InvalidSunsetDate](err)
 	require.True(t, ok, "expected an InvalidSunsetDate, got %v", err)
-	require.Equal(t, `"{\"unterminated\":"`, invalid.Value)
+	require.Equal(t, `{"unterminated":`, invalid.Value)
 }

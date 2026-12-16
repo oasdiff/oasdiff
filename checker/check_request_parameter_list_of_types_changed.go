@@ -10,9 +10,9 @@ const (
 	RequestParameterListOfTypesNarrowedId = "request-parameter-list-of-types-narrowed"
 )
 
-func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterListOfTypesChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedParameters(diffReport, operationsSources, config, func(p diffwalk.ParamInfo) {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		param := p.ParamDiff.Revision
 		if param == nil {
 			return

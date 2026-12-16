@@ -1,0 +1,18 @@
+description: A webhook operation with no security of its own inherits the root security, so a change to the root list is reported on it.
+changes:
+    - id: api-security-removed
+      level: error
+      text: the endpoint scheme security `basic` was removed from the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: POST
+      operationId: orderUpdatedHandler
+      path: webhook:orderUpdated
+      base: "5:1"
+    - id: api-security-added
+      level: info
+      text: the endpoint scheme security `bearer` was added to the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: POST
+      operationId: orderUpdatedHandler
+      path: webhook:orderUpdated
+      revision: "5:1"

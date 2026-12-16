@@ -16,10 +16,10 @@ const (
 	ResponseWriteOnlyPropertyEnumValueAddedId = "response-write-only-property-enum-value-added"
 )
 
-func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			id := ResponsePropertyEnumValueAddedId
 			comment := ResponsePropertyEnumValueAddedCommentId
@@ -31,7 +31,7 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, operationsSource
 			}
 
 			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
-				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				change := p.NewChange(
 					id,
 					[]any{enumVal, p.FullName(), info.ResponseStatus},

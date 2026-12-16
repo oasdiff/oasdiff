@@ -19,13 +19,13 @@ const (
 	RequestPropertyDependentRequiredChangedId = "request-property-dependent-required-changed"
 )
 
-func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if info.SchemaDiff.DependentRequiredDiff != nil {
 			depReqDiff := info.SchemaDiff.DependentRequiredDiff
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "dependentRequired")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, info.NewChange(
 					RequestBodyDependentRequiredAddedId,
@@ -55,7 +55,7 @@ func RequestPropertyDependentRequiredChangedCheck(diffReport *diff.Diff, operati
 			}
 			depReqDiff := p.PropertyDiff.DependentRequiredDiff
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "dependentRequired")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "dependentRequired")
 			for key, values := range depReqDiff.Added {
 				result = append(result, p.NewChange(
 					RequestPropertyDependentRequiredAddedId,

@@ -11,13 +11,13 @@ const (
 	ResponsePropertyUniqueItemsUnsetId = "response-property-unique-items-unset"
 )
 
-func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if uniqueItemsDiff := info.SchemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil &&
 			uniqueItemsDiff.To == false {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "uniqueItems")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "uniqueItems")
 			result = append(result, info.NewChange(
 				ResponseBodyUniqueItemsUnsetId,
 				[]any{},
@@ -31,7 +31,7 @@ func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSour
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "uniqueItems")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "uniqueItems")
 			result = append(result, p.NewChange(
 				ResponsePropertyUniqueItemsUnsetId,
 				[]any{p.FullName(), info.ResponseStatus},

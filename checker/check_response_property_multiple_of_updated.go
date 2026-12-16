@@ -18,12 +18,12 @@ const (
 	ResponsePropertyMultipleOfSpecializedCommentId = "response-property-multiple-of-specialized-comment"
 )
 
-func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		if multipleOfDiff := info.SchemaDiff.MultipleOfDiff; multipleOfDiff != nil && multipleOfDiff.From != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, info.SchemaDiff, "multipleOf")
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.To == nil:
 				result = append(result, info.NewChange(
@@ -53,7 +53,7 @@ func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, operationsSou
 			}
 
 			propName := p.FullName()
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.OpInfo, p.PropertyDiff, "multipleOf")
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "multipleOf")
 			switch {
 			case multipleOfDiff.To == nil:
 				result = append(result, p.NewChange(

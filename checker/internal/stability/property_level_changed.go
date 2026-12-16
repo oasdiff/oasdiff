@@ -14,81 +14,40 @@ const (
 	ResponsePropertyStabilityIncreasedId = "response-property-stability-increased"
 )
 
-// requestPropertyLevelChanges reports each request property whose stability
-// level increased or decreased, where the level in the base is in scope.
-func requestPropertyLevelChanges(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config) model.Changes {
-	result := make(model.Changes, 0)
-	if config == nil {
-		return result
+// propertyLevelChanges reports each request and response property whose
+// stability level increased or decreased.
+func propertyLevelChanges(config *model.Config, diffReport *diff.Diff) model.Changes {
+	var result model.Changes
+
+	report := func(increasedId, decreasedId string) func(diffwalk.MediaTypeInfo) {
+		return func(info diffwalk.MediaTypeInfo) {
+			info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+				if p.PropertyDiff.ExtensionsDiff == nil {
+					return
+				}
+				base, revision := p.PropertyDiff.Base, p.PropertyDiff.Revision
+				change, ok := newLevelChange(config, base.Extensions, revision.Extensions)
+				if !ok {
+					return
+				}
+
+				id := increasedId
+				if change.decreased {
+					id = decreasedId
+				}
+
+				operation := p.OpInfo.RevisionOperation()
+				baseSource := location.StabilityFieldSource(operation, base.Origin)
+				revisionSource := location.StabilityFieldSource(operation, revision.Origin)
+
+				result = append(result, p.NewChange(id, []any{p.FullName(), change.base, change.revision}, "").WithSources(baseSource, revisionSource))
+			})
+		}
 	}
-	diffwalk.WalkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			propertyLevelChange(p,
-				RequestPropertyStabilityDecreasedId, RequestPropertyStabilityIncreasedId, &result)
-		})
-	})
+
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config,
+		report(RequestPropertyStabilityIncreasedId, RequestPropertyStabilityDecreasedId))
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config,
+		report(ResponsePropertyStabilityIncreasedId, ResponsePropertyStabilityDecreasedId))
 	return result
-}
-
-// responsePropertyLevelChanges does for the response properties what
-// requestPropertyLevelChanges does for the request properties.
-func responsePropertyLevelChanges(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *model.Config) model.Changes {
-	result := make(model.Changes, 0)
-	if config == nil {
-		return result
-	}
-	diffwalk.WalkModifiedResponseSchemas(diffReport, operationsSources, config, func(info diffwalk.MediaTypeInfo) {
-		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			propertyLevelChange(p,
-				ResponsePropertyStabilityDecreasedId, ResponsePropertyStabilityIncreasedId, &result)
-		})
-	})
-	return result
-}
-
-func propertyLevelChange(p diffwalk.MediaTypePropertyInfo, decreasedId string, increasedId string, result *model.Changes) {
-	if p.PropertyDiff.ExtensionsDiff == nil {
-		return
-	}
-
-	op := p.OpInfo.RevisionOperation()
-
-	baseStability, err := Level(p.PropertyDiff.Base.Extensions)
-	if err != nil {
-		return // reported by invalidPropertyLevels
-	}
-	revisionStability, err := Level(p.PropertyDiff.Revision.Extensions)
-	if err != nil {
-		return // reported by invalidPropertyLevels
-	}
-
-	baseLabel := Normalized(baseStability)
-	revisionLabel := Normalized(revisionStability)
-	baseLevel := model.ParseStabilityLevel(baseLabel)
-	revisionLevel := model.ParseStabilityLevel(revisionLabel)
-
-	if baseLevel == revisionLevel {
-		return
-	}
-
-	// Gate on the base stability (the level the property is leaving), consistent
-	// with the endpoint-level check, so a destabilization from a tracked level is
-	// reported rather than dropped.
-	if !p.OpInfo.Config.StabilityLevel.IsIncluded(baseLabel) {
-		return
-	}
-
-	changeId := increasedId
-	if revisionLevel < baseLevel {
-		changeId = decreasedId
-	}
-
-	baseSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Base.Origin)
-	revisionSource := location.StabilityFieldSource(p.OpInfo.OperationsSources, op, p.PropertyDiff.Revision.Origin)
-
-	*result = append(*result, p.NewChange(
-		changeId,
-		[]any{p.FullName(), baseLabel, revisionLabel},
-		"",
-	).WithSources(baseSource, revisionSource))
 }

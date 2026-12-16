@@ -11,9 +11,9 @@ const (
 	RequestBodyBecameRequiredId = "request-body-became-required"
 )
 
-func RequestBodyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestBodyRequiredUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	diffwalk.WalkModifiedOperations(diffReport, operationsSources, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.RequestBodyDiff == nil {
 			return
 		}
@@ -27,8 +27,8 @@ func RequestBodyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSources di
 			id = RequestBodyBecameRequiredId
 		}
 
-		baseSource, revisionSource := location.RequestBodyFieldSources(operationsSources, methodDiff, "required")
-		result = append(result, opInfo.NewApiChange(
+		baseSource, revisionSource := location.RequestBodyFieldSources(methodDiff, "required")
+		result = append(result, opInfo.NewChange(
 			id,
 			nil,
 			"",

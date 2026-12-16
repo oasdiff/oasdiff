@@ -23,6 +23,15 @@ type MediaTypeInfo struct {
 	SchemaDiff       *diff.SchemaDiff
 }
 
+// formatMediaTypeDetails returns media type context for messages.
+// Returns empty string if only one media type exists to keep messages concise.
+func formatMediaTypeDetails(mediaType string, totalMediaTypes int) string {
+	if totalMediaTypes <= 1 {
+		return ""
+	}
+	return "(media type: " + mediaType + ")"
+}
+
 // NewChange returns an model.ApiChange with info's plumbing pre-filled, for the
 // caller to decorate further.
 //
@@ -30,7 +39,7 @@ type MediaTypeInfo struct {
 // pass it: each check ID's args shape is fixed at the localization layer, so
 // the check owns that decision.
 func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return info.OpInfo.NewApiChange(id, args, comment).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
+	return info.OpInfo.NewChange(id, args, comment).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
 		WithAllOfDisclaimers(false, info.SchemaDiff)
 }
 

@@ -22,9 +22,9 @@ func TestRequestParameterSunsetChanged_Earlier(t *testing.T) {
 	earlier := civil.DateOf(time.Now()).AddDays(100).String()
 	s2.Spec.Paths.Value("/api/test").Get.Parameters.GetByInAndName("query", "id").Extensions[diff.SunsetExtension] = toJson(t, earlier)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestParameterSunsetChangedCheck, checker.WithDeprecation(0, 10)), d, osm)
+	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestParameterSunsetChangedCheck, checker.WithDeprecation(0, 10)), d)
 	change := requireSingleChange(t, errs, checker.RequestParameterSunsetDateChangedEarlierId)
 	require.Equal(t, checker.ERR, change.GetLevel())
 	require.Equal(t, fmt.Sprintf("`query` request parameter `id` sunset date changed to an earlier date, from `9999-08-10` to `%s`", earlier), change.GetUncolorizedText(checker.NewDefaultLocalizer()))
