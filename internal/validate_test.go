@@ -120,27 +120,6 @@ func Test_ValidateCmd_PathParametersMismatch(t *testing.T) {
 	require.Contains(t, stdout.String(), "path-parameters-mismatch")
 }
 
-// An error originating inside an operation (here: a missing responses
-// object) is wrapped by kin in SectionValidationError + PathValidationError
-// + OperationValidationError (getkin/kin-openapi #1183). validate lifts
-// those into the typed section / path / operation fields instead of
-// leaving them buried in the message text.
-func Test_ValidateCmd_PathOperationScope(t *testing.T) {
-	var stdout bytes.Buffer
-	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate -f yaml ../data/validate/operation-missing-responses.yaml"), &stdout, io.Discard))
-
-	var findings []map[string]any
-	require.NoError(t, yaml.Unmarshal(stdout.Bytes(), &findings))
-	require.Len(t, findings, 1)
-	require.Equal(t, "operation-responses-required", findings[0]["id"])
-	require.Equal(t, "GET", findings[0]["operation"])
-	require.Equal(t, "/things", findings[0]["path"])
-	require.Equal(t, "paths", findings[0]["section"])
-	// text carries only the leaf message — the section/path/operation
-	// prefixes are stripped, since that scope is in the typed fields above.
-	require.Equal(t, "value of responses must be an object", findings[0]["text"])
-}
-
 // YAML format produces a marshalled list of findings that round-trips
 // through yaml.Unmarshal. Field names match changelog's: id, text, level,
 // source (object with file/line/column), fingerprint.
@@ -452,33 +431,6 @@ func Test_ValidateCmd_LoadFailure(t *testing.T) {
 	require.Contains(t, stderr.String(), "failed to load")
 }
 
-// Path parameter declared with in: path but without required: true →
-// kin returns *PathParameterRequiredError{Param:"id"} (added in
-// getkin/kin-openapi #1187). Rule ID: "path-parameter-required".
-// Origin pins the finding to the parameter object.
-func Test_ValidateCmd_PathParameterRequired(t *testing.T) {
-	var stdout bytes.Buffer
-	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate ../data/validate/path-parameter-not-required.yaml"), &stdout, io.Discard))
-	out := stdout.String()
-	require.Contains(t, out, "[path-parameter-required]")
-	require.Contains(t, out, `path parameter "id" must be required`)
-	// Origin should resolve to the parameter's line:col, not file-only.
-	require.Regexp(t, `at \S+:\d+:\d+`, out)
-}
-
-// Two operations sharing the same operationId across paths → kin
-// returns *DuplicateOperationIDError (added in #1187). Rule ID:
-// "duplicate-operation-id". Origin (also added in #1187) pins to the
-// second operation's operationId field, not the operation block start.
-func Test_ValidateCmd_DuplicateOperationID(t *testing.T) {
-	var stdout bytes.Buffer
-	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate ../data/validate/duplicate-operation-id.yaml"), &stdout, io.Discard))
-	out := stdout.String()
-	require.Contains(t, out, "[duplicate-operation-id]")
-	require.Contains(t, out, `operations "GET /a" and "GET /b" have the same operation id "shared"`)
-	require.Regexp(t, `at \S+:\d+:\d+`, out)
-}
-
 // An object carrying a field that is neither known nor an x- extension →
 // kin returns *ExtraSiblingFieldsError{Fields:[...]} (added in #1187).
 // Rule ID: "extra-sibling-fields". Origin (also added in #1187) pins
@@ -506,19 +458,6 @@ func Test_ValidateCmd_SchemaTypeUnsupported(t *testing.T) {
 	out := stdout.String()
 	require.Contains(t, out, "[schema-type-unsupported]")
 	require.Contains(t, out, `unsupported 'type' value "foobar"`)
-	require.Regexp(t, `at \S+:\d+:\d+`, out)
-}
-
-// Parameter with `in:` set to a non-3.x value (e.g. "body", a Swagger
-// 2.0 leftover) → kin returns *InvalidParameterInError{Value:"body"}
-// (added in #1187). Rule ID: "parameter-in-invalid". Origin pins to
-// the parameter's `in` field.
-func Test_ValidateCmd_InvalidParameterIn(t *testing.T) {
-	var stdout bytes.Buffer
-	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate ../data/validate/parameter-in-invalid.yaml"), &stdout, io.Discard))
-	out := stdout.String()
-	require.Contains(t, out, "[parameter-in-invalid]")
-	require.Contains(t, out, `parameter can't have 'in' value "body"`)
 	require.Regexp(t, `at \S+:\d+:\d+`, out)
 }
 
@@ -557,22 +496,6 @@ func Test_ValidateCmd_MultipleClusters(t *testing.T) {
 	require.True(t, ids["operation-id-or-operation-ref-required"], "ExactlyOneFieldError via joinFieldsForRuleID")
 	require.True(t, ids["oauth-flow-scopes-required"])
 	require.True(t, ids["example-violates-schema"])
-}
-
-// Two path templates that differ only by parameter name → ConflictingPathsError
-// (an error: the spec forbids identical templated path hierarchies with a MUST NOT).
-func Test_ValidateCmd_ConflictingPaths(t *testing.T) {
-	var stdout bytes.Buffer
-	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate ../data/validate/conflicting-paths.yaml"), &stdout, io.Discard))
-	require.Contains(t, stdout.String(), "[conflicting-paths]")
-}
-
-// The same parameter (name + in) declared twice → DuplicateParameterError
-// (an error: the spec forbids duplicate parameters with a MUST NOT).
-func Test_ValidateCmd_DuplicateParameter(t *testing.T) {
-	var stdout bytes.Buffer
-	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate ../data/validate/duplicate-parameter.yaml"), &stdout, io.Discard))
-	require.Contains(t, stdout.String(), "[duplicate-parameter]")
 }
 
 // OpenAPI 3.2's additionalOperations may only carry methods without a
@@ -655,13 +578,6 @@ func Test_ValidateCmd_DuplicateTag(t *testing.T) {
 	require.Equal(t, "duplicate-tag", findings[0]["id"])
 	src := findings[0]["source"].(map[string]any)
 	require.Equal(t, 7, src["line"], "should pin to the second tag, the duplicate")
-}
-
-// A path key without a leading slash → PathMustStartWithSlashError.
-func Test_ValidateCmd_PathMustStartWithSlash(t *testing.T) {
-	var stdout bytes.Buffer
-	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate ../data/validate/path-must-start-with-slash.yaml"), &stdout, io.Discard))
-	require.Contains(t, stdout.String(), "[path-must-start-with-slash]")
 }
 
 // Invalid security scheme definitions dispatch three distinct cluster types in

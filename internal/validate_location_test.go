@@ -117,13 +117,16 @@ var locationUnpinned = []string{
 	"webhook-nil",
 }
 
-// rulesPinnedByFixtures returns the rules that the data/validate corpus
-// triggers *with* a source location.
+// rulesPinnedByFixtures returns the rules that the data/validate corpus,
+// fixtures and cases, triggers *with* a source location.
 func rulesPinnedByFixtures(t *testing.T) []string {
 	t.Helper()
 
 	fixtures, err := filepath.Glob("../data/validate/*.yaml")
 	require.NoError(t, err)
+	cases, err := filepath.Glob("../data/validate/cases/*/*/spec.yaml")
+	require.NoError(t, err)
+	fixtures = append(fixtures, cases...)
 	require.NotEmpty(t, fixtures, "no validate fixtures found")
 
 	pinned := map[string]bool{}
