@@ -2,7 +2,7 @@ description: An optional header, query and cookie parameter are added to existin
 changes:
     - id: request-parameter-removed
       level: warning
-      text: deleted the `query` request parameter `baseQueryParam`
+      text: removed the `query` request parameter `baseQueryParam`
       comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
       operation: GET
       operationId: getTest
@@ -10,14 +10,14 @@ changes:
       base: "8:9"
     - id: request-parameter-removed
       level: warning
-      text: deleted the `query` request parameter `baseQueryParam`
+      text: removed the `query` request parameter `baseQueryParam`
       comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
       operation: POST
       path: /api/test1
       base: "8:9"
     - id: request-parameter-removed
       level: warning
-      text: deleted the `query` request parameter `baseNotRequiredQueryParam`
+      text: removed the `query` request parameter `baseNotRequiredQueryParam`
       comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
       operation: GET
       operationId: getTest

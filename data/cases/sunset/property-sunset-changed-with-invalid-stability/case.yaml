@@ -9,14 +9,14 @@ changes:
       revision: "45:13"
     - id: request-property-sunset-deleted
       level: error
-      text: request property `oldField` sunset date deleted, but deprecated=true kept
+      text: request property `oldField` sunset date removed, but deprecated=true kept
       operation: POST
       operationId: createTest
       path: /test
       base: "36:11"
     - id: response-property-sunset-deleted
       level: error
-      text: response property `legacyField` sunset date deleted, but deprecated=true kept
+      text: response property `legacyField` sunset date removed, but deprecated=true kept
       operation: POST
       operationId: createTest
       path: /test

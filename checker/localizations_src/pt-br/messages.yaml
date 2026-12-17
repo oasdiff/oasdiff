@@ -44,7 +44,7 @@ api-operation-id-added: id de operação da API %s adicionado
 api-tag-removed: tag da API %s removida
 api-tag-added: tag da API %s adicionada
 api-schema-removed: esquema %s removido
-sunset-deleted: data de expiração da API excluída, mas deprecated=true mantido
+sunset-deleted: data de expiração da API removida, mas deprecated=true mantido
 api-sunset-date-changed-too-small: "data de expiração da API alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 new-required-request-parameter: adicionado o novo parâmetro de requisição obrigatório %s %s
 new-optional-request-parameter: adicionado o novo parâmetro de requisição opcional %s %s
@@ -119,7 +119,7 @@ request-parameter-reactivated: "o parâmetro de requisição do tipo %s e nome %
 request-parameter-deprecated-sunset-missing: "o parâmetro de requisição do tipo %s e nome %s foi depreciado sem data de expiração"
 request-parameter-sunset-date-too-small: "a data de expiração %s do parâmetro de requisição do tipo %s e nome %s é muito próxima, deve ser pelo menos %s dias a partir de agora"
 request-parameter-deprecated: "o parâmetro de requisição do tipo %s e nome %s foi depreciado"
-request-parameter-sunset-deleted: "a data de expiração do parâmetro de requisição do tipo %s e nome %s foi excluída, mas deprecated=true foi mantido"
+request-parameter-sunset-deleted: "a data de expiração do parâmetro de requisição do tipo %s e nome %s foi removida, mas deprecated=true foi mantido"
 request-parameter-sunset-date-changed-too-small: "a data de expiração do parâmetro de requisição do tipo %s e nome %s foi alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 new-request-path-parameter: adicionado o novo parâmetro de caminho da requisição %s
 request-property-deprecated: "propriedade de requisição %s depreciada"
@@ -128,7 +128,7 @@ request-property-deprecated-sunset-missing: "propriedade de requisição %s depr
 request-property-deprecated-sunset-invalid: "propriedade de requisição %s depreciada com uma data de expiração que não está em conformidade com RFC3339: %s"
 request-property-reactivated: "propriedade de requisição %s reativada"
 request-property-sunset-date-too-small: "a data de expiração %s da propriedade de requisição %s é muito próxima, deve ser pelo menos %s dias a partir de agora"
-request-property-sunset-deleted: "a data de expiração da propriedade de requisição %s foi excluída, mas deprecated=true foi mantido"
+request-property-sunset-deleted: "a data de expiração da propriedade de requisição %s foi removida, mas deprecated=true foi mantido"
 request-property-sunset-date-changed-too-small: "a data de expiração da propriedade de requisição %s foi alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 request-property-became-required: a propriedade de requisição %s tornou-se obrigatória
 request-property-became-required-with-default: a propriedade de requisição %s com um valor padrão tornou-se obrigatória
@@ -207,7 +207,7 @@ response-property-deprecated-sunset-missing: "propriedade de resposta %s depreci
 response-property-deprecated-sunset-invalid: "propriedade de resposta %s depreciada com uma data de expiração que não está em conformidade com RFC3339: %s"
 response-property-reactivated: "propriedade de resposta %s reativada"
 response-property-sunset-date-too-small: "a data de expiração %s da propriedade de resposta %s é muito próxima, deve ser pelo menos %s dias a partir de agora"
-response-property-sunset-deleted: "a data de expiração da propriedade de resposta %s foi excluída, mas deprecated=true foi mantido"
+response-property-sunset-deleted: "a data de expiração da propriedade de resposta %s foi removida, mas deprecated=true foi mantido"
 response-property-sunset-date-changed-too-small: "a data de expiração da propriedade de resposta %s foi alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 response-property-became-optional: a propriedade de resposta %s tornou-se opcional para o status %s
 response-property-became-nullable: a propriedade de resposta %s tornou-se anulável para o status %s
