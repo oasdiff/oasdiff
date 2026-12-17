@@ -1,0 +1,7 @@
+description: webhooks, a field of OpenAPI 3.1, in a 3.0 document.
+findings:
+    - id: webhooks-field-for-3-1-plus
+      level: warning
+      text: field webhooks is for OpenAPI >=3.1
+      section: webhooks
+      location: "6:1"

@@ -108,3 +108,40 @@ func TestLintRequiredWithDefault(t *testing.T) {
 func TestLintRequiredWithDefault_Clean(t *testing.T) {
 	require.Empty(t, lintRequiredWithDefault(mustLoad(t, cleanRequiredSpec), "spec.yaml"))
 }
+
+const requiredWithDefaultAllOfSpec = `
+openapi: 3.0.0
+info: { title: t, version: "1" }
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      properties:
+        size:
+          type: integer
+          default: 1
+    Item:                      # requires what Base declares -> flag, here
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          required: [size]
+    SpecialItem:               # extends Item -> not flagged again
+      allOf:
+        - $ref: '#/components/schemas/Item'
+        - type: object
+          properties:
+            color:
+              type: string
+`
+
+// The required list and the default can be in different allOf branches. The
+// finding is at the schema that brings the two together, and a schema that
+// extends it does not repeat it.
+func TestLint_RequiredWithDefault_AcrossAllOf(t *testing.T) {
+	findings := lintRequiredWithDefault(mustLoadWithOrigins(t, requiredWithDefaultAllOfSpec), "spec.yaml")
+
+	require.Len(t, findings, 1)
+	require.Equal(t, "/components/schemas/Item/properties/size", findings[0].Section)
+	require.Equal(t, 12, findings[0].Source.Line, "the default: line in Base")
+}

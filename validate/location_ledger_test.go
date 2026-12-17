@@ -1,14 +1,11 @@
-package internal_test
+package validate_test
 
 import (
-	"bytes"
-	"encoding/json"
-	"io"
 	"path/filepath"
 	"slices"
 	"testing"
 
-	"github.com/oasdiff/oasdiff/internal"
+	"github.com/oasdiff/oasdiff/internal/testcases"
 	"github.com/oasdiff/oasdiff/validate"
 	"github.com/stretchr/testify/require"
 )
@@ -16,12 +13,11 @@ import (
 // A location is only known to be *right* when a human has looked at a fixture
 // and written down the line it should report. Nothing can derive that. What
 // these tests can do is make sure the judgement happens: every rule either has
-// a fixture pinning its location, or is listed below as one nobody has got to.
+// a case that states its location, or is listed below as one nobody has got to.
 //
 // locationUnpinned is a ledger, not an approval. An entry means the rule's
-// location is unverified, not that it is exempt. Shrink it by adding a fixture
-// under data/validate that triggers the rule and asserting the expected line,
-// the way Test_ValidateCmd_FieldVersionMismatch_LicenseIdentifier does.
+// location is unverified, not that it is exempt. Shrink it by adding a case
+// that triggers the rule, and reading the location its case.yaml states.
 //
 // A kin release that adds a validation code walks the existing chain first
 // (TestRuleIDs_MatchKinCatalog, then TestRuleDescriptions_CoverEveryRuleID) and
@@ -77,14 +73,11 @@ var locationUnpinned = []string{
 	"minimum-exceeds-maximum",
 	"name-forbidden",
 	"oauth-flow-authorization-url-required",
-	"oauth-flow-scopes-required",
 	"oauth-flow-token-url-required",
 	"openid-connect-url-required",
 	"operation-id-operation-ref-mutually-exclusive",
-	"operation-id-or-operation-ref-required",
 	"parameter-content-single-entry",
 	"parameter-name-required",
-	"path-parameters-mismatch",
 	"paths-required",
 	"pattern-properties-field-for-3-1-plus",
 	"prefix-items-field-for-3-1-plus",
@@ -113,71 +106,51 @@ var locationUnpinned = []string{
 	"unresolved-ref",
 	"url-identifier-mutually-exclusive",
 	"value-external-value-mutually-exclusive",
-	"value-or-external-value-required",
 	"webhook-nil",
 }
 
-// rulesPinnedByFixtures returns the rules that the data/validate corpus
-// triggers *with* a source location.
-func rulesPinnedByFixtures(t *testing.T) []string {
+// rulesLocatedByCases returns the rules that a case reports with a location.
+func rulesLocatedByCases(t *testing.T) []string {
 	t.Helper()
 
-	fixtures, err := filepath.Glob("../data/validate/*.yaml")
+	caseFiles, err := filepath.Glob(filepath.Join(casesDir, "*", "*", "case.yaml"))
 	require.NoError(t, err)
-	require.NotEmpty(t, fixtures, "no validate fixtures found")
+	require.NotEmpty(t, caseFiles, "no cases found under %s", casesDir)
 
-	pinned := map[string]bool{}
-	for _, fixture := range fixtures {
-		var stdout bytes.Buffer
-		internal.Run(cmdToArgs("oasdiff validate -f json --fail-on INFO "+fixture), &stdout, io.Discard)
-
-		var findings []struct {
-			Id     string `json:"id"`
-			Source struct {
-				Line int `json:"line"`
-			} `json:"source"`
-		}
-		require.NoError(t, json.Unmarshal(stdout.Bytes(), &findings), "fixture %s", fixture)
-
-		for _, finding := range findings {
-			require.NotZerof(t, finding.Source.Line,
-				"%s reports %s with no source location; every finding a fixture produces must have one",
-				fixture, finding.Id)
-			pinned[finding.Id] = true
+	var ids []string
+	for _, caseFile := range caseFiles {
+		for _, finding := range testcases.Read[testCase](t, filepath.Dir(caseFile)).Findings {
+			if finding.Location != "" && !slices.Contains(ids, finding.Id) {
+				ids = append(ids, finding.Id)
+			}
 		}
 	}
-
-	ids := make([]string, 0, len(pinned))
-	for id := range pinned {
-		ids = append(ids, id)
-	}
-	slices.Sort(ids)
 	return ids
 }
 
-// Every rule is either pinned by a fixture or on the ledger. A new rule is
+// Every rule is either located by a case or on the ledger. A new rule is
 // neither, so it fails here until someone decides which it is.
-func Test_ValidateCmd_EveryRuleLocationIsPinnedOrLedgered(t *testing.T) {
-	pinned := rulesPinnedByFixtures(t)
+func TestEveryRuleLocationIsInACaseOrLedgered(t *testing.T) {
+	pinned := rulesLocatedByCases(t)
 
 	for _, id := range validate.RuleIDs() {
 		if slices.Contains(pinned, id) || slices.Contains(locationUnpinned, id) {
 			continue
 		}
-		t.Errorf("rule %q has no fixture pinning its source location and is not in locationUnpinned: "+
-			"add a data/validate fixture asserting the line it should report, or add it to the ledger", id)
+		t.Errorf("rule %q has no case that states its location and is not in locationUnpinned: "+
+			"add a case under %s, or add the rule to the ledger", id, casesDir)
 	}
 }
 
-// The ledger only shrinks. Once a fixture pins a rule, its entry has to go, so
+// The ledger only shrinks. Once a case locates a rule, its entry has to go, so
 // the list can't quietly keep claiming coverage is missing where it isn't.
-func Test_ValidateCmd_LocationLedgerHasNoStaleEntries(t *testing.T) {
-	pinned := rulesPinnedByFixtures(t)
+func TestLocationLedgerHasNoStaleEntries(t *testing.T) {
+	pinned := rulesLocatedByCases(t)
 
 	require.True(t, slices.IsSorted(locationUnpinned), "keep locationUnpinned sorted")
 	for _, id := range locationUnpinned {
 		require.Containsf(t, validate.RuleIDs(), id, "locationUnpinned lists %q, which is not a rule", id)
 		require.NotContainsf(t, pinned, id,
-			"%q is pinned by a fixture now; remove it from locationUnpinned", id)
+			"%q is located by a case now; remove it from locationUnpinned", id)
 	}
 }

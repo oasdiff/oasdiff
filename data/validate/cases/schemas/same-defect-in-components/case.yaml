@@ -1,0 +1,17 @@
+description: 'The same defect in three components is three findings, told apart by their location: no text names its component.'
+findings:
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "18:7"
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "20:7"
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "22:7"

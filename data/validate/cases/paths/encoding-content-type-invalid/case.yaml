@@ -1,0 +1,9 @@
+description: An encoding whose contentType is not a media type. The finding is located at the contentType field.
+findings:
+    - id: encoding-content-type-invalid
+      level: error
+      text: 'encoding photo: encoding has invalid ''contentType'' value "png"'
+      operation: POST
+      path: /pets
+      section: paths
+      location: "19:17"

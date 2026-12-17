@@ -10,7 +10,7 @@ import (
 )
 
 func TestLint_RequiredMutabilityReachability(t *testing.T) {
-	fixture, err := os.ReadFile("../data/validate/required-mutability-shared.yaml")
+	fixture, err := os.ReadFile("../data/validate/cases/mutability/required-read-only-and-write-only/spec.yaml")
 	require.NoError(t, err)
 	const readOnly = "required-read-only-property-in-request"
 	const writeOnly = "required-write-only-property-in-response"
@@ -87,6 +87,7 @@ func TestLint_RequiredMutabilityReachability(t *testing.T) {
 				parent.AllOf = openapi3.SchemaRefs{{Value: &openapi3.Schema{Properties: parent.Properties}}}
 				parent.Properties = nil
 			},
+			want: []string{readOnly, writeOnly},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
