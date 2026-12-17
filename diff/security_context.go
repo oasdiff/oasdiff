@@ -6,6 +6,12 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
+// SecurityRoot identifies the list an operation inherits and where it was declared.
+type SecurityRoot struct {
+	Requirements openapi3.SecurityRequirements
+	Origin       *openapi3.Origin
+}
+
 // SecurityContext carries what a checker needs to work out the security that
 // applies to each operation. An operation without its own security list
 // inherits the document-root one, so a change to the root list changes
@@ -19,6 +25,9 @@ type SecurityContext struct {
 	// it changed: those of paths, matched and filtered the same way as
 	// PathsDiff, then those of webhooks.
 	Operations []OperationPair
+
+	// Composed specs can have a different root for each operation.
+	BaseRoots, RevisionRoots map[*openapi3.Operation]SecurityRoot
 }
 
 // Without returns a copy of the context that leaves out the operations remove

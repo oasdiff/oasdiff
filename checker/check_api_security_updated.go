@@ -124,8 +124,15 @@ func checkInheritedSecurity(diffReport *diff.Diff, config *Config) (Changes, map
 			continue
 		}
 
-		baseSecurity := effectiveSecurity(pair.Base, &securityContext.Base)
-		revisionSecurity := effectiveSecurity(pair.Revision, &securityContext.Revision)
+		baseRoot, revisionRoot := &securityContext.Base, &securityContext.Revision
+		rootDiff := diffReport.SecurityDiff
+		if securityContext.BaseRoots != nil {
+			before, after := securityContext.BaseRoots[pair.Base], securityContext.RevisionRoots[pair.Revision]
+			baseRoot, revisionRoot = &before.Requirements, &after.Requirements
+			rootDiff = &diff.SecurityRequirementsDiff{BaseOrigin: before.Origin, RevisionOrigin: after.Origin}
+		}
+		baseSecurity := effectiveSecurity(pair.Base, baseRoot)
+		revisionSecurity := effectiveSecurity(pair.Revision, revisionRoot)
 		access := security.EffectiveAnonymousAccess(baseSecurity, revisionSecurity)
 
 		comment := ""
@@ -136,8 +143,8 @@ func checkInheritedSecurity(diffReport *diff.Diff, config *Config) (Changes, map
 
 		handled[pair.Revision] = true
 		opInfo := diffwalk.NewModifiedOpInfo(config, pair, pair.Method, pair.Path, pair.Webhook)
-		baseSource := inheritedSecuritySource(pair.Base, diffReport.SecurityDiff, true)
-		revisionSource := inheritedSecuritySource(pair.Revision, diffReport.SecurityDiff, false)
+		baseSource := inheritedSecuritySource(pair.Base, rootDiff, true)
+		revisionSource := inheritedSecuritySource(pair.Revision, rootDiff, false)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)
 		result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, revisionSecurity, securityDiff, access, comment)...)
 	}

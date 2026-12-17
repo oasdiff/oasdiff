@@ -145,12 +145,20 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 		return nil, err
 	}
 
-	if result.Empty() {
+	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
+	webhookPairs := getWebhookPairs(base.webhooks, revision.webhooks)
+	pairs := append(getOperationPairs(pathItemPairs, false), getOperationPairs(webhookPairs, true)...)
+	if result.Empty() && !slices.ContainsFunc(pairs, func(pair OperationPair) bool {
+		if pair.Base.Security != nil || pair.Revision.Security != nil {
+			return false
+		}
+		before, after := base.roots[pair.Base], revision.roots[pair.Revision]
+		return getSecurityRequirementsDiff(&before.Requirements, &after.Requirements) != nil
+	}) {
 		return nil, nil
 	}
-
-	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
-	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, getWebhookPairs(base.webhooks, revision.webhooks)); err != nil {
+	result.SecurityContext = &SecurityContext{Operations: pairs, BaseRoots: base.roots, RevisionRoots: revision.roots}
+	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs); err != nil {
 		return nil, err
 	}
 
