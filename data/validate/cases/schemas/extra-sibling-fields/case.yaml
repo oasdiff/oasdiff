@@ -1,0 +1,9 @@
+description: An object with a field that is neither a field of its type nor an extension. The finding is located at the object.
+findings:
+    - id: extra-sibling-fields
+      level: warning
+      text: 'extra sibling fields: [descriptionn]'
+      operation: GET
+      path: /x
+      section: paths
+      location: "9:9"

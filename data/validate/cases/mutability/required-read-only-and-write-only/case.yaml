@@ -1,0 +1,12 @@
+description: A schema that a request and a response share requires a readOnly property and a writeOnly property, in OpenAPI 3.1. Each finding is located at the flag.
+findings:
+    - id: required-read-only-property-in-request
+      level: warning
+      text: readOnly property "id" is required in a request. Use separate request and response schemas or remove the property from required
+      section: /components/schemas/Pet/properties/id
+      location: "28:11"
+    - id: required-write-only-property-in-response
+      level: warning
+      text: writeOnly property "input" is required in a response. Use separate request and response schemas or remove the property from required
+      section: /components/schemas/Pet/properties/input
+      location: "31:11"

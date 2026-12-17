@@ -16,7 +16,7 @@ import (
 // casesDir holds the registry of cases: one directory per case, grouped by
 // what the cases are about. A case is two files:
 //
-//	spec.yaml  the spec to validate
+//	spec.yaml  the spec to validate, or spec.json
 //	case.yaml  what the case shows, and the findings oasdiff reports
 //
 // TestCases runs every case, so adding one takes no Go code. To write or
@@ -26,6 +26,9 @@ import (
 //
 // and read the diff of the case.yaml files before committing it.
 const casesDir = "../data/validate/cases"
+
+// specPattern matches the spec of a case.
+const specPattern = "spec.*"
 
 // testCase is the content of a case.yaml.
 type testCase struct {
@@ -49,7 +52,7 @@ type expectedFinding struct {
 }
 
 func TestCases(t *testing.T) {
-	testcases.Run(t, casesDir, "spec.yaml", func(t *testing.T, dir string) {
+	testcases.Run(t, casesDir, specPattern, func(t *testing.T, dir string) {
 		expected := testcases.Read[testCase](t, dir)
 		require.NotEmpty(t, expected.Description, "a case says what it shows")
 
@@ -70,12 +73,7 @@ func TestCases(t *testing.T) {
 func caseFindings(t *testing.T, dir string) []expectedFinding {
 	t.Helper()
 
-	file := filepath.Join(dir, "spec.yaml")
-	specInfo, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(file))
-	require.NoError(t, err)
-
-	findings := validate.Validate(specInfo.Spec, file)
-
+	findings := validateCase(t, dir)
 	result := make([]expectedFinding, len(findings))
 	for i, finding := range findings {
 		result[i] = expectedFinding{
@@ -92,9 +90,44 @@ func caseFindings(t *testing.T, dir string) []expectedFinding {
 	return result
 }
 
+// validateCase validates the spec of the case in dir.
+func validateCase(t *testing.T, dir string) formatters.Findings {
+	t.Helper()
+
+	specs, err := filepath.Glob(filepath.Join(dir, specPattern))
+	require.NoError(t, err)
+	require.Len(t, specs, 1, "a case has one spec")
+
+	specInfo, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(specs[0]))
+	require.NoError(t, err)
+	return validate.Validate(specInfo.Spec, specs[0])
+}
+
 func caseLocation(source formatters.Source) string {
 	if source.Line == 0 {
 		return ""
 	}
 	return fmt.Sprintf("%d:%d", source.Line, source.Column)
+}
+
+// A finding has the same fingerprint in a YAML document and in the same
+// document as JSON: a fingerprint has no location in it.
+func TestFingerprints_SameInYAMLAndJSON(t *testing.T) {
+	for _, name := range []string{"same-defect-in-components", "inline-defect-same-as-component"} {
+		t.Run(name, func(t *testing.T) {
+			yamlFingerprints := fingerprints(validateCase(t, filepath.Join(casesDir, "schemas", name)))
+			jsonFingerprints := fingerprints(validateCase(t, filepath.Join(casesDir, "schemas", name+"-json")))
+
+			require.NotEmpty(t, yamlFingerprints)
+			require.ElementsMatch(t, yamlFingerprints, jsonFingerprints)
+		})
+	}
+}
+
+func fingerprints(findings formatters.Findings) []string {
+	result := make([]string, len(findings))
+	for i, finding := range findings {
+		result[i] = finding.Fingerprint
+	}
+	return result
 }
