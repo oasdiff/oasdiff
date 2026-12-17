@@ -2,7 +2,7 @@ description: Deleting sunset header for a deprecated parameter is breaking even 
 changes:
     - id: request-parameter-sunset-deleted
       level: error
-      text: '`path` request parameter `id` sunset date deleted, but deprecated=true kept'
+      text: '`path` request parameter `id` sunset date removed, but deprecated=true kept'
       operation: GET
       path: /api/test/{id}
       base: "23:7"

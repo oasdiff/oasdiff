@@ -6,9 +6,9 @@
 ### GET /api/{domain}/{project}/badges/security-score
 - :warning: removed the success response with the status '200'
 - :warning: removed the success response with the status '201'
-- :warning: deleted the 'cookie' request parameter 'test'
-- :warning: deleted the 'header' request parameter 'user'
-- :warning: deleted the 'query' request parameter 'filter'
+- :warning: removed the 'cookie' request parameter 'test'
+- :warning: removed the 'header' request parameter 'user'
+- :warning: removed the 'query' request parameter 'filter'
 -  api operation id 'GetSecurityScores' removed and replaced with 'GetSecurityScore'
 -  api tag 'security' removed
 -  for the 'query' request parameter 'token', the maxLength was increased from '29' to '30'
@@ -18,7 +18,7 @@
 
 
 ### GET /api/{domain}/{project}/install-command
-- :warning: deleted the 'header' request parameter 'network-policies'
+- :warning: removed the 'header' request parameter 'network-policies'
 -  added the new optional 'header' request parameter 'name' to all path's operations
 -  added the new enum value 'test1' to the 'path' request parameter 'project'
 

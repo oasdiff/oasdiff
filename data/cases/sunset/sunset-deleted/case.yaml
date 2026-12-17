@@ -2,7 +2,7 @@ description: Deleting sunset header for a deprecated endpoint is breaking. The s
 changes:
     - id: sunset-deleted
       level: error
-      text: API sunset date deleted, but deprecated=true kept
+      text: API sunset date removed, but deprecated=true kept
       operation: GET
       path: /api/test
       base: "13:7"
