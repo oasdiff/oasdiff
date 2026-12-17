@@ -1,0 +1,7 @@
+description: Two path templates that differ only in the name of a parameter, which the specification forbids.
+findings:
+    - id: conflicting-paths
+      level: error
+      text: conflicting paths "/pets/{name}" and "/pets/{id}"
+      section: paths
+      location: "5:1"

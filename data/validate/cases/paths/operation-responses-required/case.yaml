@@ -1,0 +1,9 @@
+description: An operation with no responses object. The finding names the section, the path and the operation in fields of their own, and its text is the message alone.
+findings:
+    - id: operation-responses-required
+      level: error
+      text: value of responses must be an object
+      operation: GET
+      path: /things
+      section: paths
+      location: "7:5"
