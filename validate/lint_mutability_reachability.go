@@ -38,62 +38,89 @@ const (
 // it would normally be absent. Reachability is computed from the operations
 // (including webhooks and callbacks) by schema identity, which resolved $refs share.
 func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Findings {
-	requestReachable := schemaReachability{}
-	responseReachable := schemaReachability{}
-	marked := map[*openapi3.PathItem]bool{}
-
-	if spec.Paths != nil {
-		for _, pathItem := range spec.Paths.Map() {
-			markPathItem(pathItem, marked, requestReachable, responseReachable)
-		}
-	}
-	for _, pathItem := range spec.Webhooks {
-		markPathItem(pathItem, marked, requestReachable, responseReachable)
-	}
+	lint := mutabilityLint{source: source}
+	lint.request, lint.response = schemaReachabilityOf(spec)
+	checkRequired := spec.IsOpenAPI31OrLater()
 
 	var findings formatters.Findings
-	checkRequired := spec.IsOpenAPI31OrLater()
 	_ = spec.WalkSchemas(func(jsonPointer string, ref *openapi3.SchemaRef) error {
 		parent := ref.Value
 		for name, prop := range parent.Properties {
-			p := prop.Value
-			if p == nil {
+			if prop.Value == nil {
 				continue
 			}
-			if p.ReadOnly && requestReachable[p] != 0 && responseReachable[p] == 0 {
-				findings = append(findings, newMutabilityReachabilityFinding(
-					ReadOnlyOnlyInRequestsID,
-					fmt.Sprintf("readOnly property %q is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong", name),
-					jsonPointer+"/properties/"+name, name, p, "readOnly", source))
+			section := jsonPointer + "/properties/" + name
+			if finding, found := lint.oneSided(name, section, prop.Value); found {
+				findings = append(findings, finding)
 				continue
 			}
-			if p.WriteOnly && responseReachable[p] != 0 && requestReachable[p] == 0 {
-				findings = append(findings, newMutabilityReachabilityFinding(
-					WriteOnlyOnlyInResponsesID,
-					fmt.Sprintf("writeOnly property %q is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong", name),
-					jsonPointer+"/properties/"+name, name, p, "writeOnly", source))
-				continue
-			}
-			readOnlyInRequest := p.ReadOnly && requestReachable[parent] == schemaApplied
-			writeOnlyInResponse := p.WriteOnly && responseReachable[parent] == schemaApplied
-			if !checkRequired || (!readOnlyInRequest && !writeOnlyInResponse) || !slices.Contains(parent.Required, name) {
-				continue
-			}
-			if readOnlyInRequest {
-				findings = append(findings, newMutabilityReachabilityFinding(
-					RequiredReadOnlyInRequestID,
-					fmt.Sprintf("readOnly property %q is required in a request. Use separate request and response schemas or remove the property from required", name),
-					jsonPointer+"/properties/"+name, name, p, "readOnly", source))
-			}
-			if writeOnlyInResponse {
-				findings = append(findings, newMutabilityReachabilityFinding(
-					RequiredWriteOnlyInResponseID,
-					fmt.Sprintf("writeOnly property %q is required in a response. Use separate request and response schemas or remove the property from required", name),
-					jsonPointer+"/properties/"+name, name, p, "writeOnly", source))
+			if checkRequired && slices.Contains(parent.Required, name) {
+				findings = append(findings, lint.requiredWhereAbsent(parent, name, section, prop.Value)...)
 			}
 		}
 		return nil
 	})
+	return findings
+}
+
+// schemaReachabilityOf returns how the requests and how the responses of the
+// spec's operations use each schema.
+func schemaReachabilityOf(spec *openapi3.T) (request, response schemaReachability) {
+	request, response = schemaReachability{}, schemaReachability{}
+	marked := map[*openapi3.PathItem]bool{}
+
+	if spec.Paths != nil {
+		for _, pathItem := range spec.Paths.Map() {
+			markPathItem(pathItem, marked, request, response)
+		}
+	}
+	for _, pathItem := range spec.Webhooks {
+		markPathItem(pathItem, marked, request, response)
+	}
+	return request, response
+}
+
+// mutabilityLint holds what the rules about one property need of the spec.
+type mutabilityLint struct {
+	request, response schemaReachability
+	source            string
+}
+
+// oneSided returns the finding for a readOnly property that only requests
+// reach, or a writeOnly property that only responses reach.
+func (lint mutabilityLint) oneSided(name, section string, property *openapi3.Schema) (formatters.Finding, bool) {
+	if property.ReadOnly && lint.request[property] != 0 && lint.response[property] == 0 {
+		return newMutabilityReachabilityFinding(
+			ReadOnlyOnlyInRequestsID,
+			fmt.Sprintf("readOnly property %q is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong", name),
+			section, name, property, "readOnly", lint.source), true
+	}
+	if property.WriteOnly && lint.response[property] != 0 && lint.request[property] == 0 {
+		return newMutabilityReachabilityFinding(
+			WriteOnlyOnlyInResponsesID,
+			fmt.Sprintf("writeOnly property %q is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong", name),
+			section, name, property, "writeOnly", lint.source), true
+	}
+	return formatters.Finding{}, false
+}
+
+// requiredWhereAbsent returns the findings for a property that parent
+// requires: a readOnly one where parent applies to a request, and a writeOnly
+// one where it applies to a response.
+func (lint mutabilityLint) requiredWhereAbsent(parent *openapi3.Schema, name, section string, property *openapi3.Schema) formatters.Findings {
+	var findings formatters.Findings
+	if property.ReadOnly && lint.request[parent] == schemaApplied {
+		findings = append(findings, newMutabilityReachabilityFinding(
+			RequiredReadOnlyInRequestID,
+			fmt.Sprintf("readOnly property %q is required in a request. Use separate request and response schemas or remove the property from required", name),
+			section, name, property, "readOnly", lint.source))
+	}
+	if property.WriteOnly && lint.response[parent] == schemaApplied {
+		findings = append(findings, newMutabilityReachabilityFinding(
+			RequiredWriteOnlyInResponseID,
+			fmt.Sprintf("writeOnly property %q is required in a response. Use separate request and response schemas or remove the property from required", name),
+			section, name, property, "writeOnly", lint.source))
+	}
 	return findings
 }
 
