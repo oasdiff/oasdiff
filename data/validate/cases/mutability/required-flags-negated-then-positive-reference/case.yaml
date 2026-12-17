@@ -1,0 +1,12 @@
+description: The request refers to the schema under not and then directly. The direct reference counts, whichever comes first, so both findings are reported.
+findings:
+    - id: required-read-only-property-in-request
+      level: warning
+      text: readOnly property "id" is required in a request. Use separate request and response schemas or remove the property from required
+      section: /components/schemas/Pet/properties/id
+      location: "31:11"
+    - id: required-write-only-property-in-response
+      level: warning
+      text: writeOnly property "input" is required in a response. Use separate request and response schemas or remove the property from required
+      section: /components/schemas/Pet/properties/input
+      location: "34:11"

@@ -1,0 +1,2 @@
+description: The spec of required-read-only-and-write-only in OpenAPI 3.0, where required does not apply to a readOnly property in a request or a writeOnly property in a response. Nothing is reported.
+findings: []

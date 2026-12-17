@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info: { title: t, version: "1" }
+paths:
+  /x:
+    post:
+      responses: { "200": { description: ok } }
+      callbacks:
+        cb:
+          $ref: '#/components/callbacks/cb'
+components:
+  callbacks:
+    cb:
+      '{$request.body#/u}':
+        post:
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Item'
+          responses: { "200": { description: ok } }
+          callbacks:
+            cb:
+              $ref: '#/components/callbacks/cb'
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true

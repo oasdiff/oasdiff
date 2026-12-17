@@ -1,0 +1,17 @@
+description: A parameter whose type allows both a single value and an array or object has no single serialization. Three of the seven parameters are reported, each located at its type.
+findings:
+    - id: ambiguous-parameter-serialization
+      level: warning
+      text: 'parameter "array-or-integer" mixes a structured type with a scalar (array, integer): its serialization is ambiguous'
+      section: /paths/~1a/get/parameters/0
+      location: "10:13"
+    - id: ambiguous-parameter-serialization
+      level: warning
+      text: 'parameter "object-or-string" mixes a structured type with a scalar (object, string): its serialization is ambiguous'
+      section: /paths/~1a/get/parameters/1
+      location: "15:13"
+    - id: ambiguous-parameter-serialization
+      level: warning
+      text: 'parameter "array-integer-or-null" mixes a structured type with a scalar (array, integer): its serialization is ambiguous'
+      section: /paths/~1a/get/parameters/2
+      location: "19:13"
