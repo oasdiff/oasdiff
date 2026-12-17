@@ -35,6 +35,8 @@ var ruleLevels = map[string]checker.Level{
 	// a schema can legitimately be request-only today and shared tomorrow.
 	"read-only-property-only-in-requests":   checker.WARN,
 	"write-only-property-only-in-responses": checker.WARN,
+	RequiredReadOnlyInRequestID:             checker.WARN,
+	RequiredWriteOnlyInResponseID:           checker.WARN,
 	// Fields alongside a $ref are silently ignored in 3.0 rather than breaking
 	// the spec; the author's intent is lost, not the document.
 	"extra-sibling-fields": checker.WARN,
