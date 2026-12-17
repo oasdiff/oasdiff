@@ -178,8 +178,16 @@ request-property-type-compatible: у поля запроса %s %s изменё�
 request-property-x-extensible-enum-value-removed: удалено значение x-extensible-enum %s в поле запроса %s
 response-header-became-optional: заголовок ответа %s стал необязательным для ответа со статусом %s
 required-response-header-removed: удалён ранее обязательный заголовок ответа %s для ответа со статусом %s
+required-response-header-removed-with-deprecation: удалён устаревший обязательный заголовок ответа %s для ответа со статусом %s
+required-response-header-removed-before-sunset: удалён обязательный заголовок ответа %s для ответа со статусом %s до даты прекращения действия %s
 optional-response-header-removed: удалён ранее необязательный заголовок ответа %s для ответа со статусом %s
 response-header-added: добавлен заголовок ответа %s для ответа со статусом %s
+response-header-deprecated: "заголовок ответа %s объявлен устаревшим для ответа со статусом %s"
+response-header-deprecated-with-sunset: "заголовок ответа %s объявлен устаревшим для ответа со статусом %s с датой прекращения %s"
+response-header-deprecated-sunset-missing: "заголовок ответа %s объявлен устаревшим для ответа со статусом %s без даты прекращения"
+response-header-deprecated-sunset-invalid: "заголовок ответа %s объявлен устаревшим для ответа со статусом %s с датой прекращения, не соответствующей RFC3339: %s"
+response-header-reactivated: "заголовок ответа %s реактивирован для ответа со статусом %s"
+response-header-sunset-date-too-small: "заголовок ответа %s для ответа со статусом %s имеет слишком раннюю дату прекращения %s, должно быть как минимум %s дней от текущего дня"
 response-header-type-changed: у заголовка ответа %s %s изменён с %s на %s для статуса %s
 response-header-type-changed-description: изменился тип заголовка ответа
 response-header-type-generalized: у заголовка ответа %s %s расширен с %s до %s для статуса %s
@@ -470,6 +478,12 @@ new-required-request-property-description: обязательное свойст
 new-required-request-property-with-default-description: обязательное свойство со значением по умолчанию добавлено к запросу
 optional-response-header-removed-description: необязательный заголовок ответа удален
 response-header-added-description: добавлен заголовок ответа
+response-header-deprecated-description: заголовок ответа устарел
+response-header-deprecated-with-sunset-description: заголовок ответа устарел с датой прекращения действия
+response-header-deprecated-sunset-missing-description: заголовок ответа устарел без даты прекращения действия
+response-header-deprecated-sunset-invalid-description: заголовок ответа устарел с неверной датой прекращения действия
+response-header-reactivated-description: заголовок ответа реактивирован (устаревание установлено в false)
+response-header-sunset-date-too-small-description: заголовок ответа устарел до минимального требуемого количества дней устаревания
 request-body-added-optional-description: добавлено необязательное тело запроса
 request-body-added-required-description: добавлено обязательное тело запроса
 request-body-all-of-added-description: подсхема добавлена к allOf в теле запроса
@@ -644,6 +658,8 @@ request-required-property-became-not-write-only-description: обязатель�
 request-required-property-became-read-only-description: обязательное свойство запроса стало только для чтения
 request-required-property-became-write-only-description: обязательное свойство запроса стало только для записи
 required-response-header-removed-description: удален обязательный заголовок ответа
+required-response-header-removed-with-deprecation-description: обязательный заголовок ответа удалён после объявления устаревшим
+required-response-header-removed-before-sunset-description: обязательный заголовок ответа удалён до даты прекращения действия
 response-body-all-of-added-description: подсхема добавлена к allOf в теле ответа
 response-body-all-of-removed-description: подсхема удалена из allOf в теле ответа
 response-body-any-of-added-description: подсхема добавлена к anyOf в теле ответа

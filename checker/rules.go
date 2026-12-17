@@ -513,7 +513,16 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(ResponseHeaderBecameOptionalId, ERR, ResponseHeaderBecameOptionalCheck, DirectionResponse, AreaHeaders, KindRequiredness, EffectWidens, nil, "paths.*.*.responses.*.headers.*.required:unset"),
 		// ResponseHeaderRemovedCheck
 		newBackwardCompatibilityRule(RequiredResponseHeaderRemovedId, ERR, ResponseHeaderRemovedCheck, DirectionResponse, AreaHeaders, KindExistence, EffectNarrows, []Guard{GuardNegotiated}, "paths.*.*.responses.*.headers.*:remove"),
+		newBackwardCompatibilityRule(RequiredResponseHeaderRemovedWithDeprecationId, INFO, ResponseHeaderRemovedCheck, DirectionResponse, AreaHeaders, KindExistence, EffectNarrows, []Guard{GuardNegotiated, GuardSanctioned}, "paths.*.*.responses.*.headers.*:remove"),
+		newBackwardCompatibilityRule(RequiredResponseHeaderRemovedBeforeSunsetId, ERR, ResponseHeaderRemovedCheck, DirectionResponse, AreaHeaders, KindExistence, EffectViolation, nil, "paths.*.*.responses.*.headers.*:remove"),
 		newBackwardCompatibilityRule(OptionalResponseHeaderRemovedId, INFO, ResponseHeaderRemovedCheck, DirectionResponse, AreaHeaders, KindExistence, EffectNone, nil, "paths.*.*.responses.*.headers.*:remove"),
+		// ResponseHeaderDeprecationCheck
+		newBackwardCompatibilityRule(ResponseHeaderDeprecatedId, INFO, ResponseHeaderDeprecationCheck, DirectionResponse, AreaHeaders, KindLifecycle, EffectNone, nil, "paths.*.*.responses.*.headers.*.deprecated:set"),
+		newBackwardCompatibilityRule(ResponseHeaderDeprecatedWithSunsetId, INFO, ResponseHeaderDeprecationCheck, DirectionResponse, AreaHeaders, KindLifecycle, EffectNone, nil, "paths.*.*.responses.*.headers.*.deprecated:set"),
+		newBackwardCompatibilityRule(ResponseHeaderDeprecatedSunsetMissingId, ERR, ResponseHeaderDeprecationCheck, DirectionResponse, AreaHeaders, KindLifecycle, EffectViolation, nil, "paths.*.*.responses.*.headers.*.deprecated:set"),
+		newBackwardCompatibilityRule(ResponseHeaderDeprecatedInvalidId, ERR, ResponseHeaderDeprecationCheck, DirectionResponse, AreaHeaders, KindLifecycle, EffectViolation, nil, "paths.*.*.responses.*.headers.*.deprecated:set"),
+		newBackwardCompatibilityRule(ResponseHeaderSunsetDateTooSmallId, ERR, ResponseHeaderDeprecationCheck, DirectionResponse, AreaHeaders, KindLifecycle, EffectViolation, nil, "paths.*.*.responses.*.headers.*.deprecated:set"),
+		newBackwardCompatibilityRule(ResponseHeaderReactivatedId, INFO, ResponseHeaderDeprecationCheck, DirectionResponse, AreaHeaders, KindLifecycle, EffectNone, nil, "paths.*.*.responses.*.headers.*.deprecated:unset"),
 		// ResponseHeaderAddedCheck
 		newBackwardCompatibilityRule(ResponseHeaderAddedId, INFO, ResponseHeaderAddedCheck, DirectionResponse, AreaHeaders, KindExistence, EffectWidens, []Guard{GuardNegotiated}, "paths.*.*.responses.*.headers.*:add"),
 		// ResponseHeaderTypeChangedCheck

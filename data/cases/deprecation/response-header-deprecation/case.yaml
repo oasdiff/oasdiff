@@ -1,0 +1,26 @@
+description: Deprecating a response header is reported with its sunset date, and an invalid date is breaking. Reactivating one is reported too.
+changes:
+    - id: response-header-deprecated-sunset-invalid
+      level: error
+      text: 'the response header `X-Invalid` was deprecated for the status `200` with a sunset date that doesn''t conform with RFC3339: `soon`'
+      operation: GET
+      path: /pets
+      revision: "26:15"
+    - id: response-header-deprecated
+      level: info
+      text: 'the response header `X-Flag` was deprecated for the status `200` (stability: beta)'
+      operation: GET
+      path: /pets
+      revision: "16:15"
+    - id: response-header-deprecated-with-sunset
+      level: info
+      text: 'the response header `X-Sunset` was deprecated for the status `200` with sunset date `9999-08-10` (stability: beta)'
+      operation: GET
+      path: /pets
+      revision: "20:15"
+    - id: response-header-reactivated
+      level: info
+      text: the response header `X-Back` was reactivated for the status `200`
+      operation: GET
+      path: /pets
+      base: "25:15"
