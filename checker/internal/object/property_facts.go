@@ -92,3 +92,53 @@ func objectsOf(referrers schemawalk.Referrers, property schemawalk.Property) []*
 	}
 	return objects
 }
+
+// ConditionallyRequiredInBase reports a possible requirement for a property
+// that is not always required. It does not try to prove branch reachability.
+func ConditionallyRequiredInBase(referrers schemawalk.Referrers, property schemawalk.Property) bool {
+	return slices.ContainsFunc(objectsOf(referrers, property), func(object *diff.SchemaDiff) bool {
+		return conditionallyRequired(object.Base, property.Name)
+	})
+}
+
+func conditionallyRequired(schema *openapi3.Schema, name string) bool {
+	seen := map[*openapi3.Schema]bool{}
+	pending := []*openapi3.Schema{schema}
+	push := func(ref *openapi3.SchemaRef) {
+		if ref != nil && ref.Value != nil {
+			pending = append(pending, ref.Value)
+		}
+	}
+	for len(pending) > 0 {
+		last := len(pending) - 1
+		s := pending[last]
+		pending = pending[:last]
+		if s == nil || seen[s] {
+			continue
+		}
+		seen[s] = true
+		if slices.Contains(s.Required, name) {
+			return true
+		}
+		for trigger, names := range s.DependentRequired {
+			if trigger != name && slices.Contains(names, name) {
+				return true
+			}
+		}
+		for trigger, ref := range s.DependentSchemas {
+			if trigger != name {
+				push(ref)
+			}
+		}
+		if s.If != nil {
+			push(s.Then)
+			push(s.Else)
+		}
+		for _, branches := range []openapi3.SchemaRefs{s.AllOf, s.OneOf, s.AnyOf} {
+			for _, ref := range branches {
+				push(ref)
+			}
+		}
+	}
+	return false
+}

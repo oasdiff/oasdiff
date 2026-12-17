@@ -76,3 +76,18 @@ func TestWebhook_KeepsUnsidedRules(t *testing.T) {
 	require.Equal(t, rules.ERR, level)
 	require.Empty(t, comments)
 }
+
+func TestConditionalRemoval(t *testing.T) {
+	response := rules.Rule{Direction: rules.DirectionResponse, Kind: rules.KindExistence, Effect: rules.EffectNone}
+	request := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown}
+	conditional := adjust.List{adjust.ConditionalRemoval{}}
+	level, comments := conditional.Apply(response)
+	require.Equal(t, rules.WARN, level)
+	require.Equal(t, []string{"removed-conditional-comment"}, comments)
+	level, _ = conditional.With(adjust.Webhook{}).Apply(request)
+	require.Equal(t, rules.WARN, level)
+	level, _ = conditional.With(adjust.Webhook{}).Apply(response)
+	require.Equal(t, rules.INFO, level)
+	level, _ = conditional.With(adjust.Guard(rules.GuardWriteOnly)).Apply(response)
+	require.Equal(t, rules.INFO, level)
+}

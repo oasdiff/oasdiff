@@ -49,3 +49,17 @@ func (r Removal) commentId(rules.Rule) string {
 func (Removal) precedence() precedence {
 	return setsEffect
 }
+
+// ConditionalRemoval leaves a webhook request removal at its original
+// warning and raises an otherwise optional response removal to a warning.
+// The consumer can rely on the property in some variants of the object.
+type ConditionalRemoval struct{}
+
+func (ConditionalRemoval) adjust(rule rules.Rule, j judgment) judgment {
+	if rule.Kind == rules.KindExistence && j.direction == rules.DirectionResponse && j.effect == rules.EffectNone {
+		j.effect = rules.EffectUnknown
+	}
+	return j
+}
+func (ConditionalRemoval) commentId(rules.Rule) string { return "removed-conditional-comment" }
+func (ConditionalRemoval) precedence() precedence      { return setsEffect }
