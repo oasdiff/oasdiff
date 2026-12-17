@@ -2,7 +2,6 @@ package validate
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
@@ -52,11 +51,10 @@ func lintMutabilityReachability(spec *openapi3.T, source string) formatters.Find
 			section := jsonPointer + "/properties/" + name
 			if finding, found := lint.oneSided(name, section, prop.Value); found {
 				findings = append(findings, finding)
-				continue
 			}
-			if checkRequired && slices.Contains(parent.Required, name) {
-				findings = append(findings, lint.requiredWhereAbsent(parent, name, section, prop.Value)...)
-			}
+		}
+		if checkRequired {
+			findings = append(findings, lint.requiredWhereAbsent(jsonPointer, parent)...)
 		}
 		return nil
 	})
@@ -104,22 +102,34 @@ func (lint mutabilityLint) oneSided(name, section string, property *openapi3.Sch
 	return formatters.Finding{}, false
 }
 
-// requiredWhereAbsent returns the findings for a property that parent
-// requires: a readOnly one where parent applies to a request, and a writeOnly
+// requiredWhereAbsent returns the findings for the properties that object
+// requires: a readOnly one where object applies to a request, and a writeOnly
 // one where it applies to a response.
-func (lint mutabilityLint) requiredWhereAbsent(parent *openapi3.Schema, name, section string, property *openapi3.Schema) formatters.Findings {
+func (lint mutabilityLint) requiredWhereAbsent(jsonPointer string, object *openapi3.Schema) formatters.Findings {
 	var findings formatters.Findings
-	if property.ReadOnly && lint.request[parent] == schemaApplied {
-		findings = append(findings, newMutabilityReachabilityFinding(
-			RequiredReadOnlyInRequestID,
-			fmt.Sprintf("readOnly property %q is required in a request. Use separate request and response schemas or remove the property from required", name),
-			section, name, property, "readOnly", lint.source))
+	if lint.request[object] == schemaApplied {
+		for name, property := range requiredDeclarations(object, func(property *openapi3.Schema) bool { return property.ReadOnly }) {
+			// oneSided reports a readOnly property that no response reaches
+			if lint.response[property] == 0 {
+				continue
+			}
+			findings = append(findings, newMutabilityReachabilityFinding(
+				RequiredReadOnlyInRequestID,
+				fmt.Sprintf("readOnly property %q is required in a request. Use separate request and response schemas or remove the property from required", name),
+				jsonPointer+"/properties/"+name, name, property, "readOnly", lint.source))
+		}
 	}
-	if property.WriteOnly && lint.response[parent] == schemaApplied {
-		findings = append(findings, newMutabilityReachabilityFinding(
-			RequiredWriteOnlyInResponseID,
-			fmt.Sprintf("writeOnly property %q is required in a response. Use separate request and response schemas or remove the property from required", name),
-			section, name, property, "writeOnly", lint.source))
+	if lint.response[object] == schemaApplied {
+		for name, property := range requiredDeclarations(object, func(property *openapi3.Schema) bool { return property.WriteOnly }) {
+			// oneSided reports a writeOnly property that no request reaches
+			if lint.request[property] == 0 {
+				continue
+			}
+			findings = append(findings, newMutabilityReachabilityFinding(
+				RequiredWriteOnlyInResponseID,
+				fmt.Sprintf("writeOnly property %q is required in a response. Use separate request and response schemas or remove the property from required", name),
+				jsonPointer+"/properties/"+name, name, property, "writeOnly", lint.source))
+		}
 	}
 	return findings
 }

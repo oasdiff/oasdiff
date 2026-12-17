@@ -4,12 +4,13 @@ import (
 	"slices"
 
 	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/internal/objectschema"
 )
 
 // RequiredChangeAt returns the property of object named by a change to
 // schemaDiff's required list, and whether the change is one to report here.
 // schemaDiff is object or one of its allOf branches.
-func RequiredChangeAt(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (PropertyFacts, PropertyFacts, bool) {
+func RequiredChangeAt(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (objectschema.PropertyFacts, objectschema.PropertyFacts, bool) {
 	base, revision, relevant := effectiveRequiredChange(object, schemaDiff, name, added)
 	if !relevant || schemaDiff.AllOfDiff == nil {
 		return base, revision, relevant
@@ -44,9 +45,9 @@ func branchReportsRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.Schem
 	return false
 }
 
-func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision PropertyFacts, relevant bool) {
-	base = Lookup(object.Base, name)
-	revision = Lookup(object.Revision, name)
+func effectiveRequiredChange(object *diff.SchemaDiff, schemaDiff *diff.SchemaDiff, name string, added bool) (base, revision objectschema.PropertyFacts, relevant bool) {
+	base = objectschema.Lookup(object.Base, name)
+	revision = objectschema.Lookup(object.Revision, name)
 	// A property that is not declared in the revision was removed, and a
 	// property that became required without being declared in the base was
 	// added. Both have their own checks. A property that became optional needs
