@@ -272,6 +272,8 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(RequestHeaderPropertyBecameEnumId, ERR, RequestParameterPropertyBecameEnumCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.enum:add"),
 		// RequestParameterPropertyUpdatedCheck
 		newBackwardCompatibilityRule(RequestParameterPropertyRemovedId, WARN, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectUnknown, nil, "paths.*.*.parameters.*.schema.properties.*:remove"),
+		newBackwardCompatibilityRule(RequestParameterPropertyRemovedWithDeprecationId, INFO, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectUnknown, []Guard{GuardSanctioned}, "paths.*.*.parameters.*.schema.properties.*:remove"),
+		newBackwardCompatibilityRule(RequestParameterPropertyRemovedBeforeSunsetId, ERR, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectViolation, nil, "paths.*.*.parameters.*.schema.properties.*:remove"),
 		newBackwardCompatibilityRule(NewRequiredRequestParameterPropertyId, ERR, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, nil, "paths.*.*.parameters.*.schema.properties.*:add"),
 		newBackwardCompatibilityRule(NewOptionalRequestParameterPropertyId, INFO, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNone, nil, "paths.*.*.parameters.*.schema.properties.*:add"),
 		// RequestParameterPropertyBecameRequiredCheck

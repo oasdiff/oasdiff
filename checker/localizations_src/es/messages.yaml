@@ -75,6 +75,8 @@ request-parameter-became-not-nullable: el parámetro de solicitud %s %s se volvi
 request-parameter-property-became-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió nulable
 request-parameter-property-became-not-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió no nulable
 request-parameter-property-removed: removida la propiedad %s del parámetro de solicitud %s %s
+request-parameter-property-removed-with-deprecation: removida la propiedad deprecada %s del parámetro de solicitud %s %s
+request-parameter-property-removed-before-sunset: removida la propiedad %s del parámetro de solicitud %s %s antes de la fecha de expiración %s
 new-required-request-parameter-property: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s
 new-optional-request-parameter-property: agregada la nueva propiedad opcional %s al parámetro de solicitud %s %s
 request-parameter-property-became-required: la propiedad %s del parámetro de solicitud %s %s se volvió requerida
@@ -535,6 +537,8 @@ request-parameter-became-not-nullable-description: el parámetro de solicitud se
 request-parameter-property-became-nullable-description: la propiedad del parámetro de solicitud se volvió nulable
 request-parameter-property-became-not-nullable-description: la propiedad del parámetro de solicitud se volvió no nulable
 request-parameter-property-removed-description: propiedad del parámetro de solicitud removida
+request-parameter-property-removed-with-deprecation-description: propiedad del parámetro de solicitud removida con deprecación
+request-parameter-property-removed-before-sunset-description: propiedad del parámetro de solicitud removida antes de la fecha de expiración
 new-required-request-parameter-property-description: propiedad requerida agregada al parámetro de solicitud
 new-optional-request-parameter-property-description: propiedad opcional agregada al parámetro de solicitud
 request-parameter-property-became-required-description: la propiedad del parámetro de solicitud se volvió requerida
