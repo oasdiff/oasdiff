@@ -1,0 +1,8 @@
+description: A key of additionalOperations that differs from a fixed method only in case. The finding is located at the additionalOperations field.
+findings:
+    - id: additional-operations-fixed-method-case
+      level: warning
+      text: additionalOperations key "Post" differs only by case from fixed path item method "POST"
+      path: /pets
+      section: paths
+      location: "11:5"

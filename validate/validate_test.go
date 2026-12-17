@@ -39,6 +39,13 @@ components:
 	return b.String()
 }
 
+func mustLoad(t *testing.T, data string) *openapi3.T {
+	t.Helper()
+	spec, err := openapi3.NewLoader().LoadFromData([]byte(data))
+	require.NoError(t, err)
+	return spec
+}
+
 func mustLoadWithOrigins(t *testing.T, data string) *openapi3.T {
 	t.Helper()
 

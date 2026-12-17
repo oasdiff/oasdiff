@@ -1,0 +1,26 @@
+openapi: 3.0.0
+info: { title: t, version: "1" }
+paths:
+  /items:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+    Orphan:
+      type: object
+      properties:
+        stale:
+          type: string
+          readOnly: true

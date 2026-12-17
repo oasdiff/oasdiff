@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: response header deprecation
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      responses:
+        "200":
+          description: OK
+          headers:
+            X-Active:
+              required: true
+              schema:
+                type: string
+            X-No-Sunset:
+              required: true
+              schema:
+                type: string
+              deprecated: true
+            X-Before-Sunset:
+              required: true
+              schema:
+                type: string
+              deprecated: true
+              x-sunset: "9999-08-10"
+            X-After-Sunset:
+              required: true
+              schema:
+                type: string
+              deprecated: true
+              x-sunset: "2020-01-01"
+            X-Invalid-Sunset:
+              required: true
+              schema:
+                type: string
+              deprecated: true
+              x-sunset: "soon"
+            X-Optional:
+              schema:
+                type: string
+              deprecated: true
+              x-sunset: "9999-08-10"
+            X-Kept:
+              required: true
+              schema:
+                type: string
