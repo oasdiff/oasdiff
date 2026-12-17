@@ -1,0 +1,7 @@
+description: Two operations with the same operationId. The finding is located at the operationId of the second.
+findings:
+    - id: duplicate-operation-id
+      level: error
+      text: operations "GET /a" and "GET /b" have the same operation id "shared"
+      section: paths
+      location: "14:7"
