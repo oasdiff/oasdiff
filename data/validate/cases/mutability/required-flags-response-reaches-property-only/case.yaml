@@ -1,0 +1,7 @@
+description: The response uses the readOnly property's schema and not the object that requires it. The request uses the object, so the readOnly property is reported as required in a request.
+findings:
+    - id: required-read-only-property-in-request
+      level: warning
+      text: readOnly property "id" is required in a request. Use separate request and response schemas or remove the property from required
+      section: /components/schemas/Pet/properties/id
+      location: "28:11"

@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /subscribe:
+    post:
+      callbacks:
+        onEvent:
+          '{$request.body#/url}':
+            post:
+              parameters:
+                - in: query
+                  name: attempt
+                  schema:
+                    type: [array, integer]
+                    items: { type: string }
+              responses:
+                "200": { description: ok }
+      responses:
+        "201": { description: created }
