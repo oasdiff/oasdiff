@@ -87,6 +87,7 @@ func TestLint_RequiredMutabilityReachability(t *testing.T) {
 				parent.AllOf = openapi3.SchemaRefs{{Value: &openapi3.Schema{Properties: parent.Properties}}}
 				parent.Properties = nil
 			},
+			want: []string{readOnly, writeOnly},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
