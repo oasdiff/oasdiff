@@ -34,6 +34,7 @@ func PropertyAdjustments(property schemawalk.Property, propertyDiff *diff.Schema
 // or removed, on the given side of the wire, that alter how the change is
 // judged. Beside those of PropertyAdjustments:
 //
+//   - a removed property may be required by a variant or condition;
 //   - a property removed from a request is a removal, with whether the base
 //     required it;
 //   - a property removed from a request object, or added to a response object,
@@ -41,8 +42,14 @@ func PropertyAdjustments(property schemawalk.Property, propertyDiff *diff.Schema
 //     object.RejectedAsAdditional).
 func addedOrRemovedAdjustments(direction rules.Direction, referrers func() schemawalk.Referrers, property schemawalk.Property, removed bool) adjust.List {
 	result := PropertyAdjustments(property, nil)
-	if removed && direction == rules.DirectionRequest {
-		result = result.With(adjust.Removal{Required: object.RequiredInBase(referrers(), property)})
+	if removed {
+		refs := referrers()
+		required := object.RequiredInBase(refs, property)
+		if !required && object.ConditionallyRequiredInBase(refs, property) {
+			result = result.With(adjust.ConditionalRemoval{})
+		} else if direction == rules.DirectionRequest {
+			result = result.With(adjust.Removal{Required: required})
+		}
 	}
 	if removed == (direction == rules.DirectionRequest) && object.RejectedAsAdditional(direction, property) {
 		result = result.With(adjust.AdditionalPropertiesFalse{})
