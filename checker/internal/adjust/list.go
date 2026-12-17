@@ -37,16 +37,22 @@ func (list List) Without(adjustment Adjustment) List {
 
 // Apply applies the adjustments to the judgment of rule, one at a time. It
 // returns the level they lead to, and the id of the comment of each
-// adjustment that changed the level on the way.
+// adjustment that changed the level (or noted why it could not be applied) on
+// the way.
 func (list List) Apply(rule rules.Rule) (rules.Level, []string) {
 	var comments []string
 	j := judgmentOf(rule)
 	level := j.level()
 	for _, adjustment := range list {
+		before := j
 		j = adjustment.adjust(rule, j)
 		adjusted := j.level()
 		if adjusted != level {
 			comments = append(comments, adjustment.commentId(rule))
+		} else if n, ok := adjustment.(note); ok {
+			if id := n.noteCommentId(rule, before); id != "" {
+				comments = append(comments, id)
+			}
 		}
 		level = adjusted
 	}

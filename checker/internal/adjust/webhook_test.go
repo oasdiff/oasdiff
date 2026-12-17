@@ -54,6 +54,17 @@ func TestWebhook_AdditionalPropertiesFalse(t *testing.T) {
 	level, comments = adjust.List{}.With(adjust.Webhook{}).With(adjust.AdditionalPropertiesFalse{}).Apply(added)
 	require.Equal(t, rules.INFO, level)
 	require.Empty(t, comments)
+
+	// An uncompilable pattern on a closed webhook object also leaves the change
+	// judged as a webhook change with no additionalProperties note.
+	uncompilable := adjust.AdditionalPropertiesFalse{UncompilablePattern: true}
+	level, comments = adjust.List{}.With(adjust.Webhook{}).With(uncompilable).With(adjust.Removal{Required: true}).Apply(removal)
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.RemovedRequiredCommentId}, comments)
+
+	level, comments = adjust.List{}.With(adjust.Webhook{}).With(uncompilable).Apply(added)
+	require.Equal(t, rules.INFO, level)
+	require.Empty(t, comments)
 }
 
 // Only a removal has its unknown effect settled: anything else stays a

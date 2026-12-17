@@ -13,3 +13,10 @@ type Adjustment interface {
 	// precedence places the adjustment among the others of one change.
 	precedence() precedence
 }
+
+// note is implemented by an Adjustment that leaves the judgment unchanged
+// because a fact could not be evaluated, yet still explains why when the fact
+// would have changed the level.
+type note interface {
+	noteCommentId(rule rules.Rule, j judgment) string
+}

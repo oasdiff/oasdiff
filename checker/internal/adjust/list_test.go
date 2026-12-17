@@ -69,3 +69,45 @@ func TestList_AdditionalPropertiesFalseUnderNot(t *testing.T) {
 		require.Equal(t, comments, got)
 	}
 }
+
+// When additionalProperties is false and a patternProperties pattern cannot be
+// compiled, the level stays at its ordinary value and a comment explains why,
+// provided additionalProperties: false would have changed the level.
+func TestList_AdditionalPropertiesFalseUncompilablePattern(t *testing.T) {
+	list := adjust.List{adjust.AdditionalPropertiesFalse{UncompilablePattern: true}}
+
+	level, comments := list.Apply(rules.Rule{Direction: rules.DirectionRequest, Effect: rules.EffectUnknown})
+	require.Equal(t, rules.WARN, level)
+	require.Equal(t, []string{adjust.RequestAdditionalPropertiesFalseUncompilablePatternCommentId}, comments)
+
+	level, comments = list.Apply(rules.Rule{Direction: rules.DirectionResponse, Effect: rules.EffectNone})
+	require.Equal(t, rules.INFO, level)
+	require.Equal(t, []string{adjust.ResponseAdditionalPropertiesFalseUncompilablePatternCommentId}, comments)
+
+	level, comments = list.Apply(rules.Rule{Direction: rules.DirectionResponse, Effect: rules.EffectNarrows})
+	require.Equal(t, rules.INFO, level)
+	require.Equal(t, []string{adjust.ResponseAdditionalPropertiesFalseUncompilablePatternCommentId}, comments)
+
+	// When additionalProperties: false would not change the level, no comment is attached.
+	level, comments = list.Apply(rules.Rule{Direction: rules.DirectionRequest, Effect: rules.EffectUnknown, Guards: []rules.Guard{rules.GuardSanctioned}})
+	require.Equal(t, rules.INFO, level)
+	require.Empty(t, comments)
+
+	level, comments = list.Apply(rules.Rule{Direction: rules.DirectionRequest, Effect: rules.EffectViolation})
+	require.Equal(t, rules.ERR, level)
+	require.Empty(t, comments)
+
+	level, comments = list.Apply(rules.Rule{Direction: rules.DirectionResponse, Effect: rules.EffectNone, Guards: []rules.Guard{rules.GuardWriteOnly}})
+	require.Equal(t, rules.INFO, level)
+	require.Empty(t, comments)
+
+	// Under `not`, the ordinary effect is reversed while keeping the note.
+	withNot := adjust.List{}.With(adjust.AdditionalPropertiesFalse{UncompilablePattern: true}).With(adjust.Negation{})
+	level, comments = withNot.Apply(rules.Rule{Direction: rules.DirectionRequest, Effect: rules.EffectUnknown})
+	require.Equal(t, rules.WARN, level)
+	require.Equal(t, []string{adjust.RequestAdditionalPropertiesFalseUncompilablePatternCommentId}, comments)
+
+	level, comments = withNot.Apply(rules.Rule{Direction: rules.DirectionResponse, Effect: rules.EffectNarrows})
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.ResponseAdditionalPropertiesFalseUncompilablePatternCommentId, adjust.NegatedCommentId}, comments)
+}
