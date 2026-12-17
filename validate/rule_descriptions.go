@@ -96,9 +96,9 @@ var ruleDescriptions = map[string]string{
 	"duplicate-enum-value":                     "enum lists the same value more than once",
 	"type-format-mismatch":                     "format belongs to a different type and is ignored",
 	"read-only-property-only-in-requests":      "a readOnly property is only reachable from the request side, where it never appears",
-	"required-read-only-property-in-request":   "a readOnly property is required in a request in OpenAPI 3.1 or later",
+	"required-read-only-property-in-request":   "a readOnly property is required in a request: from OpenAPI 3.1 required applies there too, so a client must send a value it cannot set",
 	"required-with-default":                    "a required parameter or property also has a default, which is never used",
-	"required-write-only-property-in-response": "a writeOnly property is required in a response in OpenAPI 3.1 or later",
+	"required-write-only-property-in-response": "a writeOnly property is required in a response: from OpenAPI 3.1 required applies there too, so the server must return a value it never returns",
 	"write-only-property-only-in-responses":    "a writeOnly property is only reachable from the response side, where it never appears",
 	"ambiguous-parameter-serialization":        "parameter type mixes a structured type with a scalar, so its serialization is ambiguous",
 
