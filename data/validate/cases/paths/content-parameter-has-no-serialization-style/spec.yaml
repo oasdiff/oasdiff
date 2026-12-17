@@ -1,0 +1,13 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /a:
+    parameters:
+      - in: query
+        name: filter
+        content:
+          application/json:
+            schema: { type: object }
+    get:
+      responses:
+        "200": { description: ok }

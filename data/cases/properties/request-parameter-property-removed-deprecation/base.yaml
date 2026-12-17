@@ -1,0 +1,43 @@
+openapi: 3.0.3
+info:
+  title: deprecated properties of a parameter schema
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+              no-sunset:
+                type: string
+                deprecated: true
+              before-sunset:
+                type: string
+                deprecated: true
+                x-sunset: "9999-08-10"
+              after-sunset:
+                type: string
+                deprecated: true
+                x-sunset: "2020-08-10"
+              invalid-sunset:
+                type: string
+                deprecated: true
+                x-sunset: "soon"
+        - name: X-Options
+          in: header
+          schema:
+            type: object
+            properties:
+              mode:
+                type: string
+              level:
+                type: string
+                deprecated: true
+      responses:
+        "200":
+          description: OK

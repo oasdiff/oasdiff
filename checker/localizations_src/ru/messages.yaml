@@ -74,6 +74,8 @@ request-parameter-became-not-nullable: параметр запроса %s %s с�
 request-parameter-property-became-nullable: свойство %s параметра запроса %s %s стало обнуляемым
 request-parameter-property-became-not-nullable: свойство %s параметра запроса %s %s стало необнуляемым
 request-parameter-property-removed: удалено свойство %s параметра запроса %s %s
+request-parameter-property-removed-with-deprecation: удалено устаревшее свойство %s параметра запроса %s %s
+request-parameter-property-removed-before-sunset: удалено свойство %s параметра запроса %s %s до даты прекращения действия %s
 new-required-request-parameter-property: добавлено новое обязательное свойство %s параметра запроса %s %s
 new-optional-request-parameter-property: добавлено новое необязательное свойство %s параметра запроса %s %s
 request-parameter-property-became-required: свойство %s параметра запроса %s %s стало обязательным
@@ -544,6 +546,8 @@ request-parameter-became-not-nullable-description: параметр запрос
 request-parameter-property-became-nullable-description: свойство параметра запроса стало обнуляемым
 request-parameter-property-became-not-nullable-description: свойство параметра запроса стало необнуляемым
 request-parameter-property-removed-description: удалено свойство параметра запроса
+request-parameter-property-removed-with-deprecation-description: свойство параметра запроса удалено после объявления устаревшим
+request-parameter-property-removed-before-sunset-description: свойство параметра запроса удалено до даты прекращения действия
 new-required-request-parameter-property-description: обязательное свойство добавлено к параметру запроса
 new-optional-request-parameter-property-description: необязательное свойство добавлено к параметру запроса
 request-parameter-property-became-required-description: свойство параметра запроса стало обязательным

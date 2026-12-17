@@ -1,0 +1,17 @@
+description: A format that is defined for another type, on a parameter, a property and a nested property. A matching format, an unknown format and a format with no type are not reported.
+findings:
+    - id: type-format-mismatch
+      level: warning
+      text: format "date-time" is defined for type "string", not "integer", so it is ignored
+      section: /paths/~1x/get/parameters/0/schema
+      location: "11:13"
+    - id: type-format-mismatch
+      level: warning
+      text: format "double" is defined for type "number", not "integer", so it is ignored
+      section: /components/schemas/Thing/properties/size
+      location: "20:11"
+    - id: type-format-mismatch
+      level: warning
+      text: format "date" is defined for type "string", not "integer", so it is ignored
+      section: /components/schemas/Thing/properties/nested/properties/when
+      location: "46:15"
