@@ -704,6 +704,29 @@ func Test_ValidateCmd_WriteOnlyOnlyInResponses(t *testing.T) {
 	require.Equal(t, 21, src["column"])
 }
 
+func Test_ValidateCmd_RequiredMutabilityShared(t *testing.T) {
+	const fixture = "../data/validate/required-mutability-shared.yaml"
+	var stdout bytes.Buffer
+	require.Equal(t, 1, internal.Run(cmdToArgs("oasdiff validate -f yaml --fail-on WARN "+fixture), &stdout, io.Discard))
+
+	var findings []map[string]any
+	require.NoError(t, yaml.Unmarshal(stdout.Bytes(), &findings))
+	require.Len(t, findings, 2)
+	for i, want := range []struct {
+		id, section string
+		line        int
+	}{
+		{"required-read-only-property-in-request", "/components/schemas/Pet/properties/id", 28},
+		{"required-write-only-property-in-response", "/components/schemas/Pet/properties/input", 31},
+	} {
+		require.Equal(t, want.id, findings[i]["id"])
+		require.Equal(t, want.section, findings[i]["section"])
+		require.Equal(t, 2, findings[i]["level"]) // checker.WARN
+		require.NotEmpty(t, findings[i]["fingerprint"])
+		require.Equal(t, map[string]any{"file": fixture, "line": want.line, "column": 11}, findings[i]["source"])
+	}
+}
+
 // A header that declares allowEmptyValue or allowReserved is reported at the
 // field, not at the header.
 func Test_ValidateCmd_HeaderQueryOnlyFields(t *testing.T) {

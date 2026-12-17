@@ -1,11 +1,117 @@
 package validate
 
 import (
+	"os"
 	"testing"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/stretchr/testify/require"
 )
+
+func TestLint_RequiredMutabilityReachability(t *testing.T) {
+	fixture, err := os.ReadFile("../data/validate/required-mutability-shared.yaml")
+	require.NoError(t, err)
+	const readOnly = "required-read-only-property-in-request"
+	const writeOnly = "required-write-only-property-in-response"
+
+	for _, tt := range []struct {
+		name    string
+		version string
+		edit    func(parent *openapi3.Schema, request, response *openapi3.MediaType)
+		want    []string
+	}{
+		{name: "OpenAPI 3.0", version: "3.0.3"},
+		{name: "OpenAPI 3.1", version: "3.1.0", want: []string{readOnly, writeOnly}},
+		{name: "OpenAPI 3.2", version: "3.2.0", want: []string{readOnly, writeOnly}},
+		{
+			name: "optional properties", version: "3.1.0",
+			edit: func(parent *openapi3.Schema, _, _ *openapi3.MediaType) { parent.Required = nil },
+		},
+		{
+			name: "request-only parent preserves existing readOnly warning", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, _, response *openapi3.MediaType) { response.Schema = nil },
+			want: []string{ReadOnlyOnlyInRequestsID},
+		},
+		{
+			name: "response-only parent preserves existing writeOnly warning", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, request, _ *openapi3.MediaType) { request.Schema = nil },
+			want: []string{WriteOnlyOnlyInResponsesID},
+		},
+		{
+			name: "request only negates the parent", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, request, _ *openapi3.MediaType) {
+				request.Schema = &openapi3.SchemaRef{Value: &openapi3.Schema{Not: request.Schema}}
+			},
+			want: []string{writeOnly},
+		},
+		{
+			name: "response only tests the parent", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, _, response *openapi3.MediaType) {
+				response.Schema = &openapi3.SchemaRef{Value: &openapi3.Schema{If: response.Schema}}
+			},
+			want: []string{readOnly},
+		},
+		{
+			name: "negated reference before positive reference", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, request, _ *openapi3.MediaType) {
+				request.Schema = &openapi3.SchemaRef{Value: &openapi3.Schema{
+					AnyOf: openapi3.SchemaRefs{{Value: &openapi3.Schema{Not: request.Schema}}, request.Schema},
+				}}
+			},
+			want: []string{readOnly, writeOnly},
+		},
+		{
+			name: "unreachable parent", version: "3.1.0",
+			edit: func(_ *openapi3.Schema, request, response *openapi3.MediaType) {
+				request.Schema, response.Schema = nil, nil
+			},
+		},
+		{
+			name: "request reaches the leaf but not its requiring parent", version: "3.1.0",
+			edit: func(parent *openapi3.Schema, request, _ *openapi3.MediaType) {
+				request.Schema = parent.Properties["id"]
+			},
+			want: []string{WriteOnlyOnlyInResponsesID},
+		},
+		{
+			name: "response reaches the leaf but not its requiring parent", version: "3.1.0",
+			edit: func(parent *openapi3.Schema, _, response *openapi3.MediaType) {
+				response.Schema = parent.Properties["id"]
+			},
+			want: []string{readOnly},
+		},
+		{
+			name: "required and flags split across allOf", version: "3.1.0",
+			edit: func(parent *openapi3.Schema, _, _ *openapi3.MediaType) {
+				parent.AllOf = openapi3.SchemaRefs{{Value: &openapi3.Schema{Properties: parent.Properties}}}
+				parent.Properties = nil
+			},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			spec := mustLoad(t, string(fixture))
+			spec.OpenAPI = tt.version
+			if tt.edit != nil {
+				post := spec.Paths.Map()["/pets"].Post
+				tt.edit(spec.Components.Schemas["Pet"].Value,
+					post.RequestBody.Value.Content["application/json"],
+					post.Responses.Map()["200"].Value.Content["application/json"])
+			}
+			findings := lintMutabilityReachability(spec, "spec.yaml")
+			var ids []string
+			for _, finding := range findings {
+				ids = append(ids, finding.Id)
+				require.Equal(t, checker.WARN, finding.Level)
+				if finding.Id == readOnly || finding.Id == writeOnly {
+					require.Contains(t, finding.Text, "separate request and response schemas")
+					require.Contains(t, finding.Text, "remove the property from required")
+				}
+			}
+			require.ElementsMatch(t, tt.want, ids)
+		})
+	}
+}
 
 const requestOnlyReadOnlySpec = `
 openapi: 3.0.0
