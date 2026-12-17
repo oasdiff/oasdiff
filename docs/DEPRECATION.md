@@ -26,7 +26,7 @@ A more mature deprecation process includes a sunset date which tells the API cli
      x-sunset: "2022-12-31"
    ```
    Note sunset date should conform with [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339).    
-2. At the sunset date or anytime later, the resource can be removed without triggering a breaking change error. An earlier removal will be considered a breaking change.
+2. At the sunset date or anytime later, the resource can be removed without triggering a breaking change error. An earlier removal is reported as an error: the spec announced that the resource stays until that date.
 
 Notes:
 1. In this mode, oasdiff considers the `x-sunset` extension as **optional** allowing developers to deprecate resources with or without the `x-sunset` extension.  
@@ -72,6 +72,8 @@ Removing one of them is reported as:
 | required response property | `response-required-property-removed` (error) | `response-required-property-removed-with-deprecation` (info) | `response-required-property-removed-before-sunset` (error) |
 
 At the sunset date or later, the removal isn't reported at all.
+
+The error for a removal before the sunset date reports that the resource was removed earlier than the spec announced. It doesn't depend on whether the removal breaks a client. So removing a parameter or a request property is a warning when it was never deprecated, since oasdiff can't tell whether a client still sends it, and an error when it was deprecated with a sunset date that hasn't passed.
 
 Notes:
 1. An `x-sunset` date which doesn't conform with RFC3339 is reported as `api-path-sunset-parse` for paths and endpoints, and as `request-parameter-sunset-parse` for parameters. For properties it is reported with the plain removal id, since the deprecation checks already report the invalid date.
