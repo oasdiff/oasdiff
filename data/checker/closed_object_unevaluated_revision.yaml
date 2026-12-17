@@ -1,0 +1,136 @@
+openapi: 3.1.0
+info: {title: a property added to a response object with unevaluatedProperties false, version: "1"}
+paths:
+  /plain:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Plain'}
+  /child:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Child'}
+  /wrapper:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Wrapper'}
+  /anyof:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AnyWrapper'}
+  /pattern:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Patterned'}
+  /open-allof:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OpenAllOf'}
+  /record:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Record'}
+components:
+  schemas:
+    Plain:
+      type: object
+      required: [req]
+      properties:
+        a: {type: string}
+        b: {type: string}
+        req: {type: string}
+        nested:
+          type: object
+          properties:
+            x: {type: string}
+            y: {type: string}
+      unevaluatedProperties: false
+    Parent:
+      type: object
+      properties:
+        p: {type: string}
+        p2: {type: string}
+        shadow: {type: string}
+    Child:
+      type: object
+      allOf: [{$ref: '#/components/schemas/Parent'}]
+      properties:
+        c: {type: string}
+        shadow: {type: string}
+      unevaluatedProperties: false
+    BranchA:
+      type: object
+      properties:
+        kind: {type: string, const: a}
+        extra: {type: string}
+    BranchB:
+      type: object
+      properties:
+        kind: {type: string, const: b}
+    Wrapper:
+      oneOf: [{$ref: '#/components/schemas/BranchA'}, {$ref: '#/components/schemas/BranchB'}]
+      unevaluatedProperties: false
+    BranchC:
+      type: object
+      properties:
+        tag: {type: string}
+        extra_any: {type: string}
+    BranchD:
+      type: object
+      properties:
+        label: {type: string}
+    AnyWrapper:
+      anyOf: [{$ref: '#/components/schemas/BranchC'}, {$ref: '#/components/schemas/BranchD'}]
+      unevaluatedProperties: false
+    Patterned:
+      type: object
+      patternProperties:
+        "^x-": {type: string}
+      properties:
+        p_keep: {type: string}
+        x-trace: {type: string}
+        other: {type: string}
+      unevaluatedProperties: false
+    OpenBase:
+      type: object
+      additionalProperties: true
+      properties:
+        base_prop: {type: string}
+        open_prop: {type: string}
+    OpenAllOf:
+      type: object
+      allOf: [{$ref: '#/components/schemas/OpenBase'}]
+      unevaluatedProperties: false
+    Record:
+      type: object
+      properties:
+        r: {type: string}
+        s: {type: string}
+      unevaluatedProperties: {type: string}

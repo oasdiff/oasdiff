@@ -3,11 +3,26 @@ package adjust
 import "github.com/oasdiff/oasdiff/checker/rules"
 
 // The comments that explain a level that was re-derived because the object
-// allows no additional properties.
+// allows no additional or unevaluated properties.
 const (
-	RequestAdditionalPropertiesFalseCommentId  = "request-additional-properties-false-comment"
-	ResponseAdditionalPropertiesFalseCommentId = "response-additional-properties-false-comment"
+	RequestAdditionalPropertiesFalseCommentId   = "request-additional-properties-false-comment"
+	ResponseAdditionalPropertiesFalseCommentId  = "response-additional-properties-false-comment"
+	RequestUnevaluatedPropertiesFalseCommentId  = "request-unevaluated-properties-false-comment"
+	ResponseUnevaluatedPropertiesFalseCommentId = "response-unevaluated-properties-false-comment"
 )
+
+func adjustRejectsExtraProperty(rule rules.Rule, j judgment) judgment {
+	if j.direction != rule.Direction {
+		return j
+	}
+	switch rule.Direction {
+	case rules.DirectionRequest:
+		j.effect = rules.EffectNarrows
+	case rules.DirectionResponse:
+		j.effect = rules.EffectWidens
+	}
+	return j
+}
 
 // AdditionalPropertiesFalse judges a property removed from a request object,
 // or added to a response object, where the object has additionalProperties:
@@ -26,16 +41,7 @@ const (
 type AdditionalPropertiesFalse struct{}
 
 func (AdditionalPropertiesFalse) adjust(rule rules.Rule, j judgment) judgment {
-	if j.direction != rule.Direction {
-		return j
-	}
-	switch rule.Direction {
-	case rules.DirectionRequest:
-		j.effect = rules.EffectNarrows
-	case rules.DirectionResponse:
-		j.effect = rules.EffectWidens
-	}
-	return j
+	return adjustRejectsExtraProperty(rule, j)
 }
 
 func (AdditionalPropertiesFalse) commentId(rule rules.Rule) string {
@@ -46,5 +52,25 @@ func (AdditionalPropertiesFalse) commentId(rule rules.Rule) string {
 }
 
 func (AdditionalPropertiesFalse) precedence() precedence {
+	return setsEffect
+}
+
+// UnevaluatedPropertiesFalse is AdditionalPropertiesFalse for an object closed
+// by unevaluatedProperties: false, directly or through an enclosing schema's
+// in-place applicators.
+type UnevaluatedPropertiesFalse struct{}
+
+func (UnevaluatedPropertiesFalse) adjust(rule rules.Rule, j judgment) judgment {
+	return adjustRejectsExtraProperty(rule, j)
+}
+
+func (UnevaluatedPropertiesFalse) commentId(rule rules.Rule) string {
+	if rule.Direction == rules.DirectionRequest {
+		return RequestUnevaluatedPropertiesFalseCommentId
+	}
+	return ResponseUnevaluatedPropertiesFalseCommentId
+}
+
+func (UnevaluatedPropertiesFalse) precedence() precedence {
 	return setsEffect
 }

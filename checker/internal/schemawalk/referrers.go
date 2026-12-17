@@ -72,3 +72,25 @@ func (r Referrers) addObjects(schemaDiff *diff.SchemaDiff, visiting map[*diff.Sc
 		}
 	}
 }
+
+// Enclosing returns schemaDiff and every schema that applies schemaDiff in
+// place (through allOf, anyOf, oneOf, if/then/else, or dependentSchemas),
+// walking upward across every reference to schemaDiff.
+func (r Referrers) Enclosing(schemaDiff *diff.SchemaDiff) []*diff.SchemaDiff {
+	var result []*diff.SchemaDiff
+	r.addEnclosing(schemaDiff, map[*diff.SchemaDiff]bool{}, &result)
+	return result
+}
+
+func (r Referrers) addEnclosing(schemaDiff *diff.SchemaDiff, visiting map[*diff.SchemaDiff]bool, result *[]*diff.SchemaDiff) {
+	if schemaDiff == nil || visiting[schemaDiff] {
+		return
+	}
+	visiting[schemaDiff] = true
+	*result = append(*result, schemaDiff)
+	for _, arrival := range r[schemaDiff] {
+		if arrival.inPlace && arrival.Parent != nil {
+			r.addEnclosing(arrival.Parent, visiting, result)
+		}
+	}
+}
