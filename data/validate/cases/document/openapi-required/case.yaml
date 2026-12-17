@@ -1,0 +1,6 @@
+description: 'An empty openapi field. A field of the document root has a location too: the finding is at the field.'
+findings:
+    - id: openapi-required
+      level: error
+      text: value of openapi must be a non-empty string
+      location: "1:1"
