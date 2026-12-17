@@ -1,0 +1,26 @@
+openapi: 3.1.0
+info:
+  title: Pets
+  version: "1"
+paths:
+  /pets:
+    post:
+      responses:
+        "200":
+          description: A pet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [id, input]
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        input:
+          type: string
+          writeOnly: true

@@ -1,0 +1,2 @@
+description: A request and a response share a component with a readOnly property. The property appears on the response side, so nothing is reported.
+findings: []
