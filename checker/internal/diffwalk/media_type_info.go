@@ -19,28 +19,27 @@ type MediaTypeInfo struct {
 	direction        rules.Direction
 	ResponseStatus   string
 	MediaType        string
-	MediaTypeDetails string
+	includeMediaType bool
+	itemSchema       bool
 	SchemaDiff       *diff.SchemaDiff
 }
 
-// formatMediaTypeDetails returns media type context for messages.
-// Returns empty string if only one media type exists to keep messages concise.
-func formatMediaTypeDetails(mediaType string, totalMediaTypes int) string {
-	if totalMediaTypes <= 1 {
-		return ""
-	}
-	return "(media type: " + mediaType + ")"
-}
-
-// NewChange returns an model.ApiChange with info's plumbing pre-filled, for the
+// NewChange returns a model.ApiChange with info's plumbing pre-filled, for the
 // caller to decorate further.
 //
 // It does not append ResponseStatus to args, though response checks generally
 // pass it: each check ID's args shape is fixed at the localization layer, so
 // the check owns that decision.
 func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return info.OpInfo.NewChange(id, args, comment).WithSchema(info.SchemaDiff, info.SchemaDiff, "").WithDetails(info.MediaTypeDetails).
+	change := info.OpInfo.NewChange(id, args, comment).WithSchema(info.SchemaDiff, info.SchemaDiff, "").
 		WithAllOfDisclaimers(false, info.SchemaDiff)
+	if info.itemSchema {
+		change = model.PrependDetail(change, "item-schema-detail")
+	}
+	if info.includeMediaType {
+		change = model.PrependDetail(change, "media-type-detail", info.MediaType)
+	}
+	return change
 }
 
 // Referrers returns the references to every schema under info.SchemaDiff

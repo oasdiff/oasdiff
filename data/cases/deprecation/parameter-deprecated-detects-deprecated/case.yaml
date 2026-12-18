@@ -2,7 +2,7 @@ description: Parameters that became deprecated. Message includes sunset details 
 changes:
     - id: request-parameter-deprecated
       level: info
-      text: '`query` request parameter `id` was deprecated (sunset: 9999-08-10)'
+      text: '`query` request parameter `id` was deprecated (sunset: `9999-08-10`)'
       operation: GET
       path: /api/test
       revision: "22:7"
