@@ -1,0 +1,7 @@
+description: A type array with null is compared by its other type. A string format on string or null is not reported, and on integer or null it is.
+findings:
+    - id: type-format-mismatch
+      level: warning
+      text: format "uuid" is defined for type "string", not "integer", so it is ignored
+      section: /components/schemas/Thing/properties/bad
+      location: "17:11"

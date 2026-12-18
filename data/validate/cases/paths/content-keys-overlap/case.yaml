@@ -1,0 +1,9 @@
+description: Two keys of a content map that match the same media type. The finding is located at one of the two keys, and its text names both.
+findings:
+    - id: content-keys-overlap
+      level: error
+      text: content keys "Application/JSON" and "application/json" both match "application/json"
+      operation: GET
+      path: /pets
+      section: paths
+      location: "12:13"

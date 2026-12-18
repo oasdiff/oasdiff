@@ -4,7 +4,7 @@ Each directory under a group is one case: a spec and the findings `oasdiff valid
 
 | File | Content |
 |---|---|
-| `spec.yaml` | the spec to validate |
+| `spec.yaml` | the spec to validate; `spec.json` for a JSON document |
 | `case.yaml` | what the case shows, and the expected findings |
 
 `TestCases` in `validate/cases_test.go` runs every case. Adding a case takes no Go code.

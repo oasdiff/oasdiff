@@ -2,11 +2,11 @@ at: en
 in: en
 request-body-added-required: agregado cuerpo de solicitud requerido
 request-body-added-optional: agregado cuerpo de solicitud opcional
-request-parameter-removed: eliminado el parámetro %s de solicitud %s
+request-parameter-removed: removido el parámetro %s de solicitud %s
 request-parameter-removed-comment: "Esto es una advertencia porque algunas aplicaciones pueden devolver un error al recibir un parámetro que no esperan. Se recomienda deprecar el parámetro primero."
-request-parameter-removed-with-deprecation: eliminado el parámetro %s de solicitud %s con deprecación
+request-parameter-removed-with-deprecation: removido el parámetro %s de solicitud %s con deprecación
 request-parameter-sunset-parse: "la fecha de expiración del parámetro %s de solicitud %s no cumple con RFC3339: %v"
-request-parameter-removed-before-sunset: eliminado el parámetro %s de solicitud %s antes de la fecha de expiración %s
+request-parameter-removed-before-sunset: removido el parámetro %s de solicitud %s antes de la fecha de expiración %s
 total-errors: "%d cambios críticos: %d %s, %d %s\\n"
 total-changes: "%d cambios: %d %s, %d %s, %d %s\\n"
 request-parameter-pattern-added: "agregado el patrón %s al parámetro %s de solicitud %s"
@@ -44,7 +44,7 @@ api-operation-id-added: id de operación de API %s fue agregado
 api-tag-removed: etiqueta de API %s removida
 api-tag-added: etiqueta de API %s agregada
 api-schema-removed: removido el esquema %s
-sunset-deleted: fecha de expiración de API eliminada, pero deprecated=true mantenido
+sunset-deleted: fecha de expiración de API removida, pero deprecated=true mantenido
 api-sunset-date-changed-too-small: fecha de expiración de API cambiada a una fecha anterior, de %s a %s, la nueva fecha de expiración debe ser no anterior a %s y al menos %s días desde ahora
 new-required-request-parameter: agregado el nuevo parámetro %s de solicitud requerido %s
 new-optional-request-parameter: agregado el nuevo parámetro %s de solicitud opcional %s
@@ -75,6 +75,8 @@ request-parameter-became-not-nullable: el parámetro de solicitud %s %s se volvi
 request-parameter-property-became-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió nulable
 request-parameter-property-became-not-nullable: la propiedad %s del parámetro de solicitud %s %s se volvió no nulable
 request-parameter-property-removed: removida la propiedad %s del parámetro de solicitud %s %s
+request-parameter-property-removed-with-deprecation: removida la propiedad deprecada %s del parámetro de solicitud %s %s
+request-parameter-property-removed-before-sunset: removida la propiedad %s del parámetro de solicitud %s %s antes de la fecha de expiración %s
 new-required-request-parameter-property: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s
 new-optional-request-parameter-property: agregada la nueva propiedad opcional %s al parámetro de solicitud %s %s
 request-parameter-property-became-required: la propiedad %s del parámetro de solicitud %s %s se volvió requerida
@@ -119,7 +121,7 @@ new-request-path-parameter: agregado nuevo parámetro de ruta de solicitud %s
 request-parameter-deprecated: "el parámetro %s de solicitud %s fue deprecado"
 request-parameter-deprecated-sunset-missing: "el parámetro %s de solicitud %s fue deprecado sin fecha de expiración"
 request-parameter-reactivated: "el parámetro %s de solicitud %s fue reactivado"
-request-parameter-sunset-deleted: "la fecha de expiración del parámetro %s de solicitud %s fue eliminada, pero deprecated=true se mantuvo"
+request-parameter-sunset-deleted: "la fecha de expiración del parámetro %s de solicitud %s fue removida, pero deprecated=true se mantuvo"
 request-parameter-sunset-date-too-small: "la fecha de expiración %[3]s del parámetro %[1]s de solicitud %[2]s es demasiado próxima, debe ser al menos %[4]s días a partir de ahora"
 request-parameter-sunset-date-changed-too-small: "la fecha de expiración del parámetro %s de solicitud %s cambió a una fecha anterior, de %s a %s, la nueva fecha no debe ser anterior a %s y al menos %s días a partir de ahora"
 request-property-deprecated: "propiedad de solicitud %s deprecada"
@@ -128,7 +130,7 @@ request-property-deprecated-sunset-missing: "propiedad de solicitud %s deprecada
 request-property-deprecated-sunset-invalid: "propiedad de solicitud %s deprecada con una fecha de expiración que no cumple con RFC3339: %s"
 request-property-reactivated: "propiedad de solicitud %s reactivada"
 request-property-sunset-date-too-small: "la fecha de expiración %s de la propiedad de solicitud %s es demasiado pequeña, debe ser al menos %s días desde ahora"
-request-property-sunset-deleted: "fecha de expiración de la propiedad de solicitud %s eliminada, pero deprecated=true mantenido"
+request-property-sunset-deleted: "fecha de expiración de la propiedad de solicitud %s removida, pero deprecated=true mantenido"
 request-property-sunset-date-changed-too-small: "fecha de expiración de la propiedad de solicitud %s cambiada a una fecha anterior, de %s a %s, la nueva fecha de expiración debe ser no anterior a %s y al menos %s días desde ahora"
 request-property-became-required: la propiedad de solicitud %s se volvió requerida
 request-property-became-required-with-default: la propiedad de solicitud %s se volvió requerida con valor por defecto
@@ -183,8 +185,16 @@ request-property-type-compatible: el %s de la propiedad de solicitud %s cambió 
 request-property-x-extensible-enum-value-removed: removido el valor x-extensible-enum %s de la propiedad de solicitud %s
 response-header-became-optional: el encabezado de respuesta %s se volvió opcional para el estado %s
 required-response-header-removed: removido el encabezado de respuesta requerido %s para el estado %s
+required-response-header-removed-with-deprecation: removido el encabezado de respuesta requerido deprecado %s para el estado %s
+required-response-header-removed-before-sunset: removido el encabezado de respuesta requerido %s para el estado %s antes de la fecha de expiración %s
 optional-response-header-removed: removido el encabezado de respuesta opcional %s para el estado %s
 response-header-added: agregado el encabezado de respuesta %s para el estado %s
+response-header-deprecated: "el encabezado de respuesta %s fue deprecado para el estado %s"
+response-header-deprecated-with-sunset: "el encabezado de respuesta %s fue deprecado para el estado %s con fecha de expiración %s"
+response-header-deprecated-sunset-missing: "el encabezado de respuesta %s fue deprecado para el estado %s sin fecha de expiración"
+response-header-deprecated-sunset-invalid: "el encabezado de respuesta %s fue deprecado para el estado %s con una fecha de expiración que no cumple con RFC3339: %s"
+response-header-reactivated: "el encabezado de respuesta %s fue reactivado para el estado %s"
+response-header-sunset-date-too-small: "el encabezado de respuesta %s para el estado %s tiene una fecha de expiración %s demasiado próxima, debe ser al menos %s días desde ahora"
 response-header-type-changed: el %s del encabezado de respuesta %s fue cambiado de %s a %s para el estado %s
 response-header-type-changed-description: cambió el tipo del encabezado de respuesta
 response-header-type-generalized: el %s del encabezado de respuesta %s fue ampliado de %s a %s para el estado %s
@@ -202,10 +212,10 @@ response-media-type-removed: removido el tipo de media %s de la respuesta con es
 response-media-type-added: agregado el tipo de media %s a la respuesta con estado %s
 response-media-type-name-changed: el tipo de media %s fue cambiado a %s para el estado de respuesta %s
 response-media-type-parameter-added: el parámetro de tipo de medio %s se añadió a %s para el estado de respuesta %s
-response-media-type-parameter-removed: el parámetro de tipo de medio %s se eliminó de %s para el estado de respuesta %s
+response-media-type-parameter-removed: el parámetro de tipo de medio %s se removió de %s para el estado de respuesta %s
 response-media-type-parameter-changed: el parámetro de tipo de medio %s de %s cambió de %s a %s para el estado de respuesta %s
 response-media-type-parameter-added-description: parámetro de tipo de medio de respuesta añadido
-response-media-type-parameter-removed-description: parámetro de tipo de medio de respuesta eliminado
+response-media-type-parameter-removed-description: parámetro de tipo de medio de respuesta removido
 response-media-type-parameter-changed-description: valor del parámetro de tipo de medio de respuesta cambiado
 response-media-type-name-changed-warning-comment: "Esta es una advertencia porque oasdiff no puede saber qué restringe el parámetro de tipo de medio modificado. Añadir uno restringe lo que el servidor puede devolver, eliminarlo lo amplía, y cambiar su valor puede dejar a un cliente sin poder leer la respuesta."
 response-media-type-name-generalized: el tipo de media %s fue cambiado a un tipo de media más general %s para el estado de respuesta %s
@@ -217,7 +227,7 @@ response-property-deprecated-sunset-missing: "propiedad de respuesta %s deprecad
 response-property-deprecated-sunset-invalid: "propiedad de respuesta %s deprecada con una fecha de expiración que no cumple con RFC3339: %s"
 response-property-reactivated: "propiedad de respuesta %s reactivada"
 response-property-sunset-date-too-small: "la fecha de expiración %s de la propiedad de respuesta %s es demasiado pequeña, debe ser al menos %s días desde ahora"
-response-property-sunset-deleted: "fecha de expiración de la propiedad de respuesta %s eliminada, pero deprecated=true mantenido"
+response-property-sunset-deleted: "fecha de expiración de la propiedad de respuesta %s removida, pero deprecated=true mantenido"
 response-property-sunset-date-changed-too-small: "fecha de expiración de la propiedad de respuesta %s cambiada a una fecha anterior, de %s a %s, la nueva fecha de expiración debe ser no anterior a %s y al menos %s días desde ahora"
 response-property-became-optional: la propiedad de respuesta %s se volvió opcional para el estado %s
 response-property-became-nullable: la propiedad de respuesta %s se volvió nulable para el estado %s
@@ -475,6 +485,12 @@ new-required-request-property-description: propiedad requerida agregada a la sol
 new-required-request-property-with-default-description: propiedad requerida con valor por defecto agregada a la solicitud
 optional-response-header-removed-description: encabezado de respuesta opcional removido
 response-header-added-description: encabezado de respuesta agregado
+response-header-deprecated-description: encabezado de respuesta deprecado
+response-header-deprecated-with-sunset-description: encabezado de respuesta deprecado con fecha de expiración
+response-header-deprecated-sunset-missing-description: encabezado de respuesta deprecado sin fecha de expiración
+response-header-deprecated-sunset-invalid-description: encabezado de respuesta deprecado con fecha de expiración inválida
+response-header-reactivated-description: encabezado de respuesta reactivado (deprecación establecida como falsa)
+response-header-sunset-date-too-small-description: encabezado de respuesta deprecado antes del número mínimo de días requeridos
 api-invalid-stability-level-description: nivel de estabilidad inválido
 request-body-all-of-added-description: subesquema agregado al allOf en el cuerpo de solicitud
 request-body-all-of-removed-description: subesquema removido del allOf en el cuerpo de solicitud
@@ -535,6 +551,8 @@ request-parameter-became-not-nullable-description: el parámetro de solicitud se
 request-parameter-property-became-nullable-description: la propiedad del parámetro de solicitud se volvió nulable
 request-parameter-property-became-not-nullable-description: la propiedad del parámetro de solicitud se volvió no nulable
 request-parameter-property-removed-description: propiedad del parámetro de solicitud removida
+request-parameter-property-removed-with-deprecation-description: propiedad del parámetro de solicitud removida con deprecación
+request-parameter-property-removed-before-sunset-description: propiedad del parámetro de solicitud removida antes de la fecha de expiración
 new-required-request-parameter-property-description: propiedad requerida agregada al parámetro de solicitud
 new-optional-request-parameter-property-description: propiedad opcional agregada al parámetro de solicitud
 request-parameter-property-became-required-description: la propiedad del parámetro de solicitud se volvió requerida
@@ -635,6 +653,8 @@ request-required-property-became-not-write-only-description: propiedad requerida
 request-required-property-became-read-only-description: propiedad requerida de solicitud se volvió de solo lectura
 request-required-property-became-write-only-description: propiedad requerida de solicitud se volvió de solo escritura
 required-response-header-removed-description: encabezado de respuesta requerido removido
+required-response-header-removed-with-deprecation-description: encabezado de respuesta requerido removido con deprecación
+required-response-header-removed-before-sunset-description: encabezado de respuesta requerido removido antes de la fecha de expiración
 response-body-all-of-added-description: subesquema agregado al allOf en el cuerpo de respuesta
 response-body-all-of-removed-description: subesquema removido del allOf en el cuerpo de respuesta
 response-body-any-of-added-description: subesquema agregado al anyOf en el cuerpo de respuesta
@@ -897,28 +917,28 @@ response-property-min-contains-decreased-description: minContains de la propieda
 response-property-max-contains-increased-description: maxContains de la propiedad de respuesta aumentado
 response-property-max-contains-decreased-description: maxContains de la propiedad de respuesta disminuido
 request-body-dependent-required-added: "el dependentRequired del cuerpo de solicitud fue agregado: cuando %s está presente, %s son obligatorios"
-request-body-dependent-required-removed: "el dependentRequired del cuerpo de solicitud fue eliminado: cuando %s estaba presente, %s eran obligatorios"
+request-body-dependent-required-removed: "el dependentRequired del cuerpo de solicitud fue removido: cuando %s estaba presente, %s eran obligatorios"
 request-body-dependent-required-changed: "el dependentRequired del cuerpo de solicitud para %s fue actualizado: %s"
 request-property-dependent-required-added: "el dependentRequired de la propiedad de solicitud %s fue agregado: cuando %s está presente, %s son obligatorios"
-request-property-dependent-required-removed: "el dependentRequired de la propiedad de solicitud %s fue eliminado: cuando %s estaba presente, %s eran obligatorios"
+request-property-dependent-required-removed: "el dependentRequired de la propiedad de solicitud %s fue removido: cuando %s estaba presente, %s eran obligatorios"
 request-property-dependent-required-changed: "el dependentRequired de la propiedad de solicitud %s para %s fue actualizado: %s"
 response-body-dependent-required-added: "el dependentRequired del cuerpo de respuesta fue agregado para el estado %s: cuando %s está presente, %s son obligatorios"
-response-body-dependent-required-removed: "el dependentRequired del cuerpo de respuesta fue eliminado para el estado %s: cuando %s estaba presente, %s eran obligatorios"
+response-body-dependent-required-removed: "el dependentRequired del cuerpo de respuesta fue removido para el estado %s: cuando %s estaba presente, %s eran obligatorios"
 response-body-dependent-required-changed: "el dependentRequired del cuerpo de respuesta para %s fue actualizado para el estado %s: %s"
 response-property-dependent-required-added: "el dependentRequired de la propiedad de respuesta %s fue agregado para el estado %s: cuando %s está presente, %s son obligatorios"
-response-property-dependent-required-removed: "el dependentRequired de la propiedad de respuesta %s fue eliminado para el estado %s: cuando %s estaba presente, %s eran obligatorios"
+response-property-dependent-required-removed: "el dependentRequired de la propiedad de respuesta %s fue removido para el estado %s: cuando %s estaba presente, %s eran obligatorios"
 response-property-dependent-required-changed: "el dependentRequired de la propiedad de respuesta %s para %s fue actualizado para el estado %s: %s"
 request-body-dependent-required-added-description: dependentRequired del cuerpo de solicitud agregado
-request-body-dependent-required-removed-description: dependentRequired del cuerpo de solicitud eliminado
+request-body-dependent-required-removed-description: dependentRequired del cuerpo de solicitud removido
 request-body-dependent-required-changed-description: dependentRequired del cuerpo de solicitud actualizado
 request-property-dependent-required-added-description: dependentRequired de la propiedad de solicitud agregado
-request-property-dependent-required-removed-description: dependentRequired de la propiedad de solicitud eliminado
+request-property-dependent-required-removed-description: dependentRequired de la propiedad de solicitud removido
 request-property-dependent-required-changed-description: dependentRequired de la propiedad de solicitud actualizado
 response-body-dependent-required-added-description: dependentRequired del cuerpo de respuesta agregado
-response-body-dependent-required-removed-description: dependentRequired del cuerpo de respuesta eliminado
+response-body-dependent-required-removed-description: dependentRequired del cuerpo de respuesta removido
 response-body-dependent-required-changed-description: dependentRequired del cuerpo de respuesta actualizado
 response-property-dependent-required-added-description: dependentRequired de la propiedad de respuesta agregado
-response-property-dependent-required-removed-description: dependentRequired de la propiedad de respuesta eliminado
+response-property-dependent-required-removed-description: dependentRequired de la propiedad de respuesta removido
 response-property-dependent-required-changed-description: dependentRequired de la propiedad de respuesta actualizado
 request-body-dependent-schema-added: agregado el esquema dependiente %s al cuerpo de solicitud
 request-body-dependent-schema-removed: removido el esquema dependiente %s del cuerpo de solicitud

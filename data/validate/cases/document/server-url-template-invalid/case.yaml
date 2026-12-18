@@ -1,0 +1,7 @@
+description: A server URL whose braces do not match. Every defect of a server URL template has this one id.
+findings:
+    - id: server-url-template-invalid
+      level: error
+      text: server URL has mismatched { and }
+      section: servers
+      location: "6:5"
