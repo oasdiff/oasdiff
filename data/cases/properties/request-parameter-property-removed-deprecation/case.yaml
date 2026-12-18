@@ -1,0 +1,26 @@
+description: Deprecated properties are removed from the schema of a query parameter and of a header. A removal at or after the sunset date is not reported.
+changes:
+    - id: request-parameter-property-removed-before-sunset
+      level: error
+      text: removed the property `before-sunset` from the `query` request parameter `filter` before the sunset date `9999-08-10`
+      operation: GET
+      path: /pets
+      base: "9:11"
+    - id: request-parameter-property-removed
+      level: warning
+      text: removed the property `invalid-sunset` from the `query` request parameter `filter`
+      operation: GET
+      path: /pets
+      base: "9:11"
+    - id: request-parameter-property-removed-with-deprecation
+      level: info
+      text: removed the deprecated property `level` from the `header` request parameter `X-Options`
+      operation: GET
+      path: /pets
+      base: "31:11"
+    - id: request-parameter-property-removed-with-deprecation
+      level: info
+      text: removed the deprecated property `no-sunset` from the `query` request parameter `filter`
+      operation: GET
+      path: /pets
+      base: "9:11"

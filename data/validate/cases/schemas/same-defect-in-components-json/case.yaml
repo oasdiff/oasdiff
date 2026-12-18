@@ -1,0 +1,17 @@
+description: The same-defect-in-components case as a JSON document. Its findings have a line and a column like those of a YAML document.
+findings:
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "18:13"
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "19:13"
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "20:13"

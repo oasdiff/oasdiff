@@ -1,0 +1,7 @@
+description: The request uses the readOnly property's schema and not the object that requires it, so the request requires nothing. The response uses the object. The writeOnly property is reported as only reachable from responses.
+findings:
+    - id: write-only-property-only-in-responses
+      level: warning
+      text: writeOnly property "input" is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong
+      section: /components/schemas/Pet/properties/input
+      location: "31:11"

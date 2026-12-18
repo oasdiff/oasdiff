@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: response header deprecation
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      x-stability-level: beta
+      responses:
+        "200":
+          description: OK
+          headers:
+            X-Flag:
+              schema:
+                type: string
+              deprecated: true
+            X-Sunset:
+              schema:
+                type: string
+              deprecated: true
+              x-sunset: "9999-08-10"
+            X-Invalid:
+              schema:
+                type: string
+              deprecated: true
+              x-sunset: "soon"
+            X-Back:
+              schema:
+                type: string

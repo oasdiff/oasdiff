@@ -1,0 +1,2 @@
+description: A schema that a request and a response share has a readOnly property and a writeOnly property, and requires neither. Nothing is reported.
+findings: []
