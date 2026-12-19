@@ -124,27 +124,23 @@ func checkInheritedSecurity(diffReport *diff.Diff, config *Config) (Changes, map
 			continue
 		}
 
-		baseRoot, revisionRoot := &securityContext.Base, &securityContext.Revision
-		rootDiff := diffReport.SecurityDiff
-		if securityContext.BaseRoots != nil {
-			before, after := securityContext.BaseRoots[pair.Base], securityContext.RevisionRoots[pair.Revision]
-			baseRoot, revisionRoot = &before.Requirements, &after.Requirements
-			rootDiff = &diff.SecurityRequirementsDiff{BaseOrigin: before.Origin, RevisionOrigin: after.Origin}
-		}
-		baseSecurity := effectiveSecurity(pair.Base, baseRoot)
-		revisionSecurity := effectiveSecurity(pair.Revision, revisionRoot)
+		baseSecurity := effectiveSecurity(pair.Base, &pair.BaseRootSecurity)
+		revisionSecurity := effectiveSecurity(pair.Revision, &pair.RevisionRootSecurity)
 		access := security.EffectiveAnonymousAccess(baseSecurity, revisionSecurity)
 
 		comment := ""
+		rootChanged := true
 		if pair.Base.Security == nil && pair.Revision.Security == nil {
-			// The operation's own definition is unchanged.
+			// Any finding here comes from a change to the inherited list.
 			comment = APISecurityInheritedCommentId
+		} else {
+			rootChanged = diff.GetSecurityRequirementsDiff(&pair.BaseRootSecurity, &pair.RevisionRootSecurity) != nil
 		}
 
 		handled[pair.Revision] = true
 		opInfo := diffwalk.NewModifiedOpInfo(config, pair, pair.Method, pair.Path, pair.Webhook)
-		baseSource := inheritedSecuritySource(pair.Base, rootDiff, true)
-		revisionSource := inheritedSecuritySource(pair.Revision, rootDiff, false)
+		baseSource := inheritedSecuritySource(pair.Base, pair.BaseRootOrigin, rootChanged)
+		revisionSource := inheritedSecuritySource(pair.Revision, pair.RevisionRootOrigin, rootChanged)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)
 		result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, revisionSecurity, securityDiff, access, comment)...)
 	}
@@ -158,16 +154,13 @@ func inheritsRootSecurity(operations []diff.OperationPair) bool {
 	})
 }
 
-// inheritedSecuritySource points at the operation's own list, or at the root
-// list when the operation inherits it.
-func inheritedSecuritySource(operation *openapi3.Operation, rootDiff *diff.SecurityRequirementsDiff, base bool) *Source {
-	if operation.Security != nil || rootDiff == nil {
+// inheritedSecuritySource points at the changed root list if the operation
+// inherits it, and otherwise at the operation.
+func inheritedSecuritySource(operation *openapi3.Operation, rootOrigin *openapi3.Origin, rootChanged bool) *Source {
+	if operation.Security != nil || !rootChanged {
 		return location.SecuritySource(operation)
 	}
-	if base {
-		return location.SourceFromField(rootDiff.BaseOrigin, "security")
-	}
-	return location.SourceFromField(rootDiff.RevisionOrigin, "security")
+	return location.SourceFromField(rootOrigin, "security")
 }
 
 func effectiveSecurity(operation *openapi3.Operation, global *openapi3.SecurityRequirements) *openapi3.SecurityRequirements {

@@ -14,6 +14,15 @@ type OperationPair struct {
 	Webhook  bool
 	Base     *openapi3.Operation
 	Revision *openapi3.Operation
+
+	// Root security and its document origin on each side.
+	BaseRootSecurity, RevisionRootSecurity openapi3.SecurityRequirements
+	BaseRootOrigin, RevisionRootOrigin     *openapi3.Origin
+}
+
+func (pair *OperationPair) setSecurityRoots(base, revision *openapi3.T) {
+	pair.BaseRootSecurity, pair.RevisionRootSecurity = base.Security, revision.Security
+	pair.BaseRootOrigin, pair.RevisionRootOrigin = base.Origin, revision.Origin
 }
 
 // BaseAndRevision returns the operation in the base spec and in the revision spec.

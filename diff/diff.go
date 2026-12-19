@@ -43,9 +43,7 @@ type Diff struct {
 	// about most, and making it non-nil would emit "info": {} into every diff
 	// whose info did not change.
 	//
-	// Set only on a non-empty diff, which keeps Empty() (a struct comparison)
-	// meaning what it says: a diff carrying nothing else carries no info
-	// either. Excluded from output because they are context, not a change.
+	// Set only on a non-empty diff and excluded from output.
 	BaseInfo     *openapi3.Info `json:"-" yaml:"-"`
 	RevisionInfo *openapi3.Info `json:"-" yaml:"-"`
 
@@ -55,8 +53,8 @@ type Diff struct {
 	RevisionOpenAPI string `json:"-" yaml:"-"`
 
 	// SecurityContext is the security each operation is subject to, for
-	// checkers. Set and excluded like BaseInfo. It is nil for GetPathsDiff,
-	// which compares paths without their documents' root security.
+	// checkers. Excluded from output, it can be set on a composed diff with
+	// no serialized changes when operations inherit a changed root list.
 	SecurityContext *SecurityContext `json:"-" yaml:"-"`
 
 	// ParametersContext is the parameters each operation takes, its own and
@@ -68,9 +66,13 @@ func newDiff() *Diff {
 	return &Diff{}
 }
 
-// Empty indicates whether a change was found in this element
+// Empty reports whether there are any serialized changes.
 func (diff *Diff) Empty() bool {
-	return diff == nil || *diff == Diff{}
+	return diff == nil || (diff.ExtensionsDiff == nil &&
+		diff.OpenAPIDiff == nil && diff.InfoDiff == nil &&
+		diff.PathsDiff == nil && diff.WebhooksDiff == nil && diff.EndpointsDiff == nil &&
+		diff.SecurityDiff == nil && diff.ServersDiff == nil && diff.TagsDiff == nil &&
+		diff.ExternalDocsDiff == nil && diff.ComponentsDiff == nil && diff.JSONSchemaDialectDiff == nil)
 }
 
 /*
@@ -148,16 +150,19 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
 	webhookPairs := getWebhookPairs(base.webhooks, revision.webhooks)
 	pairs := append(getOperationPairs(pathItemPairs, false), getOperationPairs(webhookPairs, true)...)
+	for i := range pairs {
+		pair := &pairs[i]
+		pair.setSecurityRoots(base.documents[pair.Base], revision.documents[pair.Revision])
+	}
 	if result.Empty() && !slices.ContainsFunc(pairs, func(pair OperationPair) bool {
 		if pair.Base.Security != nil || pair.Revision.Security != nil {
 			return false
 		}
-		before, after := base.roots[pair.Base], revision.roots[pair.Revision]
-		return getSecurityRequirementsDiff(&before.Requirements, &after.Requirements) != nil
+		return getSecurityRequirementsDiff(&pair.BaseRootSecurity, &pair.RevisionRootSecurity) != nil
 	}) {
 		return nil, nil
 	}
-	result.SecurityContext = &SecurityContext{Operations: pairs, BaseRoots: base.roots, RevisionRoots: revision.roots}
+	result.SecurityContext = &SecurityContext{Operations: pairs}
 	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs); err != nil {
 		return nil, err
 	}
@@ -327,11 +332,11 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	// pairs leave out the operations excluded by the path and extension filters.
 	pathItemPairs := matchPaths(config, s1.Paths, s2.Paths).pairs
 	webhookPairs := getWebhookPairs(s1.Webhooks, s2.Webhooks)
-	diff.SecurityContext = &SecurityContext{
-		Base:       s1.Security,
-		Revision:   s2.Security,
-		Operations: append(getOperationPairs(pathItemPairs, false), getOperationPairs(webhookPairs, true)...),
+	pairs := append(getOperationPairs(pathItemPairs, false), getOperationPairs(webhookPairs, true)...)
+	for i := range pairs {
+		pairs[i].setSecurityRoots(s1, s2)
 	}
+	diff.SecurityContext = &SecurityContext{Operations: pairs}
 	if diff.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs); err != nil {
 		return nil, err
 	}
