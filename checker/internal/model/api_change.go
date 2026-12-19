@@ -38,6 +38,7 @@ type ApiChange struct {
 	// sharedSchema is rendered after Details rather than stored there, so a
 	// check that sets its own details does not drop it.
 	sharedSchema *SharedSchema
+	detail       *detail
 
 	// adjustments are the facts about the place the change was found at
 	// that alter how its rule is judged. adjustLevel applies them.
@@ -171,9 +172,25 @@ func (c ApiChange) WithAllOfDisclaimers(underAllOf bool, schemaDiff *diff.Schema
 	return c.withDisclaimers(allOfDisclaimers(underAllOf, schemaDiff, c.rule))
 }
 
+type detail struct {
+	id    string
+	args  []any
+	plain string
+	next  *detail
+}
+
+// PrependDetail keeps the unformatted English details for Go callers and
+// sorting. Text renders the same messages in the language of the report.
+func PrependDetail(c ApiChange, id string, args ...any) ApiChange {
+	c.Details = CombineDetails(NewDefaultLocalizer()(id, args...), c.Details)
+	c.detail = &detail{id: id, args: args, plain: c.Details, next: c.detail}
+	return c
+}
+
 // WithDetails returns a copy of the ApiChange with Details set
 func (c ApiChange) WithDetails(details string) ApiChange {
 	c.Details = details
+	c.detail = nil
 	return c
 }
 
@@ -214,13 +231,15 @@ func (c ApiChange) IsBreaking() bool {
 }
 
 func (c ApiChange) MatchIgnore(ignorePath, ignoreLine string, l Localizer) bool {
-	if ignorePath == "" {
+	if ignorePath == "" || ignorePath != strings.ToLower(c.Path) ||
+		!strings.Contains(ignoreLine, strings.ToLower(c.Operation+" "+c.Path)) {
 		return false
 	}
-
-	return ignorePath == strings.ToLower(c.Path) &&
-		strings.Contains(ignoreLine, strings.ToLower(c.Operation+" "+c.Path)) &&
-		strings.Contains(ignoreLine, strings.ToLower(c.GetUncolorizedText(l)))
+	if strings.Contains(ignoreLine, strings.ToLower(c.GetUncolorizedText(l))) {
+		return true
+	}
+	// Older ignore files have English details with unquoted values.
+	return c.detail != nil && strings.Contains(ignoreLine, strings.ToLower(c.WithDetails(c.Details).GetUncolorizedText(l)))
 }
 
 func (c ApiChange) GetId() string {
@@ -261,7 +280,15 @@ func (c ApiChange) GetComment(l Localizer) string {
 // getDetailsSuffix takes the format applied to the message arguments, so a
 // value in the details looks the same as one in the message.
 func (c ApiChange) getDetailsSuffix(l Localizer, format ArgFormat) string {
-	details := CombineDetails(c.Details, c.sharedSchema.detail(l, format))
+	details := c.Details
+	if c.detail != nil && c.detail.plain == c.Details {
+		var parts []string
+		for d := c.detail; d != nil; d = d.next {
+			parts = append(parts, l(d.id, formattedValues(d.args, format)...))
+		}
+		details = strings.Join(parts, " ")
+	}
+	details = CombineDetails(details, c.sharedSchema.detail(l, format))
 	if details == "" {
 		return ""
 	}

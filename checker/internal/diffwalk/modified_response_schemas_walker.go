@@ -24,7 +24,7 @@ func WalkModifiedResponseSchemas(
 				OpInfo:           o,
 				ResponseStatus:   responseStatus,
 				MediaType:        mediaType,
-				MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
+				includeMediaType: len(modifiedMediaTypes) > 1,
 			}, processor)
 		}
 	})
