@@ -1,0 +1,7 @@
+description: A pattern that uses a lookahead, which the regular expression engine does not support. The finding is located at the pattern field.
+findings:
+    - id: schema-pattern-regex-invalid
+      level: error
+      text: 'error parsing regexp: invalid or unsupported Perl syntax: `(?!`'
+      section: components
+      location: "10:7"

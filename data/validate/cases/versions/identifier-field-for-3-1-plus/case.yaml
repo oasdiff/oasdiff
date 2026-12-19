@@ -1,0 +1,7 @@
+description: license.identifier, a field of OpenAPI 3.1, in a 3.0 document. The finding is located at the identifier field, not at the license object.
+findings:
+    - id: identifier-field-for-3-1-plus
+      level: warning
+      text: field identifier is for OpenAPI >=3.1
+      section: info
+      location: "7:5"
