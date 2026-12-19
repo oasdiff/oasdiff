@@ -1,0 +1,7 @@
+description: Two operations refer to a component parameter whose type is array or integer. It is reported once, at the component.
+findings:
+    - id: ambiguous-parameter-serialization
+      level: warning
+      text: 'parameter "token" mixes a structured type with a scalar (array, integer): its serialization is ambiguous'
+      section: /components/parameters/Token
+      location: "22:9"

@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: deprecated properties of a parameter schema
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+        - name: X-Options
+          in: header
+          schema:
+            type: object
+            properties:
+              mode:
+                type: string
+      responses:
+        "200":
+          description: OK

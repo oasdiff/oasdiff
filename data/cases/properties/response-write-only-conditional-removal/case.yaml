@@ -1,0 +1,8 @@
+description: A writeOnly property stays out of the response even when a variant requires it.
+changes:
+    - id: response-optional-write-only-property-removed
+      level: info
+      text: removed the optional write-only property `weight` from the response with the `200` status
+      operation: GET
+      path: /shipments
+      base: "15:19"

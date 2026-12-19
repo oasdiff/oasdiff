@@ -1,0 +1,7 @@
+description: A header parameter of a webhook operation whose type is array or string.
+findings:
+    - id: ambiguous-parameter-serialization
+      level: warning
+      text: 'parameter "X-Batch" mixes a structured type with a scalar (array, string): its serialization is ambiguous'
+      section: /webhooks/newThing/post/parameters/0
+      location: "10:13"

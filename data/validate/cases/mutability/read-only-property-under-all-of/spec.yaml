@@ -1,0 +1,16 @@
+openapi: 3.0.0
+info: { title: t, version: "1" }
+paths:
+  /items:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  properties:
+                    id:
+                      type: string
+                      readOnly: true
+      responses: { "200": { description: ok } }

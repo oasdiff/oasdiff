@@ -1,0 +1,9 @@
+description: 'A path parameter without required: true. The finding is located at the parameter.'
+findings:
+    - id: path-parameter-required
+      level: error
+      text: path parameter "id" must be required
+      operation: GET
+      path: /users/{id}
+      section: paths
+      location: "9:11"

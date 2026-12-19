@@ -79,15 +79,22 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 		}
 	}
 
+	walkVariant := func(path string, variant *diff.SchemaDiff) {
+		if variant != nil {
+			branch := property.subSchema(schemaDiff, path)
+			branch.Variant = true
+			w.walk(branch, variant)
+		}
+	}
 	if schemaDiff.AnyOfDiff != nil {
 		for _, v := range schemaDiff.AnyOfDiff.Modified {
-			walkSubSchema(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v)), v.Diff)
+			walkVariant(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v)), v.Diff)
 		}
 	}
 
 	if schemaDiff.OneOfDiff != nil {
 		for _, v := range schemaDiff.OneOfDiff.Modified {
-			walkSubSchema(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v)), v.Diff)
+			walkVariant(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v)), v.Diff)
 		}
 	}
 

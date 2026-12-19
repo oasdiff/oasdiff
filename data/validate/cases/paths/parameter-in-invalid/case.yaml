@@ -1,0 +1,9 @@
+description: A parameter whose in is body, a value from Swagger 2.0. The finding is located at the in field.
+findings:
+    - id: parameter-in-invalid
+      level: error
+      text: parameter can't have 'in' value "body"
+      operation: POST
+      path: /x
+      section: paths
+      location: "10:11"

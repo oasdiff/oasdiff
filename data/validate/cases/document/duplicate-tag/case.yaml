@@ -1,0 +1,7 @@
+description: Two tags with the same name. The finding is located at the second tag, the duplicate.
+findings:
+    - id: duplicate-tag
+      level: error
+      text: more than one tag has name "pets"
+      section: tags
+      location: "7:5"

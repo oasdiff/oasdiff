@@ -1,0 +1,9 @@
+description: A dependency on the enclosing object can require a property declared in a variant.
+changes:
+    - id: response-optional-property-removed
+      level: warning
+      text: 'removed the optional property `anyOf[subschema #1: Parcel]/code` from the response with the `200` status'
+      comment: A variant or condition can require this property. Consumers may rely on it in those cases.
+      operation: GET
+      path: /shipments
+      base: "20:23"

@@ -8,7 +8,7 @@ changes:
       revision: "8:7"
     - id: request-parameter-removed
       level: warning
-      text: deleted the `path` request parameter `testId`
+      text: removed the `path` request parameter `testId`
       comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
       operation: GET
       path: /api/test/{id}

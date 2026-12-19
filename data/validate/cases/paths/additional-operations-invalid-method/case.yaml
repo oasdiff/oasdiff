@@ -1,0 +1,8 @@
+description: A key of additionalOperations that is not a valid method name. The finding is located at the additionalOperations field.
+findings:
+    - id: additional-operations-invalid-method
+      level: error
+      text: additionalOperations key "PURGE ALL" is not a valid HTTP method token
+      path: /pets
+      section: paths
+      location: "7:5"

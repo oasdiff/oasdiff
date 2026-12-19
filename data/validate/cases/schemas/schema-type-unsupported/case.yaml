@@ -1,0 +1,9 @@
+description: A schema whose type is not one of the types of JSON Schema. The finding is located at the type field.
+findings:
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "foobar"
+      operation: GET
+      path: /x
+      section: paths
+      location: "14:17"

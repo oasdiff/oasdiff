@@ -12,6 +12,7 @@ var deprecationTables = map[string]deprecation.Ids{
 	"parameter":         requestParameterDeprecationIds,
 	"request property":  requestPropertyDeprecationIds,
 	"response property": responsePropertyDeprecationIds,
+	"response header":   responseHeaderDeprecationIds,
 }
 
 // Every id the deprecation tables name must be a registered rule, or the

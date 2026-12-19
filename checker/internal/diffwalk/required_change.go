@@ -5,17 +5,18 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/internal/objectschema"
 )
 
 // RequiredChange is a property of an object schema that the schema's required
 // list started or stopped naming.
 type RequiredChange struct {
-	Added      bool                 // true if the property became required; false if it became optional
-	Path       string               // the property path, from the schema the walk started from
-	Base       object.PropertyFacts // the property in the base schema
-	Revision   object.PropertyFacts // the property in the revision schema
-	SchemaDiff *diff.SchemaDiff     // the schema whose required list changed
-	NewChange  NewChangeFunc        // returns a change at SchemaDiff
+	Added      bool                       // true if the property became required; false if it became optional
+	Path       string                     // the property path, from the schema the walk started from
+	Base       objectschema.PropertyFacts // the property in the base schema
+	Revision   objectschema.PropertyFacts // the property in the revision schema
+	SchemaDiff *diff.SchemaDiff           // the schema whose required list changed
+	NewChange  NewChangeFunc              // returns a change at SchemaDiff
 }
 
 // reportRequiredChanges invokes processor for every RequiredChange in
