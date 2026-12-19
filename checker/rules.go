@@ -245,8 +245,10 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(ResponseBodyMediaTypeSchemaRemovedId, ERR, MediaTypeSchemaExistenceCheck, DirectionResponse, AreaResponses, KindExistence, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema:unset"),
 		// MediaTypeSchemaExistenceCheck: the same, for the OpenAPI 3.2 itemSchema.
 		newBackwardCompatibilityRule(RequestBodyMediaTypeItemSchemaAddedId, ERR, MediaTypeSchemaExistenceCheck, DirectionRequest, AreaRequestBody, KindExistence, EffectNarrows, nil, "paths.*.*.requestBody.content.*.itemSchema:set"),
+		newBackwardCompatibilityRule(RequestBodyMediaTypeItemSchemaBecameFalseId, ERR, MediaTypeSchemaExistenceCheck, DirectionRequest, AreaRequestBody, KindExistence, EffectNarrows, nil, "paths.*.*.requestBody.content.*.itemSchema:set"),
 		newBackwardCompatibilityRule(RequestBodyMediaTypeItemSchemaRemovedId, INFO, MediaTypeSchemaExistenceCheck, DirectionRequest, AreaRequestBody, KindExistence, EffectWidens, nil, "paths.*.*.requestBody.content.*.itemSchema:unset"),
 		newBackwardCompatibilityRule(ResponseBodyMediaTypeItemSchemaAddedId, INFO, MediaTypeSchemaExistenceCheck, DirectionResponse, AreaResponses, KindExistence, EffectNarrows, nil, "paths.*.*.responses.*.content.*.itemSchema:set"),
+		newBackwardCompatibilityRule(ResponseBodyMediaTypeItemSchemaBecameFalseId, ERR, MediaTypeSchemaExistenceCheck, DirectionResponse, AreaResponses, KindExistence, EffectNarrows, []Guard{GuardNegotiated}, "paths.*.*.responses.*.content.*.itemSchema:set"),
 		newBackwardCompatibilityRule(ResponseBodyMediaTypeItemSchemaRemovedId, ERR, MediaTypeSchemaExistenceCheck, DirectionResponse, AreaResponses, KindExistence, EffectWidens, nil, "paths.*.*.responses.*.content.*.itemSchema:unset"),
 		newBackwardCompatibilityRule(ResponseBodyMediaTypeItemSchemaRemovedUntypedId, ERR, MediaTypeSchemaExistenceCheck, DirectionResponse, AreaResponses, KindExistence, EffectWidens, nil, "paths.*.*.responses.*.content.*.itemSchema:unset"),
 		// RequestBodyRemovedCheck
