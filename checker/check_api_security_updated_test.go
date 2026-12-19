@@ -273,3 +273,44 @@ func securityFindingIds(t *testing.T, base, revision string, opts ...checker.Opt
 	}
 	return result
 }
+
+func TestComposedSecurityUsesEachOperationsRoot(t *testing.T) {
+	spec := func(path string, secured, override, webhook bool) *load.SpecInfo {
+		op := &openapi3.Operation{}
+		if override {
+			op.Security = &openapi3.SecurityRequirements{}
+		}
+		doc := &openapi3.T{Paths: openapi3.NewPaths()}
+		item := &openapi3.PathItem{Get: op}
+		if webhook {
+			doc.Webhooks = map[string]*openapi3.PathItem{path: item}
+		} else {
+			doc.Paths.Set(path, item)
+		}
+		if secured {
+			doc.Security = openapi3.SecurityRequirements{{"apiKey": {}}}
+		}
+		return &load.SpecInfo{Spec: doc, Source: load.NewFileSource("spec.yaml")}
+	}
+	for _, webhook := range []bool{false, true} {
+		side := func(secured bool) []*load.SpecInfo {
+			return []*load.SpecInfo{
+				spec("/a", secured, false, webhook), spec("/b", true, false, false), spec("/c", secured, true, false),
+			}
+		}
+		d, err := diff.GetPathsDiff(diff.NewConfig(), side(false), side(true))
+		require.NoError(t, err)
+		require.NotNil(t, d)
+		changes := checker.APISecurityUpdatedCheck(d, checker.NewConfig(checker.GetAllChecks()))
+		change := requireSingleChange(t, changes, checker.APISecurityAnonymousAccessRemovedId).(checker.ApiChange)
+		want := "/a"
+		if webhook {
+			want = "webhook:/a"
+		}
+		require.Equal(t, want, change.Path)
+		require.Equal(t, checker.APISecurityInheritedCommentId, change.Comment)
+		same, err := diff.GetPathsDiff(diff.NewConfig(), side(true), side(true))
+		require.NoError(t, err)
+		require.Nil(t, same)
+	}
+}
