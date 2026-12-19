@@ -1,0 +1,7 @@
+description: An invalid property level in a shared request and response schema is reported once at its definition.
+findings:
+    - id: invalid-stability-level
+      level: error
+      text: stability level unstable is not one of draft, alpha, beta or stable
+      section: /components/schemas/Shared/properties/id
+      location: "25:11"

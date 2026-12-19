@@ -1,6 +1,7 @@
 package diff
 
 import (
+	"github.com/oasdiff/oasdiff/internal/stability"
 	"github.com/oasdiff/oasdiff/utils"
 )
 
@@ -129,6 +130,6 @@ func (config *Config) IsExcludedExtension(name string) bool {
 
 const (
 	SunsetExtension          = "x-sunset"
-	XStabilityLevelExtension = "x-stability-level"
+	XStabilityLevelExtension = stability.Extension
 	XExtensibleEnumExtension = "x-extensible-enum"
 )

@@ -5,8 +5,8 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
-	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/stability"
 )
 
 // InvalidStabilityLevelID applies to a single spec, even if the invalid value never changed.
@@ -15,7 +15,7 @@ const InvalidStabilityLevelID = "invalid-stability-level"
 func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 	var findings formatters.Findings
 	report := func(section string, extensions map[string]any, origin *openapi3.Origin) {
-		err := checker.ValidateStabilityLevel(extensions)
+		_, err := stability.Level(extensions)
 		if err == nil {
 			return
 		}
@@ -26,7 +26,7 @@ func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 			Section: section,
 			Source:  formatters.Source{File: source},
 		}
-		if loc := fieldLoc(origin, diff.XStabilityLevelExtension); loc != nil {
+		if loc := fieldLoc(origin, stability.Extension); loc != nil {
 			f.Source.Line, f.Source.Column = loc.Line, loc.Column
 		}
 		f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{f.Text})
@@ -49,11 +49,7 @@ func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 		operations("/paths/", spec.Paths.Map())
 	}
 	operations("/webhooks/", spec.Webhooks)
-	request, response := schemaReachabilityOf(spec)
 	_ = spec.WalkSchemas(func(pointer string, ref *openapi3.SchemaRef) error {
-		if request[ref.Value] == 0 && response[ref.Value] == 0 {
-			return nil
-		}
 		for name, prop := range ref.Value.Properties {
 			if prop != nil && prop.Value != nil {
 				report(pointer+"/properties/"+escape.Replace(name), prop.Value.Extensions, prop.Value.Origin)

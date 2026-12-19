@@ -1,11 +1,14 @@
 package stability
 
-import "github.com/oasdiff/oasdiff/checker/internal/model"
+import (
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+	stabilitylevel "github.com/oasdiff/oasdiff/internal/stability"
+)
 
 // DeprecationDays is the sunset grace period for an operation. ok is false
 // where its stability level doesn't parse.
 func DeprecationDays(config *model.Config, extensions map[string]any) (days uint, ok bool) {
-	stability, err := Level(extensions)
+	stability, err := stabilitylevel.Level(extensions)
 	if err != nil {
 		return 0, false
 	}

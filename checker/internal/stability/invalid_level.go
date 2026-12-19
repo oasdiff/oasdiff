@@ -6,6 +6,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
+	stabilitylevel "github.com/oasdiff/oasdiff/internal/stability"
 )
 
 const APIInvalidStabilityLevelId = "api-invalid-stability-level"
@@ -60,14 +61,14 @@ func invalidPropertyLevels(config *model.Config, diffReport *diff.Diff) model.Ch
 // extensions, which are those of the revision operation of opInfo or of a
 // property in it, if the level does not parse.
 func invalidLevelChange(opInfo diffwalk.OpInfo, extensions map[string]any, origin *openapi3.Origin) (model.ApiChange, bool) {
-	_, err := Level(extensions)
+	_, err := stabilitylevel.Level(extensions)
 	if err == nil {
 		return model.ApiChange{}, false
 	}
 	source := location.StabilityFieldSource(opInfo.RevisionOperation(), origin)
 	change := opInfo.NewChange(
 		APIInvalidStabilityLevelId,
-		[]any{Value(err), model.StabilityDraft, model.StabilityAlpha, model.StabilityBeta, model.StabilityStable},
+		[]any{stabilitylevel.Value(err), model.StabilityDraft, model.StabilityAlpha, model.StabilityBeta, model.StabilityStable},
 		"",
 	)
 	return change.WithSources(nil, source), true
