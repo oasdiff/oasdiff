@@ -23,6 +23,9 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, config *Config)
 			propName := p.FullName()
 
 			for _, enumVal := range values.DeletedEnumValues(p.PropertyDiff) {
+				if values.OpenUnionStillAccepts(p.Property, p.PropertyDiff, enumVal, info.Referrers) {
+					continue
+				}
 				baseSource, revisionSource := location.SchemaDeletedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 
 				id := RequestPropertyEnumValueRemovedId
@@ -38,6 +41,9 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, config *Config)
 			}
 
 			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
+				if values.OpenUnionAccepted(p.Property, p.PropertyDiff, enumVal, info.Referrers) {
+					continue
+				}
 				baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 				result = append(result, p.NewChange(
 					RequestPropertyEnumValueAddedId,

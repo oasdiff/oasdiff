@@ -1,0 +1,72 @@
+description: Adding an enum value to a request property that a sibling anyOf branch already accepted.
+changes:
+    - id: request-property-any-of-added
+      level: info
+      text: 'added `subschema #2` to the `openedInRevision` request property `anyOf` list'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "51:23"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `3.50` enum value to the request property `integerRejectsFloat/anyOf[#/components/schemas/FloatEnum]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "122:24"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `c` enum value to the request property `formatSibling/anyOf[#/components/schemas/FormatSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "98:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `c` enum value to the request property `integerSibling/anyOf[#/components/schemas/IntegerSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "92:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: 'added the new `c` enum value to the request property `mixed1Open/anyOf[#/components/schemas/Mixed]` (shared schema: `Mixed`, also at `mixed2Closed/anyOf[#/components/schemas/Mixed]`)'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "113:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `c` enum value to the request property `oneOfSibling/oneOf[#/components/schemas/OneOfSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "104:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `c` enum value to the request property `openedInRevision/anyOf[#/components/schemas/OpenedInRevision]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "107:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `c` enum value to the request property `patternSibling/anyOf[#/components/schemas/PatternSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "95:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: 'added the new `c` enum value to the request property `shared1Open/anyOf[#/components/schemas/Shared]` (shared schema: `Shared`, also at `shared2Direct`)'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "110:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `c` enum value to the request property `writeOnlySibling/anyOf[#/components/schemas/WriteOnlySibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "101:20"

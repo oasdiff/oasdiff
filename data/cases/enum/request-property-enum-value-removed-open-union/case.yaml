@@ -1,0 +1,72 @@
+description: Removing an enum value from a request property that a sibling anyOf branch still accepts.
+changes:
+    - id: request-property-any-of-removed
+      level: error
+      text: 'removed `subschema #2` from the `openedInRevision` request property `anyOf` list'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "51:23"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `3.50` of the request property `integerRejectsFloat/anyOf[#/components/schemas/FloatEnum]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "122:24"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `formatSibling/anyOf[#/components/schemas/FormatSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "98:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `integerSibling/anyOf[#/components/schemas/IntegerSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "92:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: 'removed the enum value `c` of the request property `mixed1Open/anyOf[#/components/schemas/Mixed]` (shared schema: `Mixed`, also at `mixed2Closed/anyOf[#/components/schemas/Mixed]`)'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "113:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `oneOfSibling/oneOf[#/components/schemas/OneOfSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "104:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `openedInRevision/anyOf[#/components/schemas/OpenedInRevision]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "107:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `patternSibling/anyOf[#/components/schemas/PatternSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "95:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: 'removed the enum value `c` of the request property `shared1Open/anyOf[#/components/schemas/Shared]` (shared schema: `Shared`, also at `shared2Direct`)'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "110:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `writeOnlySibling/anyOf[#/components/schemas/WriteOnlySibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "101:20"
