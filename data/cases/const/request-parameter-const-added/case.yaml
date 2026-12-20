@@ -1,0 +1,8 @@
+description: Adding a const value to a query parameter rejects every other value a client sent.
+changes:
+    - id: request-parameter-const-added
+      level: error
+      text: added the const value `books` to the `query` request parameter `category`
+      operation: GET
+      path: /test
+      revision: "13:13"

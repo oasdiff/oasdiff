@@ -83,6 +83,9 @@ request-parameter-property-became-required: la propiedad %s del parámetro de so
 request-parameter-property-became-enum: la propiedad %s del parámetro de solicitud %s %s fue restringida a una lista de valores enum
 request-parameter-enum-value-removed: removido el valor enum %s del parámetro %s de solicitud %s
 request-parameter-enum-value-added: agregado el nuevo valor enum %s al parámetro %s de solicitud %s
+request-parameter-const-added: agregado el valor const %s al parámetro %s de solicitud %s
+request-parameter-const-removed: removido el valor const %s del parámetro %s de solicitud %s
+request-parameter-const-changed: cambiado el valor const del parámetro %s de solicitud %s de %s a %s
 request-parameter-became-not-enum: removida la restricción enum del parámetro %s de solicitud %s
 request-parameter-property-enum-value-removed: removido el valor enum %s de la propiedad %s del parámetro %s de solicitud %s
 request-parameter-property-enum-value-added: agregado el valor enum %s a la propiedad %s del parámetro %s de solicitud %s
@@ -565,6 +568,9 @@ request-parameter-default-value-removed-description: valor por defecto del pará
 request-parameter-enum-value-added-description: valor del enum del parámetro de solicitud agregado
 request-parameter-became-not-enum-description: enum del parámetro de solicitud removido
 request-parameter-enum-value-removed-description: valor del enum del parámetro de solicitud removido
+request-parameter-const-added-description: valor const del parámetro de solicitud establecido
+request-parameter-const-changed-description: valor const del parámetro de solicitud modificado
+request-parameter-const-removed-description: valor const del parámetro de solicitud removido
 request-parameter-property-enum-value-added-description: valor del enum de propiedad del parámetro de solicitud agregado
 request-parameter-property-became-not-enum-description: enum de propiedad del parámetro de solicitud removido
 request-parameter-property-enum-value-removed-description: valor del enum de propiedad del parámetro de solicitud removido

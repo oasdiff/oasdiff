@@ -298,6 +298,10 @@ func handWrittenRules() BackwardCompatibilityRules {
 		// RequestParameterEnumValueUpdatedCheck
 		newBackwardCompatibilityRule(RequestParameterEnumValueAddedId, INFO, RequestParameterEnumValueUpdatedCheck, DirectionRequest, AreaParameters, KindValues, EffectWidens, nil, "paths.*.*.parameters.*.schema.enum:add"),
 		newBackwardCompatibilityRule(RequestParameterEnumValueRemovedId, ERR, RequestParameterEnumValueUpdatedCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.enum:remove"),
+		// RequestParameterConstChangedCheck
+		newBackwardCompatibilityRule(RequestParameterConstAddedId, ERR, RequestParameterConstChangedCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.const:set"),
+		newBackwardCompatibilityRule(RequestParameterConstRemovedId, INFO, RequestParameterConstChangedCheck, DirectionRequest, AreaParameters, KindValues, EffectWidens, nil, "paths.*.*.parameters.*.schema.const:unset"),
+		newBackwardCompatibilityRule(RequestParameterConstChangedId, ERR, RequestParameterConstChangedCheck, DirectionRequest, AreaParameters, KindValues, EffectIncomparable, nil, "paths.*.*.parameters.*.schema.const:change"),
 		newBackwardCompatibilityRule(RequestParameterPropertyEnumValueAddedId, INFO, RequestParameterPropertyEnumValueUpdatedCheck, DirectionRequest, AreaParameters, KindValues, EffectWidens, nil, "paths.*.*.parameters.*.schema.enum:add"),
 		newBackwardCompatibilityRule(RequestParameterPropertyEnumValueRemovedId, ERR, RequestParameterPropertyEnumValueUpdatedCheck, DirectionRequest, AreaParameters, KindValues, EffectNarrows, nil, "paths.*.*.parameters.*.schema.enum:remove"),
 		// RequestParameterBecameNotEnumCheck

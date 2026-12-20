@@ -99,6 +99,9 @@ request-parameter-property-became-required: the property %s of the %s request pa
 request-parameter-property-became-enum: the property %s of the %s request parameter %s was restricted to a list of enum values
 request-parameter-enum-value-removed: removed the enum value %s from the %s request parameter %s
 request-parameter-enum-value-added: added the new enum value %s to the %s request parameter %s
+request-parameter-const-added: added the const value %s to the %s request parameter %s
+request-parameter-const-removed: removed the const value %s from the %s request parameter %s
+request-parameter-const-changed: changed the const value of the %s request parameter %s from %s to %s
 request-parameter-became-not-enum: removed the enum constraint from the %s request parameter %s
 request-parameter-property-enum-value-removed: removed the enum value %s from the property %s of the %s request parameter %s
 request-parameter-property-enum-value-added: added the enum value %s to the property %s of the %s request parameter %s
@@ -568,6 +571,9 @@ request-parameter-default-value-removed-description:  request parameter default 
 request-parameter-enum-value-added-description: request parameter enum value added
 request-parameter-became-not-enum-description: request parameter enum removed
 request-parameter-enum-value-removed-description: request parameter enum value removed
+request-parameter-const-added-description: request parameter const value set
+request-parameter-const-changed-description: request parameter const value modified
+request-parameter-const-removed-description: request parameter const value unset
 request-parameter-property-enum-value-added-description: request parameter property enum value added
 request-parameter-property-became-not-enum-description: request parameter property enum removed
 request-parameter-property-enum-value-removed-description: request parameter property enum value removed
