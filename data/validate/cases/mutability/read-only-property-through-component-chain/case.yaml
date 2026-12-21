@@ -1,0 +1,7 @@
+description: The operation refers to a request body component, whose schema refers to a component that nests another one with a readOnly property. The finding is located at the flag.
+findings:
+    - id: read-only-property-only-in-requests
+      level: warning
+      text: readOnly property "id" is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong
+      section: /components/schemas/Item/properties/meta/properties/id
+      location: "27:11"

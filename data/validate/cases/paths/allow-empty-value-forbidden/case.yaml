@@ -1,0 +1,9 @@
+description: A header that declares allowEmptyValue, which applies to query parameters only. The finding is located at the field, not at the header.
+findings:
+    - id: allow-empty-value-forbidden
+      level: error
+      text: header 'allowEmptyValue' MUST NOT be used, it only applies to query parameters
+      operation: GET
+      path: /items
+      section: paths
+      location: "13:15"

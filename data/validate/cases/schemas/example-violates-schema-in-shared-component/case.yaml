@@ -1,0 +1,16 @@
+description: A component schema whose example violates it, referenced from three operations. The defect is reported once, at the component, and not once for each reference.
+findings:
+    - id: example-violates-schema
+      level: info
+      text: |
+        invalid example: value must be a number
+        Schema:
+          {
+            "example": "everything is ok",
+            "type": "number"
+          }
+
+        Value:
+          "everything is ok"
+      section: components
+      location: "38:7"

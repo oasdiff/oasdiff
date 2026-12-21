@@ -1,0 +1,23 @@
+openapi: 3.0.0
+info: { title: t, version: "1" }
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      properties:
+        size:
+          type: integer
+          default: 1
+    Item:                      # requires what Base declares -> flag, here
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          required: [size]
+    SpecialItem:               # extends Item -> not flagged again
+      allOf:
+        - $ref: '#/components/schemas/Item'
+        - type: object
+          properties:
+            color:
+              type: string

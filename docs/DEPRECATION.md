@@ -26,7 +26,7 @@ A more mature deprecation process includes a sunset date which tells the API cli
      x-sunset: "2022-12-31"
    ```
    Note sunset date should conform with [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339).    
-2. At the sunset date or anytime later, the resource can be removed without triggering a breaking change error. An earlier removal will be considered a breaking change.
+2. At the sunset date or anytime later, the resource can be removed without triggering a breaking change error. An earlier removal is reported as an error: the spec announced that the resource stays until that date.
 
 Notes:
 1. In this mode, oasdiff considers the `x-sunset` extension as **optional** allowing developers to deprecate resources with or without the `x-sunset` extension.  
@@ -52,12 +52,12 @@ Notes:
 4. Changing an `x-sunset` date which doesn't conform with RFC3339 to one that does is not reported, since clients had no date to rely on. Deleting the date, or changing it to another which doesn't conform, is reported even when `x-stability-level` doesn't resolve to a grace period, since only the grace period comparison needs one. This is the same for endpoints, parameters and properties.
 
 ## Supported Resources for Deprecation
-OpenAPI 3 supports the `deprecated` flag on `Operations`, `Parameters`, `Headers` and `Schemas`. Oasdiff reads it on three of the four:
+OpenAPI 3 supports the `deprecated` flag on `Operations`, `Parameters`, `Headers` and `Schemas`. Oasdiff reads it on all four:
 
 - `Operations`: as an endpoint. Removing a whole path is reported once per endpoint under it, each according to its own flag.
 - `Parameters`: as a parameter.
-- `Schemas`: as a request property or a required response property.
-- `Headers`: not supported. Removing a response header is reported as `required-response-header-removed` or `optional-response-header-removed` whether or not it was deprecated.
+- `Schemas`: as a request property, a property of a parameter's schema, or a required response property.
+- `Headers`: as a response header. Unlike for the other resources, a later change to its `x-sunset` date is not reported.
 
 Removing one of them is reported as:
 
@@ -68,11 +68,15 @@ Removing one of them is reported as:
 | webhook, once for each of its operations | `webhook-removed` (error) | `webhook-removed-with-deprecation` (info) | `webhook-removed-before-sunset` (error) |
 | parameter | `request-parameter-removed` (warning) | `request-parameter-removed-with-deprecation` (info) | `request-parameter-removed-before-sunset` (error) |
 | request property | `request-property-removed` (warning) | `request-property-removed-with-deprecation` (info) | `request-property-removed-before-sunset` (error) |
+| property of a parameter's schema | `request-parameter-property-removed` (warning) | `request-parameter-property-removed-with-deprecation` (info) | `request-parameter-property-removed-before-sunset` (error) |
 | required response property | `response-required-property-removed` (error) | `response-required-property-removed-with-deprecation` (info) | `response-required-property-removed-before-sunset` (error) |
+| required response header | `required-response-header-removed` (error) | `required-response-header-removed-with-deprecation` (info) | `required-response-header-removed-before-sunset` (error) |
 
 At the sunset date or later, the removal isn't reported at all.
 
+The error for a removal before the sunset date reports that the resource was removed earlier than the spec announced. It doesn't depend on whether the removal breaks a client. So removing a parameter or a request property is a warning when it was never deprecated, since oasdiff can't tell whether a client still sends it, and an error when it was deprecated with a sunset date that hasn't passed.
+
 Notes:
-1. An `x-sunset` date which doesn't conform with RFC3339 is reported as `api-path-sunset-parse` for paths and endpoints, and as `request-parameter-sunset-parse` for parameters. For properties it is reported with the plain removal id, since the deprecation checks already report the invalid date.
-2. Removing an optional response property is reported as `response-optional-property-removed` whether or not it was deprecated, since that removal is not breaking either way.
-3. Removing a property from the schema of a parameter is reported as `request-parameter-property-removed` whether or not it was deprecated. The `deprecated` flag is read on a property of a request or response body only.
+1. An `x-sunset` date which doesn't conform with RFC3339 is reported as `api-path-sunset-parse` for paths and endpoints, and as `request-parameter-sunset-parse` for parameters. For properties and response headers it is reported with the plain removal id, since the deprecation checks already report the invalid date.
+2. Removing an optional response property or header is reported as `response-optional-property-removed` or `optional-response-header-removed` whether or not it was deprecated, since that removal is not breaking either way.
+3. Deprecating a property of a parameter's schema, or changing its sunset date, is not reported. The flag and the date are read only when the property is removed.

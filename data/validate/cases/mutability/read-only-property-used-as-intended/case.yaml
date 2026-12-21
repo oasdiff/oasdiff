@@ -1,0 +1,2 @@
+description: A readOnly property in a schema that only a response uses, and one in a component that nothing uses. Neither is reported.
+findings: []

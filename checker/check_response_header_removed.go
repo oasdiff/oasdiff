@@ -1,15 +1,26 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 const (
-	RequiredResponseHeaderRemovedId = "required-response-header-removed"
-	OptionalResponseHeaderRemovedId = "optional-response-header-removed"
+	RequiredResponseHeaderRemovedId                = "required-response-header-removed"
+	RequiredResponseHeaderRemovedWithDeprecationId = "required-response-header-removed-with-deprecation"
+	RequiredResponseHeaderRemovedBeforeSunsetId    = "required-response-header-removed-before-sunset"
+	OptionalResponseHeaderRemovedId                = "optional-response-header-removed"
 )
+
+// SunsetParse is empty: a header with an invalid sunset date is reported as
+// required-response-header-removed, the same as a property.
+var requiredResponseHeaderRemovalIds = deprecation.RemovalIds{
+	Removed:         RequiredResponseHeaderRemovedId,
+	WithDeprecation: RequiredResponseHeaderRemovedWithDeprecationId,
+	BeforeSunset:    RequiredResponseHeaderRemovedBeforeSunsetId,
+}
 
 func ResponseHeaderRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
@@ -31,11 +42,14 @@ func ResponseHeaderRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 				}
 				header := responseDiff.Base.Headers[headerName].Value
 				baseSource := location.NewSourceFromOrigin(methodDiff.Base, header.Origin)
-				required := header.Required
-				if required {
+				if header.Required {
+					id, extra, ok := deprecation.Removal(header.Deprecated, header.Extensions, requiredResponseHeaderRemovalIds)
+					if !ok {
+						continue
+					}
 					result = append(result, opInfo.NewChange(
-						RequiredResponseHeaderRemovedId,
-						[]any{headerName, responseStatus},
+						id,
+						append([]any{headerName, responseStatus}, extra...),
 						"",
 					).WithSources(baseSource, nil))
 				} else {
