@@ -42,8 +42,13 @@ func everyUnionAccepts(property schemawalk.Property, propertyDiff *diff.SchemaDi
 	if property.Name != "" {
 		return false
 	}
-	return !slices.ContainsFunc(referrers().Parents(propertyDiff), func(parent *diff.SchemaDiff) bool {
-		return !anyOfSiblingAccepts(parent, propertyDiff, value, side)
+	unions := referrers().Parents(propertyDiff)
+	// the schema of a body or of a parameter is inside no union
+	if len(unions) == 0 {
+		return false
+	}
+	return !slices.ContainsFunc(unions, func(union *diff.SchemaDiff) bool {
+		return !anyOfSiblingAccepts(union, propertyDiff, value, side)
 	})
 }
 

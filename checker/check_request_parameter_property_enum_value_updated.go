@@ -20,7 +20,7 @@ func RequestParameterPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, config
 		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
 			result = append(result, checkParameterEnumDiff(
 				p.OpInfo,
-				prop.NewChange,
+				prop,
 				prop.PropertyDiff,
 				RequestParameterPropertyEnumValueRemovedId,
 				RequestParameterPropertyEnumValueAddedId,
