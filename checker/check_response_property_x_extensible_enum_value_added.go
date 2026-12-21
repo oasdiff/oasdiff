@@ -1,11 +1,9 @@
 package checker
 
 import (
-	"slices"
-
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
-	"github.com/oasdiff/oasdiff/checker/internal/extension"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -19,23 +17,7 @@ func ResponsePropertyXExtensibleEnumValueAddedCheck(diffReport *diff.Diff, confi
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
-			if p.PropertyDiff.ExtensionsDiff == nil || p.PropertyDiff.ExtensionsDiff.Modified[diff.XExtensibleEnumExtension] == nil {
-				return
-			}
-			from, ok := p.PropertyDiff.Base.Extensions[diff.XExtensibleEnumExtension].([]any)
-			if !ok {
-				return
-			}
-			to, ok := p.PropertyDiff.Revision.Extensions[diff.XExtensibleEnumExtension].([]any)
-			if !ok {
-				return
-			}
-
-			for _, item := range to {
-				enumVal := extension.ValueText(item)
-				if slices.ContainsFunc(from, func(v any) bool { return extension.ValueText(v) == enumVal }) {
-					continue
-				}
+			for _, enumVal := range values.AddedExtensibleEnumValues(p.PropertyDiff) {
 				baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, p.PropertyDiff, diff.XExtensibleEnumExtension, enumVal)
 				result = append(result, p.NewChange(
 					ResponsePropertyXExtensibleEnumValueAddedId,
