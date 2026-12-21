@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info: {title: t, version: '1'}
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            anyOf:
+              - type: string
+                enum: [cat, dog]
+              - type: string
+      responses:
+        '200': {description: ok}

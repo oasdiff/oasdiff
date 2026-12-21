@@ -3,7 +3,6 @@ package checker
 import (
 	"fmt"
 
-	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
@@ -21,15 +20,11 @@ func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, config *Confi
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			for _, enumVal := range values.DeletedEnumValues(p.PropertyDiff) {
 				baseSource, revisionSource := location.SchemaDeletedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
-				change := p.NewChange(
+				result = append(result, p.NewChange(
 					ResponsePropertyEnumValueRemovedId,
 					[]any{enumVal, p.FullName(), info.ResponseStatus},
 					"",
-				).WithSources(baseSource, revisionSource)
-				if values.OpenUnionStillAccepts(p.Property, p.PropertyDiff, enumVal, info.Referrers) {
-					change = change.WithAdjustments(adjust.List{adjust.OpenUnion{}})
-				}
-				result = append(result, change)
+				).WithSources(baseSource, revisionSource).WithAdjustments(p.RemovedEnumValueAdjustments(enumVal)))
 			}
 		})
 	})

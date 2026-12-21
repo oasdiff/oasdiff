@@ -20,7 +20,7 @@ func RequestBodyEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Cha
 		for _, enumVal := range values.DeletedEnumValues(info.SchemaDiff) {
 			baseSource, revisionSource := location.SchemaDeletedItemSources(info.OpInfo, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.NewChange(RequestBodyEnumValueRemovedId, []any{enumVal}, "").
-				WithSources(baseSource, revisionSource))
+				WithSources(baseSource, revisionSource).WithAdjustments(info.RemovedEnumValueAdjustments(enumVal)))
 		}
 	})
 
