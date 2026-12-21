@@ -24,15 +24,16 @@ func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiCha
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
 }
 
-// AddedEnumValueAdjustments returns none: the schema of a parameter is not a
-// branch of a union.
-func (ParamInfo) AddedEnumValueAdjustments(any) adjust.List {
-	return nil
+// AddedEnumValueAdjustments returns the facts about a value added to the enum
+// of the parameter's own schema that alter how the change is judged.
+func (p ParamInfo) AddedEnumValueAdjustments(value any) adjust.List {
+	return addedEnumValueAdjustments(schemawalk.Property{}, p.ParamDiff.SchemaDiff, value, p.Referrers)
 }
 
-// RemovedEnumValueAdjustments returns none, as AddedEnumValueAdjustments does.
-func (ParamInfo) RemovedEnumValueAdjustments(any) adjust.List {
-	return nil
+// RemovedEnumValueAdjustments is AddedEnumValueAdjustments for a value
+// removed from the enum.
+func (p ParamInfo) RemovedEnumValueAdjustments(value any) adjust.List {
+	return removedEnumValueAdjustments(schemawalk.Property{}, p.ParamDiff.SchemaDiff, value, p.Referrers)
 }
 
 // Referrers returns the references to every schema under the parameter's
