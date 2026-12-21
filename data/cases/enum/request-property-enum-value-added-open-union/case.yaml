@@ -1,4 +1,4 @@
-description: Adding an enum value to a request property that a sibling anyOf branch already accepted.
+description: A value added to the enum of a request property that another anyOf branch already accepted is info, as any value added to a request enum is.
 changes:
     - id: request-property-any-of-added
       level: info
@@ -7,6 +7,13 @@ changes:
       operationId: createTask
       path: /tasks
       revision: "51:23"
+    - id: request-property-enum-value-added
+      level: info
+      text: added the new `3.00` enum value to the request property `numberAcceptsInt/anyOf[#/components/schemas/IntEnum]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "119:20"
     - id: request-property-enum-value-added
       level: info
       text: added the new `3.50` enum value to the request property `integerRejectsFloat/anyOf[#/components/schemas/FloatEnum]`
@@ -44,6 +51,20 @@ changes:
       revision: "104:20"
     - id: request-property-enum-value-added
       level: info
+      text: added the new `c` enum value to the request property `open/anyOf[#/components/schemas/Open]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "89:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: 'added the new `c` enum value to the request property `openInline/anyOf[subschema #1]`'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "22:36"
+    - id: request-property-enum-value-added
+      level: info
       text: added the new `c` enum value to the request property `openedInRevision/anyOf[#/components/schemas/OpenedInRevision]`
       operation: POST
       operationId: createTask
@@ -63,6 +84,13 @@ changes:
       operationId: createTask
       path: /tasks
       revision: "110:20"
+    - id: request-property-enum-value-added
+      level: info
+      text: 'added the new `c` enum value to the request property `twice1Open/anyOf[#/components/schemas/Twice]` (shared schema: `Twice`, also at `twice2Open/anyOf[#/components/schemas/Twice]`)'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      revision: "116:20"
     - id: request-property-enum-value-added
       level: info
       text: added the new `c` enum value to the request property `writeOnlySibling/anyOf[#/components/schemas/WriteOnlySibling]`
