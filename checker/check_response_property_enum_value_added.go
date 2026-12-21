@@ -3,6 +3,7 @@ package checker
 import (
 	"fmt"
 
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/values"
@@ -30,15 +31,16 @@ func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, config *Config) 
 			}
 
 			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
-				if values.OpenUnionAccepted(p.Property, p.PropertyDiff, enumVal, info.Referrers) {
-					continue
-				}
 				baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
-				result = append(result, p.NewChange(
+				change := p.NewChange(
 					id,
 					[]any{enumVal, p.FullName(), info.ResponseStatus},
 					comment,
-				).WithSources(baseSource, revisionSource))
+				).WithSources(baseSource, revisionSource)
+				if values.OpenUnionAccepted(p.Property, p.PropertyDiff, enumVal, info.Referrers) {
+					change = change.WithAdjustments(adjust.List{adjust.OpenUnion{}})
+				}
+				result = append(result, change)
 			}
 		})
 	})
