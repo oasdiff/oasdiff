@@ -3,6 +3,7 @@ package diffwalk
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
@@ -21,6 +22,17 @@ type ParamInfo struct {
 func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.OpInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
+}
+
+// AddedEnumValueAdjustments returns none: the schema of a parameter is not a
+// branch of a union.
+func (ParamInfo) AddedEnumValueAdjustments(any) adjust.List {
+	return nil
+}
+
+// RemovedEnumValueAdjustments returns none, as AddedEnumValueAdjustments does.
+func (ParamInfo) RemovedEnumValueAdjustments(any) adjust.List {
+	return nil
 }
 
 // Referrers returns the references to every schema under the parameter's
