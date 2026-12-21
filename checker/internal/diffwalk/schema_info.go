@@ -1,0 +1,81 @@
+package diffwalk
+
+import (
+	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
+	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/rules"
+	"github.com/oasdiff/oasdiff/diff"
+)
+
+// SchemaInfo is the schema of a body or of a parameter, which the walk of its
+// properties starts from.
+type SchemaInfo struct {
+	SchemaDiff *diff.SchemaDiff
+	referrers  func() schemawalk.Referrers
+	direction  rules.Direction
+}
+
+func newSchemaInfo(schemaDiff *diff.SchemaDiff, direction rules.Direction) SchemaInfo {
+	return SchemaInfo{
+		SchemaDiff: schemaDiff,
+		referrers:  schemawalk.LazyReferrers(schemaDiff),
+		direction:  direction,
+	}
+}
+
+// decorate records that change is in the schema itself.
+func (s SchemaInfo) decorate(change model.ApiChange) model.ApiChange {
+	return change.WithSchema(s.SchemaDiff, s.SchemaDiff, "").WithAllOfDisclaimers(false, s.SchemaDiff)
+}
+
+// Referrers returns the references to every schema under the schema (see
+// schemawalk.Referrers).
+func (s SchemaInfo) Referrers() schemawalk.Referrers {
+	return s.referrers()
+}
+
+// AddedEnumValueAdjustments returns the facts about a value added to the enum
+// of the schema that alter how the change is judged.
+func (s SchemaInfo) AddedEnumValueAdjustments(value any) adjust.List {
+	return addedEnumValueAdjustments(schemawalk.Property{}, s.SchemaDiff, value, s.Referrers)
+}
+
+// RemovedEnumValueAdjustments is AddedEnumValueAdjustments for a value
+// removed from the enum.
+func (s SchemaInfo) RemovedEnumValueAdjustments(value any) adjust.List {
+	return removedEnumValueAdjustments(schemawalk.Property{}, s.SchemaDiff, value, s.Referrers)
+}
+
+// walkProperties invokes processor for every modified property under the
+// schema that the schema walk reaches.
+func (s SchemaInfo) walkProperties(processor func(p PropertyInfo)) {
+	schemawalk.ModifiedProperties(s.SchemaDiff, func(property schemawalk.Property, propertyDiff *diff.SchemaDiff) {
+		// A single-valued sub-schema present on one side only (items removed,
+		// say) has a nil Base or Revision. Every property check reads both and
+		// has nothing to say about a side that does not exist.
+		if propertyDiff == nil || propertyDiff.Base == nil || propertyDiff.Revision == nil {
+			return
+		}
+		processor(PropertyInfo{Property: property, PropertyDiff: propertyDiff, root: s})
+	})
+}
+
+// walkAddedProperties invokes processor for every property added under the
+// schema.
+func (s SchemaInfo) walkAddedProperties(processor func(p AddedOrRemovedPropertyInfo)) {
+	schemawalk.AddedProperties(s.SchemaDiff, s.addedOrRemovedProperty(false, processor))
+}
+
+// walkRemovedProperties invokes processor for every property removed under
+// the schema.
+func (s SchemaInfo) walkRemovedProperties(processor func(p AddedOrRemovedPropertyInfo)) {
+	schemawalk.DeletedProperties(s.SchemaDiff, s.addedOrRemovedProperty(true, processor))
+}
+
+func (s SchemaInfo) addedOrRemovedProperty(removed bool, processor func(p AddedOrRemovedPropertyInfo)) func(schemawalk.Property, *openapi3.Schema) {
+	return func(property schemawalk.Property, schema *openapi3.Schema) {
+		processor(AddedOrRemovedPropertyInfo{Property: property, Schema: schema, removed: removed, root: s})
+	}
+}

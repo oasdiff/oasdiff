@@ -2,7 +2,7 @@ package diffwalk
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,11 +13,11 @@ func WalkModifiedParameters(diffReport *diff.Diff, config *model.Config, process
 		for location, params := range o.ParametersDiff.Modified {
 			for name, paramDiff := range params {
 				processor(ParamInfo{
-					OpInfo:    o.OpInfo,
-					Location:  location,
-					ParamName: name,
-					ParamDiff: paramDiff,
-					referrers: schemawalk.LazyReferrers(paramDiff.SchemaDiff),
+					SchemaInfo: newSchemaInfo(paramDiff.SchemaDiff, rules.DirectionRequest),
+					OpInfo:     o.OpInfo,
+					Location:   location,
+					ParamName:  name,
+					ParamDiff:  paramDiff,
 				})
 			}
 		}

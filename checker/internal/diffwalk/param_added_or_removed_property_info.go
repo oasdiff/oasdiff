@@ -1,26 +1,17 @@
 package diffwalk
 
-import (
-	"github.com/getkin/kin-openapi/openapi3"
-
-	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
-	"github.com/oasdiff/oasdiff/checker/rules"
-)
+import "github.com/oasdiff/oasdiff/checker/internal/model"
 
 // ParamAddedOrRemovedPropertyInfo is what ParamInfo.WalkAddedProperties and
-// WalkRemovedProperties hand their processor. Such a property is on one side
-// only, so it has a schema but no diff, and the change is recorded at the
-// schema it was added to or removed from.
+// WalkRemovedProperties hand their processor: a property that was added or
+// removed, with the parameter it is in.
 type ParamAddedOrRemovedPropertyInfo struct {
 	ParamInfo
-	schemawalk.Property
-	Schema  *openapi3.Schema
-	removed bool // whether the property was removed (true) or added (false)
+	AddedOrRemovedPropertyInfo
 }
 
+// NewChange returns a change at the schema the property was added to or
+// removed from.
 func (p ParamAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.ParamInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.Parent, p.FullName()).
-		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithAdjustments(addedOrRemovedAdjustments(rules.DirectionRequest, p.Referrers, p.Property, p.removed))
+	return p.decorate(p.ParamInfo.NewChange(id, args, comment))
 }
