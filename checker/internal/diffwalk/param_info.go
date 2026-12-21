@@ -3,6 +3,7 @@ package diffwalk
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,6 +14,18 @@ type ParamInfo struct {
 	Location  string
 	ParamName string
 	ParamDiff *diff.ParameterDiff
+}
+
+// newParamInfo returns the info of a parameter. Its SchemaDiff is the schema
+// diff of paramDiff.
+func newParamInfo(opInfo OpInfo, location, name string, paramDiff *diff.ParameterDiff) ParamInfo {
+	return ParamInfo{
+		SchemaInfo: newSchemaInfo(paramDiff.SchemaDiff, rules.DirectionRequest),
+		OpInfo:     opInfo,
+		Location:   location,
+		ParamName:  name,
+		ParamDiff:  paramDiff,
+	}
 }
 
 // NewChange returns a change to the parameter's own schema.
@@ -56,7 +69,7 @@ func (p ParamInfo) WalkPropertiesBecameRequired(processor func(change RequiredCh
 		processor(change)
 	}
 
-	root := p.ParamDiff.SchemaDiff
+	root := p.SchemaDiff
 	// the parameter's schema itself: its properties are named without a path
 	reportRequiredChanges(p.OpInfo, root, schemawalk.Property{}, p.NewChange, becameRequired)
 	p.WalkProperties(func(prop ParamPropertyInfo) {

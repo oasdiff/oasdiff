@@ -14,12 +14,12 @@ const (
 func RequestParameterBecameNullableCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 
-		if id, comment := nullchange.ChangeId(nil, p.ParamDiff.SchemaDiff, RequestParameterBecameNullableId, RequestParameterBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullchange.Sources(p.OpInfo, p.ParamDiff.SchemaDiff)
+		if id, comment := nullchange.ChangeId(nil, p.SchemaDiff, RequestParameterBecameNullableId, RequestParameterBecameNotNullableId); id != "" {
+			baseSource, revisionSource := nullchange.Sources(p.OpInfo, p.SchemaDiff)
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName},

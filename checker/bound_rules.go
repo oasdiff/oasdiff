@@ -267,7 +267,7 @@ func BoundCheck(diffReport *diff.Diff, config *Config) Changes {
 		result = append(result, boundChanges(info, DirectionResponse)...)
 	})
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		result = append(result, boundSchemaChanges(p.ParamDiff.SchemaDiff, DirectionRequest, "parameter", p.OpInfo,
+		result = append(result, boundSchemaChanges(p.SchemaDiff, DirectionRequest, "parameter", p.OpInfo,
 			func(values []any) []any { return append([]any{p.Location, p.ParamName}, values...) },
 			p.NewChange)...)
 	})
