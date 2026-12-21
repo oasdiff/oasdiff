@@ -27,9 +27,9 @@ const UntypedBranchCommentId = "composed-nullability-untyped-branch-comment"
 // both sides could be decided.
 //
 // With a composition on one side only, this covers a schema wrapped in
-// oneOf: [{type: "null"}, X] or unwrapped from it, and decides it by what the
-// two sides accept: wrapping an X that already accepts null takes null out,
-// because null then matches both branches.
+// oneOf or anyOf: [{type: "null"}, X] or unwrapped from it, and decides it by
+// what the two sides accept: wrapping an X that already accepts null in a oneOf
+// takes null out, because null then matches both branches.
 func composedNullability(d *diff.SchemaDiff) (nullability.Transition, string, bool) {
 	if !nullability.Composed(d.Base) && !nullability.Composed(d.Revision) {
 		return nullability.Unchanged, "", false

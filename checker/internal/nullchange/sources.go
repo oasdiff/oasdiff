@@ -16,7 +16,7 @@ import (
 //   - the nullable keyword: nullable
 //   - a "null" entry in the type array: that entry, or type on the side
 //     without one
-//   - the nullable oneOf wrapping: oneOf on the wrapped side, type on the other
+//   - the nullable wrapping: oneOf or anyOf on the wrapped side, type on the other
 //   - a oneOf or anyOf whose branches decide: the branch whose own nullability
 //     changed, since that is the line that was edited, or the composition
 //     keyword when no single branch changed
@@ -36,7 +36,7 @@ func Sources(operationItem location.Operations, d *diff.SchemaDiff) (*location.S
 		nullAddedToTypeArray(d.TypeDiff, d.Base.Type),
 		isNullableWrapping(d),
 		isNullableUnwrapping(d):
-		keywords = []string{"type", "oneOf"}
+		keywords = []string{"type", "oneOf", "anyOf"}
 	default:
 		if branch := branchThatChangedNullability(d); branch != nil {
 			return Sources(operationItem, branch)
