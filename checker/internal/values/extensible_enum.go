@@ -1,10 +1,11 @@
 package values
 
 import (
+	"slices"
+
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/extension"
 	"github.com/oasdiff/oasdiff/diff"
-	"github.com/oasdiff/oasdiff/utils"
 )
 
 // AddedExtensibleEnumValues returns the values added to the x-extensible-enum
@@ -12,19 +13,19 @@ import (
 // extension is a list in the base and in the revision.
 func AddedExtensibleEnumValues(schemaDiff *diff.SchemaDiff) []string {
 	base, revision := extensibleEnumChange(schemaDiff)
-	return revision.Minus(base).ToStringList()
+	return slices.DeleteFunc(revision, func(value string) bool { return slices.Contains(base, value) })
 }
 
 // DeletedExtensibleEnumValues is AddedExtensibleEnumValues for the values
 // removed.
 func DeletedExtensibleEnumValues(schemaDiff *diff.SchemaDiff) []string {
 	base, revision := extensibleEnumChange(schemaDiff)
-	return base.Minus(revision).ToStringList()
+	return slices.DeleteFunc(base, func(value string) bool { return slices.Contains(revision, value) })
 }
 
 // extensibleEnumChange returns the values of an x-extensible-enum that
 // changed, in the base and in the revision.
-func extensibleEnumChange(schemaDiff *diff.SchemaDiff) (base, revision utils.StringSet) {
+func extensibleEnumChange(schemaDiff *diff.SchemaDiff) (base, revision []string) {
 	if schemaDiff == nil || schemaDiff.ExtensionsDiff == nil || schemaDiff.ExtensionsDiff.Modified[diff.XExtensibleEnumExtension] == nil {
 		return nil, nil
 	}
@@ -41,14 +42,14 @@ func extensibleEnumChange(schemaDiff *diff.SchemaDiff) (base, revision utils.Str
 
 // extensibleEnumValues returns the values of the x-extensible-enum of schema,
 // and false when the extension is not a list.
-func extensibleEnumValues(schema *openapi3.Schema) (utils.StringSet, bool) {
+func extensibleEnumValues(schema *openapi3.Schema) ([]string, bool) {
 	list, ok := schema.Extensions[diff.XExtensibleEnumExtension].([]any)
 	if !ok {
 		return nil, false
 	}
-	values := make(utils.StringSet, len(list))
-	for _, value := range list {
-		values.Add(extension.ValueText(value))
+	values := make([]string, len(list))
+	for i, value := range list {
+		values[i] = extension.ValueText(value)
 	}
 	return values, true
 }
