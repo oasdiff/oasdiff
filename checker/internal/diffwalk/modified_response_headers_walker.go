@@ -13,13 +13,7 @@ func WalkModifiedResponseHeaders(diffReport *diff.Diff, config *model.Config, pr
 			return
 		}
 		for name, headerDiff := range responseDiff.HeadersDiffIgnoringCase.Modified {
-			processor(HeaderInfo{
-				OpInfo:         o,
-				ResponseStatus: responseStatus,
-				ResponseDiff:   responseDiff,
-				HeaderName:     name,
-				HeaderDiff:     headerDiff,
-			})
+			processor(newHeaderInfo(o, responseStatus, responseDiff, name, headerDiff))
 		}
 	})
 }

@@ -1,12 +1,10 @@
 package checker
 
 import (
-	"slices"
-
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
-	"github.com/oasdiff/oasdiff/internal/extension"
 )
 
 const (
@@ -16,46 +14,8 @@ const (
 func RequestParameterXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
-			return
-		}
-		if p.ParamDiff.SchemaDiff.ExtensionsDiff == nil {
-			return
-		}
-		if p.ParamDiff.SchemaDiff.ExtensionsDiff.Modified == nil {
-			return
-		}
-		if p.ParamDiff.SchemaDiff.ExtensionsDiff.Modified[diff.XExtensibleEnumExtension] == nil {
-			return
-		}
-		from, ok := p.ParamDiff.SchemaDiff.Base.Extensions[diff.XExtensibleEnumExtension].([]any)
-		if !ok {
-			return
-		}
-		to, ok := p.ParamDiff.SchemaDiff.Revision.Extensions[diff.XExtensibleEnumExtension].([]any)
-		if !ok {
-			return
-		}
-
-		fromSlice := make([]string, len(from))
-		for i, item := range from {
-			fromSlice[i] = extension.ValueText(item)
-		}
-
-		toSlice := make([]string, len(to))
-		for i, item := range to {
-			toSlice[i] = extension.ValueText(item)
-		}
-
-		deletedVals := make([]string, 0)
-		for _, fromVal := range fromSlice {
-			if !slices.Contains(toSlice, fromVal) {
-				deletedVals = append(deletedVals, fromVal)
-			}
-		}
-
-		for _, enumVal := range deletedVals {
-			baseSource, revisionSource := location.SchemaDeletedItemSources(p.OpInfo, p.ParamDiff.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
+		for _, enumVal := range values.DeletedExtensibleEnumValues(p.SchemaDiff) {
+			baseSource, revisionSource := location.SchemaDeletedItemSources(p.OpInfo, p.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
 			result = append(result, p.NewChange(
 				RequestParameterXExtensibleEnumValueRemovedId,
 				[]any{enumVal, p.Location, p.ParamName},

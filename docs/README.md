@@ -24,50 +24,12 @@ docker run --rm -t tufin/oasdiff changelog \
 
 That prints a human-readable changelog of the changes that can affect API consumers, breaking and non-breaking. Swap `changelog` for `breaking` to see only the changes that break existing API clients, or `diff` for the full machine-readable diff of the API definition, including documentation-only edits.
 
-## Installation
-
-### Install with Go
-```bash
-go install github.com/oasdiff/oasdiff@latest
-```
-
-### Install on macOS with Brew
-```bash
-brew install oasdiff
-```
-
-### Install with npm
-```bash
-npm install --save-dev @oasdiff/oasdiff
-npx oasdiff changelog base.yaml revision.yaml
-```
-
-The package installs the oasdiff binary for your platform and runs no script at install time.
-
-### Install on macOS and Linux using curl
-
-The [install.sh](../install.sh) script downloads the latest oasdiff binary into `/usr/local/bin`:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | sh
-```
-
-To pin a specific version, set the `version` env var:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.11.7 sh
-```
-
-### Install with asdf
-
-https://github.com/oasdiff/asdf-oasdiff
-
-### Download a binary
-Pre-built binaries for macOS, Linux, and Windows (both x86_64 and arm64) are on the [releases page](https://github.com/oasdiff/oasdiff/releases/).
-
 ## Documentation
 
 Grouped by what you're trying to do. New to oasdiff? Start with **Commands**.
+
+### Installation
+- [Install oasdiff](INSTALL.md): with Homebrew, npm, Go, curl or asdf, or download a binary
 
 ### Commands
 The top-level subcommands, grouped as in `oasdiff --help`.

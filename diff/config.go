@@ -1,8 +1,9 @@
 package diff
 
 import (
+	"slices"
+
 	"github.com/oasdiff/oasdiff/internal/stability"
-	"github.com/oasdiff/oasdiff/utils"
 )
 
 // Config includes various settings to control the diff
@@ -14,8 +15,8 @@ type Config struct {
 	PathPrefixRevision      string
 	PathStripPrefixBase     string
 	PathStripPrefixRevision string
-	ExcludeElements         utils.StringSet
-	ExcludeExtensions       utils.StringSet
+	ExcludeElements         []string
+	ExcludeExtensions       []string
 	IncludePathParams       bool
 	MatchInlineRefs         bool
 }
@@ -53,9 +54,7 @@ type Option func(*Config)
 // options in order.
 func NewConfig(opts ...Option) *Config {
 	c := &Config{
-		ExcludeElements:   utils.StringSet{},
-		ExcludeExtensions: utils.StringSet{},
-		MatchInlineRefs:   true,
+		MatchInlineRefs: true,
 	}
 	for _, opt := range opts {
 		opt(c)
@@ -78,7 +77,7 @@ func WithMatchInlineRefs(matchInlineRefs bool) Option {
 // endpoints, examples, extensions, title, tags) to omit from the diff.
 func WithExcludeElements(excludeElements []string) Option {
 	return func(c *Config) {
-		c.ExcludeElements = utils.StringSetFromSlice(excludeElements)
+		c.ExcludeElements = excludeElements
 	}
 }
 
@@ -87,45 +86,45 @@ func WithExcludeElements(excludeElements []string) Option {
 // them.
 func WithExcludeExtensions(excludeExtensions []string) Option {
 	return func(c *Config) {
-		c.ExcludeExtensions = utils.StringSetFromSlice(excludeExtensions)
+		c.ExcludeExtensions = excludeExtensions
 	}
 }
 
 func (config *Config) IsExcludeExamples() bool {
-	return config.ExcludeElements.Contains(ExcludeExamplesOption)
+	return slices.Contains(config.ExcludeElements, ExcludeExamplesOption)
 }
 
 func (config *Config) IsExcludeDescription() bool {
-	return config.ExcludeElements.Contains(ExcludeDescriptionOption)
+	return slices.Contains(config.ExcludeElements, ExcludeDescriptionOption)
 }
 
 func (config *Config) IsExcludeEndpoints() bool {
-	return config.ExcludeElements.Contains(ExcludeEndpointsOption)
+	return slices.Contains(config.ExcludeElements, ExcludeEndpointsOption)
 }
 
 func (config *Config) IsExcludeTitle() bool {
-	return config.ExcludeElements.Contains(ExcludeTitleOption)
+	return slices.Contains(config.ExcludeElements, ExcludeTitleOption)
 }
 
 func (config *Config) IsExcludeSummary() bool {
-	return config.ExcludeElements.Contains(ExcludeSummaryOption)
+	return slices.Contains(config.ExcludeElements, ExcludeSummaryOption)
 }
 
 func (config *Config) IsExcludeExtensions() bool {
-	return config.ExcludeElements.Contains(ExcludeExtensionsOption)
+	return slices.Contains(config.ExcludeElements, ExcludeExtensionsOption)
 }
 
 func (config *Config) IsExcludeTags() bool {
-	return config.ExcludeElements.Contains(ExcludeTagsOption)
+	return slices.Contains(config.ExcludeElements, ExcludeTagsOption)
 }
 
 func (config *Config) IsExcludeServers() bool {
-	return config.ExcludeElements.Contains(ExcludeServersOption)
+	return slices.Contains(config.ExcludeElements, ExcludeServersOption)
 }
 
 // IsExcludedExtension checks if a specific extension name should be excluded from diff
 func (config *Config) IsExcludedExtension(name string) bool {
-	return config.ExcludeExtensions.Contains(name)
+	return slices.Contains(config.ExcludeExtensions, name)
 }
 
 const (
