@@ -1,0 +1,8 @@
+description: A value removed from the enum of a request body is an error. The schema of a body is inside no anyOf, so no other branch can accept the value.
+changes:
+    - id: request-body-enum-value-removed
+      level: error
+      text: request body enum value removed `bird`
+      operation: POST
+      path: /pets
+      base: "13:32"

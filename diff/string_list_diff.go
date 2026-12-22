@@ -1,6 +1,6 @@
 package diff
 
-import "github.com/oasdiff/oasdiff/utils"
+import "slices"
 
 // StringsDiff describes the changes between a pair of lists of strings
 type StringsDiff struct {
@@ -51,11 +51,21 @@ func getStringsDiff(strings1, strings2 []string) *StringsDiff {
 func getStringsDiffInternal(strings1, strings2 []string) *StringsDiff {
 	result := newStringsDiff()
 
-	s1 := utils.StringSetFromSlice(strings1)
-	s2 := utils.StringSetFromSlice(strings2)
-
-	result.Added = s2.Minus(s1).ToStringList()
-	result.Deleted = s1.Minus(s2).ToStringList()
+	result.Added = stringsMissingFrom(strings2, strings1)
+	result.Deleted = stringsMissingFrom(strings1, strings2)
 
 	return result
+}
+
+// stringsMissingFrom returns the strings of list that are not in other,
+// sorted, each once.
+func stringsMissingFrom(list, other []string) []string {
+	var result []string
+	for _, s := range list {
+		if !slices.Contains(other, s) {
+			result = append(result, s)
+		}
+	}
+	slices.Sort(result)
+	return slices.Compact(result)
 }

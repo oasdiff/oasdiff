@@ -25,4 +25,6 @@ A change in a webhook is judged from the API consumer's side. The API provider s
 
 An object with `additionalProperties: false` does not take a property as an extra key. A property removed from such a request object is an error, where it is a warning on an open object: a request that still sends it is rejected. A property added to such a response object is an error, where it is info on an open one: a client that validates the response rejects the new key. A name that `patternProperties` admits is not affected.
 
+A value added to a response enum in an `anyOf` branch is info where another branch of the base already accepted the value, and an error elsewhere: a client written against the base already handles it. A value removed from a request enum in an `anyOf` branch is info where another branch of the revision still accepts it.
+
 A level you set with `--severity-levels` is always reported as is.
