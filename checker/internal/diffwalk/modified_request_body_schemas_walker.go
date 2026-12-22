@@ -1,6 +1,7 @@
 package diffwalk
 
 import (
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
@@ -17,13 +18,22 @@ func WalkModifiedRequestBodySchemas(
 		if methodDiff.RequestBodyDiff == nil || methodDiff.RequestBodyDiff.ContentDiff == nil {
 			return
 		}
-		modifiedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified
-		for mediaType, mediaTypeDiff := range modifiedMediaTypes {
+		base, revision := requestBodyContent(methodDiff.Base), requestBodyContent(methodDiff.Revision)
+		for mediaType, mediaTypeDiff := range methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified {
 			walkMediaTypeSchemas(mediaTypeDiff, rules.DirectionRequest, MediaTypeInfo{
 				OpInfo:           o,
 				MediaType:        mediaType,
-				MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
+				MediaTypeDetails: mediaTypeDetails(mediaType, base, revision),
 			}, processor)
 		}
 	})
+}
+
+// requestBodyContent returns the media types of the operation's request body,
+// or nil if it has none.
+func requestBodyContent(operation *openapi3.Operation) openapi3.Content {
+	if operation == nil || operation.RequestBody == nil || operation.RequestBody.Value == nil {
+		return nil
+	}
+	return operation.RequestBody.Value.Content
 }
