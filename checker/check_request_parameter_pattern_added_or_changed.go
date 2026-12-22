@@ -21,11 +21,11 @@ func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, config *C
 		if p.SchemaDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "pattern")
 		patternDiff := p.SchemaDiff.PatternDiff
 		if patternDiff == nil {
 			return
 		}
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "pattern")
 
 		if patternDiff.From == "" {
 			result = append(result, p.NewChange(
