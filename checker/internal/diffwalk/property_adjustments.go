@@ -4,6 +4,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -48,4 +49,24 @@ func addedOrRemovedAdjustments(direction rules.Direction, referrers func() schem
 		result = result.With(adjust.AdditionalPropertiesFalse{})
 	}
 	return result
+}
+
+// addedEnumValueAdjustments returns the facts about a value added to the enum
+// of a property that alter how the change is judged: another anyOf branch of
+// the base already accepted the value.
+func addedEnumValueAdjustments(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, referrers func() schemawalk.Referrers) adjust.List {
+	if values.OpenUnionAccepted(property, propertyDiff, value, referrers) {
+		return adjust.List{adjust.OpenUnion{}}
+	}
+	return nil
+}
+
+// removedEnumValueAdjustments is addedEnumValueAdjustments for a value
+// removed from the enum: another anyOf branch of the revision still accepts
+// it.
+func removedEnumValueAdjustments(property schemawalk.Property, propertyDiff *diff.SchemaDiff, value any, referrers func() schemawalk.Referrers) adjust.List {
+	if values.OpenUnionStillAccepts(property, propertyDiff, value, referrers) {
+		return adjust.List{adjust.OpenUnion{}}
+	}
+	return nil
 }

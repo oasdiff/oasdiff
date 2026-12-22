@@ -2,6 +2,7 @@ package diffwalk
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/rules"
@@ -40,6 +41,18 @@ func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model
 		change = model.PrependDetail(change, "media-type-detail", info.MediaType)
 	}
 	return change
+}
+
+// AddedEnumValueAdjustments returns the facts about a value added to the enum
+// of the body's own schema that alter how the change is judged.
+func (info MediaTypeInfo) AddedEnumValueAdjustments(value any) adjust.List {
+	return addedEnumValueAdjustments(schemawalk.Property{}, info.SchemaDiff, value, info.Referrers)
+}
+
+// RemovedEnumValueAdjustments is AddedEnumValueAdjustments for a value
+// removed from the enum.
+func (info MediaTypeInfo) RemovedEnumValueAdjustments(value any) adjust.List {
+	return removedEnumValueAdjustments(schemawalk.Property{}, info.SchemaDiff, value, info.Referrers)
 }
 
 // Referrers returns the references to every schema under info.SchemaDiff
