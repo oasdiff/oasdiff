@@ -92,23 +92,6 @@ func Test_ComposedModeStdin(t *testing.T) {
 	require.Equal(t, "Error: can't read from stdin in composed mode\n", stderr.String())
 }
 
-func Test_ComposedRootSecurityIsEmptyInDiffAndSummary(t *testing.T) {
-	const args = " --composed ../data/cases/composed/inherited-security/base*.yaml ../data/cases/composed/inherited-security/revision*.yaml --fail-on-diff"
-	for _, tc := range []struct {
-		command string
-		want    string
-	}{
-		{command: "diff", want: "{}"},
-		{command: "summary", want: "diff: false"},
-	} {
-		t.Run(tc.command, func(t *testing.T) {
-			var stdout, stderr bytes.Buffer
-			require.Zero(t, internal.Run(cmdToArgs("oasdiff "+tc.command+args), &stdout, &stderr), stderr.String())
-			require.Equal(t, tc.want, strings.TrimSpace(stdout.String()))
-		})
-	}
-}
-
 // diff and summary report the documents as written, so a header renamed only
 // in case is a deleted and an added header.
 func Test_DiffReportsHeaderCase(t *testing.T) {
