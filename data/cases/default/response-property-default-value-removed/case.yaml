@@ -2,7 +2,7 @@ description: Removing response body default value or response body property defa
 changes:
     - id: response-body-default-value-removed
       level: info
-      text: the response body `text/plain` default value `Error` was removed for the status `404`
+      text: the response body default value `Error` was removed for the status `404`
       operation: POST
       operationId: createOneGroup
       path: /api/v1.0/groups

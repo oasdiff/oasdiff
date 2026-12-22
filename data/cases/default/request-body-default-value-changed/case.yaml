@@ -9,7 +9,7 @@ changes:
       base: "16:11"
     - id: request-body-default-value-changed
       level: info
-      text: 'the request body `text/plain` default value changed from `Default` to `NewDefault` (media type: text/plain)'
+      text: 'the request body default value changed from `Default` to `NewDefault` (media type: text/plain)'
       operation: POST
       operationId: createProduct
       path: /products
