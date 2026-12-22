@@ -1,6 +1,7 @@
 package diffwalk
 
 import (
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
@@ -17,14 +18,22 @@ func WalkModifiedResponseSchemas(
 		if responseDiff.ContentDiff == nil {
 			return
 		}
-		modifiedMediaTypes := responseDiff.ContentDiff.MediaTypeModified
-		for mediaType, mediaTypeDiff := range modifiedMediaTypes {
+		for mediaType, mediaTypeDiff := range responseDiff.ContentDiff.MediaTypeModified {
 			walkMediaTypeSchemas(mediaTypeDiff, rules.DirectionResponse, MediaTypeInfo{
 				OpInfo:           o,
 				ResponseStatus:   responseStatus,
 				MediaType:        mediaType,
-				MediaTypeDetails: formatMediaTypeDetails(mediaType, len(modifiedMediaTypes)),
+				MediaTypeDetails: mediaTypeDetails(mediaType, responseContent(responseDiff.Base), responseContent(responseDiff.Revision)),
 			}, processor)
 		}
 	})
+}
+
+// responseContent returns the media types of the response, or nil if there
+// is no response.
+func responseContent(response *openapi3.Response) openapi3.Content {
+	if response == nil {
+		return nil
+	}
+	return response.Content
 }
