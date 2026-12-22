@@ -2,7 +2,7 @@ description: Removing the pattern of a string request body accepts more bodies.
 changes:
     - id: request-body-pattern-removed
       level: info
-      text: the request body `text/plain` pattern `^[a-z]+$` was removed
+      text: the request's body pattern `^[a-z]+$` was removed
       operation: POST
       path: /test
       base: "13:15"

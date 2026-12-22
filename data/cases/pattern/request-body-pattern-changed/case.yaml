@@ -2,7 +2,7 @@ description: Changing the pattern of a string request body may reject bodies tha
 changes:
     - id: request-body-pattern-changed
       level: warning
-      text: the request body `text/plain` pattern changed from `^[a-z]+$` to `^[A-Z]+$`
+      text: the request's body pattern changed from `^[a-z]+$` to `^[A-Z]+$`
       comment: This is a warning because adding or changing a pattern may restrict the accepted values and break existing clients. For pattern changes, it is difficult to automatically analyze if the new pattern is a superset of the previous pattern (e.g. changed from '[0-9]+' to '[0-9]*')
       operation: POST
       path: /test

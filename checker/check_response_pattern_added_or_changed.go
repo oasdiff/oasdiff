@@ -23,13 +23,13 @@ func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, config *Config) C
 			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "pattern")
 
 			id := ResponseBodyPatternChangedId
-			args := []any{info.MediaType, patternDiff.From, patternDiff.To, info.ResponseStatus}
+			args := []any{patternDiff.From, patternDiff.To, info.ResponseStatus}
 			if patternDiff.To == "" || patternDiff.To == nil {
 				id = ResponseBodyPatternRemovedId
-				args = []any{info.MediaType, patternDiff.From, info.ResponseStatus}
+				args = []any{patternDiff.From, info.ResponseStatus}
 			} else if patternDiff.From == "" || patternDiff.From == nil {
 				id = ResponseBodyPatternAddedId
-				args = []any{info.MediaType, patternDiff.To, info.ResponseStatus}
+				args = []any{patternDiff.To, info.ResponseStatus}
 			}
 
 			result = append(result, info.NewChange(id, args, "").

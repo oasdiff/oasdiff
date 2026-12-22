@@ -2,7 +2,7 @@ description: Changing the pattern of a string request body to one that matches e
 changes:
     - id: request-body-pattern-generalized
       level: info
-      text: the request body `text/plain` pattern changed from `^[a-z]+$` to a more general pattern `.*`
+      text: the request's body pattern changed from `^[a-z]+$` to a more general pattern `.*`
       operation: POST
       path: /test
       base: "13:15"

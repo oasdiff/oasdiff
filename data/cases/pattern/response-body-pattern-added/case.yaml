@@ -2,7 +2,7 @@ description: Adding a pattern to a string response body narrows what clients rec
 changes:
     - id: response-body-pattern-added
       level: info
-      text: the response body `text/plain` pattern `^[a-z]+$` was added for the status `200`
+      text: the response's body pattern `^[a-z]+$` was added for the status `200`
       operation: POST
       path: /test
       revision: "15:17"

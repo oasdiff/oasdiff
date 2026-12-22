@@ -27,13 +27,13 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, config *Config) C
 			if patternDiff.To == "" {
 				result = append(result, info.NewChange(
 					RequestBodyPatternRemovedId,
-					[]any{info.MediaType, patternDiff.From},
+					[]any{patternDiff.From},
 					"",
 				).WithSources(baseSource, revisionSource))
 			} else if patternDiff.From == "" {
 				result = append(result, info.NewChange(
 					RequestBodyPatternAddedId,
-					[]any{info.MediaType, patternDiff.To},
+					[]any{patternDiff.To},
 					PatternAddedCommentId,
 				).WithSources(baseSource, revisionSource))
 			} else {
@@ -45,7 +45,7 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, config *Config) C
 				}
 				result = append(result, info.NewChange(
 					id,
-					[]any{info.MediaType, patternDiff.From, patternDiff.To},
+					[]any{patternDiff.From, patternDiff.To},
 					comment,
 				).WithSources(baseSource, revisionSource))
 			}

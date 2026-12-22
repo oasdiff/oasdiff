@@ -1,0 +1,16 @@
+description: With patterns added for two media types, each change names its media type once.
+changes:
+    - id: request-body-pattern-added
+      level: error
+      text: 'the request''s body pattern `^[0-9]+$` was added (media type: application/json)'
+      comment: This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients
+      operation: POST
+      path: /test
+      revision: "13:15"
+    - id: request-body-pattern-added
+      level: error
+      text: 'the request''s body pattern `^[a-z]+$` was added (media type: text/plain)'
+      comment: This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients
+      operation: POST
+      path: /test
+      revision: "17:15"
