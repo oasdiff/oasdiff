@@ -26,16 +26,16 @@ func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, config *Con
 			return
 		}
 
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 
-		defaultValueDiff := p.ParamDiff.SchemaDiff.DefaultDiff
+		defaultValueDiff := p.SchemaDiff.DefaultDiff
 		if defaultValueDiff.Empty() {
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "default")
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "default")
 		appendResultItem := func(messageId string, a ...any) {
 			result = append(result, p.NewChange(
 				messageId,
