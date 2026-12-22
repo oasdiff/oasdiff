@@ -34,6 +34,8 @@ type MediaTypeInfo struct {
 func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	change := info.OpInfo.NewChange(id, args, comment).WithSchema(info.SchemaDiff, info.SchemaDiff, "").
 		WithAllOfDisclaimers(false, info.SchemaDiff)
+	// The item schema is always named, or a streamed item reads as the body
+	// itself. The media type is left out if it is the only one, to stay concise.
 	if info.itemSchema {
 		change = model.PrependDetail(change, "item-schema-detail")
 	}
