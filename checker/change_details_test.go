@@ -14,8 +14,7 @@ func TestChangeDetailsUseTheReportLanguageAndFormat(t *testing.T) {
 		name, id, want string
 	}{
 		{"deprecation/parameter-deprecated-message-includes-sunset-and-stability", checker.RequestParameterDeprecatedId, "(fecha de expiración: <9999-08-10>, estabilidad: <beta>)"},
-		{"deprecation/request-property-deprecation-check-all-of", checker.RequestPropertyDeprecatedWithSunsetId, "(tipo de media: <application/json>)"},
-		{"item-schema/item-schema-does-not-report-the-body-schema", checker.RequestPropertyBecameRequiredId, "(esquema de ítem)"},
+		{"deprecation/request-property-deprecated-streamed-item-multi-media-type", checker.RequestPropertyDeprecatedId, "(estabilidad: <beta>) (tipo de media: <application/json-seq>) (esquema de ítem)"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			d := caseDiff(t, casesDir+"/"+tc.name, caseOptions{}, nil)
@@ -26,12 +25,12 @@ func TestChangeDetailsUseTheReportLanguageAndFormat(t *testing.T) {
 	}
 }
 
-func TestIgnoreUnquotedMediaTypeDetail(t *testing.T) {
-	d := caseDiff(t, casesDir+"/any-of/request-body-any-of-multi-media-type-details", caseOptions{}, nil)
-	changes := checker.CheckBackwardCompatibility(allChecksConfig(), d)
+func TestIgnoreUnquotedDetails(t *testing.T) {
+	d := caseDiff(t, casesDir+"/deprecation/request-property-deprecated-streamed-item-multi-media-type", caseOptions{}, nil)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 	require.Len(t, changes, 2)
-	line := "post /pets removed `#/components/schemas/cat` from the request body `anyof` list (media type: application/json)"
+	line := "post /events request property `source` deprecated (stability: beta) (media type: application/json-seq) (item schema)"
 	l := checker.NewDefaultLocalizer()
-	require.True(t, changes[0].MatchIgnore("/pets", line, l))
-	require.False(t, changes[1].MatchIgnore("/pets", line, l))
+	require.True(t, changes[0].MatchIgnore("/events", line, l))
+	require.False(t, changes[1].MatchIgnore("/events", line, l))
 }
