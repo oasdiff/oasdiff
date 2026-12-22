@@ -272,7 +272,7 @@ func BoundCheck(diffReport *diff.Diff, config *Config) Changes {
 			p.NewChange)...)
 	})
 	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
-		result = append(result, boundSchemaChanges(h.HeaderDiff.SchemaDiff, DirectionResponse, "header", h.OpInfo,
+		result = append(result, boundSchemaChanges(h.SchemaDiff, DirectionResponse, "header", h.OpInfo,
 			func(values []any) []any { return append(append([]any{h.HeaderName}, values...), h.ResponseStatus) },
 			h.NewChange)...)
 	})

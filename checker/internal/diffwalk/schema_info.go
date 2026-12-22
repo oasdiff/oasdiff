@@ -9,8 +9,8 @@ import (
 	"github.com/oasdiff/oasdiff/diff"
 )
 
-// SchemaInfo is the schema of a body or of a parameter, which the walk of its
-// properties starts from.
+// SchemaInfo is the schema of a body, of a parameter or of a response header,
+// which the walk of its properties starts from.
 type SchemaInfo struct {
 	SchemaDiff *diff.SchemaDiff
 	referrers  func() schemawalk.Referrers
