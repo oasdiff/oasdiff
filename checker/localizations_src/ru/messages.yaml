@@ -325,15 +325,15 @@ response-property-pattern-removed: у свойства %s для ответа с
 response-property-default-value-added: добавлено значение по умолчанию %s для свойства ответа %s для статуса %s
 response-property-default-value-changed: значение по умолчанию для свойства ответа %s изменено с %s на %s для статуса %s
 response-property-default-value-removed: удалено значение по умолчанию %s для свойства ответа %s для статуса %s
-response-body-default-value-added: "добавлено значение по умолчанию %[2]s для тела ответа %[1]s для статуса %[3]s"
-response-body-default-value-changed: значение по умолчанию для тела ответа %s изменено с %s на %s для статуса %s
-response-body-default-value-removed: "удалено значение по умолчанию %[2]s для тела ответа %[1]s для статуса %[3]s"
+response-body-default-value-added: "добавлено значение по умолчанию %s для тела ответа для статуса %s"
+response-body-default-value-changed: "значение по умолчанию для тела ответа изменено с %s на %s для статуса %s"
+response-body-default-value-removed: "удалено значение по умолчанию %s для тела ответа для статуса %s"
 request-property-default-value-added: добавлено значение по умолчанию %s для свойства запроса %s
 request-property-default-value-changed: значение по умолчанию для свойства запроса %s изменено с %s на %s
 request-property-default-value-removed: удалено значение по умолчанию %s для свойства запроса %s
-request-body-default-value-added: "добавлено значение по умолчанию %[2]s для тела запроса %[1]s"
-request-body-default-value-changed: "значение по умолчанию для тела запроса %s изменено с %s на %s"
-request-body-default-value-removed: удалено значение по умолчанию %s для тела запроса %s
+request-body-default-value-added: "добавлено значение по умолчанию %s для тела запроса"
+request-body-default-value-changed: "значение по умолчанию для тела запроса изменено с %s на %s"
+request-body-default-value-removed: "удалено значение по умолчанию %s для тела запроса"
 request-body-any-of-added: добавлено %s в список `anyOf` тела запроса
 request-body-any-of-removed: удалён %s из списка `anyOf` тела запроса
 request-property-any-of-added: добавлено %s в список `anyOf` свойства запроса %s
@@ -772,15 +772,15 @@ webhook-added: "webhook %s добавлен"
 webhook-removed: "webhook %s удалён"
 webhook-removed-with-deprecation: "webhook %s удалён с процедурой deprecation"
 webhook-removed-before-sunset: "webhook %s удалён до даты sunset %s"
-request-body-const-added: "тело запроса %s получило значение const %s"
-request-body-const-removed: "у тела запроса %s удалено значение const %s"
-request-body-const-changed: "у тела запроса %s значение const изменено с %s на %s"
+request-body-const-added: "тело запроса получило значение const %s"
+request-body-const-removed: "у тела запроса удалено значение const %s"
+request-body-const-changed: "у тела запроса значение const изменено с %s на %s"
 request-property-const-added: "свойство запроса %s получило значение const %s"
 request-property-const-removed: "у свойства запроса %s удалено значение const %s"
 request-property-const-changed: "у свойства запроса %s значение const изменено с %s на %s"
-response-body-const-added: "тело ответа %s получило значение const %s для статуса %s"
-response-body-const-removed: "у тела ответа %s удалено значение const %s для статуса %s"
-response-body-const-changed: "у тела ответа %s значение const изменено с %s на %s для статуса %s"
+response-body-const-added: "тело ответа получило значение const %s для статуса %s"
+response-body-const-removed: "у тела ответа удалено значение const %s для статуса %s"
+response-body-const-changed: "у тела ответа значение const изменено с %s на %s для статуса %s"
 response-property-const-added: "свойство ответа %s получило значение const %s для статуса %s"
 response-property-const-removed: "у свойства ответа %s удалено значение const %s для статуса %s"
 response-property-const-changed: "у свойства ответа %s значение const изменено с %s на %s для статуса %s"
