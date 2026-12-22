@@ -2,7 +2,7 @@ description: Adding request body default value or request property default value
 changes:
     - id: request-body-default-value-added
       level: info
-      text: 'the request body `text/plain` default value `Default` was added (media type: text/plain)'
+      text: 'the request body default value `Default` was added (media type: text/plain)'
       operation: POST
       operationId: createProduct
       path: /products
