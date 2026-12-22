@@ -27,12 +27,10 @@ func formatMediaTypeDetails(mediaType string, totalMediaTypes int) string {
 	return "(media type: " + mediaType + ")"
 }
 
-// NewChange returns an model.ApiChange with info's plumbing pre-filled, for the
-// caller to decorate further.
+// NewChange returns a change to the body's own schema.
 //
-// It does not append ResponseStatus to args, though response checks generally
-// pass it: each check ID's args shape is fixed at the localization layer, so
-// the check owns that decision.
+// It does not add ResponseStatus to args: the message of each check id fixes
+// its args, so a response check passes the status itself.
 func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return info.addSchemaInfo(info.OpInfo.NewChange(id, args, comment)).WithDetails(info.MediaTypeDetails)
 }
