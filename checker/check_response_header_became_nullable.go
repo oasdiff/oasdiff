@@ -20,7 +20,7 @@ const (
 func ResponseHeaderBecameNullableCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
-		if id, comment := nullchange.ChangeId(nil, h.HeaderDiff.SchemaDiff, ResponseHeaderBecameNullableId, ResponseHeaderBecameNotNullableId); id != "" {
+		if id, comment := nullchange.ChangeId(nil, h.SchemaDiff, ResponseHeaderBecameNullableId, ResponseHeaderBecameNotNullableId); id != "" {
 			baseSource, revisionSource := location.HeaderSources(h.OpInfo, h.ResponseDiff, h.HeaderDiff)
 			result = append(result, h.NewChange(
 				id,

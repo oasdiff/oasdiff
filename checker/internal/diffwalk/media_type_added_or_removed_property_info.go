@@ -1,27 +1,17 @@
 package diffwalk
 
-import (
-	"github.com/getkin/kin-openapi/openapi3"
+import "github.com/oasdiff/oasdiff/checker/internal/model"
 
-	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
-)
-
-// MediaTypeAddedOrRemovedPropertyInfo is what WalkAddedProperties and
-// WalkRemovedProperties hand their processor. Such a property is on one side
-// only, so it has a schema but no diff, and the change is recorded at the
-// schema it was added to or removed from.
+// MediaTypeAddedOrRemovedPropertyInfo is what MediaTypeInfo.WalkAddedProperties
+// and WalkRemovedProperties hand their processor: a property that was added
+// or removed, with the body it is in.
 type MediaTypeAddedOrRemovedPropertyInfo struct {
 	MediaTypeInfo
-	schemawalk.Property
-	Schema  *openapi3.Schema
-	removed bool // whether the property was removed (true) or added (false)
+	AddedOrRemovedPropertyInfo
 }
 
-// NewChange shadows the promoted body-level helper so the change records
-// where the property was added or removed.
+// NewChange returns a change at the schema the property was added to or
+// removed from.
 func (p MediaTypeAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.MediaTypeInfo.NewChange(id, args, comment).WithSchema(p.SchemaDiff, p.Parent, p.FullName()).
-		WithAllOfDisclaimers(p.UnderAllOf, nil).
-		WithAdjustments(addedOrRemovedAdjustments(p.direction, p.Referrers, p.Property, p.removed))
+	return p.addPropertyInfo(p.MediaTypeInfo.NewChange(id, args, comment))
 }

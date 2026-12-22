@@ -1,11 +1,7 @@
 package checker
 
 import (
-	"fmt"
-
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
-	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -17,52 +13,18 @@ const (
 func RequestParameterEnumValueUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 
 		result = append(result, checkParameterEnumDiff(
 			p.OpInfo,
-			p.NewChange,
-			p.ParamDiff.SchemaDiff,
+			p,
+			p.SchemaDiff,
 			RequestParameterEnumValueRemovedId,
 			RequestParameterEnumValueAddedId,
 			func(enumVal any) []any { return []any{enumVal, p.Location, p.ParamName} },
 		)...)
 	})
-	return result
-}
-
-func checkParameterEnumDiff(
-	opInfo diffwalk.OpInfo,
-	newChange diffwalk.NewChangeFunc,
-	schemaDiff *diff.SchemaDiff,
-	removedId, addedId string,
-	makeArgs func(enumVal any) []any,
-) Changes {
-	result := make(Changes, 0)
-	enumDiff := schemaDiff.EnumDiff
-	if enumDiff == nil {
-		return result
-	}
-
-	for _, enumVal := range values.DeletedEnumValues(schemaDiff) {
-		baseSource, revisionSource := location.SchemaDeletedItemSources(opInfo, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
-		result = append(result, newChange(
-			removedId,
-			makeArgs(enumVal),
-			"",
-		).WithSources(baseSource, revisionSource))
-	}
-
-	for _, enumVal := range values.AddedEnumValues(schemaDiff) {
-		baseSource, revisionSource := location.SchemaAddedItemSources(opInfo, schemaDiff, "enum", fmt.Sprintf("%v", enumVal))
-		result = append(result, newChange(
-			addedId,
-			makeArgs(enumVal),
-			"",
-		).WithSources(baseSource, revisionSource))
-	}
-
 	return result
 }
