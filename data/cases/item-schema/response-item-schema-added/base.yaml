@@ -7,4 +7,4 @@ paths:
         "200":
           description: OK
           content:
-            application/jsonl: {}
+            application/jsonl: {schema: {}}

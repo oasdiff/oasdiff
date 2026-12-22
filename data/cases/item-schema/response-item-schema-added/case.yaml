@@ -1,4 +1,4 @@
-description: An item schema added to a response says more about the items the client already receives.
+description: An item schema added to a response is reported, even when an unconstrained body schema is removed with it.
 changes:
     - id: response-body-media-type-item-schema-added
       level: info
