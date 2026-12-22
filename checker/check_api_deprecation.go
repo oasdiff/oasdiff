@@ -64,9 +64,9 @@ func APIDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
 		}
 		baseSource, revisionSource := location.OperationFieldSources(methodDiff, field)
 
+		change := opInfo.NewChange(stage.Id, stage.Args, "").WithSources(baseSource, revisionSource)
 		// The details describe the deprecation, so they are left off a
 		// finding about the sunset date.
-		change := opInfo.NewChange(stage.Id, stage.Args, "").WithSources(baseSource, revisionSource)
 		switch stage.Id {
 		case EndpointReactivatedId, EndpointDeprecatedId, EndpointDeprecatedWithSunsetId:
 			change = withDeprecationDetails(change, op.Extensions, "")

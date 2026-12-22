@@ -231,15 +231,15 @@ func (c ApiChange) IsBreaking() bool {
 }
 
 func (c ApiChange) MatchIgnore(ignorePath, ignoreLine string, l Localizer) bool {
-	if ignorePath == "" || ignorePath != strings.ToLower(c.Path) ||
-		!strings.Contains(ignoreLine, strings.ToLower(c.Operation+" "+c.Path)) {
+	if ignorePath == "" {
 		return false
 	}
-	if strings.Contains(ignoreLine, strings.ToLower(c.GetUncolorizedText(l))) {
-		return true
-	}
-	// Older ignore files have English details with unquoted values.
-	return c.detail != nil && strings.Contains(ignoreLine, strings.ToLower(c.WithDetails(c.Details).GetUncolorizedText(l)))
+
+	return ignorePath == strings.ToLower(c.Path) &&
+		strings.Contains(ignoreLine, strings.ToLower(c.Operation+" "+c.Path)) &&
+		(strings.Contains(ignoreLine, strings.ToLower(c.GetUncolorizedText(l))) ||
+			// Older ignore files have English details with unquoted values.
+			c.detail != nil && strings.Contains(ignoreLine, strings.ToLower(c.WithDetails(c.Details).GetUncolorizedText(l))))
 }
 
 func (c ApiChange) GetId() string {

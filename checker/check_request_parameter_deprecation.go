@@ -44,10 +44,10 @@ func RequestParameterDeprecationCheck(diffReport *diff.Diff, config *Config) Cha
 		// deprecated is a field of the Parameter Object, not of its schema.
 		baseSource, revisionSource := location.ParameterFieldSources(p.OpInfo, p.ParamDiff, "deprecated")
 
-		// The details describe the deprecation, so they are left off a finding
-		// about the sunset date.
 		change := p.OpInfo.NewChange(stage.Id, append([]any{p.Location, p.ParamName}, stage.Args...), "").
 			WithSources(baseSource, revisionSource)
+		// The details describe the deprecation, so they are left off a finding
+		// about the sunset date.
 		if stage.Id == RequestParameterReactivatedId || stage.Id == RequestParameterDeprecatedId {
 			sunset := ""
 			if stage.Sunset.IsValid() {

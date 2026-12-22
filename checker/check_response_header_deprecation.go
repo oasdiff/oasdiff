@@ -52,10 +52,10 @@ func ResponseHeaderDeprecationCheck(diffReport *diff.Diff, config *Config) Chang
 		}
 		baseSource, revisionSource := location.HeaderFieldSources(h.OpInfo, h.ResponseDiff, h.HeaderDiff, field)
 
-		// The stability level describes the deprecation, so it is left off a
-		// finding about the sunset date, and off a reactivation.
 		change := h.OpInfo.NewChange(stage.Id, append([]any{h.HeaderName, h.ResponseStatus}, stage.Args...), "").
 			WithSources(baseSource, revisionSource)
+		// The stability level describes the deprecation, so it is left off a
+		// finding about the sunset date, and off a reactivation.
 		if stage.Id == ResponseHeaderDeprecatedId || stage.Id == ResponseHeaderDeprecatedWithSunsetId {
 			change = withDeprecationDetails(change, op.Extensions, "")
 		}
