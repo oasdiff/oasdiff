@@ -75,11 +75,11 @@ request-body-became-enum: request body was restricted to a list of enum values
 request-body-enum-value-removed: request body enum value removed %s
 request-body-enum-value-added: "request body enum value added %s"
 request-body-became-not-enum: removed the enum constraint from the request body
-response-mediatype-enum-value-removed: response schema %s enum value removed %s
-response-mediatype-became-enum: "the response schema %s for the response status %s was restricted to a list of enum values"
+response-mediatype-enum-value-removed: "response schema enum value removed %s"
+response-mediatype-became-enum: "the response schema for the response status %s was restricted to a list of enum values"
 response-mediatype-enum-value-added-comment: "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum."
-response-mediatype-enum-value-added: "added the new %s enum value to the response schema %s for the response status %s"
-response-mediatype-became-not-enum: removed the enum constraint from the response schema %s for the response status %s
+response-mediatype-enum-value-added: "added the new %s enum value to the response schema for the response status %s"
+response-mediatype-became-not-enum: "removed the enum constraint from the response schema for the response status %s"
 response-mediatype-became-not-enum-comment: The server may now return any value of the schema's type, including values the previous enum excluded, so a client written against it may not handle the response.
 request-header-property-became-required: the %s request header's property %s became required
 request-header-property-became-enum: the %s request header's property %s was restricted to a list of enum values
