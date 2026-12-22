@@ -28,6 +28,8 @@ func TestRuleLocalizations(t *testing.T) {
 		for _, id := range []string{
 			"deprecation-detail-stability", "deprecation-detail-sunset", "deprecation-detail-sunset-stability",
 			"media-type-detail", "item-schema-detail",
+			checker.SharedSchemaDetailNameId, checker.SharedSchemaDetailAlsoId,
+			checker.SharedSchemaDetailAlsoMoreId, checker.SharedSchemaDetailAlsoCyclicId,
 		} {
 			message := "messages." + id
 			if localizer.Get(message) == message {

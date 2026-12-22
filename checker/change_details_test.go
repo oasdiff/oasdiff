@@ -33,4 +33,5 @@ func TestIgnoreUnquotedDetails(t *testing.T) {
 	l := checker.NewDefaultLocalizer()
 	require.True(t, changes[0].MatchIgnore("/events", line, l))
 	require.False(t, changes[1].MatchIgnore("/events", line, l))
+	require.False(t, changes[0].MatchIgnore("/other", line, l))
 }
