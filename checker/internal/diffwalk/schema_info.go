@@ -25,7 +25,9 @@ func newSchemaInfo(schemaDiff *diff.SchemaDiff, direction rules.Direction) Schem
 	}
 }
 
-// addSchemaInfo records that change is in the schema itself.
+// addSchemaInfo records that change is in the schema itself. The walk starts
+// at this schema, so it is under no allOf branch: the disclaimer depends only
+// on whether the schema has an allOf of its own.
 func (s SchemaInfo) addSchemaInfo(change model.ApiChange) model.ApiChange {
 	return change.WithSchema(s.SchemaDiff, s.SchemaDiff, "").WithAllOfDisclaimers(false, s.SchemaDiff)
 }
