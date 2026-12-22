@@ -58,11 +58,11 @@ request-body-became-enum: тело запроса было ограничено 
 request-body-enum-value-removed: значение перечисления тела запроса удалено %s
 request-body-enum-value-added: "значение перечисления тела запроса добавлено %s"
 request-body-became-not-enum: удалено ограничение enum тела запроса
-response-mediatype-enum-value-removed: значение перечисления схемы ответа %s удалено %s
-response-mediatype-became-enum: "схема ответа %s для статуса ответа %s была ограничена списком значений перечисления"
+response-mediatype-enum-value-removed: "значение перечисления схемы ответа удалено %s"
+response-mediatype-became-enum: "схема ответа для статуса ответа %s была ограничена списком значений перечисления"
 response-mediatype-enum-value-added-comment: "Сервер теперь может вернуть значение, которое исключал прежний контракт, поэтому клиент, написанный по нему, может не обработать ответ. Если набор значений предполагает расширение, объявите его через x-extensible-enum."
-response-mediatype-enum-value-added: "добавлено новое enum значение %s в схему ответа %s для ответа со статусом %s"
-response-mediatype-became-not-enum: удалено ограничение enum схемы ответа %s для статуса ответа %s
+response-mediatype-enum-value-added: "добавлено новое enum значение %s в схему ответа для ответа со статусом %s"
+response-mediatype-became-not-enum: "удалено ограничение enum схемы ответа для статуса ответа %s"
 response-mediatype-became-not-enum-comment: Сервер теперь может вернуть любое значение типа схемы, включая значения, которые исключал прежний enum, поэтому клиент, написанный по нему, может не обработать ответ.
 request-header-property-became-required: в заголовке запроса %s поле %s стало обязательным
 request-header-property-became-enum: свойство %s заголовка запроса %s было ограничено списком значений перечисления
