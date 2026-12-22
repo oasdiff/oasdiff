@@ -2,7 +2,7 @@ description: Changing request property const value.
 changes:
     - id: request-property-const-changed
       level: error
-      text: the `status` request property const value changed from `active` to `inactive`
+      text: 'the `status` request property const value changed from `active` to `inactive` (media type: application/json)'
       operation: POST
       operationId: createProduct
       path: /products

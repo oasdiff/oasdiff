@@ -1,6 +1,7 @@
 package diffwalk
 
 import (
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 )
 
@@ -17,10 +18,11 @@ type MediaTypeInfo struct {
 	MediaTypeDetails string
 }
 
-// formatMediaTypeDetails returns media type context for messages.
-// Returns empty string if only one media type exists to keep messages concise.
-func formatMediaTypeDetails(mediaType string, totalMediaTypes int) string {
-	if totalMediaTypes <= 1 {
+// mediaTypeDetails names the media type of a change, for a body that has more
+// than one media type in the base or in the revision. With a single media
+// type the operation already says which body changed.
+func mediaTypeDetails(mediaType string, base, revision openapi3.Content) string {
+	if len(base) <= 1 && len(revision) <= 1 {
 		return ""
 	}
 	return "(media type: " + mediaType + ")"
