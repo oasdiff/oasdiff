@@ -11,5 +11,5 @@ type MediaTypePropertyInfo struct {
 
 // NewChange returns a change to the property.
 func (p MediaTypePropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.decorate(p.MediaTypeInfo.NewChange(id, args, comment))
+	return p.addPropertyInfo(p.MediaTypeInfo.NewChange(id, args, comment))
 }

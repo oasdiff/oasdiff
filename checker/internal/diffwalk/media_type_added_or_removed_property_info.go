@@ -13,5 +13,5 @@ type MediaTypeAddedOrRemovedPropertyInfo struct {
 // NewChange returns a change at the schema the property was added to or
 // removed from.
 func (p MediaTypeAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.decorate(p.MediaTypeInfo.NewChange(id, args, comment))
+	return p.addPropertyInfo(p.MediaTypeInfo.NewChange(id, args, comment))
 }

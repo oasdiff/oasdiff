@@ -15,9 +15,9 @@ type PropertyInfo struct {
 	root         SchemaInfo
 }
 
-// decorate records that change is in the property, and adds what the walk
+// addPropertyInfo records that change is in the property, and adds what the walk
 // knows about the place it was found at.
-func (p PropertyInfo) decorate(change model.ApiChange) model.ApiChange {
+func (p PropertyInfo) addPropertyInfo(change model.ApiChange) model.ApiChange {
 	return change.WithSchema(p.root.SchemaDiff, p.PropertyDiff, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, p.PropertyDiff).
 		WithAdjustments(PropertyAdjustments(p.Property, p.PropertyDiff))

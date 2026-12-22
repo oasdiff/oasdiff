@@ -11,5 +11,5 @@ type ParamPropertyInfo struct {
 
 // NewChange returns a change to the property.
 func (p ParamPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.decorate(p.ParamInfo.NewChange(id, args, comment))
+	return p.addPropertyInfo(p.ParamInfo.NewChange(id, args, comment))
 }

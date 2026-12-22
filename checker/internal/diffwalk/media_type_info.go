@@ -34,7 +34,7 @@ func formatMediaTypeDetails(mediaType string, totalMediaTypes int) string {
 // pass it: each check ID's args shape is fixed at the localization layer, so
 // the check owns that decision.
 func (info MediaTypeInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return info.decorate(info.OpInfo.NewChange(id, args, comment)).WithDetails(info.MediaTypeDetails)
+	return info.addSchemaInfo(info.OpInfo.NewChange(id, args, comment)).WithDetails(info.MediaTypeDetails)
 }
 
 // WalkProperties invokes processor for every modified property under

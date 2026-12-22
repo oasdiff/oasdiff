@@ -13,5 +13,5 @@ type ParamAddedOrRemovedPropertyInfo struct {
 // NewChange returns a change at the schema the property was added to or
 // removed from.
 func (p ParamAddedOrRemovedPropertyInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.decorate(p.ParamInfo.NewChange(id, args, comment))
+	return p.addPropertyInfo(p.ParamInfo.NewChange(id, args, comment))
 }

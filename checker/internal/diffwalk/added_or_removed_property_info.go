@@ -16,9 +16,9 @@ type AddedOrRemovedPropertyInfo struct {
 	root    SchemaInfo
 }
 
-// decorate records that change is at the schema the property was added to or
+// addPropertyInfo records that change is at the schema the property was added to or
 // removed from, and adds what the walk knows about that place.
-func (p AddedOrRemovedPropertyInfo) decorate(change model.ApiChange) model.ApiChange {
+func (p AddedOrRemovedPropertyInfo) addPropertyInfo(change model.ApiChange) model.ApiChange {
 	return change.WithSchema(p.root.SchemaDiff, p.Parent, p.FullName()).
 		WithAllOfDisclaimers(p.UnderAllOf, nil).
 		WithAdjustments(addedOrRemovedAdjustments(p.root.direction, p.root.Referrers, p.Property, p.removed))

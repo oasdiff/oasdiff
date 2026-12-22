@@ -25,8 +25,8 @@ func newSchemaInfo(schemaDiff *diff.SchemaDiff, direction rules.Direction) Schem
 	}
 }
 
-// decorate records that change is in the schema itself.
-func (s SchemaInfo) decorate(change model.ApiChange) model.ApiChange {
+// addSchemaInfo records that change is in the schema itself.
+func (s SchemaInfo) addSchemaInfo(change model.ApiChange) model.ApiChange {
 	return change.WithSchema(s.SchemaDiff, s.SchemaDiff, "").WithAllOfDisclaimers(false, s.SchemaDiff)
 }
 

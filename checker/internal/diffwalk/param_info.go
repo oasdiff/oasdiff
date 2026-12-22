@@ -30,7 +30,7 @@ func newParamInfo(opInfo OpInfo, location, name string, paramDiff *diff.Paramete
 
 // NewChange returns a change to the parameter's own schema.
 func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiChange {
-	return p.decorate(p.OpInfo.NewChange(id, args, comment))
+	return p.addSchemaInfo(p.OpInfo.NewChange(id, args, comment))
 }
 
 // WalkProperties invokes processor for every modified property under the
