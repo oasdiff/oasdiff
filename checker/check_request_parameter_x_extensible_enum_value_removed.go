@@ -14,8 +14,8 @@ const (
 func RequestParameterXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		for _, enumVal := range values.DeletedExtensibleEnumValues(p.ParamDiff.SchemaDiff) {
-			baseSource, revisionSource := location.SchemaDeletedItemSources(p.OpInfo, p.ParamDiff.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
+		for _, enumVal := range values.DeletedExtensibleEnumValues(p.SchemaDiff) {
+			baseSource, revisionSource := location.SchemaDeletedItemSources(p.OpInfo, p.SchemaDiff, diff.XExtensibleEnumExtension, enumVal)
 			result = append(result, p.NewChange(
 				RequestParameterXExtensibleEnumValueRemovedId,
 				[]any{enumVal, p.Location, p.ParamName},
