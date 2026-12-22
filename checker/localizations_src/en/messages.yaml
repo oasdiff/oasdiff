@@ -75,11 +75,11 @@ request-body-became-enum: request body was restricted to a list of enum values
 request-body-enum-value-removed: request body enum value removed %s
 request-body-enum-value-added: "request body enum value added %s"
 request-body-became-not-enum: removed the enum constraint from the request body
-response-mediatype-enum-value-removed: response schema %s enum value removed %s
-response-mediatype-became-enum: "the response schema %s for the response status %s was restricted to a list of enum values"
+response-mediatype-enum-value-removed: "response schema enum value removed %s"
+response-mediatype-became-enum: "the response schema for the response status %s was restricted to a list of enum values"
 response-mediatype-enum-value-added-comment: "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum."
-response-mediatype-enum-value-added: "added the new %s enum value to the response schema %s for the response status %s"
-response-mediatype-became-not-enum: removed the enum constraint from the response schema %s for the response status %s
+response-mediatype-enum-value-added: "added the new %s enum value to the response schema for the response status %s"
+response-mediatype-became-not-enum: "removed the enum constraint from the response schema for the response status %s"
 response-mediatype-became-not-enum-comment: The server may now return any value of the schema's type, including values the previous enum excluded, so a client written against it may not handle the response.
 request-header-property-became-required: the %s request header's property %s became required
 request-header-property-became-enum: the %s request header's property %s was restricted to a list of enum values
@@ -349,15 +349,15 @@ response-property-pattern-removed: the %s response's property pattern %s was rem
 response-property-default-value-added: the %s response's property default value %s was added for the status %s
 response-property-default-value-changed: the %s response's property default value changed from %s to %s for the status %s
 response-property-default-value-removed: the %s response's property default value %s was removed for the status %s
-response-body-default-value-added: the response body %s default value %s was added for the status %s
-response-body-default-value-changed: the response body %s default value changed from %s to %s for the status %s
-response-body-default-value-removed: the response body %s default value %s was removed for the status %s
+response-body-default-value-added: "the response body default value %s was added for the status %s"
+response-body-default-value-changed: "the response body default value changed from %s to %s for the status %s"
+response-body-default-value-removed: "the response body default value %s was removed for the status %s"
 request-property-default-value-added: the %s request property default value %s was added
 request-property-default-value-changed: the %s request property default value changed from %s to %s
 request-property-default-value-removed: the %s request property default value %s was removed
-request-body-default-value-added: the request body %s default value %s was added
-request-body-default-value-changed: the request body %s default value changed from %s to %s
-request-body-default-value-removed: the request body %s default value %s was removed
+request-body-default-value-added: "the request body default value %s was added"
+request-body-default-value-changed: "the request body default value changed from %s to %s"
+request-body-default-value-removed: "the request body default value %s was removed"
 request-body-any-of-added: added %s to the request body `anyOf` list
 request-body-any-of-removed: removed %s from the request body `anyOf` list
 request-property-any-of-added: added %s to the %s request property `anyOf` list
@@ -803,9 +803,9 @@ webhook-added: "webhook %s added"
 webhook-removed: "webhook %s removed"
 webhook-removed-with-deprecation: "webhook %s removed with deprecation"
 webhook-removed-before-sunset: "webhook %s removed before the sunset date %s"
-request-body-const-added: "the request body %s const value %s was added"
-request-body-const-removed: "the request body %s const value %s was removed"
-request-body-const-changed: "the request body %s const value changed from %s to %s"
+request-body-const-added: "the request body const value %s was added"
+request-body-const-removed: "the request body const value %s was removed"
+request-body-const-changed: "the request body const value changed from %s to %s"
 request-body-pattern-added: "the request's body pattern %s was added"
 request-body-pattern-removed: "the request's body pattern %s was removed"
 request-body-pattern-changed: "the request's body pattern changed from %s to %s"
@@ -813,9 +813,9 @@ request-body-pattern-generalized: "the request's body pattern changed from %s to
 request-property-const-added: "the %s request property const value %s was added"
 request-property-const-removed: "the %s request property const value %s was removed"
 request-property-const-changed: "the %s request property const value changed from %s to %s"
-response-body-const-added: "the response body %s const value %s was added for the status %s"
-response-body-const-removed: "the response body %s const value %s was removed for the status %s"
-response-body-const-changed: "the response body %s const value changed from %s to %s for the status %s"
+response-body-const-added: "the response body const value %s was added for the status %s"
+response-body-const-removed: "the response body const value %s was removed for the status %s"
+response-body-const-changed: "the response body const value changed from %s to %s for the status %s"
 response-body-pattern-added: "the response's body pattern %s was added for the status %s"
 response-body-pattern-removed: "the response's body pattern %s was removed for the status %s"
 response-body-pattern-changed: "the response's body pattern changed from %s to %s for the status %s"
