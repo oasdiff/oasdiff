@@ -79,3 +79,35 @@ changes:
       operationId: getTask
       path: /tasks
       revision: "100:20"
+    - id: response-property-enum-value-added
+      level: info
+      text: added the new `3.00` enum value to the `numberAcceptsInt/anyOf[#/components/schemas/IntEnum]` response property for the response status `200`
+      comment: Another `anyOf` branch already accepted the value, so a client written against the previous contract already handles it.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "118:20"
+    - id: response-property-enum-value-added
+      level: info
+      text: added the new `c` enum value to the `open/anyOf[#/components/schemas/Open]` response property for the response status `200`
+      comment: Another `anyOf` branch already accepted the value, so a client written against the previous contract already handles it.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "88:20"
+    - id: response-property-enum-value-added
+      level: info
+      text: 'added the new `c` enum value to the `openInline/anyOf[subschema #1]` response property for the response status `200`'
+      comment: Another `anyOf` branch already accepted the value, so a client written against the previous contract already handles it.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "24:38"
+    - id: response-property-enum-value-added
+      level: info
+      text: 'added the new `c` enum value to the `twice1Open/anyOf[#/components/schemas/Twice]` response property for the response status `200` (shared schema: `Twice`, also at `twice2Open/anyOf[#/components/schemas/Twice]`)'
+      comment: Another `anyOf` branch already accepted the value, so a client written against the previous contract already handles it.
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      revision: "115:20"

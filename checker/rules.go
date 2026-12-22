@@ -7,7 +7,6 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker/internal/transition"
 	"github.com/oasdiff/oasdiff/checker/rules"
-	"github.com/oasdiff/oasdiff/utils"
 )
 
 // The rule model (taxonomy, Effect, Guards, Level, location claims) is
@@ -611,6 +610,8 @@ func handWrittenRules() BackwardCompatibilityRules {
 		// ResponsePropertyEnumValueAddedCheck
 		newBackwardCompatibilityRule(ResponsePropertyEnumValueAddedId, ERR, ResponsePropertyEnumValueAddedCheck, DirectionResponse, AreaSchema, KindValues, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.enum:add"),
 		newBackwardCompatibilityRule(ResponseWriteOnlyPropertyEnumValueAddedId, INFO, ResponsePropertyEnumValueAddedCheck, DirectionResponse, AreaSchema, KindValues, EffectWidens, []Guard{GuardWriteOnly}, "paths.*.*.responses.*.content.*.schema.enum:add"),
+		// ResponsePropertyXExtensibleEnumValueAddedCheck
+		newBackwardCompatibilityRule(ResponsePropertyXExtensibleEnumValueAddedId, INFO, ResponsePropertyXExtensibleEnumValueAddedCheck, DirectionResponse, AreaSchema, KindValues, EffectNone, nil, "paths.*.*.responses.*.content.*.schema.x-*:change"),
 		// ResponsePropertyBecameEnumCheck
 		newBackwardCompatibilityRule(ResponsePropertyBecameEnumId, INFO, ResponsePropertyBecameEnumCheck, DirectionResponse, AreaSchema, KindValues, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.enum:add"),
 		// ResponsePropertyBecameNotEnumCheck
@@ -981,12 +982,12 @@ func GetAllChecks() BackwardCompatibilityChecks {
 // rulesToChecks return a unique list of checks from a list of rules
 func rulesToChecks(rules BackwardCompatibilityRules) BackwardCompatibilityChecks {
 	result := BackwardCompatibilityChecks{}
-	m := utils.StringSet{}
+	seen := map[string]bool{}
 	for _, rule := range rules {
 		// functions are not comparable, so we convert them to strings
 		pStr := fmt.Sprintf("%v", rule.Handler)
-		if !m.Contains(pStr) {
-			m.Add(pStr)
+		if !seen[pStr] {
+			seen[pStr] = true
 			result = append(result, rule.Handler)
 		}
 	}

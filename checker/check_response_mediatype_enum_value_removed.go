@@ -20,7 +20,7 @@ func ResponseMediaTypeEnumValueRemovedCheck(diffReport *diff.Diff, config *Confi
 		for _, enumVal := range values.DeletedEnumValues(info.SchemaDiff) {
 			baseSource, revisionSource := location.SchemaDeletedItemSources(info.OpInfo, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.NewChange(ResponseMediaTypeEnumValueRemovedId, []any{info.MediaType, enumVal}, "").
-				WithSources(baseSource, revisionSource))
+				WithSources(baseSource, revisionSource).WithAdjustments(info.RemovedEnumValueAdjustments(enumVal)))
 		}
 	})
 
