@@ -14,12 +14,12 @@ const (
 func RequestParameterBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 
-		if values.BecameNotEnum(p.ParamDiff.SchemaDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "enum")
+		if values.BecameNotEnum(p.SchemaDiff) {
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "enum")
 			result = append(result, p.NewChange(
 				RequestParameterBecameNotEnumId,
 				[]any{p.Location, p.ParamName},

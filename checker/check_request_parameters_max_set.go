@@ -14,7 +14,7 @@ const (
 func RequestParameterMaxSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 		for _, entry := range []struct {
@@ -25,11 +25,11 @@ func RequestParameterMaxSetCheck(diffReport *diff.Diff, config *Config) Changes 
 			{RequestParameterMaxSetId, "maximum", maximumBound},
 			{RequestParameterExclusiveMaxSetId, "exclusiveMaximum", exclusiveMaximumBound},
 		} {
-			value, ok := entry.bound.WasSet(p.ParamDiff.SchemaDiff)
+			value, ok := entry.bound.WasSet(p.SchemaDiff)
 			if !ok {
 				continue
 			}
-			_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, entry.field)
+			_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, entry.field)
 			result = append(result, p.NewChange(
 				entry.id,
 				[]any{p.Location, p.ParamName, value},
