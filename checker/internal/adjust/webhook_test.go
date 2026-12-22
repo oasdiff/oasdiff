@@ -13,7 +13,7 @@ import (
 // no effect. A removal under `not` has the reverse effect.
 func TestWebhook_RequestRemoval(t *testing.T) {
 	removal := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown, Level: rules.WARN}
-	required, optional := adjust.Removal{Required: true}, adjust.Removal{}
+	required, optional := adjust.RequiredRemoval, adjust.OptionalRemoval
 
 	level, comments := adjust.List{}.With(adjust.Webhook{}).With(required).Apply(removal)
 	require.Equal(t, rules.ERR, level)
@@ -42,11 +42,11 @@ func TestWebhook_RequestRemoval(t *testing.T) {
 func TestWebhook_AdditionalPropertiesFalse(t *testing.T) {
 	removal := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown, Level: rules.WARN}
 
-	level, comments := adjust.List{}.With(adjust.Webhook{}).With(adjust.AdditionalPropertiesFalse{}).With(adjust.Removal{Required: true}).Apply(removal)
+	level, comments := adjust.List{}.With(adjust.Webhook{}).With(adjust.AdditionalPropertiesFalse{}).With(adjust.RequiredRemoval).Apply(removal)
 	require.Equal(t, rules.ERR, level)
 	require.Equal(t, []string{adjust.RemovedRequiredCommentId}, comments)
 
-	level, comments = adjust.List{}.With(adjust.Webhook{}).With(adjust.AdditionalPropertiesFalse{}).With(adjust.Removal{}).Apply(removal)
+	level, comments = adjust.List{}.With(adjust.Webhook{}).With(adjust.AdditionalPropertiesFalse{}).With(adjust.OptionalRemoval).Apply(removal)
 	require.Equal(t, rules.INFO, level)
 	require.Equal(t, []string{adjust.RemovedOptionalCommentId}, comments)
 
@@ -61,7 +61,7 @@ func TestWebhook_AdditionalPropertiesFalse(t *testing.T) {
 func TestWebhook_UnknownEffectOtherThanRemoval(t *testing.T) {
 	rule := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindConstraints, Effect: rules.EffectUnknown, Level: rules.WARN}
 
-	level, comments := adjust.List{}.With(adjust.Webhook{}).With(adjust.Removal{Required: true}).Apply(rule)
+	level, comments := adjust.List{}.With(adjust.Webhook{}).With(adjust.RequiredRemoval).Apply(rule)
 	require.Equal(t, rules.WARN, level)
 	require.Empty(t, comments)
 }
@@ -75,4 +75,19 @@ func TestWebhook_KeepsUnsidedRules(t *testing.T) {
 
 	require.Equal(t, rules.ERR, level)
 	require.Empty(t, comments)
+}
+
+func TestConditionalRemoval(t *testing.T) {
+	response := rules.Rule{Direction: rules.DirectionResponse, Kind: rules.KindExistence, Effect: rules.EffectNone}
+	request := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown}
+	conditional := adjust.List{adjust.ConditionalRemoval}
+	level, comments := conditional.Apply(response)
+	require.Equal(t, rules.WARN, level)
+	require.Equal(t, []string{"removed-conditional-comment"}, comments)
+	level, _ = conditional.With(adjust.Webhook{}).Apply(request)
+	require.Equal(t, rules.WARN, level)
+	level, _ = conditional.With(adjust.Webhook{}).Apply(response)
+	require.Equal(t, rules.INFO, level)
+	level, _ = conditional.With(adjust.Guard(rules.GuardWriteOnly)).Apply(response)
+	require.Equal(t, rules.INFO, level)
 }

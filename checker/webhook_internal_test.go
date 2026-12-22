@@ -48,7 +48,7 @@ func TestWebhookUnknownEffectDecisions(t *testing.T) {
 		}
 		want, ok := webhookUnknownEffects[rule.Id]
 		require.True(t, ok, "%s: add its level in a webhook and why to webhookUnknownEffects", rule.Id)
-		level, _ := adjust.List{}.With(adjust.Webhook{}).With(adjust.Removal{Required: true}).Apply(rule.Rule)
+		level, _ := adjust.List{}.With(adjust.Webhook{}).With(adjust.RequiredRemoval).Apply(rule.Rule)
 		require.Equal(t, want.level, level, "%s: %s", rule.Id, want.reason)
 	}
 	for id := range webhookUnknownEffects {

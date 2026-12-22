@@ -8,44 +8,57 @@ const (
 	RemovedOptionalCommentId = "removed-optional-comment"
 )
 
-// Removal is a property or a parameter that was removed from a request, and
-// whether the base required it.
-//
-// Where the API receives the request, the effect of the removal is unknown
-// either way: the server cannot tell whether clients still send the element.
-// In a webhook the API sends the request and the consumer reads it. A
-// consumer may rely on a required element, so removing one widens what it
-// receives, and it could not rely on an optional one, so removing that has
-// no effect.
-type Removal struct {
-	Required bool
+// Removal records how the base required a removed property or parameter.
+type Removal uint8
+
+const (
+	OptionalRemoval Removal = iota
+	ConditionalRemoval
+	RequiredRemoval
+)
+
+// NewRemoval is for elements with a boolean required flag.
+func NewRemoval(required bool) Removal {
+	if required {
+		return RequiredRemoval
+	}
+	return OptionalRemoval
 }
 
 func (r Removal) adjust(rule rules.Rule, j judgment) judgment {
-	if !removesRequestElement(rule, j) || j.direction != rules.DirectionResponse {
+	if rule.Kind != rules.KindExistence || j.direction != rules.DirectionResponse {
 		return j
 	}
-	if r.Required {
-		j.effect = rules.EffectWidens
-	} else {
-		j.effect = rules.EffectNone
+	// A consumer may rely on a property in a particular variant. We cannot
+	// tell whether that variant occurs, so the effect remains unknown for
+	// webhook requests and becomes unknown for optional response properties.
+	if r == ConditionalRemoval {
+		if j.effect == rules.EffectNone {
+			j.effect = rules.EffectUnknown
+		}
+		return j
+	}
+	// In a webhook the API sends the request. A consumer can rely on a
+	// required element, but cannot rely on an optional one.
+	if rule.Direction == rules.DirectionRequest && j.effect == rules.EffectUnknown {
+		if r == RequiredRemoval {
+			j.effect = rules.EffectWidens
+		} else {
+			j.effect = rules.EffectNone
+		}
 	}
 	return j
 }
 
-// removesRequestElement reports whether the rule removes an element of a
-// request, with an effect the request side cannot tell.
-func removesRequestElement(rule rules.Rule, j judgment) bool {
-	return rule.Kind == rules.KindExistence && rule.Direction == rules.DirectionRequest && j.effect == rules.EffectUnknown
-}
-
 func (r Removal) commentId(rules.Rule) string {
-	if r.Required {
+	switch r {
+	case RequiredRemoval:
 		return RemovedRequiredCommentId
+	case ConditionalRemoval:
+		return "removed-conditional-comment"
+	default:
+		return RemovedOptionalCommentId
 	}
-	return RemovedOptionalCommentId
 }
 
-func (Removal) precedence() precedence {
-	return setsEffect
-}
+func (Removal) precedence() precedence { return setsEffect }

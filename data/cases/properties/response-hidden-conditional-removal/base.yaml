@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /shipments:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secrets:
+                    type: object
+                    writeOnly: true
+                    properties:
+                      kind: {type: string}
+                      code: {type: string}
+                    dependentRequired:
+                      kind: [code]
+                  kind: {type: string}
+                  token:
+                    allOf:
+                      - {type: string, writeOnly: true}
+                dependentRequired:
+                  kind: [token]
