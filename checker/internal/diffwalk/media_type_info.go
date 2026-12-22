@@ -2,7 +2,6 @@ package diffwalk
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 )
 
 // MediaTypeInfo is what WalkModifiedRequestBodySchemas and WalkModifiedResponseSchemas
@@ -62,9 +61,5 @@ func (info MediaTypeInfo) WalkRemovedProperties(processor func(p MediaTypeAddedO
 // WalkRequiredChanges invokes processor for every property of info.SchemaDiff
 // or of a schema under it that became required or optional.
 func (info MediaTypeInfo) WalkRequiredChanges(processor func(change RequiredChange)) {
-	// the body schema itself: its properties are named without a path
-	reportRequiredChanges(info.OpInfo, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
-	info.WalkProperties(func(p MediaTypePropertyInfo) {
-		reportRequiredChanges(info.OpInfo, p.PropertyDiff, p.Property, p.NewChange, processor)
-	})
+	info.walkRequiredChanges(info.OpInfo, info.NewChange, processor)
 }
