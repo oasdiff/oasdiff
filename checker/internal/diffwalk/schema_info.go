@@ -81,3 +81,22 @@ func (s SchemaInfo) addedOrRemovedProperty(removed bool, processor func(p AddedO
 		processor(AddedOrRemovedPropertyInfo{Property: property, Schema: schema, removed: removed, root: s})
 	}
 }
+
+// walkRequiredChanges invokes processor for every property of the schema or
+// of a schema under it that became required or optional. newChange returns a
+// change to the schema itself.
+func (s SchemaInfo) walkRequiredChanges(opInfo OpInfo, newChange NewChangeFunc, processor func(change RequiredChange)) {
+	// the schema itself: its properties are named without a path
+	reportRequiredChanges(opInfo, s.SchemaDiff, schemawalk.Property{}, newChange, processor)
+	s.walkProperties(func(p PropertyInfo) {
+		atProperty := func(id string, args []any, comment string) model.ApiChange {
+			return p.addPropertyInfo(newChange(id, args, comment))
+		}
+		reportRequiredChanges(opInfo, p.PropertyDiff, p.Property, atProperty, func(change RequiredChange) {
+			// The walk is at the schema that lists the property as required,
+			// and the change is about the property, so it is recorded there.
+			change.NewChange = change.NewChange.WithSchema(s.SchemaDiff, change.SchemaDiff, change.Path)
+			processor(change)
+		})
+	})
+}

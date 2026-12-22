@@ -2,7 +2,6 @@ package diffwalk
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -62,22 +61,10 @@ func (p ParamInfo) WalkRemovedProperties(processor func(prop ParamAddedOrRemoved
 // read-only property is skipped: a parameter is sent in a request, and a
 // read-only property is not.
 func (p ParamInfo) WalkPropertiesBecameRequired(processor func(change RequiredChange)) {
-	becameRequired := func(change RequiredChange) {
+	p.walkRequiredChanges(p.OpInfo, p.NewChange, func(change RequiredChange) {
 		if !change.Added || change.Revision.ReadOnly {
 			return
 		}
 		processor(change)
-	}
-
-	root := p.SchemaDiff
-	// the parameter's schema itself: its properties are named without a path
-	reportRequiredChanges(p.OpInfo, root, schemawalk.Property{}, p.NewChange, becameRequired)
-	p.WalkProperties(func(prop ParamPropertyInfo) {
-		reportRequiredChanges(p.OpInfo, prop.PropertyDiff, prop.Property, prop.NewChange, func(change RequiredChange) {
-			// The walk is at the schema that lists the property as required,
-			// and the change is about the property, so it is recorded there.
-			change.NewChange = change.NewChange.WithSchema(root, change.SchemaDiff, change.Path)
-			becameRequired(change)
-		})
 	})
 }
