@@ -64,6 +64,12 @@ func decide(edit metaschema.Edit, claims []claimant) Edit {
 		return row
 	}
 
+	if inSchema, ok := contentParameterEditInSchema(edit); ok {
+		row = decide(inSchema, claims)
+		row.Location = edit.Location
+		return row
+	}
+
 	if reason, ok := metaschema.NonContractReason(edit); ok {
 		row.Status = NonContract
 		row.Reason = reason
@@ -109,5 +115,19 @@ func webhookEditInPath(edit metaschema.Edit) (metaschema.Edit, bool) {
 		return edit, false
 	}
 	edit.Location = "paths." + rest
+	return edit, true
+}
+
+// contentParameterEditInSchema returns the same edit in the schema of a
+// parameter, for an edit in the schema of a parameter that uses content. The
+// parameters walker gives the checks the schema of either, so the two are
+// decided alike.
+func contentParameterEditInSchema(edit metaschema.Edit) (metaschema.Edit, bool) {
+	const parameter = "paths.*.*.parameters.*."
+	rest, ok := strings.CutPrefix(edit.Location, parameter+"content.*.")
+	if !ok || (rest != "schema" && !strings.HasPrefix(rest, "schema.")) {
+		return edit, false
+	}
+	edit.Location = parameter + rest
 	return edit, true
 }

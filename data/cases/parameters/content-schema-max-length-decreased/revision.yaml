@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: 1.0.0
+paths:
+  /orders:
+    parameters:
+      - $ref: '#/components/parameters/Trace'
+    get:
+      operationId: listOrders
+      responses:
+        '200':
+          description: OK
+components:
+  parameters:
+    Trace:
+      name: X-Trace
+      in: header
+      content:
+        application/trace+json:
+          schema:
+            $ref: '#/components/schemas/Trace'
+  schemas:
+    Trace:
+      type: string
+      maxLength: 32

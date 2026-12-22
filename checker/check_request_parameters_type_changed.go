@@ -111,7 +111,12 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, config *Config) Cha
 			// generalized/changed verdict with stronglyTyped=false. This differs
 			// on purpose from RequestParameterPropertyTypeChangedCheck, which cannot tell
 			// how an object parameter is serialized and therefore forks three ways.
-			if typeformat.Breaking(typeDiff, formatDiff, false, schemaDiff.Revision.Type) {
+			breaking := typeformat.Breaking(typeDiff, formatDiff, false, schemaDiff.Revision.Type)
+			if p.MediaType != "" {
+				// a parameter that uses content is serialized as a body of its media type is
+				breaking = typeformat.RequestBreaking(typeDiff, formatDiff, typeformat.StronglyTyped(p.MediaType), schemaDiff)
+			}
+			if breaking {
 				if isParameterScalarToFormExplodeArray(p.ParamDiff, typeDiff) {
 					// The type change would otherwise be breaking; explain why
 					// widening to a form/explode array is safe so the verdict is
