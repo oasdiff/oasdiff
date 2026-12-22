@@ -5,6 +5,7 @@ openapi: 3.0.3
 paths:
   /api/test:
     get:
+      x-stability-level: beta
       parameters:
       - $ref: '#/components/parameters/id'  
       responses:

@@ -2,7 +2,7 @@ description: Path operations that were re-activated.
 changes:
     - id: endpoint-reactivated
       level: info
-      text: endpoint reactivated
+      text: 'endpoint reactivated (stability: `beta`)'
       operation: GET
       path: /api/test
-      base: "12:7"
+      base: "13:7"
