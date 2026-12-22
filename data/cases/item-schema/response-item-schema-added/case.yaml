@@ -1,0 +1,8 @@
+description: An item schema added to a response says more about the items the client already receives.
+changes:
+    - id: response-body-media-type-item-schema-added
+      level: info
+      text: added an item schema to the media type `application/jsonl` for the response with the status `200`
+      operation: GET
+      path: /stream
+      revision: "10:13"
