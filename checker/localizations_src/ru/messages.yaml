@@ -775,12 +775,19 @@ webhook-removed-before-sunset: "webhook %s удалён до даты sunset %s"
 request-body-const-added: "тело запроса %s получило значение const %s"
 request-body-const-removed: "у тела запроса %s удалено значение const %s"
 request-body-const-changed: "у тела запроса %s значение const изменено с %s на %s"
+request-body-pattern-added: "тело запроса %s получило паттерн %s"
+request-body-pattern-removed: "у тела запроса %s удален паттерн %s"
+request-body-pattern-changed: "у тела запроса %s паттерн изменен с %s на %s"
+request-body-pattern-generalized: "у тела запроса %s паттерн изменен с %s на более общий паттерн %s"
 request-property-const-added: "свойство запроса %s получило значение const %s"
 request-property-const-removed: "у свойства запроса %s удалено значение const %s"
 request-property-const-changed: "у свойства запроса %s значение const изменено с %s на %s"
 response-body-const-added: "тело ответа %s получило значение const %s для статуса %s"
 response-body-const-removed: "у тела ответа %s удалено значение const %s для статуса %s"
 response-body-const-changed: "у тела ответа %s значение const изменено с %s на %s для статуса %s"
+response-body-pattern-added: "тело ответа %s получило паттерн %s для статуса %s"
+response-body-pattern-removed: "у тела ответа %s удален паттерн %s для статуса %s"
+response-body-pattern-changed: "у тела ответа %s паттерн изменен с %s на %s для статуса %s"
 response-property-const-added: "свойство ответа %s получило значение const %s для статуса %s"
 response-property-const-removed: "у свойства ответа %s удалено значение const %s для статуса %s"
 response-property-const-changed: "у свойства ответа %s значение const изменено с %s на %s для статуса %s"
@@ -791,12 +798,19 @@ webhook-removed-before-sunset-description: webhook удалён до даты п
 request-body-const-added-description: установлено значение const тела запроса
 request-body-const-changed-description: изменено значение const тела запроса
 request-body-const-removed-description: удалено значение const тела запроса
+request-body-pattern-added-description: установлен паттерн тела запроса
+request-body-pattern-removed-description: удален паттерн тела запроса
+request-body-pattern-changed-description: изменен паттерн тела запроса
+request-body-pattern-generalized-description: обобщен паттерн тела запроса
 request-property-const-added-description: установлено значение const свойства запроса
 request-property-const-changed-description: изменено значение const свойства запроса
 request-property-const-removed-description: удалено значение const свойства запроса
 response-body-const-added-description: установлено значение const тела ответа
 response-body-const-changed-description: изменено значение const тела ответа
 response-body-const-removed-description: удалено значение const тела ответа
+response-body-pattern-added-description: установлен паттерн тела ответа
+response-body-pattern-removed-description: удален паттерн тела ответа
+response-body-pattern-changed-description: изменен паттерн тела ответа
 response-property-const-added-description: установлено значение const свойства ответа
 response-property-const-changed-description: изменено значение const свойства ответа
 response-property-const-removed-description: удалено значение const свойства ответа

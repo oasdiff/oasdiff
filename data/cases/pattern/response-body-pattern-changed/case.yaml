@@ -1,0 +1,9 @@
+description: Changing the pattern of a string response body may send clients values they do not expect.
+changes:
+    - id: response-body-pattern-changed
+      level: warning
+      text: the response body `text/plain` pattern changed from `^[a-z]+$` to `^[A-Z]+$` for the status `200`
+      operation: POST
+      path: /test
+      base: "15:17"
+      revision: "15:17"

@@ -172,12 +172,6 @@ func TestRuleSymmetry(t *testing.T) {
 // positionWaivers records each position where a schema edit is reported
 // nowhere although another position reports it. Key: "<edit> <position>".
 var positionWaivers = map[string]string{
-	"pattern-added request-body":         "missing check, #1295",
-	"pattern-removed request-body":       "missing check, #1295",
-	"pattern-changed request-body":       "missing check, #1295",
-	"pattern-added response-body":        "missing check, #1295",
-	"pattern-removed response-body":      "missing check, #1295",
-	"pattern-changed response-body":      "missing check, #1295",
 	"pattern-added response-header":      "missing check, #1295",
 	"pattern-removed response-header":    "missing check, #1295",
 	"pattern-changed response-header":    "missing check, #1295",
