@@ -59,11 +59,11 @@ request-body-became-enum: o corpo da requisição foi restrito a uma lista de va
 request-body-enum-value-removed: valor %s do enum removido do corpo da requisição
 request-body-enum-value-added: "valor %s do enum adicionado ao corpo da requisição"
 request-body-became-not-enum: restrição enum removida do corpo da requisição
-response-mediatype-enum-value-removed: valor %s do enum removido do esquema de resposta %s
-response-mediatype-became-enum: "o esquema de resposta %s para o status %s foi restrito a uma lista de valores enum"
+response-mediatype-enum-value-removed: "valor %s do enum removido do esquema de resposta"
+response-mediatype-became-enum: "o esquema de resposta para o status %s foi restrito a uma lista de valores enum"
 response-mediatype-enum-value-added-comment: "O servidor agora pode retornar um valor que o contrato anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta. Se o conjunto de valores deve crescer, declare-o com x-extensible-enum."
-response-mediatype-enum-value-added: "o novo valor %s do enum foi adicionado ao esquema de resposta %s para o status %s"
-response-mediatype-became-not-enum: restrição enum removida do esquema de resposta %s para o status %s
+response-mediatype-enum-value-added: "o novo valor %s do enum foi adicionado ao esquema de resposta para o status %s"
+response-mediatype-became-not-enum: "restrição enum removida do esquema de resposta para o status %s"
 response-mediatype-became-not-enum-comment: O servidor agora pode retornar qualquer valor do tipo do esquema, incluindo valores que o enum anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta.
 request-header-property-became-required: a propriedade %s do cabeçalho de requisição %s tornou-se obrigatória
 request-header-property-became-enum: a propriedade %s do cabeçalho de requisição %s foi restrita a uma lista de valores enum
