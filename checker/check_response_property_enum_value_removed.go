@@ -24,7 +24,7 @@ func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, config *Confi
 					ResponsePropertyEnumValueRemovedId,
 					[]any{enumVal, p.FullName(), info.ResponseStatus},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).WithSources(baseSource, revisionSource).WithAdjustments(p.RemovedEnumValueAdjustments(enumVal)))
 			}
 		})
 	})
