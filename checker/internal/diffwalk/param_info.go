@@ -3,6 +3,7 @@ package diffwalk
 import (
 	"github.com/getkin/kin-openapi/openapi3"
 
+	"github.com/oasdiff/oasdiff/checker/internal/adjust"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
@@ -21,6 +22,18 @@ type ParamInfo struct {
 func (p ParamInfo) NewChange(id string, args []any, comment string) model.ApiChange {
 	return p.OpInfo.NewChange(id, args, comment).WithSchema(p.ParamDiff.SchemaDiff, p.ParamDiff.SchemaDiff, "").
 		WithAllOfDisclaimers(false, p.ParamDiff.SchemaDiff)
+}
+
+// AddedEnumValueAdjustments returns the facts about a value added to the enum
+// of the parameter's own schema that alter how the change is judged.
+func (p ParamInfo) AddedEnumValueAdjustments(value any) adjust.List {
+	return addedEnumValueAdjustments(schemawalk.Property{}, p.ParamDiff.SchemaDiff, value, p.Referrers)
+}
+
+// RemovedEnumValueAdjustments is AddedEnumValueAdjustments for a value
+// removed from the enum.
+func (p ParamInfo) RemovedEnumValueAdjustments(value any) adjust.List {
+	return removedEnumValueAdjustments(schemawalk.Property{}, p.ParamDiff.SchemaDiff, value, p.Referrers)
 }
 
 // Referrers returns the references to every schema under the parameter's
