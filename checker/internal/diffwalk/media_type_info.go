@@ -19,8 +19,7 @@ type MediaTypeInfo struct {
 }
 
 // mediaTypeDetails names the media type of a change, for a body that has more
-// than one media type in the base or in the revision. With a single media
-// type the operation already says which body changed.
+// than one media type in the base or in the revision.
 func mediaTypeDetails(mediaType string, base, revision openapi3.Content) string {
 	if len(base) <= 1 && len(revision) <= 1 {
 		return ""
