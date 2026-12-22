@@ -19,8 +19,7 @@ func WalkModifiedRequestBodySchemas(
 		}
 		modifiedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified
 		for mediaType, mediaTypeDiff := range modifiedMediaTypes {
-			walkMediaTypeSchemas(mediaTypeDiff, MediaTypeInfo{
-				direction:        rules.DirectionRequest,
+			walkMediaTypeSchemas(mediaTypeDiff, rules.DirectionRequest, MediaTypeInfo{
 				OpInfo:           o,
 				MediaType:        mediaType,
 				includeMediaType: len(modifiedMediaTypes) > 1,

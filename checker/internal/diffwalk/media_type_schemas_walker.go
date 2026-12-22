@@ -1,7 +1,7 @@
 package diffwalk
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -17,16 +17,14 @@ func modifiedSchemaPresentBothSides(d *diff.SchemaDiff) bool {
 // schemas: the body schema, then the OpenAPI 3.2 itemSchema. Checks built on
 // the walkers cover streamed items without knowing about them, which is what
 // keeps the two in step as checks are added.
-func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, info MediaTypeInfo, processor func(info MediaTypeInfo)) {
+func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, direction rules.Direction, info MediaTypeInfo, processor func(info MediaTypeInfo)) {
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.SchemaDiff) {
-		info.SchemaDiff = mediaTypeDiff.SchemaDiff
-		info.referrers = schemawalk.LazyReferrers(info.SchemaDiff)
+		info.SchemaInfo = newSchemaInfo(mediaTypeDiff.SchemaDiff, direction)
 		processor(info)
 	}
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.ItemSchemaDiff) {
-		info.SchemaDiff = mediaTypeDiff.ItemSchemaDiff
-		info.referrers = schemawalk.LazyReferrers(info.SchemaDiff)
+		info.SchemaInfo = newSchemaInfo(mediaTypeDiff.ItemSchemaDiff, direction)
 		info.itemSchema = true
 		processor(info)
 	}

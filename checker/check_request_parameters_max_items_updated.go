@@ -15,15 +15,15 @@ const (
 func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 
 		// Check for maxItems on the parameter schema itself (for array parameters)
-		maxItemsDiff := p.ParamDiff.SchemaDiff.MaxItemsDiff
-		if maxItemsDiff == nil && p.ParamDiff.SchemaDiff.ItemsDiff != nil {
+		maxItemsDiff := p.SchemaDiff.MaxItemsDiff
+		if maxItemsDiff == nil && p.SchemaDiff.ItemsDiff != nil {
 			// Fallback: check for maxItems on the items schema (legacy behavior)
-			maxItemsDiff = p.ParamDiff.SchemaDiff.ItemsDiff.MaxItemsDiff
+			maxItemsDiff = p.SchemaDiff.ItemsDiff.MaxItemsDiff
 		}
 
 		if maxItemsDiff == nil {
@@ -34,7 +34,7 @@ func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, config *Config)
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "maxItems")
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "maxItems")
 
 		id := RequestParameterMaxItemsDecreasedId
 		if bound.Increased(maxItemsDiff) {

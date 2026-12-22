@@ -15,10 +15,10 @@ const (
 func RequestParameterMinLengthUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
-		minLengthDiff := p.ParamDiff.SchemaDiff.MinLengthDiff
+		minLengthDiff := p.SchemaDiff.MinLengthDiff
 		if minLengthDiff == nil {
 			return
 		}
@@ -26,7 +26,7 @@ func RequestParameterMinLengthUpdatedCheck(diffReport *diff.Diff, config *Config
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "minLength")
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "minLength")
 
 		id := RequestParameterMinLengthIncreasedId
 		if bound.Decreased(minLengthDiff) {
