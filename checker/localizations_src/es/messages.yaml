@@ -349,15 +349,15 @@ response-property-pattern-removed: el patrón %s fue removido de la propiedad de
 response-property-default-value-added: el valor por defecto %s fue agregado a la propiedad de respuesta %s para el estado %s
 response-property-default-value-changed: el valor por defecto de la propiedad de respuesta %s fue cambiado de %s a %s para el estado %s
 response-property-default-value-removed: el valor por defecto %s fue removido de la propiedad de respuesta %s para el estado %s
-response-body-default-value-added: "el valor por defecto %[2]s fue agregado al cuerpo de respuesta %[1]s para el estado %[3]s"
-response-body-default-value-changed: "el valor por defecto del cuerpo de respuesta %s fue cambiado de %s a %s para el estado %s"
-response-body-default-value-removed: "el valor por defecto %[2]s fue removido del cuerpo de respuesta %[1]s para el estado %[3]s"
+response-body-default-value-added: "el valor por defecto %s fue agregado al cuerpo de respuesta para el estado %s"
+response-body-default-value-changed: "el valor por defecto del cuerpo de respuesta fue cambiado de %s a %s para el estado %s"
+response-body-default-value-removed: "el valor por defecto %s fue removido del cuerpo de respuesta para el estado %s"
 request-property-default-value-added: el valor por defecto %s fue agregado a la propiedad de solicitud %s
 request-property-default-value-changed: el valor por defecto de la propiedad de solicitud %s fue cambiado de %s a %s
 request-property-default-value-removed: el valor por defecto %s fue removido de la propiedad de solicitud %s
-request-body-default-value-added: "el valor por defecto %[2]s fue agregado al cuerpo de solicitud %[1]s"
-request-body-default-value-changed: "el valor por defecto del cuerpo de solicitud %s fue cambiado de %s a %s"
-request-body-default-value-removed: "el valor por defecto %[2]s fue removido del cuerpo de solicitud %[1]s"
+request-body-default-value-added: "el valor por defecto %s fue agregado al cuerpo de solicitud"
+request-body-default-value-changed: "el valor por defecto del cuerpo de solicitud fue cambiado de %s a %s"
+request-body-default-value-removed: "el valor por defecto %s fue removido del cuerpo de solicitud"
 request-body-removed: removido el cuerpo de solicitud
 request-body-any-of-added: "%s fue agregado a la lista `anyOf` del cuerpo de solicitud"
 request-body-any-of-removed: "%s fue removido de la lista `anyOf` del cuerpo de solicitud"
@@ -768,15 +768,15 @@ webhook-added: "webhook %s agregado"
 webhook-removed: "webhook %s removido"
 webhook-removed-with-deprecation: "webhook %s removido con deprecación"
 webhook-removed-before-sunset: "webhook %s removido antes de la fecha de expiración %s"
-request-body-const-added: "el cuerpo de solicitud %s tuvo el valor const %s agregado"
-request-body-const-removed: "el cuerpo de solicitud %s tuvo el valor const %s removido"
-request-body-const-changed: "el cuerpo de solicitud %s tuvo el valor const cambiado de %s a %s"
+request-body-const-added: "el cuerpo de solicitud tuvo el valor const %s agregado"
+request-body-const-removed: "el cuerpo de solicitud tuvo el valor const %s removido"
+request-body-const-changed: "el cuerpo de solicitud tuvo el valor const cambiado de %s a %s"
 request-property-const-added: "la propiedad de solicitud %s tuvo el valor const %s agregado"
 request-property-const-removed: "la propiedad de solicitud %s tuvo el valor const %s removido"
 request-property-const-changed: "la propiedad de solicitud %s tuvo el valor const cambiado de %s a %s"
-response-body-const-added: "el cuerpo de respuesta %s tuvo el valor const %s agregado para el estado %s"
-response-body-const-removed: "el cuerpo de respuesta %s tuvo el valor const %s removido para el estado %s"
-response-body-const-changed: "el cuerpo de respuesta %s tuvo el valor const cambiado de %s a %s para el estado %s"
+response-body-const-added: "el cuerpo de respuesta tuvo el valor const %s agregado para el estado %s"
+response-body-const-removed: "el cuerpo de respuesta tuvo el valor const %s removido para el estado %s"
+response-body-const-changed: "el cuerpo de respuesta tuvo el valor const cambiado de %s a %s para el estado %s"
 response-property-const-added: "la propiedad de respuesta %s tuvo el valor const %s agregado para el estado %s"
 response-property-const-removed: "la propiedad de respuesta %s tuvo el valor const %s removido para el estado %s"
 response-property-const-changed: "la propiedad de respuesta %s tuvo el valor const cambiado de %s a %s para el estado %s"
