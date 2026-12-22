@@ -108,6 +108,7 @@ func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, config *Config) Change
 			}
 		}
 	})
+
 	return result
 }
 
@@ -140,12 +141,10 @@ func (s schemaKind) changeId() string {
 
 // Modified media types are keyed by their revision name.
 func baseMediaTypeName(name string, d *diff.MediaTypeDiff) string {
-	if d.NameDiff != nil && d.NameDiff.NameDiff != nil {
-		if from, ok := d.NameDiff.NameDiff.From.(string); ok {
-			return from
-		}
+	if d.NameDiff == nil {
+		return name
 	}
-	return name
+	return d.NameDiff.NameDiff.From.(string)
 }
 
 func requestMediaType(op *openapi3.Operation, name string) *openapi3.MediaType {
@@ -166,7 +165,11 @@ func responseMediaType(response *openapi3.Response, name string) *openapi3.Media
 	return &openapi3.MediaType{}
 }
 
-// oneSidedSchemaKind classifies the body or item schema that appeared or disappeared.
+// oneSidedSchemaKind classifies the schema on the side that appeared or
+// disappeared: `false` accepts nothing, so its arrival withdraws the media
+// type's payload rather than constraining it; a schema equivalent to the
+// empty schema (`{}`, `true`, or annotations only) accepts everything, so
+// its arrival or departure leaves the contract unchanged.
 type oneSidedSchemaKind int
 
 const (
