@@ -26,19 +26,19 @@ func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, config *Config) Ch
 			if constDiff.From == nil {
 				result = append(result, info.NewChange(
 					ResponseBodyConstAddedId,
-					[]any{info.MediaType, constDiff.To, info.ResponseStatus},
+					[]any{constDiff.To, info.ResponseStatus},
 					"",
 				).WithSources(nil, revisionSource))
 			} else if constDiff.To == nil {
 				result = append(result, info.NewChange(
 					ResponseBodyConstRemovedId,
-					[]any{info.MediaType, constDiff.From, info.ResponseStatus},
+					[]any{constDiff.From, info.ResponseStatus},
 					"",
 				).WithSources(baseSource, nil))
 			} else {
 				result = append(result, info.NewChange(
 					ResponseBodyConstChangedId,
-					[]any{info.MediaType, constDiff.From, constDiff.To, info.ResponseStatus},
+					[]any{constDiff.From, constDiff.To, info.ResponseStatus},
 					"",
 				).WithSources(baseSource, revisionSource))
 			}
