@@ -66,13 +66,14 @@ func newDiff() *Diff {
 	return &Diff{}
 }
 
-// Empty reports whether there are any serialized changes.
+// Empty reports whether no change was found. The context fields, which are
+// excluded from output, are not changes.
 func (diff *Diff) Empty() bool {
-	return diff == nil || (diff.ExtensionsDiff == nil &&
-		diff.OpenAPIDiff == nil && diff.InfoDiff == nil &&
-		diff.PathsDiff == nil && diff.WebhooksDiff == nil && diff.EndpointsDiff == nil &&
-		diff.SecurityDiff == nil && diff.ServersDiff == nil && diff.TagsDiff == nil &&
-		diff.ExternalDocsDiff == nil && diff.ComponentsDiff == nil && diff.JSONSchemaDialectDiff == nil)
+	return diff == nil || *diff == Diff{
+		BaseInfo: diff.BaseInfo, RevisionInfo: diff.RevisionInfo,
+		BaseOpenAPI: diff.BaseOpenAPI, RevisionOpenAPI: diff.RevisionOpenAPI,
+		SecurityContext: diff.SecurityContext, ParametersContext: diff.ParametersContext,
+	}
 }
 
 /*
