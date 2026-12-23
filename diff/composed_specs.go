@@ -12,7 +12,11 @@ type composedSpecs struct {
 	webhooks map[string]*openapi3.PathItem
 }
 
-func newComposedSpecs(specs []*load.SpecInfo, includePathParams bool) (*composedSpecs, error) {
+func newComposedSpecs(specInfos []*load.SpecInfo, includePathParams bool) (*composedSpecs, error) {
+	specs := make([]namedSpec, len(specInfos))
+	for i, specInfo := range specInfos {
+		specs[i] = namedSpec{specInfo.Spec, specInfo.Source.DisplayPath()}
+	}
 	paths, err := mergedPaths(specs, includePathParams)
 	if err != nil {
 		return nil, err

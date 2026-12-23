@@ -22,7 +22,7 @@ func TestSunsetChanged_Earlier(t *testing.T) {
 	earlier := civil.DateOf(time.Now()).AddDays(100).String()
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, earlier)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APISunsetChangedCheck, checker.WithDeprecation(0, 10)), d)
 	change := requireSingleChange(t, errs, checker.APISunsetDateChangedEarlierId)
@@ -39,7 +39,7 @@ func TestSunsetChanged_Later(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, "9999-12-31")
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APISunsetChangedCheck), d, checker.INFO))
 }
@@ -54,7 +54,7 @@ func TestSunsetChanged_EarlierCarriesTheReason(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(100).String())
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APISunsetChangedCheck, checker.WithDeprecation(0, 10)), d)
 	change := requireSingleChange(t, errs, checker.APISunsetDateChangedEarlierId)

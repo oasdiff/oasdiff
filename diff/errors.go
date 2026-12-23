@@ -1,6 +1,11 @@
 package diff
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+var errPathItemNil = errors.New("path item is nil")
 
 // WebhookPathPrefix starts the path that an operation of a webhook is
 // printed with: the name of the webhook follows it.

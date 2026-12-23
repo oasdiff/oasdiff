@@ -106,7 +106,7 @@ func sharedSchemaChange(t *testing.T) checker.ApiChange {
 	require.NoError(t, err)
 	revision, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/shared_schema_revision.yaml"))
 	require.NoError(t, err)
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+	d, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 
 	config := checker.NewConfig(checker.BackwardCompatibilityChecks{checker.ResponseOptionalPropertyUpdatedCheck})

@@ -22,7 +22,7 @@ func checkHeaderCase(t *testing.T, modify func(revision *openapi3.T)) checker.Ch
 		modify(s2.Spec)
 	}
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 }
@@ -89,7 +89,7 @@ func TestHeaderCase_RenamedResponseHeaderSources(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Paths.Value("/test").Get.Responses.Value("200").Value.Headers["x-ratelimit-limit"].Value.Schema.Value.Type = &openapi3.Types{"string"}
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponseHeaderTypeChangedCheck), d, checker.INFO)
 	require.Len(t, errs, 1)
