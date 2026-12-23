@@ -25,18 +25,23 @@ func RequestDiscriminatorUpdatedCheck(diffReport *diff.Diff, config *Config) Cha
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
-		bodyBaseSource, bodyRevisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "discriminator")
-		appendBodyResultItem := func(messageId string, a ...any) {
-			result = append(result, info.NewChange(messageId, a, "").
-				WithSources(bodyBaseSource, bodyRevisionSource))
+		if info.SchemaDiff.DiscriminatorDiff != nil {
+			bodyBaseSource, bodyRevisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "discriminator")
+			appendBodyResultItem := func(messageId string, a ...any) {
+				result = append(result, info.NewChange(messageId, a, "").
+					WithSources(bodyBaseSource, bodyRevisionSource))
+			}
+
+			processDiscriminatorDiffForRequest(
+				info.SchemaDiff.DiscriminatorDiff,
+				"",
+				appendBodyResultItem)
 		}
 
-		processDiscriminatorDiffForRequest(
-			info.SchemaDiff.DiscriminatorDiff,
-			"",
-			appendBodyResultItem)
-
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.DiscriminatorDiff == nil {
+				return
+			}
 			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "discriminator")
 			appendPropResultItem := func(messageId string, a ...any) {
 				result = append(result, p.NewChange(messageId, a, "").
@@ -56,10 +61,6 @@ func processDiscriminatorDiffForRequest(
 	discriminatorDiff *diff.DiscriminatorDiff,
 	propertyName string,
 	appendResultItem func(messageId string, a ...any)) {
-
-	if discriminatorDiff == nil {
-		return
-	}
 
 	messageIdPrefix := "request-body-discriminator"
 	if propertyName != "" {
