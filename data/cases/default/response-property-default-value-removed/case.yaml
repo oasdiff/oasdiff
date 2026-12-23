@@ -9,7 +9,7 @@ changes:
       base: "21:17"
     - id: response-property-default-value-removed
       level: info
-      text: the `created` response's property default value `2020-01-01T00:00:00Z` was removed for the status `200`
+      text: the `data/created` response's property default value `2020-01-01T00:00:00Z` was removed for the status `200`
       operation: POST
       operationId: createOneGroup
       path: /api/v1.0/groups
