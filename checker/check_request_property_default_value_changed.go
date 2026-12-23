@@ -26,11 +26,11 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Conf
 				result = append(result, info.NewChange(messageId, a, "").WithSources(baseSource, revisionSource))
 			}
 			if defaultValueDiff.From == nil {
-				append1(RequestBodyDefaultValueAddedId, info.MediaType, defaultValueDiff.To)
+				append1(RequestBodyDefaultValueAddedId, defaultValueDiff.To)
 			} else if defaultValueDiff.To == nil {
-				append1(RequestBodyDefaultValueRemovedId, info.MediaType, defaultValueDiff.From)
+				append1(RequestBodyDefaultValueRemovedId, defaultValueDiff.From)
 			} else {
-				append1(RequestBodyDefaultValueChangedId, info.MediaType, defaultValueDiff.From, defaultValueDiff.To)
+				append1(RequestBodyDefaultValueChangedId, defaultValueDiff.From, defaultValueDiff.To)
 			}
 		}
 
@@ -46,11 +46,11 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Conf
 			}
 
 			if defaultValueDiff.From == nil {
-				appendProp(RequestPropertyDefaultValueAddedId, p.Name, defaultValueDiff.To)
+				appendProp(RequestPropertyDefaultValueAddedId, p.FullName(), defaultValueDiff.To)
 			} else if defaultValueDiff.To == nil {
-				appendProp(RequestPropertyDefaultValueRemovedId, p.Name, defaultValueDiff.From)
+				appendProp(RequestPropertyDefaultValueRemovedId, p.FullName(), defaultValueDiff.From)
 			} else {
-				appendProp(RequestPropertyDefaultValueChangedId, p.Name, defaultValueDiff.From, defaultValueDiff.To)
+				appendProp(RequestPropertyDefaultValueChangedId, p.FullName(), defaultValueDiff.From, defaultValueDiff.To)
 			}
 		})
 	})

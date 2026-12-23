@@ -59,11 +59,11 @@ request-body-became-enum: o corpo da requisição foi restrito a uma lista de va
 request-body-enum-value-removed: valor %s do enum removido do corpo da requisição
 request-body-enum-value-added: "valor %s do enum adicionado ao corpo da requisição"
 request-body-became-not-enum: restrição enum removida do corpo da requisição
-response-mediatype-enum-value-removed: valor %s do enum removido do esquema de resposta %s
-response-mediatype-became-enum: "o esquema de resposta %s para o status %s foi restrito a uma lista de valores enum"
+response-mediatype-enum-value-removed: "valor %s do enum removido do esquema de resposta"
+response-mediatype-became-enum: "o esquema de resposta para o status %s foi restrito a uma lista de valores enum"
 response-mediatype-enum-value-added-comment: "O servidor agora pode retornar um valor que o contrato anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta. Se o conjunto de valores deve crescer, declare-o com x-extensible-enum."
-response-mediatype-enum-value-added: "o novo valor %s do enum foi adicionado ao esquema de resposta %s para o status %s"
-response-mediatype-became-not-enum: restrição enum removida do esquema de resposta %s para o status %s
+response-mediatype-enum-value-added: "o novo valor %s do enum foi adicionado ao esquema de resposta para o status %s"
+response-mediatype-became-not-enum: "restrição enum removida do esquema de resposta para o status %s"
 response-mediatype-became-not-enum-comment: O servidor agora pode retornar qualquer valor do tipo do esquema, incluindo valores que o enum anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta.
 request-header-property-became-required: a propriedade %s do cabeçalho de requisição %s tornou-se obrigatória
 request-header-property-became-enum: a propriedade %s do cabeçalho de requisição %s foi restrita a uma lista de valores enum
@@ -226,6 +226,8 @@ response-property-became-not-nullable: a propriedade de resposta %s tornou-se n�
 response-body-became-not-nullable: o corpo da resposta tornou-se não anulável
 response-property-enum-value-added: o novo valor %s do enum foi adicionado à propriedade de resposta %s para o status %s
 response-property-enum-value-added-comment: O servidor agora pode retornar um valor que o contrato anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta. Se o conjunto de valores deve crescer, declare-o com x-extensible-enum.
+response-property-x-extensible-enum-value-added: o novo valor x-extensible-enum %s foi adicionado à propriedade de resposta %s para o status %s
+response-property-x-extensible-enum-value-added-comment: "Um `x-extensible-enum` pode ganhar valores, portanto espera-se que um cliente trate um valor que não conhece."
 response-property-enum-value-removed: o valor %s do enum foi removido da propriedade de resposta %s para o status %s
 response-property-became-not-enum: restrição enum removida da propriedade de resposta %s para o status %s
 response-property-became-not-enum-comment: O servidor agora pode retornar qualquer valor do tipo da propriedade, incluindo valores que o enum anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta.
@@ -334,18 +336,18 @@ response-optional-property-became-not-read-only: a propriedade opcional %s deixo
 response-property-pattern-changed: o padrão da propriedade de resposta %s foi alterado de %s para %s para o status %s
 response-property-pattern-added: o padrão %s foi adicionado à propriedade de resposta %s para o status %s
 response-property-pattern-removed: o padrão %s foi removido da propriedade de resposta %s para o status %s
-response-property-default-value-added: o valor padrão %s foi adicionado à propriedade de resposta %s para o status %s
+response-property-default-value-added: "o valor padrão %[2]s foi adicionado à propriedade de resposta %[1]s para o status %[3]s"
 response-property-default-value-changed: o valor padrão da propriedade de resposta %s foi alterado de %s para %s para o status %s
-response-property-default-value-removed: o valor padrão %s foi removido da propriedade de resposta %s para o status %s
-response-body-default-value-added: "o valor padrão %[2]s foi adicionado ao corpo da resposta %[1]s para o status %[3]s"
-response-body-default-value-changed: o valor padrão do corpo da resposta %s foi alterado de %s para %s para o status %s
-response-body-default-value-removed: "o valor padrão %[2]s foi removido do corpo da resposta %[1]s para o status %[3]s"
-request-property-default-value-added: o valor padrão %s foi adicionado à propriedade de requisição %s
+response-property-default-value-removed: "o valor padrão %[2]s foi removido da propriedade de resposta %[1]s para o status %[3]s"
+response-body-default-value-added: "o valor padrão %s foi adicionado ao corpo da resposta para o status %s"
+response-body-default-value-changed: "o valor padrão do corpo da resposta foi alterado de %s para %s para o status %s"
+response-body-default-value-removed: "o valor padrão %s foi removido do corpo da resposta para o status %s"
+request-property-default-value-added: "o valor padrão %[2]s foi adicionado à propriedade de requisição %[1]s"
 request-property-default-value-changed: o valor padrão da propriedade de requisição %s foi alterado de %s para %s
-request-property-default-value-removed: o valor padrão %s foi removido da propriedade de requisição %s
-request-body-default-value-added: "o valor padrão %[2]s foi adicionado ao corpo da requisição %[1]s"
-request-body-default-value-changed: o valor padrão do corpo da requisição %s foi alterado de %s para %s
-request-body-default-value-removed: "o valor padrão %[2]s foi removido do corpo da requisição %[1]s"
+request-property-default-value-removed: "o valor padrão %[2]s foi removido da propriedade de requisição %[1]s"
+request-body-default-value-added: "o valor padrão %s foi adicionado ao corpo da requisição"
+request-body-default-value-changed: "o valor padrão do corpo da requisição foi alterado de %s para %s"
+request-body-default-value-removed: "o valor padrão %s foi removido do corpo da requisição"
 request-body-any-of-added: "%s foi  à lista `anyOf` do corpo da requisição"
 request-body-any-of-removed: "%s foi removido da lista `anyOf` do corpo da requisição"
 request-property-any-of-added: "%s foi adicionado à lista `anyOf` da propriedade de requisição %s"
@@ -376,6 +378,8 @@ all-of-not-flattened-comment: "Isto comparou os ramos do `allOf` um a um, então
 read-only-comment: "A propriedade é somente leitura, portanto nunca aparece em requisições e esta mudança não pode invalidar nenhuma."
 write-only-comment: "A propriedade é somente escrita, portanto nunca aparece em respostas e esta mudança não pode invalidar nenhuma."
 negated-comment: "O esquema está sob `not`, o que inverte o efeito da mudança."
+response-open-union-comment: "Outro ramo de `anyOf` já aceitava o valor, portanto um cliente escrito com base no contrato anterior já o trata."
+request-open-union-comment: "Outro ramo de `anyOf` ainda aceita o valor, portanto uma requisição que o envia continua válida."
 request-additional-properties-false-comment: "O objeto tem `additionalProperties: false`, portanto uma requisição que ainda envia a propriedade é rejeitada."
 response-additional-properties-false-comment: "O objeto tinha `additionalProperties: false`, portanto um cliente que valida a resposta rejeita a nova propriedade."
 request-additional-properties-false-uncompilable-pattern-comment: "O objeto tem `additionalProperties: false`, mas um padrão de `patternProperties` não pôde ser compilado pelo motor de expressões regulares do Go, portanto a propriedade ainda pode ser admitida."
@@ -705,6 +709,7 @@ response-property-discriminator-mapping-deleted-description: mapeamento do discr
 response-property-discriminator-property-name-changed-description: nome da propriedade do discriminador da resposta alterado
 response-property-discriminator-removed-description: discriminador da propriedade de resposta removido
 response-property-enum-value-added-description: valor do enum da propriedade de resposta adicionado
+response-property-x-extensible-enum-value-added-description: valor x-extensible-enum da propriedade de resposta adicionado
 response-property-enum-value-removed-description: valor do enum da propriedade de resposta removido
 response-property-became-not-enum-description: enum da propriedade de resposta removido
 response-property-became-enum-description: propriedade de resposta restrita a enum
@@ -765,15 +770,15 @@ webhook-added: "webhook %s adicionado"
 webhook-removed: "webhook %s removido"
 webhook-removed-with-deprecation: "webhook %s removido com depreciação"
 webhook-removed-before-sunset: "webhook %s removido antes da data de expiração %s"
-request-body-const-added: "o corpo da requisição %s teve o valor const %s adicionado"
-request-body-const-removed: "o corpo da requisição %s teve o valor const %s removido"
-request-body-const-changed: "o corpo da requisição %s teve o valor const alterado de %s para %s"
+request-body-const-added: "o corpo da requisição teve o valor const %s adicionado"
+request-body-const-removed: "o corpo da requisição teve o valor const %s removido"
+request-body-const-changed: "o corpo da requisição teve o valor const alterado de %s para %s"
 request-property-const-added: "a propriedade de requisição %s teve o valor const %s adicionado"
 request-property-const-removed: "a propriedade de requisição %s teve o valor const %s removido"
 request-property-const-changed: "a propriedade de requisição %s teve o valor const alterado de %s para %s"
-response-body-const-added: "o corpo da resposta %s teve o valor const %s adicionado para o status %s"
-response-body-const-removed: "o corpo da resposta %s teve o valor const %s removido para o status %s"
-response-body-const-changed: "o corpo da resposta %s teve o valor const alterado de %s para %s para o status %s"
+response-body-const-added: "o corpo da resposta teve o valor const %s adicionado para o status %s"
+response-body-const-removed: "o corpo da resposta teve o valor const %s removido para o status %s"
+response-body-const-changed: "o corpo da resposta teve o valor const alterado de %s para %s para o status %s"
 response-property-const-added: "a propriedade de resposta %s teve o valor const %s adicionado para o status %s"
 response-property-const-removed: "a propriedade de resposta %s teve o valor const %s removido para o status %s"
 response-property-const-changed: "a propriedade de resposta %s teve o valor const alterado de %s para %s para o status %s"

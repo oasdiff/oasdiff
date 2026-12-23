@@ -24,8 +24,6 @@ const (
 func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		baseSource, revisionSource := location.ParameterSources(p.OpInfo, p.ParamDiff)
-
 		p.WalkRemovedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {
 			if prop.Schema.ReadOnly {
 				return
@@ -38,6 +36,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, config *Config)
 			if !ok {
 				return
 			}
+			baseSource, _ := location.ParameterSources(p.OpInfo, p.ParamDiff)
 			result = append(result, prop.NewChange(
 				id,
 				append([]any{prop.FullName(), p.Location, p.ParamName}, extra...),
@@ -57,6 +56,7 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, config *Config)
 				}
 				id = NewRequiredRequestParameterPropertyId
 			}
+			_, revisionSource := location.ParameterSources(p.OpInfo, p.ParamDiff)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), p.Location, p.ParamName},

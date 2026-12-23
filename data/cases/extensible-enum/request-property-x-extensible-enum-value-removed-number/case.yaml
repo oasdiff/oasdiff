@@ -1,4 +1,4 @@
-description: Kin decodes numeric x-extensible-enum values as numbers, not strings.
+description: A number removed from the x-extensible-enum of a request property is written as it is in the spec.
 changes:
     - id: request-property-x-extensible-enum-value-removed
       level: error

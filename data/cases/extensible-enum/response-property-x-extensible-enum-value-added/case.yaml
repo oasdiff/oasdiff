@@ -1,0 +1,10 @@
+description: Adding a value to the x-extensible-enum of a response property is info, and the change points at the added value in the revision spec.
+changes:
+    - id: response-property-x-extensible-enum-value-added
+      level: info
+      text: added the new x-extensible-enum value `pending` to the `status` response property for the response status `200`
+      comment: An `x-extensible-enum` can gain values, so a client is expected to handle one it does not know.
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "21:25"

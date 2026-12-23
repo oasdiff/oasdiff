@@ -58,11 +58,11 @@ request-body-became-enum: тело запроса было ограничено 
 request-body-enum-value-removed: значение перечисления тела запроса удалено %s
 request-body-enum-value-added: "значение перечисления тела запроса добавлено %s"
 request-body-became-not-enum: удалено ограничение enum тела запроса
-response-mediatype-enum-value-removed: значение перечисления схемы ответа %s удалено %s
-response-mediatype-became-enum: "схема ответа %s для статуса ответа %s была ограничена списком значений перечисления"
+response-mediatype-enum-value-removed: "значение перечисления схемы ответа удалено %s"
+response-mediatype-became-enum: "схема ответа для статуса ответа %s была ограничена списком значений перечисления"
 response-mediatype-enum-value-added-comment: "Сервер теперь может вернуть значение, которое исключал прежний контракт, поэтому клиент, написанный по нему, может не обработать ответ. Если набор значений предполагает расширение, объявите его через x-extensible-enum."
-response-mediatype-enum-value-added: "добавлено новое enum значение %s в схему ответа %s для ответа со статусом %s"
-response-mediatype-became-not-enum: удалено ограничение enum схемы ответа %s для статуса ответа %s
+response-mediatype-enum-value-added: "добавлено новое enum значение %s в схему ответа для ответа со статусом %s"
+response-mediatype-became-not-enum: "удалено ограничение enum схемы ответа для статуса ответа %s"
 response-mediatype-became-not-enum-comment: Сервер теперь может вернуть любое значение типа схемы, включая значения, которые исключал прежний enum, поэтому клиент, написанный по нему, может не обработать ответ.
 request-header-property-became-required: в заголовке запроса %s поле %s стало обязательным
 request-header-property-became-enum: свойство %s заголовка запроса %s было ограничено списком значений перечисления
@@ -219,6 +219,8 @@ response-property-became-not-nullable: поле ответа %s стало не�
 response-body-became-not-nullable: тело ответа стало необнуляемым
 response-property-enum-value-added: добавлено новое enum значение %s в поле ответа %s для ответа со статусом %s
 response-property-enum-value-added-comment: Сервер теперь может вернуть значение, которое исключал прежний контракт, поэтому клиент, написанный по нему, может не обработать ответ. Если набор значений предполагает расширение, объявите его через x-extensible-enum.
+response-property-x-extensible-enum-value-added: добавлено новое значение x-extensible-enum %s в поле ответа %s для ответа со статусом %s
+response-property-x-extensible-enum-value-added-comment: "Список `x-extensible-enum` может пополняться, поэтому клиент должен обрабатывать и неизвестные ему значения."
 response-property-enum-value-removed: удалено значение перечисления %s из свойства ответа %s для статуса ответа %s.
 response-property-became-not-enum: удалено ограничение enum из свойства ответа %s для статуса ответа %s
 response-property-became-not-enum-comment: Сервер теперь может вернуть любое значение типа свойства, включая значения, которые исключал прежний enum, поэтому клиент, написанный по нему, может не обработать ответ.
@@ -320,18 +322,18 @@ response-optional-property-became-not-read-only: необязательное с
 response-property-pattern-changed: у свойства %s для ответа со статусом %s изменился паттерн с %s на %s
 response-property-pattern-added: у свойства %s для ответа со статусом %s добавлен паттерн %s
 response-property-pattern-removed: у свойства %s для ответа со статусом %s удален паттерн %s
-response-property-default-value-added: добавлено значение по умолчанию %s для свойства ответа %s для статуса %s
+response-property-default-value-added: "добавлено значение по умолчанию %[2]s для свойства ответа %[1]s для статуса %[3]s"
 response-property-default-value-changed: значение по умолчанию для свойства ответа %s изменено с %s на %s для статуса %s
-response-property-default-value-removed: удалено значение по умолчанию %s для свойства ответа %s для статуса %s
-response-body-default-value-added: "добавлено значение по умолчанию %[2]s для тела ответа %[1]s для статуса %[3]s"
-response-body-default-value-changed: значение по умолчанию для тела ответа %s изменено с %s на %s для статуса %s
-response-body-default-value-removed: "удалено значение по умолчанию %[2]s для тела ответа %[1]s для статуса %[3]s"
-request-property-default-value-added: добавлено значение по умолчанию %s для свойства запроса %s
+response-property-default-value-removed: "удалено значение по умолчанию %[2]s для свойства ответа %[1]s для статуса %[3]s"
+response-body-default-value-added: "добавлено значение по умолчанию %s для тела ответа для статуса %s"
+response-body-default-value-changed: "значение по умолчанию для тела ответа изменено с %s на %s для статуса %s"
+response-body-default-value-removed: "удалено значение по умолчанию %s для тела ответа для статуса %s"
+request-property-default-value-added: "добавлено значение по умолчанию %[2]s для свойства запроса %[1]s"
 request-property-default-value-changed: значение по умолчанию для свойства запроса %s изменено с %s на %s
-request-property-default-value-removed: удалено значение по умолчанию %s для свойства запроса %s
-request-body-default-value-added: "добавлено значение по умолчанию %[2]s для тела запроса %[1]s"
-request-body-default-value-changed: "значение по умолчанию для тела запроса %s изменено с %s на %s"
-request-body-default-value-removed: удалено значение по умолчанию %s для тела запроса %s
+request-property-default-value-removed: "удалено значение по умолчанию %[2]s для свойства запроса %[1]s"
+request-body-default-value-added: "добавлено значение по умолчанию %s для тела запроса"
+request-body-default-value-changed: "значение по умолчанию для тела запроса изменено с %s на %s"
+request-body-default-value-removed: "удалено значение по умолчанию %s для тела запроса"
 request-body-any-of-added: добавлено %s в список `anyOf` тела запроса
 request-body-any-of-removed: удалён %s из списка `anyOf` тела запроса
 request-property-any-of-added: добавлено %s в список `anyOf` свойства запроса %s
@@ -362,6 +364,8 @@ all-of-not-flattened-comment: "Ветви `allOf` сравнивались по 
 read-only-comment: "Свойство доступно только для чтения, поэтому оно не встречается в запросах, и это изменение не может сделать запрос недействительным."
 write-only-comment: "Свойство доступно только для записи, поэтому оно не встречается в ответах, и это изменение не может сделать ответ недействительным."
 negated-comment: "Схема находится под `not`, что меняет эффект изменения на противоположный."
+response-open-union-comment: "Другая ветвь `anyOf` уже принимала это значение, поэтому клиент, написанный по прежнему контракту, уже обрабатывает его."
+request-open-union-comment: "Другая ветвь `anyOf` по-прежнему принимает это значение, поэтому запрос, который его отправляет, остаётся допустимым."
 request-additional-properties-false-comment: "У объекта задано `additionalProperties: false`, поэтому запрос, который по-прежнему отправляет это свойство, отклоняется."
 response-additional-properties-false-comment: "У объекта было задано `additionalProperties: false`, поэтому клиент, проверяющий ответ, отклоняет новое свойство."
 request-additional-properties-false-uncompilable-pattern-comment: "У объекта задано `additionalProperties: false`, но шаблон `patternProperties` не удалось скомпилировать движком регулярных выражений Go, поэтому свойство всё ещё может допускаться."
@@ -732,6 +736,7 @@ response-property-discriminator-mapping-deleted-description: удалено со
 response-property-discriminator-property-name-changed-description: изменено имя свойства дискриминатора свойства ответа
 response-property-discriminator-removed-description: удален дискриминатор свойства ответа
 response-property-enum-value-added-description: добавлено enum значение свойства ответа
+response-property-x-extensible-enum-value-added-description: добавлено x-extensible-enum значение свойства ответа
 response-property-enum-value-removed-description: удалено enum значение свойства ответа
 response-property-became-not-enum-description: удалено enum свойства ответа
 response-property-became-enum-description: свойство ответа ограничено enum
@@ -769,15 +774,15 @@ webhook-added: "webhook %s добавлен"
 webhook-removed: "webhook %s удалён"
 webhook-removed-with-deprecation: "webhook %s удалён с процедурой deprecation"
 webhook-removed-before-sunset: "webhook %s удалён до даты sunset %s"
-request-body-const-added: "тело запроса %s получило значение const %s"
-request-body-const-removed: "у тела запроса %s удалено значение const %s"
-request-body-const-changed: "у тела запроса %s значение const изменено с %s на %s"
+request-body-const-added: "тело запроса получило значение const %s"
+request-body-const-removed: "у тела запроса удалено значение const %s"
+request-body-const-changed: "у тела запроса значение const изменено с %s на %s"
 request-property-const-added: "свойство запроса %s получило значение const %s"
 request-property-const-removed: "у свойства запроса %s удалено значение const %s"
 request-property-const-changed: "у свойства запроса %s значение const изменено с %s на %s"
-response-body-const-added: "тело ответа %s получило значение const %s для статуса %s"
-response-body-const-removed: "у тела ответа %s удалено значение const %s для статуса %s"
-response-body-const-changed: "у тела ответа %s значение const изменено с %s на %s для статуса %s"
+response-body-const-added: "тело ответа получило значение const %s для статуса %s"
+response-body-const-removed: "у тела ответа удалено значение const %s для статуса %s"
+response-body-const-changed: "у тела ответа значение const изменено с %s на %s для статуса %s"
 response-property-const-added: "свойство ответа %s получило значение const %s для статуса %s"
 response-property-const-removed: "у свойства ответа %s удалено значение const %s для статуса %s"
 response-property-const-changed: "у свойства ответа %s значение const изменено с %s на %s для статуса %s"
