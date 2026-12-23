@@ -70,9 +70,12 @@ func newDiff() *Diff {
 // excluded from output, are not changes.
 func (diff *Diff) Empty() bool {
 	return diff == nil || *diff == Diff{
-		BaseInfo: diff.BaseInfo, RevisionInfo: diff.RevisionInfo,
-		BaseOpenAPI: diff.BaseOpenAPI, RevisionOpenAPI: diff.RevisionOpenAPI,
-		SecurityContext: diff.SecurityContext, ParametersContext: diff.ParametersContext,
+		BaseInfo:          diff.BaseInfo,
+		RevisionInfo:      diff.RevisionInfo,
+		BaseOpenAPI:       diff.BaseOpenAPI,
+		RevisionOpenAPI:   diff.RevisionOpenAPI,
+		SecurityContext:   diff.SecurityContext,
+		ParametersContext: diff.ParametersContext,
 	}
 }
 
