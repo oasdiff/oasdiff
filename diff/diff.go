@@ -53,12 +53,12 @@ type Diff struct {
 	RevisionOpenAPI string `json:"-" yaml:"-"`
 
 	// SecurityContext is the security each operation is subject to, for
-	// checkers. Excluded from output, it can be set on a composed diff with
-	// no serialized changes when operations inherit a changed root list.
+	// checkers. Excluded from output. A composed diff can hold it with no
+	// change, when operations inherit a changed root list.
 	SecurityContext *SecurityContext `json:"-" yaml:"-"`
 
 	// ParametersContext is the parameters each operation takes, its own and
-	// its path item's, for checkers. Set and excluded like BaseInfo.
+	// its path item's, for checkers. Set and excluded like SecurityContext.
 	ParametersContext *ParametersContext `json:"-" yaml:"-"`
 }
 
@@ -153,21 +153,20 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 
 	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
 	webhookPairs := getWebhookPairs(base.webhooks, revision.webhooks)
-	pairs := append(getOperationPairs(pathItemPairs, false), getOperationPairs(webhookPairs, true)...)
-	for i := range pairs {
-		pair := &pairs[i]
-		pair.setSecurityRoots(base.documents[pair.Base], revision.documents[pair.Revision])
+	specsOf := func(operation1, operation2 *openapi3.Operation) (*openapi3.T, *openapi3.T) {
+		return base.specOf[operation1], revision.specOf[operation2]
 	}
-	if result.Empty() && !slices.ContainsFunc(pairs, func(pair OperationPair) bool {
-		if pair.Base.Security != nil || pair.Revision.Security != nil {
-			return false
-		}
-		return getSecurityRequirementsDiff(&pair.BaseRootSecurity, &pair.RevisionRootSecurity) != nil
-	}) {
+	pairs := append(getOperationPairs(pathItemPairs, false, specsOf), getOperationPairs(webhookPairs, true, specsOf)...)
+
+	// The root security of a spec is not compared in a composed diff, so an
+	// operation that inherits a changed root list is a change that the diff
+	// does not show. The diff is then returned with the security context, for
+	// the checks to report the operation.
+	if result.Empty() && !slices.ContainsFunc(pairs, OperationPair.inheritedSecurityChanged) {
 		return nil, nil
 	}
 	result.SecurityContext = &SecurityContext{Operations: pairs}
-	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs); err != nil {
+	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs, specsOf); err != nil {
 		return nil, err
 	}
 
@@ -336,12 +335,13 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	// pairs leave out the operations excluded by the path and extension filters.
 	pathItemPairs := matchPaths(config, s1.Paths, s2.Paths).pairs
 	webhookPairs := getWebhookPairs(s1.Webhooks, s2.Webhooks)
-	pairs := append(getOperationPairs(pathItemPairs, false), getOperationPairs(webhookPairs, true)...)
-	for i := range pairs {
-		pairs[i].setSecurityRoots(s1, s2)
+	specsOf := func(_, _ *openapi3.Operation) (*openapi3.T, *openapi3.T) {
+		return s1, s2
 	}
-	diff.SecurityContext = &SecurityContext{Operations: pairs}
-	if diff.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs); err != nil {
+	diff.SecurityContext = &SecurityContext{
+		Operations: append(getOperationPairs(pathItemPairs, false, specsOf), getOperationPairs(webhookPairs, true, specsOf)...),
+	}
+	if diff.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs, specsOf); err != nil {
 		return nil, err
 	}
 

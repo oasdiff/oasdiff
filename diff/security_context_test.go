@@ -15,23 +15,17 @@ func TestSecurityContext(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
-	require.Len(t, d.SecurityContext.Operations, 2)
-	for i, path := range []string{"/health", "/pets"} {
-		require.Equal(t, diff.OperationPair{
-			Path: path, Method: "GET", Base: base.Paths.Find(path).Get, Revision: revision.Paths.Find(path).Get,
-			BaseRootSecurity: base.Security, RevisionRootSecurity: revision.Security,
-			BaseRootOrigin: base.Origin, RevisionRootOrigin: revision.Origin,
-		}, d.SecurityContext.Operations[i])
-	}
+	require.Equal(t, []diff.OperationPair{
+		{Path: "/health", Method: "GET", Base: base.Paths.Find("/health").Get, Revision: revision.Paths.Find("/health").Get, BaseSpec: base, RevisionSpec: revision},
+		{Path: "/pets", Method: "GET", Base: base.Paths.Find("/pets").Get, Revision: revision.Paths.Find("/pets").Get, BaseSpec: base, RevisionSpec: revision},
+	}, d.SecurityContext.Operations)
 }
 
 // The operations of the webhooks follow those of the paths, and say that they
 // are of a webhook.
 func TestSecurityContext_Webhook(t *testing.T) {
 	spec := func(scheme string) *load.SpecInfo {
-		loader := openapi3.NewLoader()
-		loader.IncludeOrigin = true
-		s, err := load.NewSpecInfo(loader, load.NewSource("../data/checker/parameter_positions.yaml"))
+		s, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/parameter_positions.yaml"))
 		require.NoError(t, err)
 		s.Spec.Security = openapi3.SecurityRequirements{{scheme: {}}}
 		return s
@@ -49,10 +43,6 @@ func TestSecurityContext_Webhook(t *testing.T) {
 		}
 	}
 	require.Equal(t, []diff.OperationPair{
-		{
-			Path: "newPet", Method: "POST", Webhook: true, Base: base.Spec.Webhooks["newPet"].Post, Revision: revision.Spec.Webhooks["newPet"].Post,
-			BaseRootSecurity: base.Spec.Security, RevisionRootSecurity: revision.Spec.Security,
-			BaseRootOrigin: base.Spec.Origin, RevisionRootOrigin: revision.Spec.Origin,
-		},
+		{Path: "newPet", Method: "POST", Webhook: true, Base: base.Spec.Webhooks["newPet"].Post, Revision: revision.Spec.Webhooks["newPet"].Post, BaseSpec: base.Spec, RevisionSpec: revision.Spec},
 	}, webhooks)
 }

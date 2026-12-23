@@ -15,14 +15,33 @@ type OperationPair struct {
 	Base     *openapi3.Operation
 	Revision *openapi3.Operation
 
-	// Root security and its document origin on each side.
-	BaseRootSecurity, RevisionRootSecurity openapi3.SecurityRequirements
-	BaseRootOrigin, RevisionRootOrigin     *openapi3.Origin
+	// The spec each operation is declared in, for what the operation inherits
+	// from the root of its spec. In a composed comparison the operations of
+	// one side come from several specs.
+	BaseSpec     *openapi3.T
+	RevisionSpec *openapi3.T
 }
 
-func (pair *OperationPair) setSecurityRoots(base, revision *openapi3.T) {
-	pair.BaseRootSecurity, pair.RevisionRootSecurity = base.Security, revision.Security
-	pair.BaseRootOrigin, pair.RevisionRootOrigin = base.Origin, revision.Origin
+// specsOf returns the spec that each operation of a pair is declared in.
+type specsOf func(base, revision *openapi3.Operation) (*openapi3.T, *openapi3.T)
+
+// InheritsSecurity reports whether the operation has no security list of its
+// own on either side, so that the root list of its spec applies on both.
+func (pair OperationPair) InheritsSecurity() bool {
+	return pair.Base.Security == nil && pair.Revision.Security == nil
+}
+
+// RootSecurityDiff returns the diff of the root security lists of the specs
+// that the operation is declared in.
+func (pair OperationPair) RootSecurityDiff() *SecurityRequirementsDiff {
+	return getSecurityRequirementsDiff(&pair.BaseSpec.Security, &pair.RevisionSpec.Security)
+}
+
+// inheritedSecurityChanged reports whether the security of the operation
+// changed through the root list alone, which the diff of the operation does
+// not show.
+func (pair OperationPair) inheritedSecurityChanged() bool {
+	return pair.InheritsSecurity() && pair.RootSecurityDiff() != nil
 }
 
 // BaseAndRevision returns the operation in the base spec and in the revision spec.
@@ -37,7 +56,7 @@ func (pair OperationPair) RevisionOperation() *openapi3.Operation {
 
 // getOperationPairs returns the operations of pathItemPairs, which are those
 // of paths or of webhooks, sorted by path and method.
-func getOperationPairs(pathItemPairs pathItemPairs, webhook bool) []OperationPair {
+func getOperationPairs(pathItemPairs pathItemPairs, webhook bool, specsOf specsOf) []OperationPair {
 	result := []OperationPair{}
 	for path, pathItemPair := range pathItemPairs {
 		for _, method := range methodsToCompare(pathItemPair.PathItem1, pathItemPair.PathItem2) {
@@ -46,12 +65,15 @@ func getOperationPairs(pathItemPairs pathItemPairs, webhook bool) []OperationPai
 			if operation1 == nil || operation2 == nil {
 				continue
 			}
+			spec1, spec2 := specsOf(operation1, operation2)
 			result = append(result, OperationPair{
-				Path:     path,
-				Method:   method,
-				Webhook:  webhook,
-				Base:     operation1,
-				Revision: operation2,
+				Path:         path,
+				Method:       method,
+				Webhook:      webhook,
+				Base:         operation1,
+				Revision:     operation2,
+				BaseSpec:     spec1,
+				RevisionSpec: spec2,
 			})
 		}
 	}

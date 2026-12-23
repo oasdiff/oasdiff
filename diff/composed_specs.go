@@ -5,12 +5,17 @@ import (
 	"github.com/oasdiff/oasdiff/load"
 )
 
-// composedSpecs is the specs of one side of a composed comparison, merged
-// into one set of paths and one of webhooks.
+// composedSpecs is the specs of one side of a composed comparison: their
+// paths and their webhooks, each merged into one set, and the spec that each
+// operation comes from.
 type composedSpecs struct {
-	documents map[*openapi3.Operation]*openapi3.T
-	paths     *openapi3.Paths
-	webhooks  map[string]*openapi3.PathItem
+	paths    *openapi3.Paths
+	webhooks map[string]*openapi3.PathItem
+
+	// specOf is the spec each operation is declared in. It is keyed by
+	// operation, since the methods of one merged path can come from
+	// different specs.
+	specOf map[*openapi3.Operation]*openapi3.T
 }
 
 func newComposedSpecs(specs []*load.SpecInfo, includePathParams bool) (*composedSpecs, error) {
@@ -22,17 +27,19 @@ func newComposedSpecs(specs []*load.SpecInfo, includePathParams bool) (*composed
 	if err != nil {
 		return nil, err
 	}
-	// Merge retains the winning operation pointer, even when two methods
-	// of the same path come from different documents.
-	documents := make(map[*openapi3.Operation]*openapi3.T)
+	return &composedSpecs{paths: paths, webhooks: webhooks, specOf: getSpecOf(specs)}, nil
+}
+
+func getSpecOf(specs []*load.SpecInfo) map[*openapi3.Operation]*openapi3.T {
+	result := map[*openapi3.Operation]*openapi3.T{}
 	for _, spec := range specs {
-		for _, items := range []map[string]*openapi3.PathItem{spec.Spec.Paths.Map(), spec.Spec.Webhooks} {
-			for _, item := range items {
-				for _, op := range item.Operations() {
-					documents[op] = spec.Spec
+		for _, pathItems := range []map[string]*openapi3.PathItem{spec.Spec.Paths.Map(), spec.Spec.Webhooks} {
+			for _, pathItem := range pathItems {
+				for _, operation := range pathItem.Operations() {
+					result[operation] = spec.Spec
 				}
 			}
 		}
 	}
-	return &composedSpecs{paths: paths, webhooks: webhooks, documents: documents}, nil
+	return result
 }
