@@ -1,0 +1,8 @@
+description: Adding an enum that lists no values restricts the request parameter.
+changes:
+    - id: request-parameter-became-enum
+      level: error
+      text: the `query` request parameter `p` was restricted to a list of enum values
+      operation: GET
+      path: /a
+      revision: "11:13"
