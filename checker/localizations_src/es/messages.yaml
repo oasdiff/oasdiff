@@ -349,15 +349,15 @@ response-optional-property-became-not-read-only: la propiedad opcional %s dejó 
 response-property-pattern-changed: el patrón de la propiedad de respuesta %s fue cambiado de %s a %s para el estado %s
 response-property-pattern-added: el patrón %s fue agregado a la propiedad de respuesta %s para el estado %s
 response-property-pattern-removed: el patrón %s fue removido de la propiedad de respuesta %s para el estado %s
-response-property-default-value-added: el valor por defecto %s fue agregado a la propiedad de respuesta %s para el estado %s
+response-property-default-value-added: "el valor por defecto %[2]s fue agregado a la propiedad de respuesta %[1]s para el estado %[3]s"
 response-property-default-value-changed: el valor por defecto de la propiedad de respuesta %s fue cambiado de %s a %s para el estado %s
-response-property-default-value-removed: el valor por defecto %s fue removido de la propiedad de respuesta %s para el estado %s
+response-property-default-value-removed: "el valor por defecto %[2]s fue removido de la propiedad de respuesta %[1]s para el estado %[3]s"
 response-body-default-value-added: "el valor por defecto %s fue agregado al cuerpo de respuesta para el estado %s"
 response-body-default-value-changed: "el valor por defecto del cuerpo de respuesta fue cambiado de %s a %s para el estado %s"
 response-body-default-value-removed: "el valor por defecto %s fue removido del cuerpo de respuesta para el estado %s"
-request-property-default-value-added: el valor por defecto %s fue agregado a la propiedad de solicitud %s
+request-property-default-value-added: "el valor por defecto %[2]s fue agregado a la propiedad de solicitud %[1]s"
 request-property-default-value-changed: el valor por defecto de la propiedad de solicitud %s fue cambiado de %s a %s
-request-property-default-value-removed: el valor por defecto %s fue removido de la propiedad de solicitud %s
+request-property-default-value-removed: "el valor por defecto %[2]s fue removido de la propiedad de solicitud %[1]s"
 request-body-default-value-added: "el valor por defecto %s fue agregado al cuerpo de solicitud"
 request-body-default-value-changed: "el valor por defecto del cuerpo de solicitud fue cambiado de %s a %s"
 request-body-default-value-removed: "el valor por defecto %s fue removido del cuerpo de solicitud"

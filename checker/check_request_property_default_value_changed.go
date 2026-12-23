@@ -46,11 +46,11 @@ func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Conf
 			}
 
 			if defaultValueDiff.From == nil {
-				appendProp(RequestPropertyDefaultValueAddedId, p.Name, defaultValueDiff.To)
+				appendProp(RequestPropertyDefaultValueAddedId, p.FullName(), defaultValueDiff.To)
 			} else if defaultValueDiff.To == nil {
-				appendProp(RequestPropertyDefaultValueRemovedId, p.Name, defaultValueDiff.From)
+				appendProp(RequestPropertyDefaultValueRemovedId, p.FullName(), defaultValueDiff.From)
 			} else {
-				appendProp(RequestPropertyDefaultValueChangedId, p.Name, defaultValueDiff.From, defaultValueDiff.To)
+				appendProp(RequestPropertyDefaultValueChangedId, p.FullName(), defaultValueDiff.From, defaultValueDiff.To)
 			}
 		})
 	})

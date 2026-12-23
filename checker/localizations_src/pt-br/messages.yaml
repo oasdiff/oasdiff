@@ -339,15 +339,15 @@ response-optional-property-became-not-read-only: a propriedade opcional %s deixo
 response-property-pattern-changed: o padrão da propriedade de resposta %s foi alterado de %s para %s para o status %s
 response-property-pattern-added: o padrão %s foi adicionado à propriedade de resposta %s para o status %s
 response-property-pattern-removed: o padrão %s foi removido da propriedade de resposta %s para o status %s
-response-property-default-value-added: o valor padrão %s foi adicionado à propriedade de resposta %s para o status %s
+response-property-default-value-added: "o valor padrão %[2]s foi adicionado à propriedade de resposta %[1]s para o status %[3]s"
 response-property-default-value-changed: o valor padrão da propriedade de resposta %s foi alterado de %s para %s para o status %s
-response-property-default-value-removed: o valor padrão %s foi removido da propriedade de resposta %s para o status %s
+response-property-default-value-removed: "o valor padrão %[2]s foi removido da propriedade de resposta %[1]s para o status %[3]s"
 response-body-default-value-added: "o valor padrão %s foi adicionado ao corpo da resposta para o status %s"
 response-body-default-value-changed: "o valor padrão do corpo da resposta foi alterado de %s para %s para o status %s"
 response-body-default-value-removed: "o valor padrão %s foi removido do corpo da resposta para o status %s"
-request-property-default-value-added: o valor padrão %s foi adicionado à propriedade de requisição %s
+request-property-default-value-added: "o valor padrão %[2]s foi adicionado à propriedade de requisição %[1]s"
 request-property-default-value-changed: o valor padrão da propriedade de requisição %s foi alterado de %s para %s
-request-property-default-value-removed: o valor padrão %s foi removido da propriedade de requisição %s
+request-property-default-value-removed: "o valor padrão %[2]s foi removido da propriedade de requisição %[1]s"
 request-body-default-value-added: "o valor padrão %s foi adicionado ao corpo da requisição"
 request-body-default-value-changed: "o valor padrão do corpo da requisição foi alterado de %s para %s"
 request-body-default-value-removed: "o valor padrão %s foi removido do corpo da requisição"
