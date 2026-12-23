@@ -23,7 +23,10 @@ func (diff *MediaTypeNameDiff) BaseBareName() string {
 }
 
 func (diff *MediaTypeNameDiff) Empty() bool {
-	return diff == nil || *diff == MediaTypeNameDiff{contained: diff.contained, baseBareName: diff.baseBareName}
+	return diff == nil || *diff == MediaTypeNameDiff{
+		contained:    diff.contained,
+		baseBareName: diff.baseBareName,
+	}
 }
 
 func getMediaTypeNameDiff(name1, name2 string) (*MediaTypeNameDiff, error) {
