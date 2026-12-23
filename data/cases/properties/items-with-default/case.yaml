@@ -9,7 +9,7 @@ changes:
       revision: "16:21"
     - id: request-property-default-value-added
       level: info
-      text: the `id` request property default value `1` was added
+      text: the `items/id` request property default value `1` was added
       operation: POST
       path: /test
       revision: "20:21"
