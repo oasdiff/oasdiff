@@ -43,9 +43,7 @@ type Diff struct {
 	// about most, and making it non-nil would emit "info": {} into every diff
 	// whose info did not change.
 	//
-	// Set only on a non-empty diff, which keeps Empty() (a struct comparison)
-	// meaning what it says: a diff carrying nothing else carries no info
-	// either. Excluded from output because they are context, not a change.
+	// Set only on a non-empty diff and excluded from output.
 	BaseInfo     *openapi3.Info `json:"-" yaml:"-"`
 	RevisionInfo *openapi3.Info `json:"-" yaml:"-"`
 
@@ -68,9 +66,14 @@ func newDiff() *Diff {
 	return &Diff{}
 }
 
-// Empty indicates whether a change was found in this element
+// Empty reports whether no change was found. The context fields, which are
+// excluded from output, are not changes.
 func (diff *Diff) Empty() bool {
-	return diff == nil || *diff == Diff{}
+	return diff == nil || *diff == Diff{
+		BaseInfo: diff.BaseInfo, RevisionInfo: diff.RevisionInfo,
+		BaseOpenAPI: diff.BaseOpenAPI, RevisionOpenAPI: diff.RevisionOpenAPI,
+		SecurityContext: diff.SecurityContext, ParametersContext: diff.ParametersContext,
+	}
 }
 
 /*
