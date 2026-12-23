@@ -1,8 +1,8 @@
 package diffwalk
 
 import (
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 )
 
 // MediaTypeInfo is what WalkModifiedRequestBodySchemas and WalkModifiedResponseSchemas
@@ -17,6 +17,12 @@ type MediaTypeInfo struct {
 	MediaType        string
 	includeMediaType bool
 	itemSchema       bool
+}
+
+// severalMediaTypes returns whether a body has more than one media type in the
+// base or in the revision. Only then do its changes name their media type.
+func severalMediaTypes(base, revision openapi3.Content) bool {
+	return len(base) > 1 || len(revision) > 1
 }
 
 // NewChange returns a change to the body's own schema.
@@ -63,9 +69,5 @@ func (info MediaTypeInfo) WalkRemovedProperties(processor func(p MediaTypeAddedO
 // WalkRequiredChanges invokes processor for every property of info.SchemaDiff
 // or of a schema under it that became required or optional.
 func (info MediaTypeInfo) WalkRequiredChanges(processor func(change RequiredChange)) {
-	// the body schema itself: its properties are named without a path
-	reportRequiredChanges(info.OpInfo, info.SchemaDiff, schemawalk.Property{}, info.NewChange, processor)
-	info.WalkProperties(func(p MediaTypePropertyInfo) {
-		reportRequiredChanges(info.OpInfo, p.PropertyDiff, p.Property, p.NewChange, processor)
-	})
+	info.walkRequiredChanges(info.OpInfo, info.NewChange, processor)
 }

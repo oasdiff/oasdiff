@@ -2,7 +2,7 @@ description: Removing request body default value or request property default val
 changes:
     - id: request-body-default-value-removed
       level: info
-      text: 'the request body `text/plain` default value `Default` was removed (media type: `text/plain`)'
+      text: 'the request body default value `Default` was removed (media type: `text/plain`)'
       operation: POST
       operationId: createProduct
       path: /products

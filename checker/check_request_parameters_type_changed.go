@@ -97,7 +97,6 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, config *Config) Cha
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "type")
 		schemaDiff := p.SchemaDiff
 		typeDiff := schemaDiff.TypeDiff
 		formatDiff := schemaDiff.FormatDiff
@@ -123,6 +122,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, config *Config) Cha
 				}
 			}
 
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, schemaDiff, "type")
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName, typeformat.Dimension(schemaDiff), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},

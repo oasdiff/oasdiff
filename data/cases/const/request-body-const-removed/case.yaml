@@ -2,7 +2,7 @@ description: Removing request body const value or request property const value.
 changes:
     - id: request-body-const-removed
       level: info
-      text: 'the request body `text/plain` const value `FixedValue` was removed (media type: `text/plain`)'
+      text: 'the request body const value `FixedValue` was removed (media type: `text/plain`)'
       operation: POST
       operationId: createProduct
       path: /products
