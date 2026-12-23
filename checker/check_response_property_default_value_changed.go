@@ -45,11 +45,11 @@ func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Con
 				result = append(result, p.NewChange(messageId, a, "").WithSources(propBaseSource, propRevisionSource))
 			}
 			if defaultValueDiff.From == nil {
-				appendProp(ResponsePropertyDefaultValueAddedId, p.Name, defaultValueDiff.To, info.ResponseStatus)
+				appendProp(ResponsePropertyDefaultValueAddedId, p.FullName(), defaultValueDiff.To, info.ResponseStatus)
 			} else if defaultValueDiff.To == nil {
-				appendProp(ResponsePropertyDefaultValueRemovedId, p.Name, defaultValueDiff.From, info.ResponseStatus)
+				appendProp(ResponsePropertyDefaultValueRemovedId, p.FullName(), defaultValueDiff.From, info.ResponseStatus)
 			} else {
-				appendProp(ResponsePropertyDefaultValueChangedId, p.Name, defaultValueDiff.From, defaultValueDiff.To, info.ResponseStatus)
+				appendProp(ResponsePropertyDefaultValueChangedId, p.FullName(), defaultValueDiff.From, defaultValueDiff.To, info.ResponseStatus)
 			}
 		})
 	})
