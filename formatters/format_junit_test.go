@@ -1,6 +1,7 @@
 package formatters_test
 
 import (
+	"encoding/xml"
 	"testing"
 
 	"github.com/oasdiff/oasdiff/checker"
@@ -32,6 +33,33 @@ func TestJUnitFormatter_RenderChangelog_Success(t *testing.T) {
   </testsuite>
 </testsuites>`
 	assert.Equal(t, expectedOutput, string(output))
+}
+
+// The text of a change quotes the specs, so it can hold characters that are
+// markup in XML, and a NUL, which XML can't hold at all.
+func TestJUnitFormatter_RenderChangelog_EscapesText(t *testing.T) {
+	f, err := formatters.Lookup(string(formatters.FormatJUnit), formatters.DefaultFormatterOpts())
+	require.NoError(t, err)
+
+	render := func(pattern string) string {
+		output, err := f.RenderChangelog(checker.Changes{
+			checker.ApiChange{
+				Id:    checker.RequestPropertyPatternAddedId,
+				Level: checker.WARN,
+				Args:  []any{pattern, "name"},
+			},
+		}, formatters.NewRenderOpts())
+		require.NoError(t, err)
+
+		var suites struct {
+			Text string `xml:"testsuite>testcase>failure"`
+		}
+		require.NoError(t, xml.Unmarshal(output, &suites))
+		return suites.Text
+	}
+
+	require.Equal(t, "added the pattern `^[^<>&]+$` to the request property `name`", render("^[^<>&]+$"))
+	require.Equal(t, "added the pattern `^[^\uFFFD]+$` to the request property `name`", render("^[^\x00]+$"))
 }
 
 func TestJUnitFormatter_NotImplemented(t *testing.T) {
