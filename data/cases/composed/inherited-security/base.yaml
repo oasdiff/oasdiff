@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info: {title: Pets, version: v1}
+security: []
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      responses:
+        "200": {description: ok}
+  /health:
+    get:
+      operationId: checkHealth
+      security: []
+      responses:
+        "200": {description: ok}
+webhooks:
+  pet.updated:
+    post:
+      operationId: petUpdated
+      responses:
+        "200": {description: ok}
+components:
+  securitySchemes:
+    apiKey: {type: apiKey, in: header, name: X-API-Key}
