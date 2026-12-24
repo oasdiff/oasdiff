@@ -1,0 +1,7 @@
+description: A property with a slash in its name declares an unknown stability level in an unused component schema.
+findings:
+    - id: invalid-stability-level
+      level: error
+      text: stability level unstable is not one of draft, alpha, beta or stable
+      section: /components/schemas/Unused/properties/a~1b
+      location: "11:11"

@@ -65,6 +65,7 @@ var ruleIDs = []string{
 	"info-required",
 	"info-title-required",
 	"info-version-required",
+	"invalid-stability-level",
 	"item-schema-field-for-3-2-plus",
 	"json-schema-dialect-required",
 	"jsonschemadialect-field-for-3-1-plus",
@@ -144,6 +145,7 @@ var ruleIDs = []string{
 var nativeRuleIDs = []string{
 	AmbiguousParameterSerializationID,
 	DuplicateEnumValueID,
+	InvalidStabilityLevelID,
 	RequiredWithDefaultID,
 	TypeFormatMismatchID,
 	SubschemasEmptyID,

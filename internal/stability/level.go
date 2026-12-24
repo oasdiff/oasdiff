@@ -1,3 +1,4 @@
+// Package stability parses the x-stability-level extension.
 package stability
 
 import (
@@ -5,19 +6,25 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/oasdiff/oasdiff/checker/internal/extension"
-	"github.com/oasdiff/oasdiff/checker/internal/model"
-	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/internal/extension"
+)
+
+const (
+	Extension = "x-stability-level"
+	Draft     = "draft"
+	Alpha     = "alpha"
+	Beta      = "beta"
+	Stable    = "stable"
 )
 
 // Level returns the stability level that the extensions state, or "" if they
 // state none. A value that is not one of the levels is an error that holds
 // the value (see Value).
-func Level(i map[string]any) (string, error) {
-	if i == nil || i[diff.XStabilityLevelExtension] == nil {
+func Level(extensions map[string]any) (string, error) {
+	value := extensions[Extension]
+	if value == nil {
 		return "", nil
 	}
-	value := i[diff.XStabilityLevelExtension]
 	if jsonStabilityRaw, ok := value.(json.RawMessage); ok {
 		if err := json.Unmarshal(jsonStabilityRaw, &value); err != nil {
 			// bytes that are not valid json are not a level either, and the value
@@ -28,10 +35,10 @@ func Level(i map[string]any) (string, error) {
 
 	stabilityLevel, ok := value.(string)
 	if !ok ||
-		stabilityLevel != model.StabilityDraft &&
-			stabilityLevel != model.StabilityAlpha &&
-			stabilityLevel != model.StabilityBeta &&
-			stabilityLevel != model.StabilityStable {
+		stabilityLevel != Draft &&
+			stabilityLevel != Alpha &&
+			stabilityLevel != Beta &&
+			stabilityLevel != Stable {
 		return "", &invalidLevel{Value: extension.ValueText(value)}
 	}
 
@@ -42,7 +49,7 @@ func Level(i map[string]any) (string, error) {
 // for one that states none.
 func Normalized(label string) string {
 	if label == "" {
-		return model.StabilityStable
+		return Stable
 	}
 	return label
 }
@@ -55,7 +62,7 @@ type invalidLevel struct {
 
 func (e *invalidLevel) Error() string {
 	return fmt.Sprintf("stability level %s is not one of %s, %s, %s or %s",
-		e.Value, model.StabilityDraft, model.StabilityAlpha, model.StabilityBeta, model.StabilityStable)
+		e.Value, Draft, Alpha, Beta, Stable)
 }
 
 // Value is the message argument for an error Level

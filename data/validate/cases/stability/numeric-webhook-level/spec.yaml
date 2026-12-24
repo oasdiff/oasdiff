@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+webhooks:
+  event:
+    post:
+      x-stability-level: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  x-stability-level: wrong
+      responses:
+        "204": {description: ok}

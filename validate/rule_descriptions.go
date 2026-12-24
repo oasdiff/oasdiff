@@ -95,6 +95,7 @@ var ruleDescriptions = map[string]string{
 	"required-property-forbidden":              "a required property is not declared in properties, and additionalProperties is false, so no object can validate",
 	"duplicate-enum-value":                     "enum lists the same value more than once",
 	"type-format-mismatch":                     "format belongs to a different type and is ignored",
+	"invalid-stability-level":                  "x-stability-level is not one of draft, alpha, beta or stable",
 	"read-only-property-only-in-requests":      "a readOnly property is only reachable from the request side, where it never appears",
 	"required-read-only-property-in-request":   "a readOnly property is required in a request: from OpenAPI 3.1 required applies there too, so a client must send a value it cannot set",
 	"required-with-default":                    "a required parameter or property also has a default, which is never used",

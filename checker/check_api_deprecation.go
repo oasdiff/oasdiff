@@ -10,6 +10,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
+	stabilitylevel "github.com/oasdiff/oasdiff/internal/stability"
 )
 
 const (
@@ -24,7 +25,7 @@ const (
 // formatDeprecationDetails formats optional deprecation details (stability level only)
 // Returns empty string if stability is not set or invalid, otherwise returns formatted string like "(stability: X)"
 func formatDeprecationDetails(extensions map[string]any) string {
-	stability, err := stability.Level(extensions)
+	stability, err := stabilitylevel.Level(extensions)
 	if err != nil || stability == "" {
 		return ""
 	}
@@ -37,7 +38,7 @@ func formatDeprecationDetailsWithSunset(sunset civil.Date, extensions map[string
 	var parts []string
 	parts = append(parts, fmt.Sprintf("sunset: %s", sunset.String()))
 
-	stability, err := stability.Level(extensions)
+	stability, err := stabilitylevel.Level(extensions)
 	if err == nil && stability != "" {
 		parts = append(parts, fmt.Sprintf("stability: %s", stability))
 	}

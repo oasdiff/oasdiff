@@ -46,7 +46,8 @@ func Validate(spec *openapi3.T, source string) formatters.Findings {
 	if verr := spec.Validate(context.Background(), openapi3.EnableMultiError()); verr != nil {
 		findings = mapKinErrors(source, verr)
 	}
-	// oasdiff-native SHOULD-level lints that kin-openapi does not enforce.
+	// Native checks that kin-openapi does not enforce.
+	findings = append(findings, lintStabilityLevels(spec, source)...)
 	findings = append(findings, lintDuplicateEnums(spec, source)...)
 	findings = append(findings, lintAmbiguousParamSerialization(spec, source)...)
 	findings = append(findings, lintRequiredWithDefault(spec, source)...)
