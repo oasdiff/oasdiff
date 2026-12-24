@@ -13,10 +13,7 @@ type composedSpecs struct {
 }
 
 func newComposedSpecs(specInfos []*load.SpecInfo, includePathParams bool) (*composedSpecs, error) {
-	specs := make([]namedSpec, len(specInfos))
-	for i, specInfo := range specInfos {
-		specs[i] = namedSpec{specInfo.Spec, specInfo.Source.DisplayPath()}
-	}
+	specs := namedSpecs(specInfos)
 	paths, err := mergedPaths(specs, includePathParams)
 	if err != nil {
 		return nil, err

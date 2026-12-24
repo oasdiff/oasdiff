@@ -297,12 +297,8 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 		return nil, errors.New("spec is nil")
 	}
 
-	// The paths of a spec are matched by endpoint, so of two paths that are
-	// the same endpoint, one would be left out of the diff.
-	for _, spec := range []namedSpec{{s1, "the base spec"}, {s2, "the revision spec"}} {
-		if _, err := mergedPaths([]namedSpec{spec}, config.IncludePathParams); err != nil {
-			return nil, err
-		}
+	if err := checkDuplicateEndpoints(config, s1, s2); err != nil {
+		return nil, err
 	}
 
 	diff, err := getDiffInternal(config, state, s1, s2)
@@ -330,6 +326,18 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	}
 
 	return diff, nil
+}
+
+// checkDuplicateEndpoints fails on a spec that declares an endpoint twice.
+// The paths of a spec are matched by endpoint, so of two paths that are the
+// same endpoint, one would be left out of the diff.
+func checkDuplicateEndpoints(config *Config, s1, s2 *openapi3.T) error {
+	for _, spec := range []namedSpec{{s1, "the base spec"}, {s2, "the revision spec"}} {
+		if _, err := mergedPaths([]namedSpec{spec}, config.IncludePathParams); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func getDiffInternal(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
