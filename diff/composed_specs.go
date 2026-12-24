@@ -29,3 +29,11 @@ func newComposedSpecs(specInfos []*load.SpecInfo, includePathParams bool) (*comp
 	maps.Copy(specOf, webhookSpecOf)
 	return &composedSpecs{paths: paths, webhooks: webhooks, specOf: specOf}, nil
 }
+
+// composedSpecsOf returns the spec that each operation of a pair is declared
+// in, in a composed comparison.
+func composedSpecsOf(base, revision *composedSpecs) specsOf {
+	return func(operation1, operation2 *openapi3.Operation) (*openapi3.T, *openapi3.T) {
+		return base.specOf[operation1], revision.specOf[operation2]
+	}
+}

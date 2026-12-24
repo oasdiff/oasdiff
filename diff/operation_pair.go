@@ -54,6 +54,12 @@ func (pair OperationPair) RevisionOperation() *openapi3.Operation {
 	return pair.Revision
 }
 
+// getAllOperationPairs returns the operations present in both specs: those
+// of paths, then those of webhooks.
+func getAllOperationPairs(paths, webhooks pathItemPairs, specsOf specsOf) []OperationPair {
+	return append(getOperationPairs(paths, false, specsOf), getOperationPairs(webhooks, true, specsOf)...)
+}
+
 // getOperationPairs returns the operations of pathItemPairs, which are those
 // of paths or of webhooks, sorted by path and method.
 func getOperationPairs(pathItemPairs pathItemPairs, webhook bool, specsOf specsOf) []OperationPair {

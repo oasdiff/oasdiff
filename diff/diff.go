@@ -137,10 +137,8 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 
 	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
 	webhookPairs := getWebhookPairs(base.webhooks, revision.webhooks)
-	specsOf := func(operation1, operation2 *openapi3.Operation) (*openapi3.T, *openapi3.T) {
-		return base.specOf[operation1], revision.specOf[operation2]
-	}
-	pairs := append(getOperationPairs(pathItemPairs, false, specsOf), getOperationPairs(webhookPairs, true, specsOf)...)
+	specsOf := composedSpecsOf(base, revision)
+	pairs := getAllOperationPairs(pathItemPairs, webhookPairs, specsOf)
 
 	// The root security of a spec is not compared in a composed diff, so an
 	// operation that inherits a changed root list is a change that the diff
@@ -343,9 +341,7 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	specsOf := func(_, _ *openapi3.Operation) (*openapi3.T, *openapi3.T) {
 		return s1, s2
 	}
-	diff.SecurityContext = &SecurityContext{
-		Operations: append(getOperationPairs(pathItemPairs, false, specsOf), getOperationPairs(webhookPairs, true, specsOf)...),
-	}
+	diff.SecurityContext = &SecurityContext{Operations: getAllOperationPairs(pathItemPairs, webhookPairs, specsOf)}
 	if diff.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs, specsOf); err != nil {
 		return nil, err
 	}
