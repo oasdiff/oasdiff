@@ -41,7 +41,7 @@ func (pair OperationPair) RootSecurityDiff() *SecurityRequirementsDiff {
 // changed through the root list alone, which the diff of the operation does
 // not show.
 func (pair OperationPair) inheritedSecurityChanged() bool {
-	return pair.InheritsSecurity() && pair.RootSecurityDiff() != nil
+	return pair.InheritsSecurity() && !pair.RootSecurityDiff().Empty()
 }
 
 // BaseAndRevision returns the operation in the base spec and in the revision spec.
