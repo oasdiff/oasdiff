@@ -32,7 +32,7 @@ type JUnitTestCase struct {
 
 type JUnitFailure struct {
 	Message string `xml:"message,attr"`
-	CDATA   string `xml:",chardata"`
+	Text    string `xml:",chardata"`
 }
 
 type JUnitFormatter struct {
@@ -64,7 +64,7 @@ func (f JUnitFormatter) RenderChangelog(changes checker.Changes, opts RenderOpts
 			Time:      "0",
 			Failure: &JUnitFailure{
 				Message: "Breaking change detected",
-				CDATA:   change.GetUncolorizedText(f.Localizer),
+				Text:    change.GetUncolorizedText(f.Localizer),
 			},
 		}
 		testSuite.TestCases = append(testSuite.TestCases, testCase)
