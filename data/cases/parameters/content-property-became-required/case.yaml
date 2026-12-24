@@ -1,0 +1,9 @@
+description: A property in the JSON content of a query parameter becomes required.
+changes:
+    - id: request-parameter-property-became-required
+      level: error
+      text: the property `id` of the `query` request parameter `filter` became required
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      revision: "20:21"

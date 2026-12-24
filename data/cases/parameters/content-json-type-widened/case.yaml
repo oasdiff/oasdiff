@@ -1,0 +1,10 @@
+description: A query parameter with JSON content accepts one more type.
+changes:
+    - id: request-parameter-type-generalized
+      level: info
+      text: for the `query` request parameter `filter`, the `type` was widened from `string` to `string, integer`
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      base: "15:17"
+      revision: "15:17"

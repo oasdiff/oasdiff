@@ -150,3 +150,26 @@ func TestWalkersReachWebhooks(t *testing.T) {
 	})
 	require.Equal(t, []string{"POST", "PUT", "DELETE"}, found)
 }
+
+// The content of a parameter must have one entry. A spec that breaks this
+// rule still gets the same schema in every check and in every run.
+func TestWalkModifiedParametersContentWithTwoEntries(t *testing.T) {
+	schemaDiff := &diff.SchemaDiff{}
+	diffReport := &diff.Diff{PathsDiff: &diff.PathsDiff{Modified: diff.ModifiedPaths{
+		"/test": &diff.PathDiff{OperationsDiff: &diff.OperationsDiff{Modified: diff.ModifiedOperations{"GET": &diff.MethodDiff{
+			ParametersDiff: &diff.ParametersDiffByLocation{Modified: diff.ParamDiffByLocation{"query": diff.ParamDiffs{"q": &diff.ParameterDiff{
+				ContentDiff: &diff.ContentDiff{MediaTypeModified: diff.ModifiedMediaTypes{
+					"text/plain":       &diff.MediaTypeDiff{SchemaDiff: &diff.SchemaDiff{}},
+					"application/json": &diff.MediaTypeDiff{SchemaDiff: schemaDiff},
+				}},
+			}}}},
+		}}}},
+	}}}
+
+	for range 20 {
+		diffwalk.WalkModifiedParameters(diffReport, model.NewConfig(nil, nil), func(p diffwalk.ParamInfo) {
+			require.Equal(t, "application/json", p.MediaType)
+			require.Same(t, schemaDiff, p.SchemaDiff)
+		})
+	}
+}

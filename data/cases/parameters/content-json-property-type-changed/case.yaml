@@ -1,0 +1,10 @@
+description: A property in the JSON content of a query parameter changes its type.
+changes:
+    - id: request-parameter-property-type-specialized
+      level: error
+      text: for the `query` request parameter `filter`, the `type` of property `id` was narrowed from `integer` to `string`
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      base: "18:21"
+      revision: "18:21"
