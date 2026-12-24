@@ -111,17 +111,40 @@ References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
 func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
-	base, err := newComposedSpecs(s1, config.IncludePathParams)
+	base, err := newMergedSpecs(namedSpecs(s1), config.IncludePathParams)
 	if err != nil {
 		return nil, err
 	}
-	revision, err := newComposedSpecs(s2, config.IncludePathParams)
+	revision, err := newMergedSpecs(namedSpecs(s2), config.IncludePathParams)
 	if err != nil {
 		return nil, err
 	}
 
 	state := newState()
+	result, err := getComposedDiff(config, state, base, revision)
+	if err != nil {
+		return nil, err
+	}
+	if err := result.setContexts(config, state, base, revision); err != nil {
+		return nil, err
+	}
+
+	// The root security of a spec is not compared in a composed diff, so an
+	// operation that inherits a changed root list is a change that the diff
+	// does not show. The diff is then returned with the security context, for
+	// the checks to report the operation.
+	if result.Empty() && !result.SecurityContext.inheritedSecurityChanged() {
+		return nil, nil
+	}
+
+	return result, nil
+}
+
+// getComposedDiff returns the diff of what a composed comparison compares:
+// paths, webhooks and endpoints.
+func getComposedDiff(config *Config, state *state, base, revision *mergedSpecs) (*Diff, error) {
 	result := newDiff()
+	var err error
 
 	if result.PathsDiff, err = getPathsDiff(config, state, base.paths, revision.paths); err != nil {
 		return nil, err
@@ -135,24 +158,24 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 		return nil, err
 	}
 
-	pathItemPairs := matchPaths(config, base.paths, revision.paths).pairs
-	webhookPairs := getWebhookPairs(base.webhooks, revision.webhooks)
-	specsOf := composedSpecsOf(base, revision)
-	pairs := getAllOperationPairs(pathItemPairs, webhookPairs, specsOf)
-
-	// The root security of a spec is not compared in a composed diff, so an
-	// operation that inherits a changed root list is a change that the diff
-	// does not show. The diff is then returned with the security context, for
-	// the checks to report the operation.
-	if result.Empty() && !slices.ContainsFunc(pairs, OperationPair.inheritedSecurityChanged) {
-		return nil, nil
-	}
-	result.SecurityContext = &SecurityContext{Operations: pairs}
-	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs, specsOf); err != nil {
-		return nil, err
-	}
-
 	return result, nil
+}
+
+// setContexts sets what the checks need beyond the changes: the operations
+// present in both sides, and the parameters that each of them takes.
+//
+// It runs after the diff, which filters the merged paths and webhooks in
+// place, so the operations excluded by the path and extension filters are
+// left out.
+func (diff *Diff) setContexts(config *Config, state *state, base, revision *mergedSpecs) error {
+	paths := matchPaths(config, base.paths, revision.paths).pairs
+	webhooks := getWebhookPairs(base.webhooks, revision.webhooks)
+	specsOf := mergedSpecsOf(base, revision)
+
+	diff.SecurityContext = &SecurityContext{Operations: getAllOperationPairs(paths, webhooks, specsOf)}
+	var err error
+	diff.ParametersContext, err = getParametersContext(config, state, paths, webhooks, specsOf)
+	return err
 }
 
 // pathKey returns the key under which mergedPaths matches path: the path
@@ -314,16 +337,16 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 
 	// The paths of a spec are matched by endpoint, so paths that are the same
 	// endpoint are merged into one, as in a composed comparison.
-	base, err := withMergedPaths(config, namedSpec{s1, "base spec"})
+	base, err := newMergedSpecs([]namedSpec{{s1, "base spec"}}, config.IncludePathParams)
 	if err != nil {
 		return nil, err
 	}
-	revision, err := withMergedPaths(config, namedSpec{s2, "revision spec"})
+	revision, err := newMergedSpecs([]namedSpec{{s2, "revision spec"}}, config.IncludePathParams)
 	if err != nil {
 		return nil, err
 	}
 
-	diff, err := getDiffInternal(config, state, base, revision)
+	diff, err := getDiffInternal(config, state, base.asSpec(s1), revision.asSpec(s2))
 	if err != nil {
 		return nil, err
 	}
@@ -334,35 +357,11 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 
 	diff.BaseInfo, diff.RevisionInfo = s1.Info, s2.Info
 	diff.BaseOpenAPI, diff.RevisionOpenAPI = s1.OpenAPI, s2.OpenAPI
-	// getDiffInternal has filtered the merged paths in place, so the pairs
-	// leave out the operations excluded by the path and extension filters.
-	pathItemPairs := matchPaths(config, base.Paths, revision.Paths).pairs
-	webhookPairs := getWebhookPairs(s1.Webhooks, s2.Webhooks)
-	specsOf := func(_, _ *openapi3.Operation) (*openapi3.T, *openapi3.T) {
-		return s1, s2
-	}
-	diff.SecurityContext = &SecurityContext{Operations: getAllOperationPairs(pathItemPairs, webhookPairs, specsOf)}
-	if diff.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs, specsOf); err != nil {
+	if err := diff.setContexts(config, state, base, revision); err != nil {
 		return nil, err
 	}
 
 	return diff, nil
-}
-
-// withMergedPaths returns a copy of the spec with its paths merged. It
-// fails on a spec that declares an endpoint twice with the same x-since-date.
-func withMergedPaths(config *Config, spec namedSpec) (*openapi3.T, error) {
-	paths, _, err := mergedPaths([]namedSpec{spec}, config.IncludePathParams)
-	if err != nil {
-		return nil, err
-	}
-	if spec.spec.Paths != nil {
-		paths.Extensions = spec.spec.Paths.Extensions
-		paths.Origin = spec.spec.Paths.Origin
-	}
-	result := *spec.spec
-	result.Paths = paths
-	return &result, nil
 }
 
 func getDiffInternal(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
