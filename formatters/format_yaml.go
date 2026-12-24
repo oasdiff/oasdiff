@@ -2,7 +2,6 @@ package formatters
 
 import (
 	"fmt"
-	"reflect"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
@@ -23,11 +22,6 @@ func newYAMLFormatter(l checker.Localizer) YAMLFormatter {
 }
 
 func (f YAMLFormatter) RenderDiff(diff *diff.Diff, opts RenderOpts) ([]byte, error) {
-	// An empty diff is written as a nil one is, without the line break that
-	// marshalling adds.
-	if diff.Empty() {
-		return []byte(emptyDocFor(diff)), nil
-	}
 	return printYAML(diff)
 }
 
@@ -64,10 +58,6 @@ func (f YAMLFormatter) SupportedOutputs() []Output {
 }
 
 func printYAML(output any) ([]byte, error) {
-	if reflect.ValueOf(output).IsNil() {
-		return []byte(emptyDocFor(output)), nil
-	}
-
 	bytes, err := yaml.Marshal(output)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal YAML: %w", err)

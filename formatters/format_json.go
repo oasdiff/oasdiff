@@ -78,8 +78,7 @@ func printJSON(output any) ([]byte, error) {
 // Emitting the empty container keeps the output valid and shape-stable for
 // every command, and, unlike marshaling a zero value, stays "{}" for structs
 // whose fields aren't omitempty (a zeroed openapi3.T marshals to
-// {"info":null,"openapi":"","paths":null}, not {}). Shared with printYAML,
-// where "[]"/"{}" are valid flow-style documents too.
+// {"info":null,"openapi":"","paths":null}, not {}).
 func emptyDocFor(output any) string {
 	t := reflect.TypeOf(output)
 	if t != nil && t.Kind() == reflect.Pointer {
