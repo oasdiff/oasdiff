@@ -21,14 +21,14 @@ func TestWalkModifiedSchemasSkipsOneSidedMediaTypeSchema(t *testing.T) {
 	require.NoError(t, err)
 
 	// Added: request + response media types gain a schema (Base nil).
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+	d, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 	require.NotPanics(t, func() {
 		checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)
 	})
 
 	// Removed: the same media types lose their schema (Revision nil).
-	d, err = diff.GetFromSpecInfo(diff.NewConfig(), revision, base)
+	d, err = diff.Get(diff.NewConfig(), revision.Spec, base.Spec)
 	require.NoError(t, err)
 	require.NotPanics(t, func() {
 		checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)

@@ -81,6 +81,8 @@ func (diff *Diff) Empty() bool {
 
 /*
 Get calculates the diff between a pair of OpenAPI objects.
+It fails on a spec that declares an endpoint twice, in two paths that differ
+only in the names of their path parameters.
 
 Note that Get expects OpenAPI References (https://swagger.io/docs/specification/using-ref/) to be resolved.
 References are normally resolved automatically when you load the spec.
@@ -92,24 +94,6 @@ func Get(config *Config, s1, s2 *openapi3.T) (*Diff, error) {
 		return nil, err
 	}
 	return diff, nil
-}
-
-/*
-GetFromSpecInfo calculates the diff between a pair of loaded OpenAPI specs.
-Unlike Get, it fails on a spec that declares an endpoint twice, in two paths
-that differ only in the names of their path parameters, and names the file.
-
-Note that GetFromSpecInfo expects OpenAPI References (https://swagger.io/docs/specification/using-ref/) to be resolved.
-References are normally resolved automatically when you load the spec.
-In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
-*/
-func GetFromSpecInfo(config *Config, s1, s2 *load.SpecInfo) (*Diff, error) {
-	for _, spec := range []*load.SpecInfo{s1, s2} {
-		if _, err := mergedPaths([]*load.SpecInfo{spec}, config.IncludePathParams); err != nil {
-			return nil, err
-		}
-	}
-	return getDiff(config, newState(), s1.Spec, s2.Spec)
 }
 
 /*
@@ -183,7 +167,7 @@ func pathKey(path string, includePathParams bool) string {
 	return normalized
 }
 
-func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Paths, error) {
+func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, error) {
 	pathItems, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
 	if err != nil {
 		return nil, err
@@ -196,30 +180,33 @@ func mergedPaths(specs []*load.SpecInfo, includePathParams bool) (*openapi3.Path
 }
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
-func mergedWebhooks(specs []*load.SpecInfo) (map[string]*openapi3.PathItem, error) {
+func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, error) {
 	return mergePathItems(specs, true, func(name string) string { return name })
 }
 
 // mergePathItems merges the path items of the specs: those of their webhooks, or of their paths.
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
-func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, error) {
+func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, error) {
 	result := map[string]*openapi3.PathItem{}
 	// Matching each name against result by its key would scan every name
 	// added so far, which is quadratic in the number of names.
 	byKey := map[string]*openapi3.PathItem{}
-	// the spec each operation was declared in, to name both sides of a duplicate
-	sourceOf := map[*openapi3.Operation]*load.Source{}
+	// the name of the spec each operation was declared in, to name both sides of a duplicate
+	sourceOf := map[*openapi3.Operation]string{}
 	// the path each operation was declared under, to name both sides of a duplicate
 	operationPaths := map[*openapi3.Operation]string{}
 	for _, s := range specs {
-		specItems := s.Spec.Paths.Map()
+		specItems := s.spec.Paths.Map()
 		if webhook {
-			specItems = s.Spec.Webhooks
+			specItems = s.spec.Webhooks
 		}
 		// sorted, so a duplicate is reported the same way on every run
 		for _, path := range slices.Sorted(maps.Keys(specItems)) {
 			pathItem := specItems[path]
+			if pathItem == nil {
+				return nil, errPathItemNil
+			}
 
 			key := keyOf(path)
 			p := byKey[key]
@@ -228,7 +215,7 @@ func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) str
 				result[path] = p
 				byKey[key] = p
 				for _, opItem := range pathItem.Operations() {
-					sourceOf[opItem] = s.Source
+					sourceOf[opItem] = s.name
 					operationPaths[opItem] = path
 				}
 				continue
@@ -240,27 +227,27 @@ func mergePathItems(specs []*load.SpecInfo, webhook bool, keyOf func(string) str
 				oldOperation := p.GetOperation(op)
 				if oldOperation == nil {
 					p.SetOperation(op, opItem)
-					sourceOf[opItem] = s.Source
+					sourceOf[opItem] = s.name
 					operationPaths[opItem] = path
 					continue
 				}
 
 				oldSince, err := sinceDateFrom(*p, *oldOperation)
 				if err != nil {
-					return nil, invalidSinceDateError(sourceOf[oldOperation].DisplayPath(), op, getPathPrefix(webhook)+operationPaths[oldOperation], err)
+					return nil, invalidSinceDateError(sourceOf[oldOperation], op, getPathPrefix(webhook)+operationPaths[oldOperation], err)
 				}
 				newSince, err := sinceDateFrom(*pathItem, *opItem)
 				if err != nil {
-					return nil, invalidSinceDateError(s.Source.DisplayPath(), op, getPathPrefix(webhook)+path, err)
+					return nil, invalidSinceDateError(s.name, op, getPathPrefix(webhook)+path, err)
 				}
 				if newSince.After(oldSince) {
 					p.SetOperation(op, opItem)
-					sourceOf[opItem] = s.Source
+					sourceOf[opItem] = s.name
 					operationPaths[opItem] = path
 				}
 
 				if newSince == oldSince {
-					return nil, &DuplicateEndpointError{Method: op, Path1: operationPaths[oldOperation], Source1: sourceOf[oldOperation].DisplayPath(), Path2: path, Source2: s.Source.DisplayPath(), Webhook: webhook}
+					return nil, &DuplicateEndpointError{Method: op, Path1: operationPaths[oldOperation], Source1: sourceOf[oldOperation], Path2: path, Source2: s.name, Webhook: webhook}
 				}
 			}
 		}
@@ -320,6 +307,10 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 		return nil, errors.New("spec is nil")
 	}
 
+	if err := checkDuplicateEndpoints(config, s1, s2); err != nil {
+		return nil, err
+	}
+
 	diff, err := getDiffInternal(config, state, s1, s2)
 	if err != nil {
 		return nil, err
@@ -346,6 +337,18 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	}
 
 	return diff, nil
+}
+
+// checkDuplicateEndpoints fails on a spec that declares an endpoint twice.
+// The paths of a spec are matched by endpoint, so of two paths that are the
+// same endpoint, one would be left out of the diff.
+func checkDuplicateEndpoints(config *Config, s1, s2 *openapi3.T) error {
+	for _, spec := range []namedSpec{{s1, "base spec"}, {s2, "revision spec"}} {
+		if _, err := mergedPaths([]namedSpec{spec}, config.IncludePathParams); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func getDiffInternal(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {

@@ -50,7 +50,7 @@ func TestRequestParameterPropertyBecameEnum_WithConst(t *testing.T) {
 				}}
 			}
 
-			d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(nil), spec(tc.enum))
+			d, err := diff.Get(diff.NewConfig(), spec(nil).Spec, spec(tc.enum).Spec)
 			require.NoError(t, err)
 
 			changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.ERR)

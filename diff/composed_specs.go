@@ -18,7 +18,8 @@ type composedSpecs struct {
 	specOf map[*openapi3.Operation]*openapi3.T
 }
 
-func newComposedSpecs(specs []*load.SpecInfo, includePathParams bool) (*composedSpecs, error) {
+func newComposedSpecs(specInfos []*load.SpecInfo, includePathParams bool) (*composedSpecs, error) {
+	specs := namedSpecs(specInfos)
 	paths, err := mergedPaths(specs, includePathParams)
 	if err != nil {
 		return nil, err
