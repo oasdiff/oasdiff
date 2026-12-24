@@ -1,10 +1,6 @@
 package diff
 
-import (
-	"slices"
-
-	"github.com/getkin/kin-openapi/openapi3"
-)
+import "slices"
 
 // SecurityContext carries what a checker needs to work out the security that
 // applies to each operation. An operation without its own security list
@@ -12,9 +8,6 @@ import (
 // operations whose own diff is empty, and those operations appear nowhere else
 // in the diff.
 type SecurityContext struct {
-	Base     openapi3.SecurityRequirements
-	Revision openapi3.SecurityRequirements
-
 	// Operations holds every operation present in both specs, whether or not
 	// it changed: those of paths, matched and filtered the same way as
 	// PathsDiff, then those of webhooks.
