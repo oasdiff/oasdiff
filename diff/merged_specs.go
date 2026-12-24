@@ -15,6 +15,11 @@ type mergedSpecs struct {
 	specOf   specOf
 }
 
+// specOf is the spec that each operation is declared in. It is keyed by
+// operation, since the operations of one merged path item can come from
+// different specs.
+type specOf map[*openapi3.Operation]*openapi3.T
+
 func newMergedSpecs(specs []namedSpec, includePathParams bool) (*mergedSpecs, error) {
 	paths, specOf, err := mergedPaths(specs, includePathParams)
 	if err != nil {
