@@ -17,7 +17,7 @@ func webhookPolarityChanges(t *testing.T, opts ...checker.Option) checker.Change
 	require.NoError(t, err)
 	s2, err := open("../data/checker/webhook_polarity_revision.yaml")
 	require.NoError(t, err)
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(opts...), d, checker.INFO)
 }

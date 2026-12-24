@@ -19,7 +19,7 @@ func nullableWrapChanges(t *testing.T, base, revision string) []string {
 	require.NoError(t, err)
 	s2, err := open(revision)
 	require.NoError(t, err)
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)
 	ids := make([]string, 0, len(errs))
@@ -145,7 +145,7 @@ func wrappedRefChange(t *testing.T, editBase, editRevision func(spec *openapi3.T
 	editBase(s1.Spec)
 	editRevision(s2.Spec)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, checker.INFO)
 	for _, e := range errs {
