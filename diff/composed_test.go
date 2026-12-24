@@ -114,3 +114,24 @@ func TestComposed_DuplicateWebhook(t *testing.T) {
 	_, err := diff.GetPathsDiff(diff.NewConfig(), s1, s1)
 	require.EqualError(t, err, "duplicate endpoint: POST webhook:pet.updated in ../data/composed/webhooks/spec2.yaml and POST webhook:pet.updated in ../data/composed/webhooks/spec3.yaml. You may add the x-since-date extension to specify order")
 }
+
+// Root security is not part of the diff of composed documents. It reaches
+// the checks through the SecurityContext, for each operation.
+func TestComposed_RootSecurityIsNotDiffed(t *testing.T) {
+	loadSpecs := func(names ...string) []*load.SpecInfo {
+		specs := make([]*load.SpecInfo, len(names))
+		for i, name := range names {
+			path := "../data/cases/composed/inherited-security/" + name
+			oas, err := openapi3.NewLoader().LoadFromFile(path)
+			require.NoError(t, err)
+			specs[i] = &load.SpecInfo{Spec: oas, Source: load.NewFileSource(path)}
+		}
+		return specs
+	}
+
+	diffReport, err := diff.GetPathsDiff(diff.NewConfig(),
+		loadSpecs("base.yaml", "base-customers.yaml"),
+		loadSpecs("revision.yaml", "revision-customers.yaml"))
+	require.NoError(t, err)
+	require.True(t, diffReport.Empty())
+}
