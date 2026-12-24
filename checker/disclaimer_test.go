@@ -24,7 +24,7 @@ func TestDisclaimer_FlatteningRemovesIt(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/checker/disclaimer_allof_revision.yaml"), load.WithFlattenAllOf())
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO))
@@ -38,7 +38,7 @@ func TestDisclaimer_ExplicitLevelWins(t *testing.T) {
 	s2, err := open("../data/checker/disclaimer_allof_revision.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	config := checker.NewConfig(checker.GetAllChecks(),
@@ -67,7 +67,7 @@ func TestDisclaimersOmittedWhenNone(t *testing.T) {
 	s2, err := open("../data/checker/request_property_added_revision.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
@@ -89,7 +89,7 @@ func singleChange(t *testing.T, base, revision, id string) checker.Change {
 	s2, err := open(revision)
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	return requireSingleChange(t, checker.CheckBackwardCompatibilityUntilLevel(

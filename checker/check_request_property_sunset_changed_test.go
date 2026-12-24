@@ -21,7 +21,7 @@ func TestRequestPropertySunsetChanged_TooSmall(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(9).String()
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d)
 	change := requireSingleChange(t, errs, checker.RequestPropertySunsetDateChangedTooSmallId)
@@ -39,7 +39,7 @@ func TestRequestPropertySunsetChanged_FromInvalid(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(9).String())
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	require.Empty(t, checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d, checker.INFO))
 }
@@ -55,7 +55,7 @@ func TestRequestPropertySunsetChanged_Earlier(t *testing.T) {
 	earlier := civil.DateOf(time.Now()).AddDays(100).String()
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, earlier)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.RequestPropertySunsetChangedCheck, checker.WithDeprecation(0, 10)), d)
 	change := requireSingleChange(t, errs, checker.RequestPropertySunsetDateChangedEarlierId)

@@ -524,7 +524,7 @@ func TestUploadAndOpen_URLSources(t *testing.T) {
 	s2, err := load.NewSpecInfoWithCapture(loader, load.NewSource(revURL))
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)
 	require.NotEmpty(t, errs)

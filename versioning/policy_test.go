@@ -56,7 +56,7 @@ func versioningVerdict(t *testing.T, baseVersion, revisionVersion string) versio
 	s1.Spec.Info.Version = baseVersion
 	s2.Spec.Info.Version = revisionVersion
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	check := checker.RequestPropertyRequiredUpdatedCheck
@@ -156,7 +156,7 @@ func TestVersioningPolicy_IsNotAChange(t *testing.T) {
 	s1.Spec.Info.Version = "1.0.0"
 	s2.Spec.Info.Version = "1.0.0"
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
@@ -188,7 +188,7 @@ func TestVersioningPolicy_NonBreakingChangeIsNotApplicable(t *testing.T) {
 	s1.Spec.Info.Version = "1.0.0"
 	s2.Spec.Info.Version = "1.1.0"
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
@@ -207,7 +207,7 @@ func TestVersioningPolicy_CountsAWarning(t *testing.T) {
 	s2, err := open("../data/checker/disclaimer_allof_revision.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
