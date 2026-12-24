@@ -1,0 +1,4 @@
+description: In composed mode a later declaration of an endpoint that renames its path parameter is no change.
+options:
+    composed: true
+changes: []

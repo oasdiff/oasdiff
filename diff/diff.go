@@ -167,35 +167,35 @@ func pathKey(path string, includePathParams bool) string {
 	return normalized
 }
 
-func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, error) {
-	pathItems, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
+func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, specOf, error) {
+	pathItems, specOf, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	result := openapi3.NewPaths()
 	for path, pathItem := range pathItems {
 		result.Set(path, pathItem)
 	}
-	return result, nil
+	return result, specOf, nil
 }
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
-func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, error) {
+func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, specOf, error) {
 	return mergePathItems(specs, true, func(name string) string { return name })
 }
 
 // mergePathItems merges the path items of the specs: those of their webhooks, or of their paths.
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
-func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, error) {
+// It also returns the spec that each operation of the merged path items is declared in.
+func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, specOf, error) {
 	result := map[string]*openapi3.PathItem{}
 	// Matching each name against result by its key would scan every name
 	// added so far, which is quadratic in the number of names.
 	byKey := map[string]*openapi3.PathItem{}
-	// the name of the spec each operation was declared in, to name both sides of a duplicate
-	sourceOf := map[*openapi3.Operation]string{}
-	// the path each operation was declared under, to name both sides of a duplicate
-	operationPaths := map[*openapi3.Operation]string{}
+	// the declaration that each merged path item is a copy of
+	hosts := map[*openapi3.PathItem]declaration{}
+	declaredIn := map[*openapi3.Operation]declaration{}
 	for _, s := range specs {
 		specItems := s.spec.Paths.Map()
 		if webhook {
@@ -205,8 +205,9 @@ func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) 
 		for _, path := range slices.Sorted(maps.Keys(specItems)) {
 			pathItem := specItems[path]
 			if pathItem == nil {
-				return nil, errPathItemNil
+				return nil, nil, errPathItemNil
 			}
+			declared := declaration{spec: s, path: path, pathItem: pathItem}
 
 			key := keyOf(path)
 			p := byKey[key]
@@ -214,9 +215,9 @@ func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) 
 				p = copyPathItem(pathItem)
 				result[path] = p
 				byKey[key] = p
+				hosts[p] = declared
 				for _, opItem := range pathItem.Operations() {
-					sourceOf[opItem] = s.name
-					operationPaths[opItem] = path
+					declaredIn[opItem] = declared
 				}
 				continue
 			}
@@ -227,32 +228,38 @@ func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) 
 				oldOperation := p.GetOperation(op)
 				if oldOperation == nil {
 					p.SetOperation(op, opItem)
-					sourceOf[opItem] = s.name
-					operationPaths[opItem] = path
+					declaredIn[opItem] = declared
 					continue
 				}
 
-				oldSince, err := sinceDateFrom(*p, *oldOperation)
+				old := declaredIn[oldOperation]
+				oldSince, err := sinceDateFrom(*old.pathItem, *oldOperation)
 				if err != nil {
-					return nil, invalidSinceDateError(sourceOf[oldOperation], op, getPathPrefix(webhook)+operationPaths[oldOperation], err)
+					return nil, nil, invalidSinceDateError(old.spec.name, op, getPathPrefix(webhook)+old.path, err)
 				}
 				newSince, err := sinceDateFrom(*pathItem, *opItem)
 				if err != nil {
-					return nil, invalidSinceDateError(s.name, op, getPathPrefix(webhook)+path, err)
+					return nil, nil, invalidSinceDateError(s.name, op, getPathPrefix(webhook)+path, err)
 				}
 				if newSince.After(oldSince) {
 					p.SetOperation(op, opItem)
-					sourceOf[opItem] = s.name
-					operationPaths[opItem] = path
+					declaredIn[opItem] = declared
 				}
 
 				if newSince == oldSince {
-					return nil, &DuplicateEndpointError{Method: op, Path1: operationPaths[oldOperation], Source1: sourceOf[oldOperation], Path2: path, Source2: s.name, Webhook: webhook}
+					return nil, nil, &DuplicateEndpointError{Method: op, Path1: old.path, Source1: old.spec.name, Path2: path, Source2: s.name, Webhook: webhook}
 				}
 			}
 		}
 	}
-	return result, nil
+
+	specOf := specOf{}
+	for _, merged := range result {
+		for _, operation := range adopt(merged, hosts[merged], declaredIn) {
+			specOf[operation] = declaredIn[operation].spec.spec
+		}
+	}
+	return result, specOf, nil
 }
 
 // copyPathItem returns a shallow copy of the path item.
@@ -307,11 +314,18 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 		return nil, errors.New("spec is nil")
 	}
 
-	if err := checkDuplicateEndpoints(config, s1, s2); err != nil {
+	// The paths of a spec are matched by endpoint, so paths that are the same
+	// endpoint are merged into one, as in a composed comparison.
+	base, err := withMergedPaths(config, namedSpec{s1, "base spec"})
+	if err != nil {
+		return nil, err
+	}
+	revision, err := withMergedPaths(config, namedSpec{s2, "revision spec"})
+	if err != nil {
 		return nil, err
 	}
 
-	diff, err := getDiffInternal(config, state, s1, s2)
+	diff, err := getDiffInternal(config, state, base, revision)
 	if err != nil {
 		return nil, err
 	}
@@ -322,9 +336,9 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 
 	diff.BaseInfo, diff.RevisionInfo = s1.Info, s2.Info
 	diff.BaseOpenAPI, diff.RevisionOpenAPI = s1.OpenAPI, s2.OpenAPI
-	// getDiffInternal has filtered s1.Paths and s2.Paths in place, so the
-	// pairs leave out the operations excluded by the path and extension filters.
-	pathItemPairs := matchPaths(config, s1.Paths, s2.Paths).pairs
+	// getDiffInternal has filtered the merged paths in place, so the pairs
+	// leave out the operations excluded by the path and extension filters.
+	pathItemPairs := matchPaths(config, base.Paths, revision.Paths).pairs
 	webhookPairs := getWebhookPairs(s1.Webhooks, s2.Webhooks)
 	specsOf := func(_, _ *openapi3.Operation) (*openapi3.T, *openapi3.T) {
 		return s1, s2
@@ -339,16 +353,20 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	return diff, nil
 }
 
-// checkDuplicateEndpoints fails on a spec that declares an endpoint twice.
-// The paths of a spec are matched by endpoint, so of two paths that are the
-// same endpoint, one would be left out of the diff.
-func checkDuplicateEndpoints(config *Config, s1, s2 *openapi3.T) error {
-	for _, spec := range []namedSpec{{s1, "base spec"}, {s2, "revision spec"}} {
-		if _, err := mergedPaths([]namedSpec{spec}, config.IncludePathParams); err != nil {
-			return err
-		}
+// withMergedPaths returns a copy of the spec with its paths merged. It
+// fails on a spec that declares an endpoint twice with the same x-since-date.
+func withMergedPaths(config *Config, spec namedSpec) (*openapi3.T, error) {
+	paths, _, err := mergedPaths([]namedSpec{spec}, config.IncludePathParams)
+	if err != nil {
+		return nil, err
 	}
-	return nil
+	if spec.spec.Paths != nil {
+		paths.Extensions = spec.spec.Paths.Extensions
+		paths.Origin = spec.spec.Paths.Origin
+	}
+	result := *spec.spec
+	result.Paths = paths
+	return &result, nil
 }
 
 func getDiffInternal(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {

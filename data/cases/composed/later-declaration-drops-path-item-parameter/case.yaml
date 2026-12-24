@@ -1,0 +1,11 @@
+description: In composed mode an operation takes the parameters of the path item it is declared in. A later declaration without the header of the earlier path item removes the header.
+options:
+    composed: true
+changes:
+    - id: request-parameter-removed
+      level: warning
+      text: removed the `header` request parameter `h`
+      comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+      operation: GET
+      path: /p
+      base: base.yaml:5:19
