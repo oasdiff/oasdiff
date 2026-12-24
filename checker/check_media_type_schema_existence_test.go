@@ -21,7 +21,7 @@ func TestMediaTypeSchemaExistence(t *testing.T) {
 	require.NoError(t, err)
 
 	// Schema added (base -> revision): request + response media types gain a schema.
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+	d, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 
 	breaking := checker.CheckBackwardCompatibility(allChecksConfig(), d) // WARN+ only
@@ -35,7 +35,7 @@ func TestMediaTypeSchemaExistence(t *testing.T) {
 		"response schema added is reported at INFO")
 
 	// Schema removed (revision -> base): the same media types lose their schema.
-	d, err = diff.GetFromSpecInfo(diff.NewConfig(), revision, base)
+	d, err = diff.Get(diff.NewConfig(), revision.Spec, base.Spec)
 	require.NoError(t, err)
 
 	breaking = checker.CheckBackwardCompatibility(allChecksConfig(), d)
