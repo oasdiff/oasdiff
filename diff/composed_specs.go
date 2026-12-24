@@ -31,13 +31,13 @@ func newComposedSpecs(specInfos []*load.SpecInfo, includePathParams bool) (*comp
 	return &composedSpecs{paths: paths, webhooks: webhooks, specOf: getSpecOf(specs)}, nil
 }
 
-func getSpecOf(specs []*load.SpecInfo) map[*openapi3.Operation]*openapi3.T {
+func getSpecOf(specs []namedSpec) map[*openapi3.Operation]*openapi3.T {
 	result := map[*openapi3.Operation]*openapi3.T{}
 	for _, spec := range specs {
-		for _, pathItems := range []map[string]*openapi3.PathItem{spec.Spec.Paths.Map(), spec.Spec.Webhooks} {
+		for _, pathItems := range []map[string]*openapi3.PathItem{spec.spec.Paths.Map(), spec.spec.Webhooks} {
 			for _, pathItem := range pathItems {
 				for _, operation := range pathItem.Operations() {
-					result[operation] = spec.Spec
+					result[operation] = spec.spec
 				}
 			}
 		}
