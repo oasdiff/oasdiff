@@ -23,6 +23,11 @@ func newYAMLFormatter(l checker.Localizer) YAMLFormatter {
 }
 
 func (f YAMLFormatter) RenderDiff(diff *diff.Diff, opts RenderOpts) ([]byte, error) {
+	// An empty diff is written as a nil one is, without the line break that
+	// marshalling adds.
+	if diff.Empty() {
+		return []byte(emptyDocFor(diff)), nil
+	}
 	return printYAML(diff)
 }
 

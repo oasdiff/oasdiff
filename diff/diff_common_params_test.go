@@ -34,7 +34,7 @@ func TestDiff_CommonParamsMoved(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.True(t, d.Empty())
 }
 
 func TestDiff_CommonParamsAdded(t *testing.T) {

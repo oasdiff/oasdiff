@@ -175,7 +175,7 @@ func TestIssue767_ExplodedParamWithSameNameProperty(t *testing.T) {
 	// The key assertion: identical specs should have no diff
 	// Before the fix, this incorrectly reported modifications because the "query" parameter
 	// was matched with its own "query" property
-	require.Nil(t, d, "Identical specs should result in no diff")
+	require.True(t, d.Empty(), "Identical specs should result in no diff")
 }
 
 // TestExplodedParameterLocationMatching tests that parameters with the same name

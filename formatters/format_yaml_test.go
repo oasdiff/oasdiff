@@ -1,6 +1,7 @@
 package formatters_test
 
 import (
+	"github.com/oasdiff/oasdiff/diff"
 	"strings"
 	"testing"
 
@@ -69,6 +70,13 @@ func TestYamlFormatter_RenderChecks(t *testing.T) {
 // the JSON formatter, rather than empty bytes.
 func TestYamlFormatter_RenderDiff(t *testing.T) {
 	out, err := yamlFormatter.RenderDiff(nil, formatters.NewRenderOpts())
+	require.NoError(t, err)
+	require.Equal(t, "{}", string(out))
+}
+
+// A diff without changes renders as a nil one does.
+func TestYamlFormatter_RenderDiff_Empty(t *testing.T) {
+	out, err := yamlFormatter.RenderDiff(&diff.Diff{SecurityContext: &diff.SecurityContext{}}, formatters.NewRenderOpts())
 	require.NoError(t, err)
 	require.Equal(t, "{}", string(out))
 }

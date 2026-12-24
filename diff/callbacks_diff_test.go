@@ -31,5 +31,5 @@ func TestDiff_CallbackCycle(t *testing.T) {
 func TestDiff_CallbackCycleSame(t *testing.T) {
 	d, err := diff.Get(diff.NewConfig(), loadCallbackCycle(t, "base.yaml"), loadCallbackCycle(t, "base.yaml"))
 	require.NoError(t, err)
-	require.Nil(t, d)
+	require.True(t, d.Empty())
 }

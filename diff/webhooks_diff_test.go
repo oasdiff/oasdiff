@@ -65,7 +65,7 @@ func TestWebhooks_NoDiff(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), s1, s1)
 	require.NoError(t, err)
-	require.Nil(t, d)
+	require.True(t, d.Empty())
 }
 
 func TestWebhooks_BothEmpty(t *testing.T) {
