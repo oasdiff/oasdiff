@@ -15,35 +15,27 @@ type SpecInfo struct {
 	// is. Consumers that need the name alone call Source.DisplayPath; keeping
 	// the Source rather than its name lets them tell a file from a url, a git
 	// revision or stdin without categorizing a string again.
-	Source  *Source
-	Spec    *openapi3.T
-	Version string
+	Source *Source
+	Spec   *openapi3.T
 	// Sources holds the raw text of every file that contributed to Spec, keyed
 	// by resolved path, when loaded via NewSpecInfoWithCapture; nil otherwise.
 	Sources map[string]string
 }
 
+// GetVersion returns the version of the API that the spec describes, or
+// "n/a" when there is none.
 func (specInfo *SpecInfo) GetVersion() string {
-	if specInfo == nil || specInfo.Version == "" {
+	if specInfo == nil || specInfo.Spec == nil || specInfo.Spec.Info == nil || specInfo.Spec.Info.Version == "" {
 		return "n/a"
 	}
-	return specInfo.Version
+	return specInfo.Spec.Info.Version
 }
 
 func newSpecInfo(spec *openapi3.T, source *Source) *SpecInfo {
 	return &SpecInfo{
-		Spec:    spec,
-		Source:  source,
-		Version: getVersion(spec),
+		Spec:   spec,
+		Source: source,
 	}
-}
-
-func getVersion(spec *openapi3.T) string {
-	if spec == nil || spec.Info == nil {
-		return ""
-	}
-
-	return spec.Info.Version
 }
 
 // NewSpecInfo creates a SpecInfo from a local file path, a URL, a git revision, or stdin
