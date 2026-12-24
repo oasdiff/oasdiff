@@ -1,0 +1,14 @@
+description: A false item schema rejects every item, even when the whole body accepts anything.
+changes:
+    - id: request-body-media-type-item-schema-became-false
+      level: error
+      text: 'the request item schema for the media type `application/jsonl` became `false`: no item passes validation'
+      operation: POST
+      path: /stream
+      revision: "8:11"
+    - id: response-body-media-type-item-schema-became-false
+      level: error
+      text: 'the response item schema for the media type `application/jsonl` and status `200` became `false`: no item passes validation'
+      operation: POST
+      path: /stream
+      revision: "13:13"
