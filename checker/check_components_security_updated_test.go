@@ -41,7 +41,7 @@ func TestComponentSecurityURLEquivalence(t *testing.T) {
 			s1.Spec.Components.SecuritySchemes["oidc"].Value.OpenIdConnectUrl = tc.from
 			s2.Spec.Components.SecuritySchemes["oidc"].Value.OpenIdConnectUrl = tc.to
 
-			d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+			d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 			require.NoError(t, err)
 			errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APIComponentsSecurityUpdatedCheck), d, checker.INFO)
 			if tc.same {
@@ -93,7 +93,7 @@ func TestComponentSecurityOauthFlows(t *testing.T) {
 			revision.Scopes["write"] = "write pets"
 			setFlow(s2.Spec.Components.SecuritySchemes["petstore_auth"].Value.Flows, name, revision)
 
-			d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+			d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 			require.NoError(t, err)
 			errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.APIComponentsSecurityUpdatedCheck), d, checker.INFO)
 

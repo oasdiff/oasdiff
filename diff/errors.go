@@ -1,6 +1,11 @@
 package diff
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+var errPathItemNil = errors.New("path item is nil")
 
 // WebhookPathPrefix starts the path that an operation of a webhook is
 // printed with: the name of the webhook follows it.
@@ -33,6 +38,11 @@ func (e *DuplicateEndpointError) Error() string {
 		hint += ", or include path parameter names in endpoint matching with --include-path-params"
 	}
 	prefix := getPathPrefix(e.Webhook)
+	// one spec holds both, so it is named once
+	if e.Source1 == e.Source2 {
+		return fmt.Sprintf("duplicate endpoint in %s: %s %s%s and %s %s%s. You may %s",
+			e.Source1, e.Method, prefix, e.Path1, e.Method, prefix, e.Path2, hint)
+	}
 	return fmt.Sprintf("duplicate endpoint: %s %s%s in %s and %s %s%s in %s. You may %s",
 		e.Method, prefix, e.Path1, e.Source1, e.Method, prefix, e.Path2, e.Source2, hint)
 }
