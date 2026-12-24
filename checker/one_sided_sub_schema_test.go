@@ -20,7 +20,7 @@ func TestWalkPropertiesSkipsOneSidedSubSchemaDiff(t *testing.T) {
 	s2, err := open("../data/checker/nil_revision_subschema_revision.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	// Every property check runs against a diff whose `items` sub-schema is
