@@ -48,8 +48,8 @@ func ChangeId(parent *diff.SchemaDiff, d *diff.SchemaDiff, nullableId, notNullab
 // to report it with. The nullable keyword (OpenAPI 3.0) and a "null" entry
 // added to or removed from the type array (OpenAPI 3.1) are read as written.
 // A schema with a oneOf or anyOf on either side, which includes one wrapped in
-// oneOf: [{type: "null"}, <schema>], is decided by whether it accepted null
-// before and after (composedNullability).
+// oneOf or anyOf: [{type: "null"}, <schema>], is decided by whether it accepted
+// null before and after (composedNullability).
 func change(d *diff.SchemaDiff) (nullability.Transition, string) {
 	// A schema present on one side only is not a nullability transition (and
 	// the type-array checks below read both sides).

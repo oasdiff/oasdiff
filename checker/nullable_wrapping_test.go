@@ -1,6 +1,9 @@
 package checker_test
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -84,6 +87,31 @@ func TestNullableUnwrapping_SingleFindingPerLevel(t *testing.T) {
 		ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_response_revision.yaml", "../data/checker/nullable_wrap_response_base.yaml")
 		require.Equal(t, []string{checker.ResponsePropertyBecameNotNullableId}, ids)
 	})
+}
+
+// The anyOf form of the wrap accepts the same values as the oneOf form, so the
+// same fixtures written with anyOf report the same findings, both ways.
+func TestNullableWrapping_AnyOfReportsLikeOneOf(t *testing.T) {
+	withAnyOf := func(t *testing.T, path string) string {
+		t.Helper()
+		spec, err := os.ReadFile(path)
+		require.NoError(t, err)
+		require.Contains(t, string(spec), "oneOf:")
+		result := filepath.Join(t.TempDir(), "any_of.yaml")
+		require.NoError(t, os.WriteFile(result, []byte(strings.ReplaceAll(string(spec), "oneOf:", "anyOf:")), 0o600))
+		return result
+	}
+	for _, name := range []string{"", "_body", "_param", "_header_property", "_response"} {
+		t.Run("nullable_wrap"+name, func(t *testing.T) {
+			base := "../data/checker/nullable_wrap" + name + "_base.yaml"
+			oneOf := "../data/checker/nullable_wrap" + name + "_revision.yaml"
+			anyOf := withAnyOf(t, oneOf)
+			wrapped := nullableWrapChanges(t, base, anyOf)
+			require.NotEmpty(t, wrapped)
+			require.ElementsMatch(t, nullableWrapChanges(t, base, oneOf), wrapped)
+			require.ElementsMatch(t, nullableWrapChanges(t, oneOf, base), nullableWrapChanges(t, anyOf, base))
+		})
+	}
 }
 
 // A parameter or parameter property losing the "null" type is breaking (the

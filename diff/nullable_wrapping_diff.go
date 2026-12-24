@@ -6,7 +6,7 @@ import (
 )
 
 // NullableWrappingDiff marks that a schema was made nullable by wrapping it in
-// a oneOf with a bare null alternative: base X becomes
+// a oneOf or anyOf with a bare null alternative: base X becomes
 // oneOf: [{type: "null"}, X'] where X' is validation-equivalent to X. This is
 // the common OpenAPI 3.1 idiom for making a $ref'd schema nullable, since a
 // $ref cannot carry a type array.
@@ -54,28 +54,42 @@ func getNullableWrappingDiff(u *unroller, base, revision *openapi3.Schema) *Null
 }
 
 // isNullableWrap reports whether wrapped is exactly plain made nullable:
-// oneOf: [{type: "null"}, plain'] with plain' validation-equivalent to plain.
-// reversed says that wrapped is the base side, so that the equivalence is
-// asked as base against revision (see unroller.diff).
+// oneOf or anyOf: [{type: "null"}, plain'] with plain' validation-equivalent
+// to plain. reversed says that wrapped is the base side, so that the
+// equivalence is asked as base against revision (see unroller.diff).
 func isNullableWrap(u *unroller, plain, wrapped *openapi3.Schema, reversed bool) bool {
 	// The plain side must itself be free of compositions (so the equivalence
 	// below is meaningful) and must reject null: wrapping an already-nullable
-	// schema changes acceptance under oneOf's exactly-one rule (null would
-	// match both branches and be rejected), so it is not a pure widening.
+	// schema is not a pure widening. Under oneOf's exactly-one rule null would
+	// match both branches and be rejected; under anyOf nothing changes.
 	if len(plain.OneOf) > 0 || len(plain.AnyOf) > 0 || len(plain.AllOf) > 0 || plain.Not != nil {
 		return false
 	}
 	if nullability.TypeAccepts(plain) {
 		return false
 	}
-	// The wrapped side must be a bare wrapper: exactly a two-branch oneOf,
-	// nothing constraining at the top level.
-	if len(wrapped.OneOf) != 2 || !constrainsNothingBeyondOneOf(u.config, wrapped) {
+	// The wrapped side must be a bare wrapper: exactly a two-branch oneOf or
+	// anyOf, nothing constraining at the top level. Only the composition that
+	// holds the branches is cleared, so a schema with both is not a wrapper.
+	branches := wrapped.OneOf
+	if len(branches) == 0 {
+		branches = wrapped.AnyOf
+	}
+	if len(branches) != 2 {
+		return false
+	}
+	bare := *wrapped
+	if len(wrapped.OneOf) > 0 {
+		bare.OneOf = nil
+	} else {
+		bare.AnyOf = nil
+	}
+	if !constrainsNothing(u.config, &bare) {
 		return false
 	}
 	var payload *openapi3.SchemaRef
 	nullBranches := 0
-	for _, ref := range wrapped.OneOf {
+	for _, ref := range branches {
 		if isBareNullSchema(u.config, schemaValue(ref)) {
 			nullBranches++
 			continue
@@ -91,20 +105,18 @@ func isNullableWrap(u *unroller, plain, wrapped *openapi3.Schema, reversed bool)
 	return u.equivalent(&openapi3.SchemaRef{Value: plain}, payload)
 }
 
-// constrainsNothingBeyondOneOf reports whether the schema, with its oneOf
-// cleared, is validation-equivalent to the empty schema (which accepts
-// everything). Checking by equivalence rather than by a hand-maintained field
-// list means a validation keyword this package doesn't anticipate makes the
-// recognition decline (safe) instead of silently passing (unsound).
-func constrainsNothingBeyondOneOf(config *Config, schema *openapi3.Schema) bool {
-	bare := *schema
-	bare.OneOf = nil
-	return SchemaRefsValidationEquivalent(config, &openapi3.SchemaRef{Value: &bare}, emptySchemaRef())
+// constrainsNothing reports whether the schema is validation-equivalent to the
+// empty schema (which accepts everything). Checking by equivalence rather than
+// by a hand-maintained field list means a validation keyword this package
+// doesn't anticipate makes the recognition decline (safe) instead of silently
+// passing (unsound).
+func constrainsNothing(config *Config, schema *openapi3.Schema) bool {
+	return SchemaRefsValidationEquivalent(config, &openapi3.SchemaRef{Value: schema}, emptySchemaRef())
 }
 
 // isBareNullSchema reports whether the schema accepts exactly null and nothing
 // else: type ["null"], with everything beyond the type validation-equivalent
-// to the empty schema (same rationale as constrainsNothingBeyondOneOf).
+// to the empty schema (same rationale as constrainsNothing).
 func isBareNullSchema(config *Config, schema *openapi3.Schema) bool {
 	if schema == nil {
 		return false
@@ -115,7 +127,7 @@ func isBareNullSchema(config *Config, schema *openapi3.Schema) bool {
 	}
 	bare := *schema
 	bare.Type = nil
-	return SchemaRefsValidationEquivalent(config, &openapi3.SchemaRef{Value: &bare}, emptySchemaRef())
+	return constrainsNothing(config, &bare)
 }
 
 func emptySchemaRef() *openapi3.SchemaRef {
