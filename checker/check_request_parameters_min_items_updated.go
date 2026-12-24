@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,31 +12,31 @@ const (
 	RequestParameterMinItemsDecreasedId = "request-parameter-min-items-decreased"
 )
 
-func RequestParameterMinItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMinItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if p.SchemaDiff == nil {
 			return
 		}
-		minItemsDiff := p.paramDiff.SchemaDiff.MinItemsDiff
+		minItemsDiff := p.SchemaDiff.MinItemsDiff
 		if minItemsDiff == nil {
 			return
 		}
-		if uintBoundSet(minItemsDiff) || uintBoundUnset(minItemsDiff) {
+		if bound.UintSet(minItemsDiff) || bound.UintUnset(minItemsDiff) {
 			// reported by request-parameter-min-items-set and -unset
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "minItems")
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "minItems")
 
 		id := RequestParameterMinItemsIncreasedId
-		if !isIncreasedValue(minItemsDiff) {
+		if !bound.Increased(minItemsDiff) {
 			id = RequestParameterMinItemsDecreasedId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.NewChange(
 			id,
-			[]any{p.location, p.name, minItemsDiff.From, minItemsDiff.To},
+			[]any{p.Location, p.ParamName, minItemsDiff.From, minItemsDiff.To},
 			"",
 		).WithSources(baseSource, revisionSource))
 	})

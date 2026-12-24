@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -21,32 +21,37 @@ const (
 	ResponsePropertyDiscriminatorMappingChangedId      = "response-property-discriminator-mapping-changed"
 )
 
-func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "discriminator")
-		appendResultItem := func(messageId string, a ...any) {
-			result = append(result, info.newChange(messageId, a, "").
-				WithSources(baseSource, revisionSource))
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if info.SchemaDiff.DiscriminatorDiff != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "discriminator")
+			appendResultItem := func(messageId string, a ...any) {
+				result = append(result, info.NewChange(messageId, a, "").
+					WithSources(baseSource, revisionSource))
+			}
+
+			processDiscriminatorDiff(
+				info.SchemaDiff.DiscriminatorDiff,
+				info.ResponseStatus,
+				"",
+				appendResultItem)
 		}
 
-		processDiscriminatorDiff(
-			info.schemaDiff.DiscriminatorDiff,
-			info.responseStatus,
-			"",
-			appendResultItem)
-
-		info.walkProperties(func(p propertyInfo) {
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "discriminator")
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.DiscriminatorDiff == nil {
+				return
+			}
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "discriminator")
 			propAppendResultItem := func(messageId string, a ...any) {
-				result = append(result, p.newChange(messageId, a, "").
+				result = append(result, p.NewChange(messageId, a, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 			processDiscriminatorDiff(
-				p.propertyDiff.DiscriminatorDiff,
-				info.responseStatus,
-				schemawalk.PropertyFullName(p.propertyPath, p.propertyName),
+				p.PropertyDiff.DiscriminatorDiff,
+				info.ResponseStatus,
+				p.FullName(),
 				propAppendResultItem)
 		})
 	})
@@ -59,10 +64,6 @@ func processDiscriminatorDiff(
 	responseStatus string,
 	propertyName string,
 	appendResultItem func(messageId string, a ...any)) {
-
-	if discriminatorDiff == nil {
-		return
-	}
 
 	messageIdPrefix := "response-body-discriminator"
 	if propertyName != "" {

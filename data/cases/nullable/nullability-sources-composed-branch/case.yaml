@@ -1,0 +1,20 @@
+description: 'A oneOf whose branches decide is located at the branch that was edited, not at the property holding the oneOf. A oneOf accepts null only while exactly one of its branches does, so making the second branch nullable takes null out of the request property: breaking, where reading the branch on its own says it became nullable. On the response side the same edit takes null out of what clients receive, which is safe.'
+changes:
+    - id: request-property-became-not-nullable
+      level: error
+      text: the request property `address` became not nullable
+      comment: A `oneOf` matches only when exactly one of its branches matches, so it accepts null only while exactly one branch does. Adding null to a second branch takes null out of the composition, and removing it from one of two puts it back.
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "35:7"
+      revision: "35:22"
+    - id: response-property-became-not-nullable
+      level: info
+      text: the response property `address` became not nullable for the status `200`
+      comment: A `oneOf` matches only when exactly one of its branches matches, so it accepts null only while exactly one branch does. Adding null to a second branch takes null out of the composition, and removing it from one of two puts it back.
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "40:7"
+      revision: "40:22"

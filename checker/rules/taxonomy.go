@@ -47,6 +47,17 @@ const (
 	KindNone
 )
 
+// Reversed swaps the request and response sides; DirectionNone stays.
+func (d Direction) Reversed() Direction {
+	switch d {
+	case DirectionRequest:
+		return DirectionResponse
+	case DirectionResponse:
+		return DirectionRequest
+	}
+	return d
+}
+
 func (d Direction) String() string {
 	switch d {
 	case DirectionRequest:

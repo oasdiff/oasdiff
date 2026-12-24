@@ -1,0 +1,17 @@
+description: Removing request read-only property enum values.
+changes:
+    - id: request-required-property-became-read-only
+      level: warning
+      text: the request required property `category` became read-only
+      comment: This is a warning because a read-only property should not be sent in a request, and the specification leaves it to the server whether to ignore it or reject the request. Clients that send it may be rejected, or find the value they send is no longer used.
+      operation: POST
+      operationId: updatePet
+      path: /pets
+      revision: "9:21"
+    - id: request-read-only-property-enum-value-removed
+      level: info
+      text: removed the enum value `bird` of the request read-only property `category`
+      operation: POST
+      operationId: updatePet
+      path: /pets
+      base: "39:15"

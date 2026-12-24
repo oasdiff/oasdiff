@@ -1,0 +1,9 @@
+description: Adding a new optional request property.
+changes:
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `description`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      revision: "14:33"

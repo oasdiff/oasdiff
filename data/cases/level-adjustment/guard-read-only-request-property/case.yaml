@@ -1,0 +1,43 @@
+description: 'A pattern added to a read-only request property is reported at info with a comment naming the reason, while the same edit on an ordinary sibling property keeps the rule''s level. The check has no read-only logic of its own; adjustLevel derives the verdict. The write-only mirror: a type change on a write-only response property is nullified because the property never appears in responses, even though the change is otherwise incomparable and an error. The same property in the request body keeps the error: write-only protects only the response side.'
+changes:
+    - id: request-property-pattern-added
+      level: error
+      text: added the pattern `^x` to the request property `name`
+      comment: This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients
+      operation: POST
+      path: /items
+      revision: "31:11"
+    - id: request-property-type-changed
+      level: error
+      text: the `secret` request property `type` changed from `string` to `boolean`
+      operation: POST
+      path: /items
+      base: "31:11"
+      revision: "33:11"
+    - id: request-property-pattern-added
+      level: info
+      text: added the pattern `^x` to the request property `id`
+      comment: The property is read-only, so it never appears in requests and this change cannot invalidate one.
+      operation: POST
+      path: /items
+      revision: "28:11"
+    - id: response-property-pattern-added
+      level: info
+      text: the `id` response's property pattern `^x` was added for the status `200`
+      operation: POST
+      path: /items
+      revision: "28:11"
+    - id: response-property-pattern-added
+      level: info
+      text: the `name` response's property pattern `^x` was added for the status `200`
+      operation: POST
+      path: /items
+      revision: "31:11"
+    - id: response-property-type-changed
+      level: info
+      text: the `secret` response's property `type` changed from `string` to `boolean` for status `200`
+      comment: The property is write-only, so it never appears in responses and this change cannot invalidate one.
+      operation: POST
+      path: /items
+      base: "31:11"
+      revision: "33:11"

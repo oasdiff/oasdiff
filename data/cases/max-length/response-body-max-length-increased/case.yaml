@@ -1,0 +1,9 @@
+description: Increasing max length in response is breaking.
+changes:
+    - id: response-body-max-length-increased
+      level: error
+      text: the response's body maxLength was increased from `13` to `14`
+      operation: GET
+      path: /api/{domain}/{project}/badges/security-score
+      base: "13:33"
+      revision: "13:33"

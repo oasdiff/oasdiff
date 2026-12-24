@@ -6,7 +6,6 @@ import (
 
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
-	"github.com/oasdiff/oasdiff/load"
 	"github.com/oasdiff/oasdiff/versioning"
 	"github.com/spf13/cobra"
 )
@@ -71,7 +70,6 @@ func getChangelog(flags *Flags, stdout, stderr io.Writer, level checker.Level, i
 		checker.CheckBackwardCompatibilityUntilLevel(
 			bcConfig,
 			diffResult.diffReport,
-			diffResult.operationsSources,
 			level),
 		flags.getWarnIgnoreFile(),
 		flags.getErrIgnoreFile(),
@@ -81,7 +79,7 @@ func getChangelog(flags *Flags, stdout, stderr io.Writer, level checker.Level, i
 		return false, returnErr
 	}
 
-	if returnErr := outputChangelog(flags, stdout, errs, diffResult.specInfoPair, diffResult.diffReport.Empty(), isBreaking); returnErr != nil {
+	if returnErr := outputChangelog(flags, stdout, errs, getVersion(diffResult.baseSpecs), getVersion(diffResult.revSpecs), diffResult.diffReport.Empty(), isBreaking); returnErr != nil {
 		return false, returnErr
 	}
 
@@ -138,13 +136,13 @@ func filterIgnored(errs checker.Changes, warnIgnoreFile string, errIgnoreFile st
 	return errs, nil
 }
 
-func outputChangelog(flags *Flags, stdout io.Writer, errs checker.Changes, specInfoPair *load.SpecInfoPair, diffEmpty, isBreaking bool) *ReturnError {
+func outputChangelog(flags *Flags, stdout io.Writer, errs checker.Changes, baseVersion, revisionVersion string, diffEmpty, isBreaking bool) *ReturnError {
 
 	// formatter lookup
 	formatter, err := formatters.Lookup(flags.getFormat(), formatters.FormatterOpts{
 		Language:        flags.getLang(),
-		BaseVersion:     specInfoPair.GetBaseVersion(),
-		RevisionVersion: specInfoPair.GetRevisionVersion(),
+		BaseVersion:     baseVersion,
+		RevisionVersion: revisionVersion,
 	})
 	if err != nil {
 		return getErrUnsupportedFormat(flags.getFormat(), changelogCmd)

@@ -1,0 +1,8 @@
+description: 'Wrapping a concrete object response body into a oneOf is a breaking restructuring: a field that was previously guaranteed in the response may now be absent depending on which alternative matches. The moved properties must not be reported as removed, and the wrapping must be reported once as response-body-wrapped-in-one-of (ERR). The fixture moves both required (foo, bar) and optional (baz) properties into the wrapping, so this exercises the moved-property suppression in both ResponseRequiredPropertyUpdatedCheck and ResponseOptionalPropertyUpdatedCheck.'
+changes:
+    - id: response-body-wrapped-in-one-of
+      level: error
+      text: the response body was restructured into a oneOf, so a field that was previously guaranteed may no longer be present
+      operation: GET
+      operationId: getExample
+      path: /example

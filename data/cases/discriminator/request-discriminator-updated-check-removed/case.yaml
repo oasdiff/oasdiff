@@ -1,0 +1,16 @@
+description: Removing discriminator from the request body or request body property.
+changes:
+    - id: request-body-discriminator-removed
+      level: info
+      text: removed request discriminator
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "17:15"
+    - id: request-property-discriminator-removed
+      level: info
+      text: removed discriminator from `oneOf[#/components/schemas/Dog]/breed` request property
+      operation: POST
+      operationId: updatePets
+      path: /pets
+      base: "37:11"

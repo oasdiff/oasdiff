@@ -1,0 +1,9 @@
+description: An x-stability-level on a request property that is not one of the four levels is reported as invalid.
+changes:
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `1` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "20:19"

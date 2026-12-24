@@ -1,0 +1,8 @@
+description: Changing an existing property in request header to enum is breaking.
+changes:
+    - id: request-header-property-became-enum
+      level: error
+      text: the `bookId` request header's property `name` was restricted to a list of enum values
+      operation: GET
+      path: /books/{bookId}
+      revision: "17:17"

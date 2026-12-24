@@ -1,0 +1,15 @@
+description: 'Changing an existing property in request body items to required is breaking even when the property has a default: a request that omits it is invalid under the new contract, and the default is a server-side fallback, not a validity rule.'
+changes:
+    - id: request-property-became-required-with-default
+      level: error
+      text: the request property `items/id` with a default value became required
+      comment: A request that omits this required property is invalid under the new contract, even though the property has a default. The default is a server-side fallback, it does not make the omitted property valid.
+      operation: POST
+      path: /test
+      revision: "16:21"
+    - id: request-property-default-value-added
+      level: info
+      text: the `items/id` request property default value `1` was added
+      operation: POST
+      path: /test
+      revision: "20:21"

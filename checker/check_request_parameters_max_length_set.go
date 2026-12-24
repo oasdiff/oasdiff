@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -9,13 +10,13 @@ const (
 	RequestParameterMaxLengthSetId = "request-parameter-max-length-set"
 )
 
-func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if p.SchemaDiff == nil {
 			return
 		}
-		maxLengthDiff := p.paramDiff.SchemaDiff.MaxLengthDiff
+		maxLengthDiff := p.SchemaDiff.MaxLengthDiff
 		if maxLengthDiff == nil {
 			return
 		}
@@ -24,10 +25,10 @@ func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, operationsSources 
 			return
 		}
 
-		_, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "maxLength")
-		result = append(result, p.opInfo.NewApiChange(
+		_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "maxLength")
+		result = append(result, p.NewChange(
 			RequestParameterMaxLengthSetId,
-			[]any{p.location, p.name, maxLengthDiff.To},
+			[]any{p.Location, p.ParamName, maxLengthDiff.To},
 			boundSetComment,
 		).WithSources(nil, revisionSource))
 	})

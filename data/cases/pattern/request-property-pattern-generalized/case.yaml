@@ -1,0 +1,9 @@
+description: Generalizing request property pattern.
+changes:
+    - id: request-property-pattern-generalized
+      level: info
+      text: changed the pattern of the request property `name` from `^\w+$` to a more general pattern `.*`
+      operation: POST
+      path: /test
+      base: "23:11"
+      revision: "8:21"

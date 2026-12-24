@@ -1,11 +1,9 @@
 package checker
 
 import (
-	"slices"
-
-	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/internal/object"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,29 +11,27 @@ const (
 	NewRequiredRequestHeaderPropertyId = "new-required-request-header-property"
 )
 
-func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.location != "header" {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if p.Location != "header" {
 			return
 		}
-		baseSource, revisionSource := location.ParameterSources(operationsSources, p.opInfo.methodDiff, p.paramDiff)
-		schemawalk.AddedProperties(
-			p.paramDiff.SchemaDiff,
-			func(propertyPath string, newPropertyName string, newProperty *openapi3.Schema, parent *diff.SchemaDiff, underAllOf bool) {
-				if newProperty.ReadOnly {
-					return
-				}
-				if !slices.Contains(parent.Revision.Required, newPropertyName) {
-					return
-				}
+		p.WalkAddedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {
+			if prop.Schema.ReadOnly {
+				return
+			}
+			if !object.RequiredInRevision(prop.Referrers(), prop.Property) {
+				return
+			}
 
-				result = append(result, p.opInfo.NewApiChange(
-					NewRequiredRequestHeaderPropertyId,
-					[]any{p.name, schemawalk.PropertyFullName(propertyPath, newPropertyName)},
-					"",
-				).WithSchema(p.paramDiff.SchemaDiff, parent, schemawalk.PropertyFullName(propertyPath, newPropertyName)).WithAllOfDisclaimers(underAllOf, nil).WithSources(baseSource, revisionSource))
-			})
+			baseSource, revisionSource := location.ParameterSources(p.OpInfo, p.ParamDiff)
+			result = append(result, prop.NewChange(
+				NewRequiredRequestHeaderPropertyId,
+				[]any{p.ParamName, prop.FullName()},
+				"",
+			).WithSources(baseSource, revisionSource))
+		})
 	})
 	return result
 }

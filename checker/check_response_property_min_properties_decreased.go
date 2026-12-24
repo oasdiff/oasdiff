@@ -1,8 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,33 +12,33 @@ const (
 	ResponsePropertyMinPropertiesDecreasedId = "response-property-min-properties-decreased"
 )
 
-func ResponsePropertyMinPropertiesDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyMinPropertiesDecreasedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minPropertiesDiff := info.schemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
-			!uintBoundUnset(minPropertiesDiff) && isDecreasedValue(minPropertiesDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minProperties")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if minPropertiesDiff := info.SchemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
+			!bound.UintUnset(minPropertiesDiff) && bound.Decreased(minPropertiesDiff) {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minProperties")
+			result = append(result, info.NewChange(
 				ResponseBodyMinPropertiesDecreasedId,
 				[]any{minPropertiesDiff.From, minPropertiesDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			minPropertiesDiff := p.propertyDiff.MinPropsDiff
-			if minPropertiesDiff == nil || uintBoundUnset(minPropertiesDiff) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minPropertiesDiff := p.PropertyDiff.MinPropsDiff
+			if minPropertiesDiff == nil || bound.UintUnset(minPropertiesDiff) {
 				return
 			}
-			if !isDecreasedValue(minPropertiesDiff) {
+			if !bound.Decreased(minPropertiesDiff) {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minProperties")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minProperties")
+			result = append(result, p.NewChange(
 				ResponsePropertyMinPropertiesDecreasedId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), minPropertiesDiff.From, minPropertiesDiff.To, info.responseStatus},
+				[]any{p.FullName(), minPropertiesDiff.From, minPropertiesDiff.To, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: required in a read-only property
+  version: 1.0.0
+paths:
+  /example:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                audit:
+                  type: object
+                  readOnly: true
+                  properties:
+                    by:
+                      type: string
+      responses:
+        '200':
+          description: ok

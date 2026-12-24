@@ -1,0 +1,18 @@
+description: A media type parameter appearing narrows what the server may return, which does not break clients; the name itself is unchanged.
+changes:
+    - id: response-media-type-parameter-added
+      level: info
+      text: the media type parameter `charset` was added to `application/json` for the response status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "19:13"
+      revision: "19:13"
+    - id: response-media-type-parameter-added
+      level: info
+      text: the media type parameter `charset` was added to `application/json` for the response status `409`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "35:13"
+      revision: "35:13"

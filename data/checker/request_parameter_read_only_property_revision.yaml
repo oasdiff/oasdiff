@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: a read-only property of a parameter
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                readOnly: true
+                enum: [a]
+              status:
+                type: string
+                enum: [a]
+        - name: X-Options
+          in: header
+          schema:
+            type: object
+            properties:
+              audit:
+                type: object
+                readOnly: true
+                properties:
+                  by:
+                    type: string
+                required: [by]
+      responses:
+        "200":
+          description: OK

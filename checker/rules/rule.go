@@ -23,6 +23,10 @@ type Rule struct {
 	// "pattern:action[,action...]" claims (see metaschema.ParseClaim).
 	Locations []string
 	Generated bool
+	// Transitions names the schema transitions the rule reports. A
+	// transition drops the raw changes it explains, and never the changes of
+	// a rule that reports it.
+	Transitions []string
 }
 
 // Actions returns the syntactic edits the rule covers, derived from its
@@ -44,9 +48,4 @@ func (r Rule) Actions() []metaschema.Action {
 	}
 	slices.Sort(actions)
 	return actions
-}
-
-// DerivedLevel applies the severity law to the rule's own metadata.
-func (r Rule) DerivedLevel() Level {
-	return DeriveLevel(r.Effect, r.Direction, r.Guards...)
 }

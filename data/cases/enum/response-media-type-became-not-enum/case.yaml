@@ -1,0 +1,9 @@
+description: Removing an enum value from a response media type is informational (it narrows the server's output), reported in the changelog.
+changes:
+    - id: response-mediatype-enum-value-removed
+      level: info
+      text: response schema enum value removed `VALUE_3`
+      operation: GET
+      operationId: getTest
+      path: /api/v2/changeOfResponseFieldValueTiedToEnumTest
+      base: "24:21"

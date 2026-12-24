@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,52 +11,30 @@ const (
 	APITagAddedId   = "api-tag-added"
 )
 
-func APITagUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APITagUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.TagsDiff == nil {
+			return
 		}
 
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.TagsDiff == nil {
-				continue
-			}
+		fieldBase, fieldRevision := location.OperationFieldSources(methodDiff, "tags")
 
-			baseOp := pathItem.Base.GetOperation(operation)
-			revisionOp := pathItem.Revision.GetOperation(operation)
-			fieldBase, fieldRevision := location.OperationFieldSources(operationsSources, operationItem, "tags")
-
-			for _, tag := range operationItem.TagsDiff.Deleted {
-				result = append(result, NewApiChange(
-					APITagRemovedId,
-					config,
-					[]any{tag},
-					"",
-					operationsSources,
-					baseOp,
-					operation,
-					path,
-				).WithSources(location.SequenceItemSource(operationsSources, baseOp, "tags", tag, fieldBase), nil))
-			}
-
-			for _, tag := range operationItem.TagsDiff.Added {
-				result = append(result, NewApiChange(
-					APITagAddedId,
-					config,
-					[]any{tag},
-					"",
-					operationsSources,
-					baseOp,
-					operation,
-					path,
-				).WithSources(nil, location.SequenceItemSource(operationsSources, revisionOp, "tags", tag, fieldRevision)))
-			}
+		for _, tag := range methodDiff.TagsDiff.Deleted {
+			result = append(result, opInfo.NewChange(
+				APITagRemovedId,
+				[]any{tag},
+				"",
+			).WithSources(location.SequenceItemSource(methodDiff.Base, "tags", tag, fieldBase), nil))
 		}
-	}
+
+		for _, tag := range methodDiff.TagsDiff.Added {
+			result = append(result, opInfo.NewChange(
+				APITagAddedId,
+				[]any{tag},
+				"",
+			).WithSources(nil, location.SequenceItemSource(methodDiff.Revision, "tags", tag, fieldRevision)))
+		}
+	})
 	return result
 }

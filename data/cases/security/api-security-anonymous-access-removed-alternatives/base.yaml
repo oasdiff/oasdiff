@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info:
+  title: anonymous access
+  version: '1'
+paths:
+  /pets:
+    get:
+      responses:
+        '200':
+          description: ok

@@ -1,7 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -15,14 +17,14 @@ const (
 // A response header becoming nullable means a client that never expected a null
 // value can now receive one (breaking); becoming not-nullable narrows the
 // server's output and is safe (info).
-func ResponseHeaderBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderBecameNullableCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
-		if id, comment := nullabilityChangeId(nil, h.headerDiff.SchemaDiff, ResponseHeaderBecameNullableId, ResponseHeaderBecameNotNullableId); id != "" {
-			baseSource, revisionSource := location.HeaderSources(operationsSources, h.opInfo.methodDiff, h.responseDiff, h.name)
-			result = append(result, h.opInfo.NewApiChange(
+	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
+		if id, comment := nullchange.ChangeId(nil, h.SchemaDiff, ResponseHeaderBecameNullableId, ResponseHeaderBecameNotNullableId); id != "" {
+			baseSource, revisionSource := location.HeaderSources(h.OpInfo, h.ResponseDiff, h.HeaderDiff)
+			result = append(result, h.NewChange(
 				id,
-				[]any{h.name, h.responseStatus},
+				[]any{h.HeaderName, h.ResponseStatus},
 				comment,
 			).WithSources(baseSource, revisionSource))
 		}

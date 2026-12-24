@@ -1,0 +1,11 @@
+description: A branch with no type accepts null in an OpenAPI 3.0 document too, so null matches both branches of this oneOf and is rejected until the first branch loses its nullable.
+changes:
+    - id: request-property-became-nullable
+      level: info
+      text: the request property `address` became nullable
+      comment: A `oneOf` matches only when exactly one of its branches matches, and a branch with no `type` accepts every type, null included, so null matches more than one branch here and is rejected. Giving that branch a `type` keeps null out of it.
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "19:23"
+      revision: "18:23"

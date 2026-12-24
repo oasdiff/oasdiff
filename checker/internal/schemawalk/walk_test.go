@@ -31,11 +31,11 @@ func TestSubschemaTraversalIsComplete(t *testing.T) {
 			putSubschema(t, root, name, target)
 
 			reached := false
-			schemawalk.Walker{Enter: func(_ string, _ string, schemaDiff *diff.SchemaDiff, _ *diff.SchemaDiff, _ bool) {
+			schemawalk.ModifiedProperties(root, func(_ schemawalk.Property, schemaDiff *diff.SchemaDiff) {
 				if schemaDiff == target {
 					reached = true
 				}
-			}}.Walk(root)
+			})
 
 			if reason, ok := notTraversed[name]; ok {
 				require.Falsef(t, reached,
@@ -67,9 +67,9 @@ func TestSubschemaWalkSharedDiamondVisitsEachContextOnce(t *testing.T) {
 	}
 
 	visits := 0
-	schemawalk.Walker{Enter: func(_ string, _ string, _ *diff.SchemaDiff, _ *diff.SchemaDiff, _ bool) {
+	schemawalk.ModifiedProperties(child, func(_ schemawalk.Property, _ *diff.SchemaDiff) {
 		visits++
-	}}.Walk(child)
+	})
 	require.Equal(t, depth, visits)
 }
 
@@ -129,4 +129,59 @@ func holdsSubschemas(t reflect.Type, seen map[reflect.Type]bool) bool {
 		}
 	}
 	return false
+}
+
+func modifiedProperties(properties map[string]*diff.SchemaDiff) *diff.SchemasDiff {
+	return &diff.SchemasDiff{Modified: properties}
+}
+
+// A schema is negated under an odd number of `not` keywords.
+func TestNegated(t *testing.T) {
+	root := &diff.SchemaDiff{
+		PropertiesDiff: modifiedProperties(map[string]*diff.SchemaDiff{
+			"a": {
+				NotDiff: &diff.SchemaDiff{
+					PropertiesDiff: modifiedProperties(map[string]*diff.SchemaDiff{
+						"b": {NotDiff: &diff.SchemaDiff{}},
+					}),
+				},
+			},
+		}),
+	}
+
+	negated := map[string]bool{}
+	schemawalk.ModifiedProperties(root, func(property schemawalk.Property, _ *diff.SchemaDiff) {
+		negated[property.FullName()] = property.Negated
+	})
+	require.Equal(t, map[string]bool{
+		"a":           false,
+		"a/not":       true,
+		"a/not/b":     true,
+		"a/not/b/not": false,
+	}, negated)
+}
+
+// A property named "not" has the path of the `not` keyword beside it, and
+// only the keyword negates.
+func TestNegated_PropertyNamedNot(t *testing.T) {
+	property := &diff.SchemaDiff{}
+	keyword := &diff.SchemaDiff{}
+	root := &diff.SchemaDiff{
+		PropertiesDiff: modifiedProperties(map[string]*diff.SchemaDiff{
+			"a": {
+				NotDiff:        keyword,
+				PropertiesDiff: modifiedProperties(map[string]*diff.SchemaDiff{"not": property}),
+			},
+		}),
+	}
+
+	negated := map[*diff.SchemaDiff]bool{}
+	schemawalk.ModifiedProperties(root, func(p schemawalk.Property, schemaDiff *diff.SchemaDiff) {
+		if schemaDiff == keyword || schemaDiff == property {
+			require.Equal(t, "a/not", p.FullName())
+		}
+		negated[schemaDiff] = p.Negated
+	})
+	require.True(t, negated[keyword])
+	require.False(t, negated[property])
 }

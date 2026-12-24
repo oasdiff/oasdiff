@@ -1,0 +1,20 @@
+openapi: 3.0.0
+info: { title: t, version: "1" }
+paths:
+  /x:
+    get:
+      responses: { "200": { description: ok } }
+components:
+  schemas:
+    Thing:
+      type: object
+      properties:
+        created:
+          type: string
+          format: date-time
+        count:
+          type: integer
+          format: int32
+        custom:
+          type: string
+          format: something-bespoke

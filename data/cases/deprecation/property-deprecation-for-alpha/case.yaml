@@ -1,0 +1,7 @@
+description: Deprecating a property without a deprecation policy and without specifying sunset date is not breaking for alpha level. Deprecating a request and response property without a deprecation policy and without specifying sunset date is not breaking for alpha level.
+changes:
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `1.0.0` to `1.0.1`
+      base: "4:3"
+      revision: "4:3"

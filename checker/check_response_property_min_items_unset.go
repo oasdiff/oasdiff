@@ -1,8 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,29 +12,29 @@ const (
 	ResponsePropertyMinItemsUnsetId = "response-property-min-items-unset"
 )
 
-func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minItemsDiff := info.schemaDiff.MinItemsDiff; uintBoundUnset(minItemsDiff) {
-			baseSource, _ := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minItems")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if minItemsDiff := info.SchemaDiff.MinItemsDiff; bound.UintUnset(minItemsDiff) {
+			baseSource, _ := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minItems")
+			result = append(result, info.NewChange(
 				ResponseBodyMinItemsUnsetId,
 				[]any{minItemsDiff.From},
 				"",
 			).WithSources(baseSource, nil))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			minItemsDiff := p.propertyDiff.MinItemsDiff
-			if !uintBoundUnset(minItemsDiff) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minItemsDiff := p.PropertyDiff.MinItemsDiff
+			if !bound.UintUnset(minItemsDiff) {
 				return
 			}
 
-			propBaseSource, _ := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minItems")
-			result = append(result, p.newChange(
+			propBaseSource, _ := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minItems")
+			result = append(result, p.NewChange(
 				ResponsePropertyMinItemsUnsetId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), minItemsDiff.From, info.responseStatus},
+				[]any{p.FullName(), minItemsDiff.From, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, nil))
 		})

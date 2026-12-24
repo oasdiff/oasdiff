@@ -4,7 +4,9 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/security"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -48,7 +50,7 @@ func checkGlobalSecurity(diffReport *diff.Diff, config *Config) Changes {
 	// inherits the list, so the rule's level applies.
 	newChange := func(id string, args []any) SecurityChange {
 		if securityContext == nil {
-			return SecurityChange{Id: id, Level: config.getLogLevel(id), Args: args}
+			return SecurityChange{Id: id, Level: config.LevelOf(id), Args: args}
 		}
 		return SecurityChange{Id: id, Level: INFO, Args: args, Comment: APIGlobalSecurityNotInheritedCommentId}
 	}
@@ -83,45 +85,34 @@ func checkGlobalSecurity(diffReport *diff.Diff, config *Config) Changes {
 	return result
 }
 
-func APISecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APISecurityUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
 	result = append(result, checkGlobalSecurity(diffReport, config)...)
 
-	inherited, handled := checkInheritedSecurity(diffReport, operationsSources, config)
+	inherited, handled := checkInheritedSecurity(diffReport, config)
 	result = append(result, inherited...)
 
-	if diffReport.PathsDiff == nil || diffReport.PathsDiff.Modified == nil {
-		return result
-	}
-
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.SecurityDiff == nil || handled[methodDiff.Revision] {
+			return
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
 
-			if operationItem.SecurityDiff == nil || handled[diff.Endpoint{Method: operation, Path: path}] {
-				continue
-			}
-
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			baseSource := location.SecuritySource(operationsSources, operationItem.Base)
-			revisionSource := location.SecuritySource(operationsSources, operationItem.Revision)
-			result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, operationItem.Revision.Security, operationItem.SecurityDiff, declaredAnonymousAccess(operationItem), "")...)
-		}
-	}
+		baseSource := location.SecuritySource(methodDiff.Base)
+		revisionSource := location.SecuritySource(methodDiff.Revision)
+		result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, methodDiff.Revision.Security, methodDiff.SecurityDiff, security.DeclaredAnonymousAccess(methodDiff), "")...)
+	})
 
 	return result
 }
 
 // checkInheritedSecurity reports the operations whose security comes, on at
-// least one side, from the document-root list. It returns the endpoints it
-// reported on, so the caller skips their own security diff, which does not
-// account for the inherited list.
-func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) (Changes, map[diff.Endpoint]bool) {
+// least one side, from the document-root list. It returns the operations it
+// reported on, by their revision side, so the caller skips their own security
+// diff, which does not account for the inherited list.
+func checkInheritedSecurity(diffReport *diff.Diff, config *Config) (Changes, map[*openapi3.Operation]bool) {
 	result := make(Changes, 0)
-	handled := map[diff.Endpoint]bool{}
+	handled := map[*openapi3.Operation]bool{}
 
 	securityContext := diffReport.SecurityContext
 	if securityContext == nil {
@@ -135,7 +126,7 @@ func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.Operat
 
 		baseSecurity := effectiveSecurity(pair.Base, &securityContext.Base)
 		revisionSecurity := effectiveSecurity(pair.Revision, &securityContext.Revision)
-		access := effectiveAnonymousAccess(baseSecurity, revisionSecurity)
+		access := security.EffectiveAnonymousAccess(baseSecurity, revisionSecurity)
 
 		comment := ""
 		if pair.Base.Security == nil && pair.Revision.Security == nil {
@@ -143,10 +134,10 @@ func checkInheritedSecurity(diffReport *diff.Diff, operationsSources diff.Operat
 			comment = APISecurityInheritedCommentId
 		}
 
-		handled[diff.Endpoint{Method: pair.Method, Path: pair.Path}] = true
-		opInfo := newOpInfo(config, pair.Revision, operationsSources, pair.Method, pair.Path)
-		baseSource := inheritedSecuritySource(operationsSources, pair.Base, diffReport.SecurityDiff, true)
-		revisionSource := inheritedSecuritySource(operationsSources, pair.Revision, diffReport.SecurityDiff, false)
+		handled[pair.Revision] = true
+		opInfo := diffwalk.NewModifiedOpInfo(config, pair, pair.Method, pair.Path, pair.Webhook)
+		baseSource := inheritedSecuritySource(pair.Base, diffReport.SecurityDiff, true)
+		revisionSource := inheritedSecuritySource(pair.Revision, diffReport.SecurityDiff, false)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)
 		result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, revisionSecurity, securityDiff, access, comment)...)
 	}
@@ -162,9 +153,9 @@ func inheritsRootSecurity(operations []diff.OperationPair) bool {
 
 // inheritedSecuritySource points at the operation's own list, or at the root
 // list when the operation inherits it.
-func inheritedSecuritySource(operationsSources diff.OperationsSourcesMap, operation *openapi3.Operation, rootDiff *diff.SecurityRequirementsDiff, base bool) *Source {
+func inheritedSecuritySource(operation *openapi3.Operation, rootDiff *diff.SecurityRequirementsDiff, base bool) *Source {
 	if operation.Security != nil || rootDiff == nil {
-		return location.SecuritySource(operationsSources, operation)
+		return location.SecuritySource(operation)
 	}
 	if base {
 		return location.SourceFromField(rootDiff.BaseOrigin, "security")
@@ -179,16 +170,16 @@ func effectiveSecurity(operation *openapi3.Operation, global *openapi3.SecurityR
 	return global
 }
 
-func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source, revisionSecurity *openapi3.SecurityRequirements, securityDiff *diff.SecurityRequirementsDiff, access anonymousAccess, comment string) Changes {
+func operationSecurityChanges(opInfo diffwalk.OpInfo, baseSource, revisionSource *Source, revisionSecurity *openapi3.SecurityRequirements, securityDiff *diff.SecurityRequirementsDiff, access security.AnonymousAccess, comment string) Changes {
 	result := make(Changes, 0)
 
 	// The change in anonymous access accounts for every alternative and scope
 	// that changed with it.
-	if access.changed() {
-		if access.base {
-			return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessRemovedId, []any{securityAlternatives(*revisionSecurity)}, comment).WithSources(baseSource, revisionSource))
+	if access.Changed() {
+		if access.Base {
+			return append(result, opInfo.NewChange(APISecurityAnonymousAccessRemovedId, []any{security.Alternatives(*revisionSecurity)}, comment).WithSources(baseSource, revisionSource))
 		}
-		return append(result, opInfo.NewApiChange(APISecurityAnonymousAccessAddedId, nil, comment).WithSources(baseSource, revisionSource))
+		return append(result, opInfo.NewChange(APISecurityAnonymousAccessAddedId, nil, comment).WithSources(baseSource, revisionSource))
 	}
 
 	if securityDiff == nil {
@@ -200,19 +191,19 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 		if len(addedSecurity.Schemes) == 0 {
 			continue
 		}
-		result = append(result, opInfo.NewApiChange(
+		result = append(result, opInfo.NewChange(
 			APISecurityAddedCheckId,
 			[]any{addedSecurity.String()},
 			comment,
 		).WithSources(nil, revisionSource))
 	}
 
-	if !access.revisionAcceptsAll() {
+	if !access.RevisionAcceptsAll() {
 		for _, deletedSecurity := range securityDiff.Deleted {
 			if len(deletedSecurity.Schemes) == 0 {
 				continue
 			}
-			result = append(result, opInfo.NewApiChange(
+			result = append(result, opInfo.NewChange(
 				APISecurityRemovedCheckId,
 				[]any{deletedSecurity.String()},
 				comment,
@@ -222,9 +213,9 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 
 	for _, updatedSecurity := range securityDiff.Modified {
 		for securitySchemeName, updatedSecuritySchemeScopes := range updatedSecurity.Scopes {
-			if !access.revisionAcceptsAll() {
+			if !access.RevisionAcceptsAll() {
 				for _, addedScope := range updatedSecuritySchemeScopes.Added {
-					result = append(result, opInfo.NewApiChange(
+					result = append(result, opInfo.NewChange(
 						APISecurityScopeAddedId,
 						[]any{addedScope, securitySchemeName},
 						comment,
@@ -232,7 +223,7 @@ func operationSecurityChanges(opInfo opInfo, baseSource, revisionSource *Source,
 				}
 			}
 			for _, deletedScope := range updatedSecuritySchemeScopes.Deleted {
-				result = append(result, opInfo.NewApiChange(
+				result = append(result, opInfo.NewChange(
 					APISecurityScopeRemovedId,
 					[]any{deletedScope, securitySchemeName},
 					comment,

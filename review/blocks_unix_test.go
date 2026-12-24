@@ -174,9 +174,9 @@ paths:
 	baseSI := loadSide("User:\n  type: object\n  properties:\n    id:\n      type: string\n")
 	revSI := loadSide("User:\n  type: object\n  properties:\n    id:\n      type: integer\n")
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), baseSI, revSI)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), baseSI, revSI)
 	require.NoError(t, err)
-	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), d, osm)
+	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), d)
 	require.Len(t, changes, 1)
 
 	blocks := Extract(changes, docs(baseSI.Spec), docs(revSI.Spec), baseSI.Sources, revSI.Sources)
@@ -209,9 +209,9 @@ func TestExtract_ComposedSameBasenameStaysSeparate(t *testing.T) {
 		maps.Copy(revTexts, si.Sources)
 	}
 
-	d, osm, err := diff.GetPathsDiff(diff.NewConfig(), base, rev)
+	d, err := diff.GetPathsDiff(diff.NewConfig(), base, rev)
 	require.NoError(t, err)
-	changes := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)
 
 	blocks := Extract(changes, baseDocs, revDocs, baseTexts, revTexts)
 

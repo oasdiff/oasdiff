@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -12,30 +12,30 @@ const (
 	ResponsePropertyPatternRemovedId = "response-property-pattern-removed"
 )
 
-func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
-			patternDiff := p.propertyDiff.PatternDiff
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			patternDiff := p.PropertyDiff.PatternDiff
 			if patternDiff == nil {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "pattern")
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "pattern")
+			propName := p.FullName()
 
 			id := ResponsePropertyPatternChangedId
-			args := []any{propName, patternDiff.From, patternDiff.To, info.responseStatus}
+			args := []any{propName, patternDiff.From, patternDiff.To, info.ResponseStatus}
 			if patternDiff.To == "" || patternDiff.To == nil {
 				id = ResponsePropertyPatternRemovedId
-				args = []any{propName, patternDiff.From, info.responseStatus}
+				args = []any{propName, patternDiff.From, info.ResponseStatus}
 			} else if patternDiff.From == "" || patternDiff.From == nil {
 				id = ResponsePropertyPatternAddedId
-				args = []any{propName, patternDiff.To, info.responseStatus}
+				args = []any{propName, patternDiff.To, info.ResponseStatus}
 			}
 
-			result = append(result, p.newChange(id, args, "").
+			result = append(result, p.NewChange(id, args, "").
 				WithSources(propBaseSource, propRevisionSource))
 		})
 	})

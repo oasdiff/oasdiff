@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,42 +13,42 @@ const (
 	RequestPropertyExclusiveMinSetId = "request-property-exclusive-min-set"
 )
 
-func RequestPropertyMinSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMinSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if value, ok := minimumBound.WasSet(info.schemaDiff); ok {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minimum")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if value, ok := minimumBound.WasSet(info.SchemaDiff); ok {
+			_, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minimum")
+			result = append(result, info.NewChange(
 				RequestBodyMinSetId,
 				[]any{value},
 				boundSetComment,
 			).WithSources(nil, revisionSource))
 		}
-		if value, ok := exclusiveMinimumBound.WasSet(info.schemaDiff); ok {
-			_, exRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "exclusiveMinimum")
-			result = append(result, info.newChange(
+		if value, ok := exclusiveMinimumBound.WasSet(info.SchemaDiff); ok {
+			_, exRevisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "exclusiveMinimum")
+			result = append(result, info.NewChange(
 				RequestBodyExclusiveMinSetId,
 				[]any{value},
 				boundSetComment,
 			).WithSources(nil, exRevisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			propName := p.FullName()
 
-			if value, ok := minimumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minimum")
-				result = append(result, p.newChange(
+			if value, ok := minimumBound.WasSet(p.PropertyDiff); ok {
+				_, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minimum")
+				result = append(result, p.NewChange(
 					RequestPropertyMinSetId,
 					[]any{propName, value},
 					boundSetComment,
 				).WithSources(nil, propRevisionSource))
 			}
 
-			if value, ok := exclusiveMinimumBound.WasSet(p.propertyDiff); ok {
-				_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "exclusiveMinimum")
-				result = append(result, p.newChange(
+			if value, ok := exclusiveMinimumBound.WasSet(p.PropertyDiff); ok {
+				_, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "exclusiveMinimum")
+				result = append(result, p.NewChange(
 					RequestPropertyExclusiveMinSetId,
 					[]any{propName, value},
 					boundSetComment,

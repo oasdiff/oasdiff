@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,13 +12,13 @@ const (
 	RequestParameterMaxLengthIncreasedId = "request-parameter-max-length-increased"
 )
 
-func RequestParameterMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMaxLengthUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if p.SchemaDiff == nil {
 			return
 		}
-		maxLengthDiff := p.paramDiff.SchemaDiff.MaxLengthDiff
+		maxLengthDiff := p.SchemaDiff.MaxLengthDiff
 		if maxLengthDiff == nil {
 			return
 		}
@@ -26,14 +28,14 @@ func RequestParameterMaxLengthUpdatedCheck(diffReport *diff.Diff, operationsSour
 		}
 
 		id := RequestParameterMaxLengthDecreasedId
-		if !isDecreasedValue(maxLengthDiff) {
+		if !bound.Decreased(maxLengthDiff) {
 			id = RequestParameterMaxLengthIncreasedId
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "maxLength")
-		result = append(result, p.opInfo.NewApiChange(
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "maxLength")
+		result = append(result, p.NewChange(
 			id,
-			[]any{p.location, p.name, maxLengthDiff.From, maxLengthDiff.To},
+			[]any{p.Location, p.ParamName, maxLengthDiff.From, maxLengthDiff.To},
 			"",
 		).WithSources(baseSource, revisionSource))
 	})

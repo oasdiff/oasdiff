@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,20 +13,20 @@ const (
 	RequestPropertyUniqueItemsUnsetId = "request-property-unique-items-unset"
 )
 
-func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if uniqueItemsDiff := info.schemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "uniqueItems")
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if uniqueItemsDiff := info.SchemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "uniqueItems")
 			if uniqueItemsDiff.To == true {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyUniqueItemsSetId,
 					[]any{},
 					"",
 				).WithSources(baseSource, revisionSource))
 			} else {
-				result = append(result, info.newChange(
+				result = append(result, info.NewChange(
 					RequestBodyUniqueItemsUnsetId,
 					[]any{},
 					"",
@@ -34,23 +34,23 @@ func RequestPropertyUniqueItemsUpdatedCheck(diffReport *diff.Diff, operationsSou
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			uniqueItemsDiff := p.propertyDiff.UniqueItemsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			uniqueItemsDiff := p.PropertyDiff.UniqueItemsDiff
 			if uniqueItemsDiff == nil {
 				return
 			}
 
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "uniqueItems")
+			propName := p.FullName()
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "uniqueItems")
 
 			if uniqueItemsDiff.To == true {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyUniqueItemsSetId,
 					[]any{propName},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			} else {
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					RequestPropertyUniqueItemsUnsetId,
 					[]any{propName},
 					"",

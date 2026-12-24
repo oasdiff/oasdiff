@@ -1,0 +1,14 @@
+description: New paths or path operations.
+changes:
+    - id: endpoint-added
+      level: info
+      text: endpoint added
+      operation: POST
+      path: /api/test2
+      revision: "21:5"
+    - id: endpoint-added
+      level: info
+      text: endpoint added
+      operation: GET
+      path: /api/test3
+      revision: "27:5"

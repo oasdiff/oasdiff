@@ -2,7 +2,9 @@ package checker
 
 import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -20,31 +22,31 @@ var requestParameterSunsetChangeIds = deprecation.SunsetChangeIds{
 	ChangedTooSmall:       RequestParameterSunsetDateChangedTooSmallId,
 }
 
-func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if !p.paramDiff.Revision.Deprecated {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if !p.ParamDiff.Revision.Deprecated {
 			return
 		}
 
 		// an unparseable stability level is reported in CheckBackwardCompatibility,
 		// and only the grace period depends on it
-		days, daysKnown := deprecationDays(config, p.opInfo.operation.Extensions)
+		days, daysKnown := stability.DeprecationDays(config, p.OpInfo.RevisionOperation().Extensions)
 
-		id, extra, comment, ok := deprecation.SunsetChange(p.paramDiff.ExtensionsDiff, p.paramDiff.Base.Extensions, p.paramDiff.Revision.Extensions, days, daysKnown, requestParameterSunsetChangeIds)
+		id, extra, comment, ok := deprecation.SunsetChange(p.ParamDiff.ExtensionsDiff, p.ParamDiff.Base.Extensions, p.ParamDiff.Revision.Extensions, days, daysKnown, requestParameterSunsetChangeIds)
 		if !ok {
 			return
 		}
-		args := append([]any{p.location, p.name}, extra...)
+		args := append([]any{p.Location, p.ParamName}, extra...)
 
-		baseSource, revisionSource := location.ParameterFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff, diff.SunsetExtension)
+		baseSource, revisionSource := location.ParameterFieldSources(p.OpInfo, p.ParamDiff, diff.SunsetExtension)
 		if id == RequestParameterSunsetParseId {
 			// the revision's value is the one that failed to parse, so the base
 			// is not part of this finding
 			baseSource = nil
 		}
-		result = append(result, p.opInfo.NewApiChange(id, args, comment).WithSources(baseSource, revisionSource))
+		result = append(result, p.OpInfo.NewChange(id, args, comment).WithSources(baseSource, revisionSource))
 	})
 
 	return result

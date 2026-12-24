@@ -1,0 +1,9 @@
+description: A number removed from the x-extensible-enum of a request parameter is written as it is in the spec.
+changes:
+    - id: request-parameter-x-extensible-enum-value-removed
+      level: error
+      text: removed the x-extensible-enum value `2` from the `path` request parameter `groupId`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "24:17"

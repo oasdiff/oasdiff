@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/stretchr/testify/require"
 )
@@ -15,41 +16,14 @@ func nullableWrapChanges(t *testing.T, base, revision string) []string {
 	require.NoError(t, err)
 	s2, err := open(revision)
 	require.NoError(t, err)
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)
 	ids := make([]string, 0, len(errs))
 	for _, e := range errs {
 		ids = append(ids, e.GetId())
 	}
 	return ids
-}
-
-// Wrapping a request property in oneOf: [{type: "null"}, <equivalent schema>]
-// is a nullability change: one became-nullable per property, with no
-// enum/pattern/type/oneOf artifacts from comparing against the bare wrapper
-// (oasdiff/oasdiff#1088).
-func TestNullableWrapping_RequestProperties(t *testing.T) {
-	ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_base.yaml", "../data/checker/nullable_wrap_revision.yaml")
-	require.ElementsMatch(t, []string{
-		checker.RequestPropertyBecomeNullableId, // optionalEnum, wrapped
-		checker.RequestPropertyBecomeNullableId, // optionalRef, wrapped
-		checker.RequestPropertyBecomeNullableId, // optionalPrimitive, type array
-	}, ids)
-}
-
-// A wrap whose branch also narrows the enum is two changes: the property
-// accepts null now, and the removal keeps being reported.
-func TestNullableWrapping_NarrowedEnumStillReported(t *testing.T) {
-	ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_narrowed_base.yaml", "../data/checker/nullable_wrap_narrowed_revision.yaml")
-	require.Contains(t, ids, checker.RequestPropertyEnumValueRemovedId)
-	require.Contains(t, ids, checker.RequestPropertyBecomeNullableId)
-}
-
-func TestNullableWrapping_ResponseProperty(t *testing.T) {
-	ids := nullableWrapChanges(t, "../data/checker/nullable_wrap_response_base.yaml", "../data/checker/nullable_wrap_response_revision.yaml")
-	require.Contains(t, ids, checker.ResponsePropertyBecameNullableId)
-	require.NotContains(t, ids, checker.ResponsePropertyEnumValueRemovedId)
 }
 
 // The nullable transition reports exactly one finding at every level: the
@@ -143,9 +117,9 @@ func wrappedRefChange(t *testing.T, editBase, editRevision func(spec *openapi3.T
 	editBase(s1.Spec)
 	editRevision(s2.Spec)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, osm, checker.INFO)
+	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, checker.INFO)
 	for _, e := range errs {
 		if change := e.(checker.ApiChange); change.Args[0] == "optionalRef" {
 			return &change
@@ -168,7 +142,7 @@ func TestNullableWrapping_UntypedSchemaStopsAcceptingNull(t *testing.T) {
 	change := wrappedRefChange(t, untyped, untyped)
 	require.NotNil(t, change)
 	require.Equal(t, checker.RequestPropertyBecomeNotNullableId, change.Id)
-	require.Equal(t, checker.ComposedNullabilityUntypedBranchCommentId, change.Comment)
+	require.Equal(t, nullchange.UntypedBranchCommentId, change.Comment)
 }
 
 // Giving the wrapped schema a type afterwards is what makes the property
@@ -187,7 +161,7 @@ func TestNullableWrapping_TypingTheBranchMakesItNullable(t *testing.T) {
 	change := wrappedRefChange(t, wrapped, unedited)
 	require.NotNil(t, change)
 	require.Equal(t, checker.RequestPropertyBecomeNullableId, change.Id)
-	require.Equal(t, checker.ComposedNullabilityUntypedBranchCommentId, change.Comment)
+	require.Equal(t, nullchange.UntypedBranchCommentId, change.Comment)
 }
 
 // What a wrapped schema with an if accepts is not decided, and the wrapping

@@ -1,0 +1,10 @@
+description: Setting request property multipleOf.
+changes:
+    - id: request-property-multiple-of-set
+      level: error
+      text: the `amount` request property's multipleOf was set to `5.00`
+      comment: Setting a bound rejects values the previous contract accepted, unless your clients are known to stay within the new limit.
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "15:37"

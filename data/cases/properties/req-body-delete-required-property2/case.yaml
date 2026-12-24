@@ -1,0 +1,26 @@
+description: Deleting an embedded optional property in request is breaking with warn.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `roleAssignments/items/role`
+      operation: POST
+      path: /api/roleMappings
+      base: "28:9"
+    - id: new-optional-request-property
+      level: info
+      text: added the new optional request property `roleAssignments/items/newRoleName`
+      operation: POST
+      path: /api/roleMappings
+      revision: "28:9"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `roleAssignments/items/newRoleName` to the response with the `200` status
+      operation: POST
+      path: /api/roleMappings
+      revision: "28:9"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `roleAssignments/items/role` from the response with the `200` status
+      operation: POST
+      path: /api/roleMappings
+      base: "28:9"

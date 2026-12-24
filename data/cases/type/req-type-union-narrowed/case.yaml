@@ -1,0 +1,9 @@
+description: Narrowing a request's body schema union type is breaking (server rejects previously-valid values). Narrowing a request type set ([string, integer] -> [string]) is breaking under a strongly-typed media type; a client sending integer is now rejected.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type` changed from `string, integer` to `string`
+      operation: POST
+      path: /test
+      base: "12:29"
+      revision: "12:15"

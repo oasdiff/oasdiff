@@ -16,7 +16,7 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7
       - name: Run shellcheck
-        run: shellcheck install.sh .githooks/pre-commit
+        run: shellcheck install.sh install_test.sh .githooks/pre-commit
   actionlint:
     name: actionlint
     runs-on: ubuntu-latest

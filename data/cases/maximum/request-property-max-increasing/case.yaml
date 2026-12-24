@@ -1,0 +1,10 @@
+description: Increasing request property maximum value.
+changes:
+    - id: request-property-max-increased
+      level: info
+      text: the `name` request property's max was increased from `15.00` to `20.00`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "17:19"
+      revision: "15:37"

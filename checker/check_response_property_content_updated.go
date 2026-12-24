@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -18,62 +18,42 @@ const (
 	ResponsePropertyContentEncodingChangedId  = "response-property-content-encoding-changed"
 )
 
-func ResponsePropertyContentUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyContentUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.ContentSchemaDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentSchema")
-			if info.schemaDiff.ContentSchemaDiff.SchemaAdded {
-				result = append(result, info.newChange(ResponseBodyContentSchemaAddedId, []any{info.responseStatus}, "").
-					WithSources(nil, revisionSource))
-			}
-			if info.schemaDiff.ContentSchemaDiff.SchemaDeleted {
-				result = append(result, info.newChange(ResponseBodyContentSchemaRemovedId, []any{info.responseStatus}, "").
-					WithSources(baseSource, nil))
-			}
-		}
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		result = append(result, bodySingleSchemaKeywordChanges(info, DirectionResponse, contentSchemaKeyword)...)
 
-		if info.schemaDiff.ContentMediaTypeDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentMediaType")
-			d := info.schemaDiff.ContentMediaTypeDiff
-			result = append(result, info.newChange(ResponseBodyContentMediaTypeChangedId, []any{d.From, d.To, info.responseStatus}, "").
+		if info.SchemaDiff.ContentMediaTypeDiff != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "contentMediaType")
+			d := info.SchemaDiff.ContentMediaTypeDiff
+			result = append(result, info.NewChange(ResponseBodyContentMediaTypeChangedId, []any{d.From, d.To, info.ResponseStatus}, "").
 				WithSources(baseSource, revisionSource))
 		}
 
-		if info.schemaDiff.ContentEncodingDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contentEncoding")
-			d := info.schemaDiff.ContentEncodingDiff
-			result = append(result, info.newChange(ResponseBodyContentEncodingChangedId, []any{d.From, d.To, info.responseStatus}, "").
+		if info.SchemaDiff.ContentEncodingDiff != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "contentEncoding")
+			d := info.SchemaDiff.ContentEncodingDiff
+			result = append(result, info.NewChange(ResponseBodyContentEncodingChangedId, []any{d.From, d.To, info.ResponseStatus}, "").
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			propName := p.FullName()
 
-			if p.propertyDiff.ContentSchemaDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentSchema")
-				if p.propertyDiff.ContentSchemaDiff.SchemaAdded {
-					result = append(result, p.newChange(ResponsePropertyContentSchemaAddedId, []any{propName, info.responseStatus}, "").
-						WithSources(nil, propRevisionSource))
-				}
-				if p.propertyDiff.ContentSchemaDiff.SchemaDeleted {
-					result = append(result, p.newChange(ResponsePropertyContentSchemaRemovedId, []any{propName, info.responseStatus}, "").
-						WithSources(propBaseSource, nil))
-				}
-			}
+			result = append(result, propertySingleSchemaKeywordChanges(p, DirectionResponse, contentSchemaKeyword)...)
 
-			if p.propertyDiff.ContentMediaTypeDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentMediaType")
-				d := p.propertyDiff.ContentMediaTypeDiff
-				result = append(result, p.newChange(ResponsePropertyContentMediaTypeChangedId, []any{propName, d.From, d.To, info.responseStatus}, "").
+			if p.PropertyDiff.ContentMediaTypeDiff != nil {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "contentMediaType")
+				d := p.PropertyDiff.ContentMediaTypeDiff
+				result = append(result, p.NewChange(ResponsePropertyContentMediaTypeChangedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 
-			if p.propertyDiff.ContentEncodingDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contentEncoding")
-				d := p.propertyDiff.ContentEncodingDiff
-				result = append(result, p.newChange(ResponsePropertyContentEncodingChangedId, []any{propName, d.From, d.To, info.responseStatus}, "").
+			if p.PropertyDiff.ContentEncodingDiff != nil {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "contentEncoding")
+				d := p.PropertyDiff.ContentEncodingDiff
+				result = append(result, p.NewChange(ResponsePropertyContentEncodingChangedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 		})

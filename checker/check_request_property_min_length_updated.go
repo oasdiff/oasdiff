@@ -1,8 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,37 +14,37 @@ const (
 	RequestPropertyMinLengthDecreasedId = "request-property-min-length-decreased"
 )
 
-func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMinLengthUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minLengthDiff := info.schemaDiff.MinLengthDiff; minLengthDiff != nil &&
-			!uintBoundSet(minLengthDiff) && !uintBoundUnset(minLengthDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minLength")
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if minLengthDiff := info.SchemaDiff.MinLengthDiff; minLengthDiff != nil &&
+			!bound.UintSet(minLengthDiff) && !bound.UintUnset(minLengthDiff) {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minLength")
 			id := RequestBodyMinLengthDecreasedId
-			if isIncreasedValue(minLengthDiff) {
+			if bound.Increased(minLengthDiff) {
 				id = RequestBodyMinLengthIncreasedId
 			}
-			result = append(result, info.newChange(
+			result = append(result, info.NewChange(
 				id,
 				[]any{minLengthDiff.From, minLengthDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			minLengthDiff := p.propertyDiff.MinLengthDiff
-			if minLengthDiff == nil || uintBoundSet(minLengthDiff) || uintBoundUnset(minLengthDiff) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minLengthDiff := p.PropertyDiff.MinLengthDiff
+			if minLengthDiff == nil || bound.UintSet(minLengthDiff) || bound.UintUnset(minLengthDiff) {
 				return
 			}
 
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minLength")
+			propName := p.FullName()
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minLength")
 			id := RequestPropertyMinLengthIncreasedId
-			if isDecreasedValue(minLengthDiff) {
+			if bound.Decreased(minLengthDiff) {
 				id = RequestPropertyMinLengthDecreasedId
 			}
-			result = append(result, p.newChange(
+			result = append(result, p.NewChange(
 				id,
 				[]any{propName, minLengthDiff.From, minLengthDiff.To},
 				"",

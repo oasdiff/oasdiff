@@ -1,0 +1,16 @@
+description: Removing response body const value or response property const value.
+changes:
+    - id: response-body-const-removed
+      level: error
+      text: the response body const value `NotFound` was removed for the status `404`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "25:17"
+    - id: response-property-const-removed
+      level: error
+      text: the `status` response property const value `ok` was removed for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "18:21"

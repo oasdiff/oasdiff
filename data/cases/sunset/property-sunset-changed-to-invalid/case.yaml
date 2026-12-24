@@ -1,0 +1,16 @@
+description: Changing the sunset date of a deprecated request and response property to an invalid date is breaking; the change points at the revision's x-sunset field only. Changing the sunset date of a deprecated request and response property to an invalid date is breaking.
+changes:
+    - id: request-property-deprecated-sunset-invalid
+      level: error
+      text: 'request property `oldField` deprecated with a sunset date that doesn''t conform with RFC3339: `invalid-date-format`'
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "36:11"
+    - id: response-property-deprecated-sunset-invalid
+      level: error
+      text: 'response property `legacyField` deprecated with a sunset date that doesn''t conform with RFC3339: `invalid-date-format`'
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "47:11"

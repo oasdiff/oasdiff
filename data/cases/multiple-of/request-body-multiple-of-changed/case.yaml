@@ -1,0 +1,10 @@
+description: Changing request body multipleOf incompatibly.
+changes:
+    - id: request-body-multiple-of-changed
+      level: error
+      text: the request's body multipleOf was changed from `5.00` to `3.00`
+      operation: PUT
+      operationId: setPrice
+      path: /price
+      base: "13:29"
+      revision: "13:29"

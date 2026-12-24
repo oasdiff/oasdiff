@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,45 +11,32 @@ const (
 	NewOptionalRequestParameterId = "new-optional-request-parameter"
 )
 
-func NewRequestNonPathParameterCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func NewRequestNonPathParameterCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
-		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.ParametersDiff == nil {
+	diffwalk.WalkOperationsParameters(diffReport, config, func(o diffwalk.OperationParams) {
+		for paramLocation, paramItems := range o.ParametersDiff.Added {
+			if paramLocation == "path" {
+				// it is processed in the separate check NewRequestPathParameterCheck
 				continue
 			}
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			for paramLocation, paramItems := range operationItem.ParametersDiff.Added {
-				if paramLocation == "path" {
-					// it is processed in the separate check NewRequestPathParameterCheck
+			for _, paramName := range paramItems {
+				// a parameter added to the path item is reported by NewRequestNonPathDefaultParameterCheck
+				param := o.Revision.Parameters.GetByInAndName(paramLocation, paramName)
+				if param == nil {
 					continue
 				}
-
-				for _, paramName := range paramItems {
-					for _, param := range operationItem.Revision.Parameters {
-						if param.Value.Name == paramName {
-							id := NewRequiredRequestParameterId
-							if !param.Value.Required {
-								id = NewOptionalRequestParameterId
-							}
-							revisionSource := location.ParameterSource(operationsSources, operationItem.Revision, param.Value)
-							result = append(result, opInfo.NewApiChange(
-								id,
-								[]any{paramLocation, paramName},
-								"",
-							).WithSources(nil, revisionSource))
-							break
-						}
-					}
+				id := NewRequiredRequestParameterId
+				if !param.Required {
+					id = NewOptionalRequestParameterId
 				}
+				revisionSource := location.ParameterSource(o.Revision, param)
+				result = append(result, o.OpInfo.NewChange(
+					id,
+					[]any{paramLocation, paramName},
+					"",
+				).WithSources(nil, revisionSource))
 			}
 		}
-	}
+	})
 	return result
 }

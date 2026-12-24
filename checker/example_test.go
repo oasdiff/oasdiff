@@ -28,7 +28,7 @@ func ExampleCheckBackwardCompatibility() {
 		return
 	}
 
-	diffRes, operationsSources, err := diff.GetPathsDiff(diff.NewConfig(),
+	diffRes, err := diff.GetPathsDiff(diff.NewConfig(),
 		[]*load.SpecInfo{s1},
 		[]*load.SpecInfo{s2},
 	)
@@ -38,7 +38,7 @@ func ExampleCheckBackwardCompatibility() {
 		return
 	}
 
-	errs := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), diffRes, operationsSources)
+	errs := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), diffRes)
 
 	// process configuration file for ignoring errors
 	errs, err = checker.ProcessIgnoredBackwardCompatibilityErrors(checker.ERR, errs, "../data/ignore-err-example.txt", checker.NewDefaultLocalizer())
@@ -82,9 +82,9 @@ func ExampleCheckBackwardCompatibility() {
 	//
 	// error at ../data/openapi-test3.yaml, in API POST /register the security scope `write:pets` was added to the endpoint's security scheme `OAuth` [api-security-scope-added].
 	//
-	// warning at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score deleted the `cookie` request parameter `test` [request-parameter-removed]. This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+	// warning at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score removed the `cookie` request parameter `test` [request-parameter-removed]. This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
 	//
-	// warning at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score deleted the `header` request parameter `user` [request-parameter-removed]. This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+	// warning at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score removed the `header` request parameter `user` [request-parameter-removed]. This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
 	//
-	// warning at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score deleted the `query` request parameter `filter` [request-parameter-removed]. This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
+	// warning at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score removed the `query` request parameter `filter` [request-parameter-removed]. This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
 }

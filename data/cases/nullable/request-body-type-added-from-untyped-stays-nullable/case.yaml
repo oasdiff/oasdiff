@@ -1,0 +1,9 @@
+description: Adding an explicit type (including null) to a previously untyped body must NOT report became-nullable. An untyped schema already accepts null, so adding [object, null] does not introduce nullability. Mirror of the type-removed case..
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type` changed from `any` to `object, null`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "14:15"

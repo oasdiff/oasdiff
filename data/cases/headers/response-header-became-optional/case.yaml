@@ -1,0 +1,9 @@
+description: Changing an existing response header from required to optional is breaking.
+changes:
+    - id: response-header-became-optional
+      level: error
+      text: the response header `X-RateLimit-Limit` became optional for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "12:25"
+      revision: "12:25"

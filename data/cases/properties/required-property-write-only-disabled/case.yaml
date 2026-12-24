@@ -1,0 +1,26 @@
+description: 'Changing an existing required property in response body to not-write-only is not breaking: the response may now carry a field it did not, same as adding one, and the twelve sibling mutability rules report it the same way.'
+changes:
+    - id: request-required-property-became-not-write-only
+      level: info
+      text: the request required property `test` became not write-only
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "60:11"
+      revision: "60:11"
+    - id: response-required-property-became-not-write-only
+      level: info
+      text: the response required property `test` became not write-only for the status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "60:11"
+      revision: "60:11"
+    - id: response-required-property-became-not-write-only
+      level: info
+      text: the response required property `test` became not write-only for the status `200`
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      base: "60:11"
+      revision: "60:11"

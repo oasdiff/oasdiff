@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,44 +11,34 @@ const (
 	RequestBodyMediaTypeRemovedId = "request-body-media-type-removed"
 )
 
-func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestBodyMediaTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.RequestBodyDiff == nil ||
+			methodDiff.RequestBodyDiff.ContentDiff == nil ||
+			methodDiff.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
+			return
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.RequestBodyDiff == nil ||
-				operationItem.RequestBodyDiff.ContentDiff == nil ||
-				operationItem.RequestBodyDiff.ContentDiff.MediaTypeModified == nil {
-				continue
-			}
 
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-
-			addedMediaTypes := operationItem.RequestBodyDiff.ContentDiff.MediaTypeAdded
-			for _, mediaType := range addedMediaTypes {
-				revisionSource := location.RequestBodyMediaTypeSource(operationsSources, operationItem.Revision, mediaType)
-				result = append(result, opInfo.NewApiChange(
-					RequestBodyMediaTypeAddedId,
-					[]any{mediaType},
-					"",
-				).WithSources(nil, revisionSource))
-			}
-
-			removedMediaTypes := operationItem.RequestBodyDiff.ContentDiff.MediaTypeDeleted
-			for _, mediaType := range removedMediaTypes {
-				baseSource := location.RequestBodyMediaTypeSource(operationsSources, operationItem.Base, mediaType)
-				result = append(result, opInfo.NewApiChange(
-					RequestBodyMediaTypeRemovedId,
-					[]any{mediaType},
-					"",
-				).WithSources(baseSource, nil))
-			}
+		addedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeAdded
+		for _, mediaType := range addedMediaTypes {
+			revisionSource := location.RequestBodyMediaTypeSource(methodDiff.Revision, mediaType)
+			result = append(result, opInfo.NewChange(
+				RequestBodyMediaTypeAddedId,
+				[]any{mediaType},
+				"",
+			).WithSources(nil, revisionSource))
 		}
-	}
+
+		removedMediaTypes := methodDiff.RequestBodyDiff.ContentDiff.MediaTypeDeleted
+		for _, mediaType := range removedMediaTypes {
+			baseSource := location.RequestBodyMediaTypeSource(methodDiff.Base, mediaType)
+			result = append(result, opInfo.NewChange(
+				RequestBodyMediaTypeRemovedId,
+				[]any{mediaType},
+				"",
+			).WithSources(baseSource, nil))
+		}
+	})
 	return result
 }

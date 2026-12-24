@@ -1,7 +1,8 @@
 package checker
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -12,22 +13,22 @@ const (
 	ResponseBodyBecameNotNullableId     = "response-body-became-not-nullable"
 )
 
-func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyBecameNullableCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if id, comment := nullabilityChangeId(nil, info.schemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
-			baseSource, revisionSource := nullabilitySources(operationsSources, info.operationItem, info.schemaDiff)
-			result = append(result, info.newChange(id, nil, comment).
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if id, comment := nullchange.ChangeId(nil, info.SchemaDiff, ResponseBodyBecameNullableId, ResponseBodyBecameNotNullableId); id != "" {
+			baseSource, revisionSource := nullchange.Sources(info.OpInfo, info.SchemaDiff)
+			result = append(result, info.NewChange(id, nil, comment).
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			if id, comment := nullabilityChangeId(p.parent, p.propertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
-				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.operationItem, p.propertyDiff)
-				result = append(result, p.newChange(
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if id, comment := nullchange.ChangeId(p.Parent, p.PropertyDiff, ResponsePropertyBecameNullableId, ResponsePropertyBecameNotNullableId); id != "" {
+				propBaseSource, propRevisionSource := nullchange.Sources(info.OpInfo, p.PropertyDiff)
+				result = append(result, p.NewChange(
 					id,
-					[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+					[]any{p.FullName(), info.ResponseStatus},
 					comment,
 				).WithSources(propBaseSource, propRevisionSource))
 			}

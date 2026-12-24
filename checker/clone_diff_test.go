@@ -5,8 +5,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +20,7 @@ func TestBreaking_CheckDoesNotMutateCallerDiff(t *testing.T) {
 	s2, err := open("../data/checker/clone_diff_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	// The stability filter drops the alpha paths and operations, and the
@@ -38,7 +40,7 @@ func TestBreaking_CheckDoesNotMutateCallerDiff(t *testing.T) {
 	operationsDeleted := slices.Clone(pets.Deleted)
 	operationsModified := slices.Sorted(maps.Keys(pets.Modified))
 
-	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
 	require.Equal(t, pathsDeleted, d.PathsDiff.Deleted)
 	require.Equal(t, pathsModified, slices.Sorted(maps.Keys(d.PathsDiff.Modified)))
@@ -53,12 +55,32 @@ func TestBreaking_CheckDoesNotMutateCallerSecurityContext(t *testing.T) {
 	s2, err := open("../data/checker/api_security_anonymous_alpha_global_anonymous.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 	require.NotNil(t, d.SecurityContext)
 	before := slices.Clone(d.SecurityContext.Operations)
 
-	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
 	require.Equal(t, before, d.SecurityContext.Operations, "the alpha operation was filtered out of the caller's security context")
+}
+
+func TestBreaking_CheckDoesNotMutateCallerParametersContext(t *testing.T) {
+	spec := func(required bool) *load.SpecInfo {
+		s, err := open("../data/checker/parameter_positions.yaml")
+		require.NoError(t, err)
+		pathItem := s.Spec.Paths.Value("/pets")
+		pathItem.Parameters = openapi3.Parameters{{Value: &openapi3.Parameter{Name: "limit", In: openapi3.ParameterInQuery, Required: required, Schema: openapi3.NewIntegerSchema().NewRef()}}}
+		pathItem.Get.Extensions = map[string]any{"x-stability-level": "alpha"}
+		return s
+	}
+
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(false), spec(true))
+	require.NoError(t, err)
+	require.Len(t, d.ParametersContext.Operations, 2)
+	before := slices.Clone(d.ParametersContext.Operations)
+
+	_ = checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
+
+	require.Equal(t, before, d.ParametersContext.Operations, "the alpha operation was filtered out of the caller's parameters context")
 }

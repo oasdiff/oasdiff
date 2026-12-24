@@ -1,0 +1,8 @@
+description: Deleting a deprecated parameter without sunset date is not breaking.
+changes:
+    - id: request-parameter-removed-with-deprecation
+      level: info
+      text: removed the `query` request parameter `id` with deprecation
+      operation: GET
+      path: /api/test
+      base: "15:5"

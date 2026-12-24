@@ -1,0 +1,14 @@
+description: Decreasing the maxLength of a request parameter narrows what the server accepts.
+changes:
+    - id: request-parameter-max-length-decreased
+      level: error
+      text: for the `query` request parameter `category`, the maxLength was decreased from `15` to `10`
+      operation: POST
+      path: /test
+      base: "13:13"
+      revision: "13:13"
+    - id: api-version-changed
+      level: info
+      text: the API version changed from `2.0` to `1.0`
+      base: "4:3"
+      revision: "4:3"

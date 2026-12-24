@@ -15,8 +15,7 @@ import (
 // for a different `type`, e.g. {"type": "integer", "format": "date-time"}. The
 // format never applies to that instance type, so spec-compliant tooling
 // silently ignores it: not a spec violation, almost always an authoring slip
-// where the type or the format was changed without the other. See
-// oasdiff/oasdiff#1019.
+// where the type or the format was changed without the other.
 const TypeFormatMismatchID = "type-format-mismatch"
 
 // formatsByType lists the formats each type defines: the OpenAPI Data Type

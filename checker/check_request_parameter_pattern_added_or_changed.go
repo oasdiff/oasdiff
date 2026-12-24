@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -14,30 +15,30 @@ const (
 	PatternAddedCommentId                = "pattern-added-error-comment"
 )
 
-func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if p.SchemaDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "pattern")
-		patternDiff := p.paramDiff.SchemaDiff.PatternDiff
+		patternDiff := p.SchemaDiff.PatternDiff
 		if patternDiff == nil {
 			return
 		}
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "pattern")
 
 		if patternDiff.From == "" {
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.NewChange(
 				RequestParameterPatternAddedId,
-				[]any{patternDiff.To, p.location, p.name},
+				[]any{patternDiff.To, p.Location, p.ParamName},
 				PatternAddedCommentId,
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(nil, revisionSource))
+			).WithSources(nil, revisionSource))
 		} else if patternDiff.To == "" {
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.NewChange(
 				RequestParameterPatternRemovedId,
-				[]any{patternDiff.From, p.location, p.name},
+				[]any{patternDiff.From, p.Location, p.ParamName},
 				"",
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, nil))
+			).WithSources(baseSource, nil))
 		} else {
 			id := RequestParameterPatternChangedId
 			comment := PatternChangedCommentId
@@ -47,11 +48,11 @@ func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, operation
 				comment = ""
 			}
 
-			result = append(result, p.opInfo.NewApiChange(
+			result = append(result, p.NewChange(
 				id,
-				[]any{p.location, p.name, patternDiff.From, patternDiff.To},
+				[]any{p.Location, p.ParamName, patternDiff.From, patternDiff.To},
 				comment,
-			).WithSchema(p.paramDiff.SchemaDiff, p.paramDiff.SchemaDiff, "").WithSources(baseSource, revisionSource))
+			).WithSources(baseSource, revisionSource))
 		}
 	})
 	return result

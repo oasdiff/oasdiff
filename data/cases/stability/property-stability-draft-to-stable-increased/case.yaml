@@ -1,0 +1,20 @@
+description: At Draft, a draft→stable increase on a request and response property is reported.
+options:
+    stability-level: draft
+changes:
+    - id: request-property-stability-increased
+      level: info
+      text: request property `status` stability level increased from `draft` to `stable`
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "20:19"
+      revision: "20:19"
+    - id: response-property-stability-increased
+      level: info
+      text: response property `details` stability level increased from `draft` to `stable`
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "34:21"
+      revision: "34:21"

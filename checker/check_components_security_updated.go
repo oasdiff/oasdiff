@@ -3,7 +3,9 @@ package checker
 import (
 	"strings"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/security"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -63,7 +65,7 @@ func checkOAuthFlowUpdates(flowDiff *diff.OAuthFlowDiff, updatedSecurityName, fl
 	result := make(Changes, 0)
 
 	urlChange := func(id string, urlDiff *diff.ValueDiff) {
-		if urlDiff == nil || sameURL(urlDiff.From, urlDiff.To) {
+		if urlDiff == nil || security.SameURL(urlDiff.From, urlDiff.To) {
 			return
 		}
 		result = append(result, ComponentChange{
@@ -113,7 +115,7 @@ func checkOAuthFlowUpdates(flowDiff *diff.OAuthFlowDiff, updatedSecurityName, fl
 	return result
 }
 
-func APIComponentsSecurityUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func APIComponentsSecurityUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
 	if diffReport.ComponentsDiff == nil {
@@ -171,16 +173,26 @@ func APIComponentsSecurityUpdatedCheck(diffReport *diff.Diff, operationsSources 
 		} else {
 			// under a type change, the old type's fields disappear and the new
 			// type's appear; reporting each would repeat the type change
-			result = append(result, checkWireFieldUpdates(updatedSecurity, updatedSecurityName, baseSource, revisionSource)...)
+			sentInHeader := updatedSecurity.InDiff == nil && sentIn(diffReport.ComponentsDiff.SecuritySchemesDiff.Base[updatedSecurityName]) == openapi3.ParameterInHeader
+			result = append(result, checkWireFieldUpdates(updatedSecurity, updatedSecurityName, sentInHeader, baseSource, revisionSource)...)
 		}
 	}
 
 	return result
 }
 
+// sentIn returns where an apiKey security scheme is sent: header, query or cookie.
+func sentIn(scheme *openapi3.SecuritySchemeRef) string {
+	if scheme == nil || scheme.Value == nil {
+		return ""
+	}
+	return scheme.Value.In
+}
+
 // checkWireFieldUpdates reports changes to the fields that tell a client how
-// to send its credentials.
-func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecurityName string, baseSource, revisionSource *Source) Changes {
+// to send its credentials. sentInHeader is true for an apiKey sent in a header
+// on both sides.
+func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecurityName string, sentInHeader bool, baseSource, revisionSource *Source) Changes {
 	result := make(Changes, 0)
 
 	report := func(id string, level Level, valueDiff *diff.ValueDiff) {
@@ -195,14 +207,20 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 		}.WithSources(baseSource, revisionSource))
 	}
 
-	report(APIComponentsSecurityApiKeyNameUpdatedId, ERR, updatedSecurity.NameDiff)
+	// the name of a header is case-insensitive (RFC 9110, section 5.1)
+	if nameDiff := updatedSecurity.NameDiff; nameDiff != nil {
+		caseOnly := sentInHeader && sameIgnoringCase(nameDiff.From, nameDiff.To)
+		if !caseOnly {
+			report(APIComponentsSecurityApiKeyNameUpdatedId, ERR, nameDiff)
+		}
+	}
 	report(APIComponentsSecurityApiKeyInUpdatedId, ERR, updatedSecurity.InDiff)
 	// HTTP authentication scheme names are case-insensitive (RFC 9110, section 11.1)
-	if schemeDiff := updatedSecurity.SchemeDiff; schemeDiff != nil && !strings.EqualFold(interfaceToString(schemeDiff.From), interfaceToString(schemeDiff.To)) {
+	if schemeDiff := updatedSecurity.SchemeDiff; schemeDiff != nil && !sameIgnoringCase(schemeDiff.From, schemeDiff.To) {
 		report(APIComponentsSecurityHttpSchemeUpdatedId, ERR, schemeDiff)
 	}
 	report(APIComponentsSecurityBearerFormatUpdatedId, INFO, updatedSecurity.BearerFormatDiff)
-	if urlDiff := updatedSecurity.OpenIDConnectURLDiff; urlDiff != nil && !sameURL(urlDiff.From, urlDiff.To) {
+	if urlDiff := updatedSecurity.OpenIDConnectURLDiff; urlDiff != nil && !security.SameURL(urlDiff.From, urlDiff.To) {
 		result = append(result, ComponentChange{
 			Id:        APIComponentsSecurityOpenIdConnectUrlUpdatedId,
 			Level:     WARN,
@@ -213,4 +231,15 @@ func checkWireFieldUpdates(updatedSecurity *diff.SecuritySchemeDiff, updatedSecu
 	}
 
 	return result
+}
+
+// sameIgnoringCase reports whether two values of a diff are strings that are
+// equal when letter case is ignored.
+func sameIgnoringCase(from, to any) bool {
+	fromString, fromOk := from.(string)
+	toString, toOk := to.(string)
+	if !fromOk || !toOk {
+		return false
+	}
+	return strings.EqualFold(fromString, toString)
 }

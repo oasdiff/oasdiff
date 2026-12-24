@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -11,43 +12,34 @@ const (
 
 // ResponseHeaderAddedCheck reports a response header that was added. Adding a
 // response header is non-breaking, so it is reported at INFO. It is the mirror
-// of ResponseHeaderRemovedCheck (see #1033).
-func ResponseHeaderAddedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+// of ResponseHeaderRemovedCheck.
+func ResponseHeaderAddedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.ResponsesDiff == nil {
+			return
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.ResponsesDiff == nil {
+		if methodDiff.ResponsesDiff.Modified == nil {
+			return
+		}
+		for responseStatus, responseDiff := range methodDiff.ResponsesDiff.Modified {
+			if responseDiff.HeadersDiffIgnoringCase == nil {
 				continue
 			}
-			if operationItem.ResponsesDiff.Modified == nil {
-				continue
-			}
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			for responseStatus, responseDiff := range operationItem.ResponsesDiff.Modified {
-				if responseDiff.HeadersDiff == nil {
+
+			for _, headerName := range responseDiff.HeadersDiffIgnoringCase.Added {
+				if responseDiff.Revision.Headers[headerName] == nil {
 					continue
 				}
-
-				for _, headerName := range responseDiff.HeadersDiff.Added {
-					if responseDiff.Revision.Headers[headerName] == nil {
-						continue
-					}
-					header := responseDiff.Revision.Headers[headerName].Value
-					revisionSource := location.NewSourceFromOrigin(operationsSources, operationItem.Revision, header.Origin)
-					result = append(result, opInfo.NewApiChange(
-						ResponseHeaderAddedId,
-						[]any{headerName, responseStatus},
-						"",
-					).WithSources(nil, revisionSource))
-				}
+				header := responseDiff.Revision.Headers[headerName].Value
+				revisionSource := location.NewSourceFromOrigin(methodDiff.Revision, header.Origin)
+				result = append(result, opInfo.NewChange(
+					ResponseHeaderAddedId,
+					[]any{headerName, responseStatus},
+					"",
+				).WithSources(nil, revisionSource))
 			}
 		}
-	}
+	})
 	return result
 }

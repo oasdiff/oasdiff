@@ -1,0 +1,59 @@
+description: 'The enum keyword is added to a request parameter, body and property and to a response body and property. Each is reported once, by a became-enum rule: not as one added value per enum entry, and not by the became-not-enum rules.'
+changes:
+    - id: request-body-became-enum
+      level: error
+      text: request body was restricted to a list of enum values
+      operation: PUT
+      operationId: setMode
+      path: /mode
+      revision: "50:36"
+    - id: request-parameter-became-enum
+      level: error
+      text: the `query` request parameter `status` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "10:34"
+    - id: request-parameter-property-became-enum
+      level: error
+      text: the property `origin` of the `query` request parameter `filter` was restricted to a list of enum values
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "18:38"
+    - id: request-property-became-enum
+      level: error
+      text: request property `status` was restricted to a list of enum values
+      operation: POST
+      operationId: createPet
+      path: /pets
+      revision: "31:40"
+    - id: response-mediatype-became-enum
+      level: info
+      text: the response schema for the response status `200` was restricted to a list of enum values
+      operation: PUT
+      operationId: setMode
+      path: /mode
+      revision: "56:38"
+    - id: request-property-became-enum
+      level: info
+      text: request property `kind` was restricted to a list of enum values
+      comment: The property is read-only, so it never appears in requests and this change cannot invalidate one.
+      operation: POST
+      operationId: createPet
+      path: /pets
+      revision: "32:54"
+    - id: response-property-became-enum
+      level: info
+      text: the `secret` response property for the response status `200` was restricted to a list of enum values
+      operation: POST
+      operationId: createPet
+      path: /pets
+      revision: "42:59"
+    - id: response-property-became-enum
+      level: info
+      text: the `status` response property for the response status `200` was restricted to a list of enum values
+      operation: POST
+      operationId: createPet
+      path: /pets
+      revision: "41:42"

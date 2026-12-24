@@ -1,0 +1,10 @@
+description: Changing request body type.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type` changed from `object` to `array`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "15:15"
+      revision: "22:29"

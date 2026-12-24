@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /a:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/Token'
+      responses:
+        "200": { description: ok }
+  /b:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/Token'
+      responses:
+        "200": { description: ok }
+components:
+  parameters:
+    Token:
+      in: query
+      name: token
+      schema:
+        type: [array, integer]
+        items: { type: string }

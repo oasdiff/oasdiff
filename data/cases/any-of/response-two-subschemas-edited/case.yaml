@@ -1,0 +1,14 @@
+description: 'Editing two inline subschemas of a response anyOf: each is matched to its earlier version, so only the edits are reported.'
+changes:
+    - id: response-optional-property-added
+      level: info
+      text: 'added the optional property `anyOf[subschema #1]/count` to the response with the `200` status'
+      operation: GET
+      path: /events
+      revision: "23:23"
+    - id: response-property-enum-value-removed
+      level: info
+      text: 'removed the `z` enum value from the `anyOf[subschema #3]/code` response property for the response status `200`'
+      operation: GET
+      path: /events
+      base: "44:29"

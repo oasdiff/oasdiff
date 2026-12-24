@@ -17,9 +17,7 @@ components:
   schemas:
     A:
       type: object
-      required: [id]
-      properties: {id: {type: string}}
+      properties: {id: {type: string, maxLength: 10}}
     B:
       type: object
-      required: [id]
-      properties: {id: {type: string}}
+      properties: {id: {type: string, maxLength: 10}}

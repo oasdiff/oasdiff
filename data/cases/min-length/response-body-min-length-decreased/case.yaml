@@ -1,0 +1,9 @@
+description: Reducing min length in response is breaking.
+changes:
+    - id: response-body-min-length-decreased
+      level: error
+      text: the response's body minLength was decreased from `13` to `11`
+      operation: GET
+      path: /api/{domain}/{project}/badges/security-score
+      base: "13:33"
+      revision: "13:33"

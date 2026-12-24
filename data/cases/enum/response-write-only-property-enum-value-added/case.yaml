@@ -1,0 +1,23 @@
+description: Adding an enum value to a response write-only property.
+changes:
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `TYPE1` enum value from the `data/writeOnlyEnum` response property for the response status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "44:19"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `TYPE2` enum value from the `data/writeOnlyEnum` response property for the response status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "45:19"
+    - id: response-write-only-property-enum-value-added
+      level: info
+      text: added the new `Test` enum value to the `data/writeOnlyEnum` response write-only property for the response status `200`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "24:19"

@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,30 +11,30 @@ const (
 	ResponsePropertyUniqueItemsUnsetId = "response-property-unique-items-unset"
 )
 
-func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if uniqueItemsDiff := info.schemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil &&
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if uniqueItemsDiff := info.SchemaDiff.UniqueItemsDiff; uniqueItemsDiff != nil &&
 			uniqueItemsDiff.To == false {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "uniqueItems")
-			result = append(result, info.newChange(
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "uniqueItems")
+			result = append(result, info.NewChange(
 				ResponseBodyUniqueItemsUnsetId,
 				[]any{},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			uniqueItemsDiff := p.propertyDiff.UniqueItemsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			uniqueItemsDiff := p.PropertyDiff.UniqueItemsDiff
 			if uniqueItemsDiff == nil || uniqueItemsDiff.To != false {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "uniqueItems")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "uniqueItems")
+			result = append(result, p.NewChange(
 				ResponsePropertyUniqueItemsUnsetId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), info.responseStatus},
+				[]any{p.FullName(), info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

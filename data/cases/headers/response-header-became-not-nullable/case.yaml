@@ -1,0 +1,9 @@
+description: 'A response header becoming not-nullable narrows the server''s output: safe, reported at INFO.'
+changes:
+    - id: response-header-became-not-nullable
+      level: info
+      text: the response header `X-RateLimit-Limit` became not nullable for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "52:13"
+      revision: "52:13"

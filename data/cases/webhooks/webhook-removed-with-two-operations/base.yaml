@@ -1,0 +1,15 @@
+openapi: 3.1.0
+info:
+  title: Pets
+  version: 1.0.0
+paths: {}
+webhooks:
+  petUpdated:
+    post:
+      responses:
+        "200":
+          description: OK
+    put:
+      responses:
+        "200":
+          description: OK

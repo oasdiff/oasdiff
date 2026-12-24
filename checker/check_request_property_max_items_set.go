@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,30 +11,30 @@ const (
 	RequestPropertyMaxItemsSetId = "request-property-max-items-set"
 )
 
-func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMaxItemsSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxItemsDiff := info.schemaDiff.MaxItemsDiff; maxItemsDiff != nil &&
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if maxItemsDiff := info.SchemaDiff.MaxItemsDiff; maxItemsDiff != nil &&
 			maxItemsDiff.From == nil && maxItemsDiff.To != nil {
-			_, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "maxItems")
-			result = append(result, info.newChange(
+			_, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "maxItems")
+			result = append(result, info.NewChange(
 				RequestBodyMaxItemsSetId,
 				[]any{maxItemsDiff.To},
 				boundSetComment,
 			).WithSources(nil, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			maxItemsDiff := p.propertyDiff.MaxItemsDiff
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			maxItemsDiff := p.PropertyDiff.MaxItemsDiff
 			if maxItemsDiff == nil || maxItemsDiff.From != nil || maxItemsDiff.To == nil {
 				return
 			}
 
-			_, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxItems")
-			result = append(result, p.newChange(
+			_, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "maxItems")
+			result = append(result, p.NewChange(
 				RequestPropertyMaxItemsSetId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), maxItemsDiff.To},
+				[]any{p.FullName(), maxItemsDiff.To},
 				boundSetComment,
 			).WithSources(nil, propRevisionSource))
 		})

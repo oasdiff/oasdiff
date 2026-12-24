@@ -1,0 +1,14 @@
+description: 'Removing a response schema is an error, not a warning. It contains changes that are errors on their own: a media type with no schema constrains the body no more than one that never declared a property, and both response-media-type-removed above it and response-required-property-removed below it are errors, so a warning here dips in the middle of a containment chain. See, and for the guard that would catch the class.'
+changes:
+    - id: response-body-media-type-schema-removed
+      level: error
+      text: removed the schema from the media type `application/json` for the response with the status `200`
+      operation: POST
+      path: /test
+      base: "20:13"
+    - id: request-body-media-type-schema-removed
+      level: info
+      text: removed the schema from the media type `application/json` of the request body
+      operation: POST
+      path: /test
+      base: "10:11"

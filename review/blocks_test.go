@@ -245,9 +245,9 @@ func TestExtract_FlattenedAllOfFallsBackToOperation(t *testing.T) {
 	s2, err := load.NewSpecInfoFromData(loader, []byte(allOfRequiredRevision), "revision.yaml", load.WithFlattenAllOf())
 	require.NoError(t, err)
 
-	d, sources, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), d, sources)
+	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), d)
 
 	// flatten produces the readable, semantic change, with no source line
 	require.Len(t, changes, 1)

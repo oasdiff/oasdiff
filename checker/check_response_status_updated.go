@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -15,74 +16,65 @@ const (
 	ResponseNonSuccessStatusAddedId   = "response-non-success-status-added"
 )
 
-func ResponseSuccessStatusUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	success := func(status int) bool {
 		return status >= 200 && status <= 299
 	}
 
-	return responseStatusUpdated(diffReport, operationsSources, config, success, ResponseSuccessStatusRemovedId)
+	return responseStatusUpdated(diffReport, config, success, ResponseSuccessStatusRemovedId)
 }
 
-func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	notSuccess := func(status int) bool {
 		return status < 200 || status > 299
 	}
 
-	return responseStatusUpdated(diffReport, operationsSources, config, notSuccess, ResponseNonSuccessStatusRemovedId)
+	return responseStatusUpdated(diffReport, config, notSuccess, ResponseNonSuccessStatusRemovedId)
 }
 
-func responseStatusUpdated(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config, filter func(int) bool, id string) Changes {
+func responseStatusUpdated(diffReport *diff.Diff, config *Config, filter func(int) bool, id string) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.ResponsesDiff == nil {
+			return
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.ResponsesDiff == nil {
+		if methodDiff.ResponsesDiff.Modified == nil {
+			return
+		}
+		for _, responseStatus := range methodDiff.ResponsesDiff.Deleted {
+			status, err := strconv.Atoi(responseStatus)
+			if err != nil {
 				continue
 			}
-			if operationItem.ResponsesDiff.Modified == nil {
-				continue
-			}
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-			for _, responseStatus := range operationItem.ResponsesDiff.Deleted {
-				status, err := strconv.Atoi(responseStatus)
-				if err != nil {
-					continue
-				}
 
-				if filter(status) {
-					baseSource := location.ResponseSource(operationsSources, operationItem.Base, responseStatus)
-					var revisionSource *Source
-					result = append(result, opInfo.NewApiChange(
-						id,
-						[]any{responseStatus},
-						"",
-					).WithSources(baseSource, revisionSource))
-				}
-			}
-
-			for _, responseStatus := range operationItem.ResponsesDiff.Added {
-				addedId := strings.Replace(id, "removed", "added", 1)
-				status, err := strconv.Atoi(responseStatus)
-				if err != nil {
-					continue
-				}
-
-				if filter(status) {
-					var baseSource *Source
-					revisionSource := location.ResponseSource(operationsSources, operationItem.Revision, responseStatus)
-					result = append(result, opInfo.NewApiChange(
-						addedId,
-						[]any{responseStatus},
-						"",
-					).WithSources(baseSource, revisionSource))
-				}
+			if filter(status) {
+				baseSource := location.ResponseSource(methodDiff.Base, responseStatus)
+				var revisionSource *Source
+				result = append(result, opInfo.NewChange(
+					id,
+					[]any{responseStatus},
+					"",
+				).WithSources(baseSource, revisionSource))
 			}
 		}
-	}
+
+		for _, responseStatus := range methodDiff.ResponsesDiff.Added {
+			addedId := strings.Replace(id, "removed", "added", 1)
+			status, err := strconv.Atoi(responseStatus)
+			if err != nil {
+				continue
+			}
+
+			if filter(status) {
+				var baseSource *Source
+				revisionSource := location.ResponseSource(methodDiff.Revision, responseStatus)
+				result = append(result, opInfo.NewChange(
+					addedId,
+					[]any{responseStatus},
+					"",
+				).WithSources(baseSource, revisionSource))
+			}
+		}
+	})
 	return result
 }

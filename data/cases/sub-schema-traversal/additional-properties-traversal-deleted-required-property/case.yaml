@@ -1,0 +1,9 @@
+description: 'Exercise processDeletedPropertiesDiff traversal through additionalProperties. Regression: prior to the fix, processDeletedPropertiesDiff and processAddedPropertiesDiff did not recurse through AdditionalPropertiesDiff (only processModifiedPropertiesDiff did), so removing a required property from the value-type of a `dict[str, X]`-style schema went undetected.'
+changes:
+    - id: response-required-property-removed
+      level: error
+      text: removed the required property `additionalProperties/kind` from the response with the `200` status
+      operation: GET
+      operationId: listEntries
+      path: /entries
+      base: "24:21"

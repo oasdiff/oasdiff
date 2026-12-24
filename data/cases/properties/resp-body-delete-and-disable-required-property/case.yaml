@@ -1,0 +1,23 @@
+description: Changing a required property in response body to optional and also deleting it is breaking.
+changes:
+    - id: response-required-property-removed
+      level: error
+      text: removed the required property `name` from the response with the `200` status
+      operation: GET
+      operationId: getTest
+      path: /api/atlas/v2/removeOutputFieldTest
+      base: "56:9"
+    - id: api-operation-id-removed
+      level: info
+      text: API operation id `getTest` removed and replaced with `getTestUpdated`
+      operation: GET
+      operationId: getTest
+      path: /api/atlas/v2/operationIdTest
+      base: "16:7"
+    - id: api-operation-id-removed
+      level: info
+      text: API operation id `getTest_1` removed and replaced with `getTest`
+      operation: GET
+      operationId: getTest_1
+      path: /api/atlas/v2/removeOutputFieldTest
+      base: "32:7"

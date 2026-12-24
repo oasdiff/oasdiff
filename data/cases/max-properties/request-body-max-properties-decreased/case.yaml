@@ -1,0 +1,10 @@
+description: Decreasing request body maxProperties.
+changes:
+    - id: request-body-max-properties-decreased
+      level: error
+      text: the request's body maxProperties was decreased to `2`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "13:29"
+      revision: "13:29"

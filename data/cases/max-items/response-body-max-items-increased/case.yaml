@@ -1,0 +1,10 @@
+description: Increasing response body maxItems.
+changes:
+    - id: response-body-max-items-increased
+      level: error
+      text: the response's body maxItems was increased from `10` to `100`
+      operation: PUT
+      operationId: setTags
+      path: /tags
+      base: "24:33"
+      revision: "24:33"

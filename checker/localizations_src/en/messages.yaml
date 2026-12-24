@@ -2,11 +2,11 @@ at: at
 in: in
 request-body-added-required: added required request body
 request-body-added-optional: added optional request body
-request-parameter-removed: deleted the %s request parameter %s
+request-parameter-removed: removed the %s request parameter %s
 request-parameter-removed-comment: "This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first."
-request-parameter-removed-with-deprecation: deleted the %s request parameter %s with deprecation
+request-parameter-removed-with-deprecation: removed the %s request parameter %s with deprecation
 request-parameter-sunset-parse: "sunset date of the %s request parameter %s doesn't conform with RFC3339: %v"
-request-parameter-removed-before-sunset: deleted the %s request parameter %s before the sunset date %s
+request-parameter-removed-before-sunset: removed the %s request parameter %s before the sunset date %s
 total-errors: "%d breaking changes: %d %s, %d %s\\n"
 total-changes: "%d changes: %d %s, %d %s, %d %s\\n"
 request-parameter-pattern-added: "added the pattern %s to the %s request parameter %s"
@@ -39,7 +39,7 @@ request-property-deprecated-sunset-missing: "request property %s deprecated with
 request-property-deprecated-sunset-invalid: "request property %s deprecated with a sunset date that doesn't conform with RFC3339: %s"
 request-property-reactivated: "request property %s reactivated"
 request-property-sunset-date-too-small: "request property %s sunset date %s is too small, must be at least %s days from now"
-request-property-sunset-deleted: "request property %s sunset date deleted, but deprecated=true kept"
+request-property-sunset-deleted: "request property %s sunset date removed, but deprecated=true kept"
 request-property-sunset-date-changed-too-small: "request property %s sunset date changed to an earlier date, from %s to %s, new sunset date must be not earlier than %s and at least %s days from now"
 response-property-deprecated: "response property %s deprecated"
 response-property-deprecated-with-sunset: "response property %s deprecated with sunset date %s"
@@ -47,7 +47,7 @@ response-property-deprecated-sunset-missing: "response property %s deprecated wi
 response-property-deprecated-sunset-invalid: "response property %s deprecated with a sunset date that doesn't conform with RFC3339: %s"
 response-property-reactivated: "response property %s reactivated"
 response-property-sunset-date-too-small: "response property %s sunset date %s is too small, must be at least %s days from now"
-response-property-sunset-deleted: "response property %s sunset date deleted, but deprecated=true kept"
+response-property-sunset-deleted: "response property %s sunset date removed, but deprecated=true kept"
 response-property-sunset-date-changed-too-small: "response property %s sunset date changed to an earlier date, from %s to %s, new sunset date must be not earlier than %s and at least %s days from now"
 api-path-removed-without-deprecation: API path removed without deprecation
 api-path-removed-with-deprecation: API path removed with deprecation
@@ -60,7 +60,7 @@ api-operation-id-added: API operation id %s was added
 api-tag-removed: API tag %s removed
 api-tag-added: API tag %s added
 api-schema-removed: removed the schema %s
-sunset-deleted: API sunset date deleted, but deprecated=true kept
+sunset-deleted: API sunset date removed, but deprecated=true kept
 api-sunset-date-changed-too-small: API sunset date changed to an earlier date, from %s to %s, new sunset date must be not earlier than %s and at least %s days from now
 new-required-request-parameter: added the new required %s request parameter %s
 new-optional-request-parameter: added the new optional %s request parameter %s
@@ -75,11 +75,11 @@ request-body-became-enum: request body was restricted to a list of enum values
 request-body-enum-value-removed: request body enum value removed %s
 request-body-enum-value-added: "request body enum value added %s"
 request-body-became-not-enum: removed the enum constraint from the request body
-response-mediatype-enum-value-removed: response schema %s enum value removed %s
-response-mediatype-became-enum: "the response schema %s for the response status %s was restricted to a list of enum values"
+response-mediatype-enum-value-removed: "response schema enum value removed %s"
+response-mediatype-became-enum: "the response schema for the response status %s was restricted to a list of enum values"
 response-mediatype-enum-value-added-comment: "The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum."
-response-mediatype-enum-value-added: "added the new %s enum value to the response schema %s for the response status %s"
-response-mediatype-became-not-enum: removed the enum constraint from the response schema %s for the response status %s
+response-mediatype-enum-value-added: "added the new %s enum value to the response schema for the response status %s"
+response-mediatype-became-not-enum: "removed the enum constraint from the response schema for the response status %s"
 response-mediatype-became-not-enum-comment: The server may now return any value of the schema's type, including values the previous enum excluded, so a client written against it may not handle the response.
 request-header-property-became-required: the %s request header's property %s became required
 request-header-property-became-enum: the %s request header's property %s was restricted to a list of enum values
@@ -90,6 +90,13 @@ request-parameter-became-nullable: the %s request parameter %s became nullable
 request-parameter-became-not-nullable: the %s request parameter %s became not nullable
 request-parameter-property-became-nullable: the %s property of the %s request parameter %s became nullable
 request-parameter-property-became-not-nullable: the %s property of the %s request parameter %s became not nullable
+request-parameter-property-removed: removed the property %s from the %s request parameter %s
+request-parameter-property-removed-with-deprecation: removed the deprecated property %s from the %s request parameter %s
+request-parameter-property-removed-before-sunset: removed the property %s from the %s request parameter %s before the sunset date %s
+new-required-request-parameter-property: added the new required property %s to the %s request parameter %s
+new-optional-request-parameter-property: added the new optional property %s to the %s request parameter %s
+request-parameter-property-became-required: the property %s of the %s request parameter %s became required
+request-parameter-property-became-enum: the property %s of the %s request parameter %s was restricted to a list of enum values
 request-parameter-enum-value-removed: removed the enum value %s from the %s request parameter %s
 request-parameter-enum-value-added: added the new enum value %s to the %s request parameter %s
 request-parameter-became-not-enum: removed the enum constraint from the %s request parameter %s
@@ -130,7 +137,7 @@ request-parameter-reactivated: "%s request parameter %s was reactivated"
 request-parameter-deprecated-sunset-missing: "%s request parameter %s was deprecated without sunset date"
 request-parameter-sunset-date-too-small: "%s request parameter %s sunset date %s is too small, must be at least %s days from now"
 request-parameter-deprecated: "%s request parameter %s was deprecated"
-request-parameter-sunset-deleted: "%s request parameter %s sunset date deleted, but deprecated=true kept"
+request-parameter-sunset-deleted: "%s request parameter %s sunset date removed, but deprecated=true kept"
 request-parameter-sunset-date-changed-too-small: "%s request parameter %s sunset date changed to an earlier date, from %s to %s, new sunset date must be not earlier than %s and at least %s days from now"
 new-request-path-parameter: added the new path request parameter %s
 request-property-became-required: the request property %s became required
@@ -186,8 +193,16 @@ request-property-type-compatible: the %s request property %s changed from %s to 
 request-property-x-extensible-enum-value-removed: removed the x-extensible-enum value %s of the request property %s
 response-header-became-optional: the response header %s became optional for the status %s
 required-response-header-removed: the mandatory response header %s removed for the status %s
+required-response-header-removed-with-deprecation: removed the deprecated mandatory response header %s for the status %s
+required-response-header-removed-before-sunset: the mandatory response header %s removed for the status %s before the sunset date %s
 optional-response-header-removed: the optional response header %s removed for the status %s
 response-header-added: the response header %s was added for the status %s
+response-header-deprecated: "the response header %s was deprecated for the status %s"
+response-header-deprecated-with-sunset: "the response header %s was deprecated for the status %s with sunset date %s"
+response-header-deprecated-sunset-missing: "the response header %s was deprecated for the status %s without sunset date"
+response-header-deprecated-sunset-invalid: "the response header %s was deprecated for the status %s with a sunset date that doesn't conform with RFC3339: %s"
+response-header-reactivated: "the response header %s was reactivated for the status %s"
+response-header-sunset-date-too-small: "the response header %s for the status %s has a sunset date %s that is too small, must be at least %s days from now"
 response-header-type-changed: the %s response header's %s changed from %s to %s for the status %s
 response-header-type-changed-description: response header type changed
 response-header-type-generalized: the %s response header's %s was widened from %s to %s for the status %s
@@ -221,6 +236,8 @@ response-property-became-not-nullable: the response property %s became not nulla
 response-body-became-not-nullable: the response's body became not nullable
 response-property-enum-value-added: added the new %s enum value to the %s response property for the response status %s
 response-property-enum-value-added-comment: The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+response-property-x-extensible-enum-value-added: added the new x-extensible-enum value %s to the %s response property for the response status %s
+response-property-x-extensible-enum-value-added-comment: "An `x-extensible-enum` can gain values, so a client is expected to handle one it does not know."
 response-property-enum-value-removed: removed the %s enum value from the %s response property for the response status %s
 response-property-became-not-enum: removed the enum constraint from the %s response property for the response status %s
 response-property-became-not-enum-comment: The server may now return any value of the property's type, including values the previous enum excluded, so a client written against it may not handle the response.
@@ -332,15 +349,15 @@ response-property-pattern-removed: the %s response's property pattern %s was rem
 response-property-default-value-added: the %s response's property default value %s was added for the status %s
 response-property-default-value-changed: the %s response's property default value changed from %s to %s for the status %s
 response-property-default-value-removed: the %s response's property default value %s was removed for the status %s
-response-body-default-value-added: the response body %s default value %s was added for the status %s
-response-body-default-value-changed: the response body %s default value changed from %s to %s for the status %s
-response-body-default-value-removed: the response body %s default value %s was removed for the status %s
+response-body-default-value-added: "the response body default value %s was added for the status %s"
+response-body-default-value-changed: "the response body default value changed from %s to %s for the status %s"
+response-body-default-value-removed: "the response body default value %s was removed for the status %s"
 request-property-default-value-added: the %s request property default value %s was added
 request-property-default-value-changed: the %s request property default value changed from %s to %s
 request-property-default-value-removed: the %s request property default value %s was removed
-request-body-default-value-added: the request body %s default value %s was added
-request-body-default-value-changed: the request body %s default value changed from %s to %s
-request-body-default-value-removed: the request body %s default value %s was removed
+request-body-default-value-added: "the request body default value %s was added"
+request-body-default-value-changed: "the request body default value changed from %s to %s"
+request-body-default-value-removed: "the request body default value %s was removed"
 request-body-any-of-added: added %s to the request body `anyOf` list
 request-body-any-of-removed: removed %s from the request body `anyOf` list
 request-property-any-of-added: added %s to the %s request property `anyOf` list
@@ -369,9 +386,17 @@ request-property-all-of-added: added %s to the %s request property `allOf` list
 request-property-all-of-removed: removed %s from the %s request property `allOf` list
 response-body-all-of-added: added %s to the response body `allOf` list for the response status %s
 response-body-all-of-removed: removed %s from the response body `allOf` list for the response status %s
-all-of-not-flattened-comment: "This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same. Run with --flatten-allof to merge the branches and compare what they describe together."
+all-of-not-flattened-comment: "This compared the `allOf` branches one at a time, so another branch may already describe what changed here, leaving the merged schema the same."
 read-only-comment: "The property is read-only, so it never appears in requests and this change cannot invalidate one."
 write-only-comment: "The property is write-only, so it never appears in responses and this change cannot invalidate one."
+negated-comment: "The schema is under `not`, which reverses the effect of the change."
+response-open-union-comment: "Another `anyOf` branch already accepted the value, so a client written against the previous contract already handles it."
+request-open-union-comment: "Another `anyOf` branch still accepts the value, so a request that sends it remains valid."
+request-additional-properties-false-comment: "The object has `additionalProperties: false`, so a request that still sends the property is rejected."
+response-additional-properties-false-comment: "The object had `additionalProperties: false`, so a client that validates the response rejects the new property."
+webhook-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it, so the request is judged as a response and the responses as a request."
+removed-required-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it."
+removed-optional-comment: "The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it."
 required-in-requests-comment: "In OpenAPI 3.1 and later, required applies to a read-only property in requests too, so clients already send it and this change cannot invalidate a request."
 response-property-all-of-added: added %s to the %s response property `allOf` list for the response status %s
 response-property-all-of-removed: removed %s from the %s response property `allOf` list for the response status %s
@@ -417,19 +442,19 @@ api-deprecated-sunset-parse-description: endpoint deprecated with invalid sunset
 api-deprecated-sunset-missing-description: endpoint deprecated without sunset date
 endpoint-added-description: endpoint added
 api-global-security-added-description: security scheme added in security
-api-global-security-removed-description: security scheme deleted in security
+api-global-security-removed-description: security scheme removed in security
 api-global-security-scope-added-description: scope added to a security scheme in security
-api-global-security-scope-removed-description: scope deleted from a security scheme in security
+api-global-security-scope-removed-description: scope removed from a security scheme in security
 api-security-anonymous-access-removed-description: endpoint security changed so that unauthenticated requests are rejected
 api-security-anonymous-access-added-description: endpoint security changed so that unauthenticated requests are accepted
 api-operation-id-added-description: operation ID added to an endpoint
-api-operation-id-removed-description: operation ID deleted from an endpoint
-api-path-removed-before-sunset-description: path and endpoint deleted before sunset date
-api-path-removed-without-deprecation-description: path and endpoint deleted without deprecation
-api-path-sunset-parse-description: path and endpoint deleted with invalid or missing sunset date
-api-removed-before-sunset-description: endpoint deleted before sunset date
-api-removed-without-deprecation-description: endpoint deleted without deprecation
-api-schema-removed-description: schema deleted from components/schemas
+api-operation-id-removed-description: operation ID removed from an endpoint
+api-path-removed-before-sunset-description: path and endpoint removed before sunset date
+api-path-removed-without-deprecation-description: path and endpoint removed without deprecation
+api-path-sunset-parse-description: path and endpoint removed with invalid or missing sunset date
+api-removed-before-sunset-description: endpoint removed before sunset date
+api-removed-without-deprecation-description: endpoint removed without deprecation
+api-schema-removed-description: schema removed from components/schemas
 api-security-added-description: security requirements added to endpoint
 api-security-component-added-description: security scheme added in components/securitySchemes
 api-security-component-api-key-in-changed-description: apiKey location (in) modified in components/securitySchemes
@@ -438,20 +463,20 @@ api-security-component-bearer-format-changed-description: bearer format modified
 api-security-component-http-scheme-changed-description: http authentication scheme modified in components/securitySchemes
 api-security-component-oauth-scope-added-description: scope added to OAuth flow in components/securitySchemes
 api-security-component-oauth-scope-changed-description: scope modified in OAuth flow in components/securitySchemes
-api-security-component-oauth-scope-removed-description: scope deleted from OAuth flow in components/securitySchemes
+api-security-component-oauth-scope-removed-description: scope removed from OAuth flow in components/securitySchemes
 api-security-component-oauth-token-url-changed-description: token URL modified in OAuth flow in components/securitySchemes
 api-security-component-oauth-refresh-url-changed-description: refresh URL modified in OAuth flow in components/securitySchemes
 api-security-component-oauth-url-changed-description: auth URL modified in OAuth flow in components/securitySchemes
 api-security-component-openid-connect-url-changed-description: OpenID Connect url modified in components/securitySchemes
-api-security-component-removed-description: security scheme deleted in components/securitySchemes
+api-security-component-removed-description: security scheme removed in components/securitySchemes
 api-security-component-type-changed-description: security scheme type modified in components/securitySchemes
-api-security-removed-description: security requirements deleted from endpoint
+api-security-removed-description: security requirements removed from endpoint
 api-security-scope-added-description: scope added to an endpoint's security scheme
-api-security-scope-removed-description: scope deleted from an endpoint's security scheme
+api-security-scope-removed-description: scope removed from an endpoint's security scheme
 api-sunset-date-changed-too-small-description: modified sunset date doesn't meet min required deprecation days
 api-sunset-date-too-small-description: deprecated endpoint sunset before min required deprecation days
 api-tag-added-description: endpoint tag added
-api-tag-removed-description: endpoint tag deleted
+api-tag-removed-description: endpoint tag removed
 endpoint-deprecated-description: endpoint deprecated
 endpoint-reactivated-description: endpoint reactivated (deprecation set to false)
 new-optional-request-default-parameter-to-existing-path-description: optional request parameter added at path level
@@ -463,13 +488,19 @@ new-required-request-header-property-description: new required request header
 new-required-request-parameter-description: required request parameter added to endpoint
 new-required-request-property-description: required property added to request
 new-required-request-property-with-default-description: required property with default value added to request
-optional-response-header-removed-description: optional response header deleted
+optional-response-header-removed-description: optional response header removed
 response-header-added-description: response header added
+response-header-deprecated-description: response header deprecated
+response-header-deprecated-with-sunset-description: response header deprecated with sunset date
+response-header-deprecated-sunset-missing-description: response header deprecated without sunset date
+response-header-deprecated-sunset-invalid-description: response header deprecated with invalid sunset date
+response-header-reactivated-description: response header reactivated (deprecation set to false)
+response-header-sunset-date-too-small-description: deprecated response header sunset before min required deprecation days
 api-invalid-stability-level-description: invalid stability level
 request-body-all-of-added-description: sub-schema added to allOf in request body
-request-body-all-of-removed-description: sub-schema deleted from allOf in request body
+request-body-all-of-removed-description: sub-schema removed from allOf in request body
 request-body-any-of-added-description: sub-schema added to anyOf in request body
-request-body-any-of-removed-description: sub-schema deleted from anyOf in request body
+request-body-any-of-removed-description: sub-schema removed from anyOf in request body
 request-body-became-enum-description: request body restricted to enum
 request-body-became-not-nullable-description: null excluded as a possible value in request body
 request-body-became-nullable-description: null added as a possible value in request body
@@ -484,10 +515,10 @@ request-body-const-removed-description: request body const value unset
 request-body-discriminator-added-description: request body discriminator added
 request-body-discriminator-mapping-added-description: request body discriminator mapping added
 request-body-discriminator-mapping-changed-description: request body discriminator mapping changed
-request-body-discriminator-mapping-deleted-description: request body discriminator mapping deleted
+request-body-discriminator-mapping-deleted-description: request body discriminator mapping removed
 request-body-discriminator-property-name-changed-description: request body discriminator property name changed
-request-body-discriminator-removed-description: request body discriminator deleted
-request-body-enum-value-removed-description: request body enum value deleted
+request-body-discriminator-removed-description: request body discriminator removed
+request-body-enum-value-removed-description: request body enum value removed
 request-body-enum-value-added-description: "request body enum value added"
 request-body-became-not-enum-description: request body enum removed
 request-body-max-decreased-description: request body max decreased
@@ -497,7 +528,7 @@ request-body-max-length-increased-description: request body max length increased
 request-body-max-length-set-description: request body max length set
 request-body-max-set-description: request body max set
 request-body-media-type-added-description: request body media-type added
-request-body-media-type-removed-description: request body media-type deleted
+request-body-media-type-removed-description: request body media-type removed
 request-body-min-decreased-description: request body min decreased
 request-body-min-increased-description: request body min increased
 request-body-min-items increased-description: request body min items increased
@@ -511,7 +542,7 @@ request-body-wrapped-in-one-of-original-preserved-description: "request body wra
 response-body-wrapped-in-one-of-description: "response body wrapped in a oneOf"
 response-body-wrapped-in-one-of-original-preserved-description: "response body wrapped in a oneOf that keeps the original schema"
 wrapped-in-one-of-original-preserved-warning-comment: "This is a warning because the spec does not say whether the alternatives overlap. A payload matching more than one of them is rejected by oneOf, so a payload that was previously valid may or may not still be accepted."
-request-body-one-of-removed-description: sub-schema deleted from oneOf in request body
+request-body-one-of-removed-description: sub-schema removed from oneOf in request body
 request-body-type-changed-description: request body type changed
 request-body-type-generalized-description: request body type generalized
 request-body-type-compatible-description: request body type changed but backward compatible
@@ -526,6 +557,13 @@ request-parameter-became-nullable-description: request parameter became nullable
 request-parameter-became-not-nullable-description: request parameter became not nullable
 request-parameter-property-became-nullable-description: request parameter property became nullable
 request-parameter-property-became-not-nullable-description: request parameter property became not nullable
+request-parameter-property-removed-description: request parameter property removed
+request-parameter-property-removed-with-deprecation-description: request parameter property removed after deprecation
+request-parameter-property-removed-before-sunset-description: request parameter property removed before sunset date
+new-required-request-parameter-property-description: required property added to request parameter
+new-optional-request-parameter-property-description: optional property added to request parameter
+request-parameter-property-became-required-description: request parameter property became required
+request-parameter-property-became-enum-description: request parameter property restricted to enum
 request-parameter-became-optional-description: request parameter became optional
 request-parameter-became-required-description: request parameter became required
 request-parameter-default-value-added-description: request parameter default value set
@@ -533,7 +571,7 @@ request-parameter-default-value-changed-description: request parameter default v
 request-parameter-default-value-removed-description:  request parameter default value unset
 request-parameter-enum-value-added-description: request parameter enum value added
 request-parameter-became-not-enum-description: request parameter enum removed
-request-parameter-enum-value-removed-description: request parameter enum value deleted
+request-parameter-enum-value-removed-description: request parameter enum value removed
 request-parameter-property-enum-value-added-description: request parameter property enum value added
 request-parameter-property-became-not-enum-description: request parameter property enum removed
 request-parameter-property-enum-value-removed-description: request parameter property enum value removed
@@ -557,17 +595,17 @@ request-parameter-pattern-added-description: request parameter pattern set
 request-parameter-pattern-changed-description: request parameter pattern changed
 request-parameter-pattern-generalized-description: request parameter pattern generalized
 request-parameter-pattern-removed-description: request parameter pattern unset
-request-parameter-removed-description: request parameter deleted
+request-parameter-removed-description: request parameter removed
 request-parameter-type-changed-description: request parameter type changed
 request-parameter-type-generalized-description: request parameter type generalized
 request-parameter-property-type-changed-description: request parameter property type changed
 request-parameter-property-type-generalized-description: request parameter property type generalized
 request-parameter-property-type-specialized-description: request parameter property type specialized
-request-parameter-x-extensible-enum-value-removed-description: request parameter x-extensible-enum value deleted
+request-parameter-x-extensible-enum-value-removed-description: request parameter x-extensible-enum value removed
 request-property-all-of-added-description: sub-schema added to allOf in request property 
-request-property-all-of-removed-description: sub-schema deleted from allOf in request property 
+request-property-all-of-removed-description: sub-schema removed from allOf in request property
 request-property-any-of-added-description: sub-schema added to anyOf in request property
-request-property-any-of-removed-description: sub-schema deleted from anyOf in request property
+request-property-any-of-removed-description: sub-schema removed from anyOf in request property
 request-property-became-enum-description: request property restricted to enum
 request-property-became-not-nullable-description: request property became not nullable
 request-property-became-nullable-description: request property became nullable
@@ -583,7 +621,7 @@ request-property-const-removed-description: request property const value unset
 request-property-discriminator-added-description: request property discriminator added
 request-property-discriminator-mapping-added-description: request property discriminator mapping added
 request-property-discriminator-mapping-changed-description: request property discriminator mapping changed
-request-property-discriminator-mapping-deleted-description: request property discriminator mapping deleted
+request-property-discriminator-mapping-deleted-description: request property discriminator mapping removed
 request-property-discriminator-property-name-changed-description: request property discriminator property name changed
 request-property-discriminator-removed-description: request property discriminator removed
 request-property-enum-value-added-description: request property enum value added
@@ -607,7 +645,7 @@ request-property-min-length-decreased-description: request property min length d
 request-property-min-length-increased-description: request property min length increased
 request-property-min-set-description: request property min set
 request-property-one-of-added-description: sub-schema added to oneOf in request property
-request-property-one-of-removed-description: sub-schema deleted from oneOf in request property
+request-property-one-of-removed-description: sub-schema removed from oneOf in request property
 request-property-pattern-added-description: request property pattern set
 request-property-pattern-changed-description: request property pattern changed
 request-property-pattern-generalized-description: request property pattern generalized
@@ -625,6 +663,8 @@ request-required-property-became-not-write-only-description: request required pr
 request-required-property-became-read-only-description: request required property became read-only
 request-required-property-became-write-only-description: request required property became write-only
 required-response-header-removed-description: required response header removed
+required-response-header-removed-with-deprecation-description: required response header removed after deprecation
+required-response-header-removed-before-sunset-description: required response header removed before sunset date
 response-body-all-of-added-description: sub-schema added to allOf in response body
 response-body-all-of-removed-description: sub-schema removed from allOf in response body
 response-body-any-of-added-description: sub-schema added to anyOf in response body
@@ -641,7 +681,7 @@ response-body-const-removed-description: response body const value unset
 response-body-discriminator-added-description: response body discriminator added
 response-body-discriminator-mapping-added-description: response body discriminator mapping added
 response-body-discriminator-mapping-changed-description: response body discriminator mapping changed
-response-body-discriminator-mapping-deleted-description: response body discriminator mapping deleted
+response-body-discriminator-mapping-deleted-description: response body discriminator mapping removed
 response-body-discriminator-property-name-changed-description: response body discriminator property name changed
 response-body-discriminator-removed-description: response body discriminator removed
 response-body-max-increased-description: response body max increased
@@ -687,10 +727,11 @@ response-property-const-removed-description: response property const value unset
 response-property-discriminator-added-description: response property discriminator added
 response-property-discriminator-mapping-added-description: response property discriminator mapping added
 response-property-discriminator-mapping-changed-description: response property discriminator mapping changed
-response-property-discriminator-mapping-deleted-description: response property discriminator mapping deleted
+response-property-discriminator-mapping-deleted-description: response property discriminator mapping removed
 response-property-discriminator-property-name-changed-description: response property discriminator property name changed
 response-property-discriminator-removed-description: response property discriminator removed
 response-property-enum-value-added-description: response property enum value added
+response-property-x-extensible-enum-value-added-description: response property x-extensible-enum value added
 response-property-enum-value-removed-description: response property enum value removed
 response-property-became-not-enum-description: response property enum removed
 response-property-became-enum-description: response property restricted to enum
@@ -722,9 +763,11 @@ response-success-status-removed-description: response success status removed
 response-write-only-property-became-optional-description: response write-only property became optional
 response-write-only-property-became-required-description: response write-only property became required
 response-write-only-property-enum-value-added-description: response write-only property enum value added
-sunset-deleted-description: sunset deleted
+sunset-deleted-description: sunset removed
 webhook-added-description: webhook added
 webhook-removed-description: webhook removed
+webhook-removed-with-deprecation-description: webhook removed after deprecation
+webhook-removed-before-sunset-description: webhook removed before sunset date
 request-body-list-of-types-widened-description: request body list-of-types widened
 request-body-list-of-types-narrowed-description: request body list-of-types narrowed
 request-property-list-of-types-widened-description: request property list-of-types widened
@@ -751,15 +794,17 @@ request-parameter-property-list-of-types-widened: "property %s of %s request par
 request-parameter-property-list-of-types-narrowed: "property %s of %s request parameter %s list-of-types was narrowed by removing types %s"
 webhook-added: "webhook %s added"
 webhook-removed: "webhook %s removed"
-request-body-const-added: "the request body %s const value %s was added"
-request-body-const-removed: "the request body %s const value %s was removed"
-request-body-const-changed: "the request body %s const value changed from %s to %s"
+webhook-removed-with-deprecation: "webhook %s removed with deprecation"
+webhook-removed-before-sunset: "webhook %s removed before the sunset date %s"
+request-body-const-added: "the request body const value %s was added"
+request-body-const-removed: "the request body const value %s was removed"
+request-body-const-changed: "the request body const value changed from %s to %s"
 request-property-const-added: "the %s request property const value %s was added"
 request-property-const-removed: "the %s request property const value %s was removed"
 request-property-const-changed: "the %s request property const value changed from %s to %s"
-response-body-const-added: "the response body %s const value %s was added for the status %s"
-response-body-const-removed: "the response body %s const value %s was removed for the status %s"
-response-body-const-changed: "the response body %s const value changed from %s to %s for the status %s"
+response-body-const-added: "the response body const value %s was added for the status %s"
+response-body-const-removed: "the response body const value %s was removed for the status %s"
+response-body-const-changed: "the response body const value changed from %s to %s for the status %s"
 response-property-const-added: "the %s response property const value %s was added for the status %s"
 response-property-const-removed: "the %s response property const value %s was removed for the status %s"
 response-property-const-changed: "the %s response property const value changed from %s to %s for the status %s"
@@ -855,13 +900,37 @@ response-property-pattern-property-added: "added the pattern property %s to the 
 response-property-pattern-property-removed: "removed the pattern property %s from the %s response property for the status %s"
 # PropertyNames
 request-body-property-names-added: "added 'propertyNames' constraint to the request body"
+request-body-not-added: "added 'not' constraint to the request body"
 request-body-property-names-removed: "removed 'propertyNames' constraint from the request body"
+request-body-additional-properties-narrowed: "narrowed 'additionalProperties' of the request body from %s to %s"
+request-body-unevaluated-properties-narrowed: "narrowed 'unevaluatedProperties' of the request body from %s to %s"
+request-body-additional-properties-widened: "widened 'additionalProperties' of the request body from %s to %s"
+request-body-not-removed: "removed 'not' constraint from the request body"
+request-body-unevaluated-properties-widened: "widened 'unevaluatedProperties' of the request body from %s to %s"
 request-property-property-names-added: "added 'propertyNames' constraint to the request property %s"
+request-property-not-added: "added 'not' constraint to the request property %s"
 request-property-property-names-removed: "removed 'propertyNames' constraint from the request property %s"
+request-property-additional-properties-narrowed: "narrowed 'additionalProperties' of the request property %s from %s to %s"
+request-property-unevaluated-properties-narrowed: "narrowed 'unevaluatedProperties' of the request property %s from %s to %s"
+request-property-additional-properties-widened: "widened 'additionalProperties' of the request property %s from %s to %s"
+request-property-not-removed: "removed 'not' constraint from the request property %s"
+request-property-unevaluated-properties-widened: "widened 'unevaluatedProperties' of the request property %s from %s to %s"
 response-body-property-names-added: "added 'propertyNames' constraint to the response body for the status %s"
+response-body-not-added: "added 'not' constraint to the response body for the status %s"
 response-body-property-names-removed: "removed 'propertyNames' constraint from the response body for the status %s"
+response-body-additional-properties-narrowed: "narrowed 'additionalProperties' of the response body from %s to %s for the status %s"
+response-body-unevaluated-properties-narrowed: "narrowed 'unevaluatedProperties' of the response body from %s to %s for the status %s"
+response-body-additional-properties-widened: "widened 'additionalProperties' of the response body from %s to %s for the status %s"
+response-body-not-removed: "removed 'not' constraint from the response body for the status %s"
+response-body-unevaluated-properties-widened: "widened 'unevaluatedProperties' of the response body from %s to %s for the status %s"
 response-property-property-names-added: "added 'propertyNames' constraint to the %s response property for the status %s"
+response-property-not-added: "added 'not' constraint to the %s response property for the status %s"
 response-property-property-names-removed: "removed 'propertyNames' constraint from the %s response property for the status %s"
+response-property-additional-properties-narrowed: "narrowed 'additionalProperties' of the %s response property from %s to %s for the status %s"
+response-property-unevaluated-properties-narrowed: "narrowed 'unevaluatedProperties' of the %s response property from %s to %s for the status %s"
+response-property-additional-properties-widened: "widened 'additionalProperties' of the %s response property from %s to %s for the status %s"
+response-property-not-removed: "removed 'not' constraint from the %s response property for the status %s"
+response-property-unevaluated-properties-widened: "widened 'unevaluatedProperties' of the %s response property from %s to %s for the status %s"
 # Unevaluated
 request-body-unevaluated-items-added: "added 'unevaluatedItems' constraint to the request body"
 request-body-unevaluated-items-removed: "removed 'unevaluatedItems' constraint from the request body"
@@ -983,13 +1052,37 @@ response-body-pattern-property-removed-description: pattern property removed fro
 response-property-pattern-property-added-description: pattern property added to response property
 response-property-pattern-property-removed-description: pattern property removed from response property
 request-body-property-names-added-description: propertyNames constraint added to request body
+request-body-not-added-description: not constraint added to request body
 request-body-property-names-removed-description: propertyNames constraint removed from request body
+request-body-additional-properties-narrowed-description: "additionalProperties narrowed in request body"
+request-body-unevaluated-properties-narrowed-description: "unevaluatedProperties narrowed in request body"
+request-body-additional-properties-widened-description: "additionalProperties widened in request body"
+request-body-not-removed-description: not constraint removed from request body
+request-body-unevaluated-properties-widened-description: "unevaluatedProperties widened in request body"
 request-property-property-names-added-description: propertyNames constraint added to request property
+request-property-not-added-description: not constraint added to request property
 request-property-property-names-removed-description: propertyNames constraint removed from request property
+request-property-additional-properties-narrowed-description: "additionalProperties narrowed in request property"
+request-property-unevaluated-properties-narrowed-description: "unevaluatedProperties narrowed in request property"
+request-property-additional-properties-widened-description: "additionalProperties widened in request property"
+request-property-not-removed-description: not constraint removed from request property
+request-property-unevaluated-properties-widened-description: "unevaluatedProperties widened in request property"
 response-body-property-names-added-description: propertyNames constraint added to response body
+response-body-not-added-description: not constraint added to response body
 response-body-property-names-removed-description: propertyNames constraint removed from response body
+response-body-additional-properties-narrowed-description: "additionalProperties narrowed in response body"
+response-body-unevaluated-properties-narrowed-description: "unevaluatedProperties narrowed in response body"
+response-body-additional-properties-widened-description: "additionalProperties widened in response body"
+response-body-not-removed-description: not constraint removed from response body
+response-body-unevaluated-properties-widened-description: "unevaluatedProperties widened in response body"
 response-property-property-names-added-description: propertyNames constraint added to response property
+response-property-not-added-description: not constraint added to response property
 response-property-property-names-removed-description: propertyNames constraint removed from response property
+response-property-additional-properties-narrowed-description: "additionalProperties narrowed in response property"
+response-property-unevaluated-properties-narrowed-description: "unevaluatedProperties narrowed in response property"
+response-property-additional-properties-widened-description: "additionalProperties widened in response property"
+response-property-not-removed-description: not constraint removed from response property
+response-property-unevaluated-properties-widened-description: "unevaluatedProperties widened in response property"
 request-body-unevaluated-items-added-description: unevaluatedItems constraint added to request body
 request-body-unevaluated-items-removed-description: unevaluatedItems constraint removed from request body
 request-body-unevaluated-properties-added-description: unevaluatedProperties constraint added to request body
@@ -1068,19 +1161,19 @@ response-body-all-of-added-annotation-only-description: annotation-only sub-sche
 response-body-all-of-removed-annotation-only-description: annotation-only sub-schema removed from allOf in response body (no wire-contract effect)
 response-property-all-of-added-annotation-only-description: annotation-only sub-schema added to allOf in response property (no wire-contract effect)
 response-property-all-of-removed-annotation-only-description: annotation-only sub-schema removed from allOf in response property (no wire-contract effect)
-api-path-removed-with-deprecation-description: path and endpoint deleted after deprecation
-api-removed-with-deprecation-description: endpoint deleted after deprecation
+api-path-removed-with-deprecation-description: path and endpoint removed after deprecation
+api-removed-with-deprecation-description: endpoint removed after deprecation
 endpoint-deprecated-with-sunset-description: endpoint deprecated with sunset date
 request-body-min-items-increased-description: request body min items increased
 request-body-min-items-set-description: request body min items set
 request-parameter-deprecated-description: request parameter deprecated
 request-parameter-deprecated-sunset-missing-description: request parameter deprecated without sunset date
 request-parameter-reactivated-description: request parameter reactivated (deprecation set to false)
-request-parameter-removed-before-sunset-description: request parameter deleted before sunset date
-request-parameter-removed-with-deprecation-description: request parameter deleted after deprecation
+request-parameter-removed-before-sunset-description: request parameter removed before sunset date
+request-parameter-removed-with-deprecation-description: request parameter removed after deprecation
 request-parameter-sunset-date-changed-too-small-description: request parameter sunset date moved below min required deprecation days
 request-parameter-sunset-date-too-small-description: deprecated request parameter sunset before min required deprecation days
-request-parameter-sunset-deleted-description: request parameter sunset date deleted while still deprecated
+request-parameter-sunset-deleted-description: request parameter sunset date removed while still deprecated
 request-parameter-sunset-parse-description: request parameter deprecated with invalid sunset date
 request-property-deprecated-description: request property deprecated
 request-property-deprecated-sunset-invalid-description: request property deprecated with invalid sunset date
@@ -1088,7 +1181,7 @@ request-property-deprecated-sunset-missing-description: request property depreca
 request-property-deprecated-with-sunset-description: request property deprecated with sunset date
 request-property-reactivated-description: request property reactivated (deprecation set to false)
 request-property-sunset-date-too-small-description: deprecated request property sunset before min required deprecation days
-request-property-sunset-deleted-description: request property sunset date deleted while still deprecated
+request-property-sunset-deleted-description: request property sunset date removed while still deprecated
 request-property-sunset-date-changed-too-small-description: request property sunset date moved below min required deprecation days
 response-media-type-name-changed-description: response media type changed
 response-media-type-name-generalized-description: response media type changed to a more general type
@@ -1099,7 +1192,7 @@ response-property-deprecated-sunset-missing-description: response property depre
 response-property-deprecated-with-sunset-description: response property deprecated with sunset date
 response-property-reactivated-description: response property reactivated (deprecation set to false)
 response-property-sunset-date-too-small-description: deprecated response property sunset before min required deprecation days
-response-property-sunset-deleted-description: response property sunset date deleted while still deprecated
+response-property-sunset-deleted-description: response property sunset date removed while still deprecated
 response-property-sunset-date-changed-too-small-description: response property sunset date moved below min required deprecation days
 # media type schema existence (#1050)
 request-body-media-type-schema-added: added a schema to the media type %s of the request body

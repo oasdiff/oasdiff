@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,34 +12,30 @@ const (
 	ResponsePropertyListOfTypesNarrowedId = "response-property-list-of-types-narrowed"
 )
 
-func ResponsePropertyListOfTypesChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyListOfTypesChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		opInfo := newOpInfoFromDiff(config, info.operationItem, operationsSources, info.method, info.path)
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		opInfo := info.OpInfo
 
 		// Body-level
 		result = append(result, checkBodyListOfTypesChange(
 			opInfo,
-			info.schemaDiff,
-			info.mediaType,
-			info.responseStatus,
+			info.SchemaDiff,
+			info.MediaType,
+			info.ResponseStatus,
 			false, // isRequest
 		)...)
 
 		// Property-level
-		info.walkProperties(func(p propertyInfo) {
-			if p.propertyDiff == nil || p.propertyDiff.Revision == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff == nil || p.PropertyDiff.Revision == nil {
 				return
 			}
 			result = append(result, checkPropertyListOfTypesChange(
 				opInfo,
-				p.schemaDiff,
-				p.propertyPath,
-				p.propertyName,
-				p.propertyDiff,
-				info.mediaType,
-				info.responseStatus,
+				p,
+				info.ResponseStatus,
 				false, // isRequest
 			)...)
 		})

@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -9,10 +10,10 @@ const (
 	ResponseHeaderBecameOptionalId = "response-header-became-optional"
 )
 
-func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
-		requiredDiff := h.headerDiff.RequiredDiff
+	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
+		requiredDiff := h.HeaderDiff.RequiredDiff
 		if requiredDiff == nil {
 			return
 		}
@@ -20,10 +21,10 @@ func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, operationsSources 
 			return
 		}
 
-		baseSource, revisionSource := location.HeaderSources(operationsSources, h.opInfo.methodDiff, h.responseDiff, h.name)
-		result = append(result, h.opInfo.NewApiChange(
+		baseSource, revisionSource := location.HeaderSources(h.OpInfo, h.ResponseDiff, h.HeaderDiff)
+		result = append(result, h.OpInfo.NewChange(
 			ResponseHeaderBecameOptionalId,
-			[]any{h.name, h.responseStatus},
+			[]any{h.HeaderName, h.ResponseStatus},
 			"",
 		).WithSources(baseSource, revisionSource))
 	})

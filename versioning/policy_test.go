@@ -56,11 +56,11 @@ func versioningVerdict(t *testing.T, baseVersion, revisionVersion string) versio
 	s1.Spec.Info.Version = baseVersion
 	s2.Spec.Info.Version = revisionVersion
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
 	check := checker.RequestPropertyRequiredUpdatedCheck
-	changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(check), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(check), d, checker.INFO)
 	requireChange(t, changes, checker.RequestPropertyBecameRequiredId)
 
 	return versioning.Check(d, changes)
@@ -156,10 +156,10 @@ func TestVersioningPolicy_IsNotAChange(t *testing.T) {
 	s1.Spec.Info.Version = "1.0.0"
 	s2.Spec.Info.Version = "1.0.0"
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 	require.Equal(t, versioning.Violated, versioning.Check(d, changes).Status)
 
 	for _, id := range retiredIds {
@@ -188,10 +188,10 @@ func TestVersioningPolicy_NonBreakingChangeIsNotApplicable(t *testing.T) {
 	s1.Spec.Info.Version = "1.0.0"
 	s2.Spec.Info.Version = "1.1.0"
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 	verdict := versioning.Check(d, changes)
 	require.Equal(t, versioning.NotApplicable, verdict.Status)
 }
@@ -207,11 +207,11 @@ func TestVersioningPolicy_CountsAWarning(t *testing.T) {
 	s2, err := open("../data/checker/disclaimer_allof_revision.yaml")
 	require.NoError(t, err)
 
-	d, osm, err := diff.GetWithOperationsSourcesMap(diff.NewConfig(), s1, s2)
+	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, osm, checker.INFO)
+	changes := checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 
-	change := requireChange(t, changes, checker.ResponsePropertyBecameOptionalId)
+	change := requireChange(t, changes, checker.ResponsePropertyMaxLengthIncreasedId)
 	require.Equal(t, checker.WARN, change.GetLevel(), "the disclaimer lowered it, which is what makes this case interesting")
 
 	// Both specs are 1.0.0, so the warning is the only thing that can demand

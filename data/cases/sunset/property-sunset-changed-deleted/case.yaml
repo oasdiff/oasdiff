@@ -1,0 +1,16 @@
+description: Deleting the sunset date of a deprecated request and response property is breaking; the change points at the x-sunset field in the base spec. Deleting the sunset date of a deprecated request and response property is breaking.
+changes:
+    - id: request-property-sunset-deleted
+      level: error
+      text: request property `oldField` sunset date removed, but deprecated=true kept
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "36:11"
+    - id: response-property-sunset-deleted
+      level: error
+      text: response property `legacyField` sunset date removed, but deprecated=true kept
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "47:11"

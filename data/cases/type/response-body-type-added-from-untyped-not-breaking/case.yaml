@@ -1,0 +1,8 @@
+description: Narrowing a previously untyped response to a concrete type (no type -> [string]) is not breaking; the server returns fewer kinds of values.
+changes:
+    - id: response-body-type-specialized
+      level: info
+      text: the response's body `type` was narrowed from `any` to `string` for status `200`
+      operation: GET
+      path: /test
+      revision: "13:17"

@@ -1,0 +1,44 @@
+description: Adding if/then/else to request and response property.
+changes:
+    - id: request-property-else-added
+      level: error
+      text: added 'else' subschema to the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "24:19"
+    - id: request-property-if-added
+      level: error
+      text: added 'if' subschema to the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "17:19"
+    - id: request-property-then-added
+      level: error
+      text: added 'then' subschema to the request property `details`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "21:19"
+    - id: response-property-else-added
+      level: info
+      text: added 'else' subschema to the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "45:21"
+    - id: response-property-if-added
+      level: info
+      text: added 'if' subschema to the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "38:21"
+    - id: response-property-then-added
+      level: info
+      text: added 'then' subschema to the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "42:21"

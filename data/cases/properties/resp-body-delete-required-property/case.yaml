@@ -1,0 +1,9 @@
+description: Deleting a required property in response body is breaking.
+changes:
+    - id: response-required-property-removed
+      level: error
+      text: removed the required property `helpAndSupport/title` from the response with the `200` status
+      operation: GET
+      operationId: searchArticles
+      path: /web/search
+      base: "67:25"

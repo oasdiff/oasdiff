@@ -1,0 +1,16 @@
+description: Adding request body const value or request property const value.
+changes:
+    - id: request-body-const-added
+      level: error
+      text: 'the request body const value `FixedValue` was added (media type: text/plain)'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "15:15"
+    - id: request-property-const-added
+      level: error
+      text: 'the `status` request property const value `active` was added (media type: application/json)'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "24:19"

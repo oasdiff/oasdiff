@@ -236,11 +236,11 @@ func TestAllOf_AnnotationOnlyChanges(t *testing.T) {
 		allOfDiff.Modified[1].Diff.PropertiesDiff.Modified["prop2"].DescriptionDiff)
 }
 
-// The pairing pass is validation-equivalence-based: a change that affects
-// what each branch accepts (here, swapping `type: array` for `type: object`
-// and dropping `items`) is beyond what annotation suppression can look past,
-// so each base branch stays deleted and each revision branch stays added.
-func TestOneOf_ValidationChangeDoesNotPair(t *testing.T) {
+// A change to what each branch accepts (here, swapping `type: array` for
+// `type: object` and dropping `items`) is beyond what annotation suppression
+// can look past, so the branches are not paired as equivalent. They are paired
+// as edited, in the order written, and each pair reports its type change.
+func TestOneOf_ValidationChangePairsAsEdited(t *testing.T) {
 	loader := openapi3.NewLoader()
 
 	s1, err := loader.LoadFromFile(getXOfFile("inline-description-change-base.yaml"))
@@ -249,9 +249,7 @@ func TestOneOf_ValidationChangeDoesNotPair(t *testing.T) {
 	s2, err := loader.LoadFromFile(getXOfFile("inline-description-change-revision.yaml"))
 	require.NoError(t, err)
 
-	// Rewrite both revision branches to accept objects instead of arrays. No
-	// annotation comparison can bridge that, so the pairing pass must leave
-	// the branches on the added/deleted sides.
+	// Rewrite both revision branches to accept objects instead of arrays.
 	oneOf := s2.Components.Schemas["Collection"].Value.AllOf[1].Value.Properties["result"].Value.OneOf
 	for _, subschema := range oneOf {
 		subschema.Value.Type = &openapi3.Types{"object"}
@@ -262,9 +260,39 @@ func TestOneOf_ValidationChangeDoesNotPair(t *testing.T) {
 	require.NoError(t, err)
 	oneOfDiff := dd.PathsDiff.Modified["/apps"].OperationsDiff.Modified["GET"].ResponsesDiff.Modified["200"].ContentDiff.MediaTypeModified["application/json"].SchemaDiff.AllOfDiff.Modified[0].Diff.PropertiesDiff.Modified["result"].OneOfDiff
 	require.NotNil(t, oneOfDiff)
-	require.Len(t, oneOfDiff.Added, 2)
-	require.Len(t, oneOfDiff.Deleted, 2)
-	require.Empty(t, oneOfDiff.Modified)
+	require.Empty(t, oneOfDiff.Added)
+	require.Empty(t, oneOfDiff.Deleted)
+	require.Len(t, oneOfDiff.Modified, 2)
+	for i, modified := range oneOfDiff.Modified {
+		require.Equal(t, i, modified.Base.Index)
+		require.Equal(t, i, modified.Revision.Index)
+		require.NotNil(t, modified.Diff.TypeDiff)
+	}
+}
+
+// With one inline branch removed and another edited, the edited branch is
+// paired with the base branch it differs from the least, and the other base
+// branch is the one deleted.
+func TestOneOf_EditedBranchPairsWithTheClosest(t *testing.T) {
+	const dir = "../data/cases/one-of/response-subschema-removed-and-another-edited/"
+	loader := openapi3.NewLoader()
+
+	s1, err := loader.LoadFromFile(dir + "base.yaml")
+	require.NoError(t, err)
+
+	s2, err := loader.LoadFromFile(dir + "revision.yaml")
+	require.NoError(t, err)
+
+	dd, err := diff.Get(diff.NewConfig(), s1, s2)
+	require.NoError(t, err)
+	oneOfDiff := dd.PathsDiff.Modified["/events"].OperationsDiff.Modified["GET"].ResponsesDiff.Modified["200"].ContentDiff.MediaTypeModified["application/json"].SchemaDiff.OneOfDiff
+	require.NotNil(t, oneOfDiff)
+	require.Empty(t, oneOfDiff.Added)
+	require.Equal(t, diff.Subschemas{{Index: 1}}, oneOfDiff.Deleted)
+	require.Len(t, oneOfDiff.Modified, 1)
+	require.Equal(t, 2, oneOfDiff.Modified[0].Base.Index)
+	require.Equal(t, 1, oneOfDiff.Modified[0].Revision.Index)
+	require.Equal(t, []any{"z"}, []any(oneOfDiff.Modified[0].Diff.PropertiesDiff.Modified["code"].EnumDiff.Deleted))
 }
 
 // Inline -> $ref refactor of an equivalent component is one modified branch

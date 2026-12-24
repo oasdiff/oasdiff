@@ -44,7 +44,7 @@ api-operation-id-added: id de operação da API %s adicionado
 api-tag-removed: tag da API %s removida
 api-tag-added: tag da API %s adicionada
 api-schema-removed: esquema %s removido
-sunset-deleted: data de expiração da API excluída, mas deprecated=true mantido
+sunset-deleted: data de expiração da API removida, mas deprecated=true mantido
 api-sunset-date-changed-too-small: "data de expiração da API alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 new-required-request-parameter: adicionado o novo parâmetro de requisição obrigatório %s %s
 new-optional-request-parameter: adicionado o novo parâmetro de requisição opcional %s %s
@@ -59,11 +59,11 @@ request-body-became-enum: o corpo da requisição foi restrito a uma lista de va
 request-body-enum-value-removed: valor %s do enum removido do corpo da requisição
 request-body-enum-value-added: "valor %s do enum adicionado ao corpo da requisição"
 request-body-became-not-enum: restrição enum removida do corpo da requisição
-response-mediatype-enum-value-removed: valor %s do enum removido do esquema de resposta %s
-response-mediatype-became-enum: "o esquema de resposta %s para o status %s foi restrito a uma lista de valores enum"
+response-mediatype-enum-value-removed: "valor %s do enum removido do esquema de resposta"
+response-mediatype-became-enum: "o esquema de resposta para o status %s foi restrito a uma lista de valores enum"
 response-mediatype-enum-value-added-comment: "O servidor agora pode retornar um valor que o contrato anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta. Se o conjunto de valores deve crescer, declare-o com x-extensible-enum."
-response-mediatype-enum-value-added: "o novo valor %s do enum foi adicionado ao esquema de resposta %s para o status %s"
-response-mediatype-became-not-enum: restrição enum removida do esquema de resposta %s para o status %s
+response-mediatype-enum-value-added: "o novo valor %s do enum foi adicionado ao esquema de resposta para o status %s"
+response-mediatype-became-not-enum: "restrição enum removida do esquema de resposta para o status %s"
 response-mediatype-became-not-enum-comment: O servidor agora pode retornar qualquer valor do tipo do esquema, incluindo valores que o enum anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta.
 request-header-property-became-required: a propriedade %s do cabeçalho de requisição %s tornou-se obrigatória
 request-header-property-became-enum: a propriedade %s do cabeçalho de requisição %s foi restrita a uma lista de valores enum
@@ -74,6 +74,13 @@ request-parameter-became-nullable: o parâmetro de requisição %s %s tornou-se 
 request-parameter-became-not-nullable: o parâmetro de requisição %s %s tornou-se não anulável
 request-parameter-property-became-nullable: a propriedade %s do parâmetro de requisição %s %s tornou-se anulável
 request-parameter-property-became-not-nullable: a propriedade %s do parâmetro de requisição %s %s tornou-se não anulável
+request-parameter-property-removed: a propriedade %s do parâmetro de requisição %s %s foi removida
+request-parameter-property-removed-with-deprecation: a propriedade depreciada %s do parâmetro de requisição %s %s foi removida
+request-parameter-property-removed-before-sunset: a propriedade %s do parâmetro de requisição %s %s foi removida antes da data de expiração %s
+new-required-request-parameter-property: adicionada a nova propriedade obrigatória %s ao parâmetro de requisição %s %s
+new-optional-request-parameter-property: adicionada a nova propriedade opcional %s ao parâmetro de requisição %s %s
+request-parameter-property-became-required: a propriedade %s do parâmetro de requisição %s %s tornou-se obrigatória
+request-parameter-property-became-enum: a propriedade %s do parâmetro de requisição %s %s foi restrita a uma lista de valores enum
 request-parameter-enum-value-removed: valor %s do enum removido do parâmetro de requisição do tipo %s e nome %s
 request-parameter-enum-value-added: valor %s do enum adicionado ao parâmetro de requisição do tipo %s e nome %s
 request-parameter-became-not-enum: restrição enum removida do parâmetro de requisição do tipo %s e nome %s
@@ -114,7 +121,7 @@ request-parameter-reactivated: "o parâmetro de requisição do tipo %s e nome %
 request-parameter-deprecated-sunset-missing: "o parâmetro de requisição do tipo %s e nome %s foi depreciado sem data de expiração"
 request-parameter-sunset-date-too-small: "a data de expiração %s do parâmetro de requisição do tipo %s e nome %s é muito próxima, deve ser pelo menos %s dias a partir de agora"
 request-parameter-deprecated: "o parâmetro de requisição do tipo %s e nome %s foi depreciado"
-request-parameter-sunset-deleted: "a data de expiração do parâmetro de requisição do tipo %s e nome %s foi excluída, mas deprecated=true foi mantido"
+request-parameter-sunset-deleted: "a data de expiração do parâmetro de requisição do tipo %s e nome %s foi removida, mas deprecated=true foi mantido"
 request-parameter-sunset-date-changed-too-small: "a data de expiração do parâmetro de requisição do tipo %s e nome %s foi alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 new-request-path-parameter: adicionado o novo parâmetro de caminho da requisição %s
 request-property-deprecated: "propriedade de requisição %s depreciada"
@@ -123,7 +130,7 @@ request-property-deprecated-sunset-missing: "propriedade de requisição %s depr
 request-property-deprecated-sunset-invalid: "propriedade de requisição %s depreciada com uma data de expiração que não está em conformidade com RFC3339: %s"
 request-property-reactivated: "propriedade de requisição %s reativada"
 request-property-sunset-date-too-small: "a data de expiração %s da propriedade de requisição %s é muito próxima, deve ser pelo menos %s dias a partir de agora"
-request-property-sunset-deleted: "a data de expiração da propriedade de requisição %s foi excluída, mas deprecated=true foi mantido"
+request-property-sunset-deleted: "a data de expiração da propriedade de requisição %s foi removida, mas deprecated=true foi mantido"
 request-property-sunset-date-changed-too-small: "a data de expiração da propriedade de requisição %s foi alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 request-property-became-required: a propriedade de requisição %s tornou-se obrigatória
 request-property-became-required-with-default: a propriedade de requisição %s com um valor padrão tornou-se obrigatória
@@ -178,8 +185,16 @@ request-property-type-compatible: o %s da propriedade de requisição %s mudou d
 request-property-x-extensible-enum-value-removed: valor x-extensible-enum %s removido da propriedade de requisição %s
 response-header-became-optional: o cabeçalho de resposta %s tornou-se opcional para o status %s
 required-response-header-removed: o cabeçalho de resposta obrigatório %s foi removido para o status %s
+required-response-header-removed-with-deprecation: o cabeçalho de resposta obrigatório depreciado %s foi removido para o status %s
+required-response-header-removed-before-sunset: o cabeçalho de resposta obrigatório %s foi removido para o status %s antes da data de expiração %s
 optional-response-header-removed: o cabeçalho de resposta opcional %s foi removido para o status %s
 response-header-added: o cabeçalho de resposta %s foi adicionado para o status %s
+response-header-deprecated: "o cabeçalho de resposta %s foi depreciado para o status %s"
+response-header-deprecated-with-sunset: "o cabeçalho de resposta %s foi depreciado para o status %s com data de expiração %s"
+response-header-deprecated-sunset-missing: "o cabeçalho de resposta %s foi depreciado para o status %s sem data de expiração"
+response-header-deprecated-sunset-invalid: "o cabeçalho de resposta %s foi depreciado para o status %s com uma data de expiração que não está em conformidade com RFC3339: %s"
+response-header-reactivated: "o cabeçalho de resposta %s foi reativado para o status %s"
+response-header-sunset-date-too-small: "o cabeçalho de resposta %s para o status %s tem uma data de expiração %s muito próxima, deve ser pelo menos %s dias a partir de agora"
 response-header-type-changed: o %s do cabeçalho de resposta %s foi alterado de %s para %s para o status %s
 response-header-type-changed-description: o tipo do cabeçalho de resposta mudou
 response-header-type-generalized: o %s do cabeçalho de resposta %s foi expandido de %s para %s para o status %s
@@ -202,7 +217,7 @@ response-property-deprecated-sunset-missing: "propriedade de resposta %s depreci
 response-property-deprecated-sunset-invalid: "propriedade de resposta %s depreciada com uma data de expiração que não está em conformidade com RFC3339: %s"
 response-property-reactivated: "propriedade de resposta %s reativada"
 response-property-sunset-date-too-small: "a data de expiração %s da propriedade de resposta %s é muito próxima, deve ser pelo menos %s dias a partir de agora"
-response-property-sunset-deleted: "a data de expiração da propriedade de resposta %s foi excluída, mas deprecated=true foi mantido"
+response-property-sunset-deleted: "a data de expiração da propriedade de resposta %s foi removida, mas deprecated=true foi mantido"
 response-property-sunset-date-changed-too-small: "a data de expiração da propriedade de resposta %s foi alterada para uma data anterior, de %s para %s, a nova data não deve ser anterior a %s e deve ser pelo menos %s dias a partir de agora"
 response-property-became-optional: a propriedade de resposta %s tornou-se opcional para o status %s
 response-property-became-nullable: a propriedade de resposta %s tornou-se anulável para o status %s
@@ -211,6 +226,8 @@ response-property-became-not-nullable: a propriedade de resposta %s tornou-se n�
 response-body-became-not-nullable: o corpo da resposta tornou-se não anulável
 response-property-enum-value-added: o novo valor %s do enum foi adicionado à propriedade de resposta %s para o status %s
 response-property-enum-value-added-comment: O servidor agora pode retornar um valor que o contrato anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta. Se o conjunto de valores deve crescer, declare-o com x-extensible-enum.
+response-property-x-extensible-enum-value-added: o novo valor x-extensible-enum %s foi adicionado à propriedade de resposta %s para o status %s
+response-property-x-extensible-enum-value-added-comment: "Um `x-extensible-enum` pode ganhar valores, portanto espera-se que um cliente trate um valor que não conhece."
 response-property-enum-value-removed: o valor %s do enum foi removido da propriedade de resposta %s para o status %s
 response-property-became-not-enum: restrição enum removida da propriedade de resposta %s para o status %s
 response-property-became-not-enum-comment: O servidor agora pode retornar qualquer valor do tipo da propriedade, incluindo valores que o enum anterior excluía, portanto um cliente escrito com base nele pode não tratar a resposta.
@@ -319,18 +336,18 @@ response-optional-property-became-not-read-only: a propriedade opcional %s deixo
 response-property-pattern-changed: o padrão da propriedade de resposta %s foi alterado de %s para %s para o status %s
 response-property-pattern-added: o padrão %s foi adicionado à propriedade de resposta %s para o status %s
 response-property-pattern-removed: o padrão %s foi removido da propriedade de resposta %s para o status %s
-response-property-default-value-added: o valor padrão %s foi adicionado à propriedade de resposta %s para o status %s
+response-property-default-value-added: "o valor padrão %[2]s foi adicionado à propriedade de resposta %[1]s para o status %[3]s"
 response-property-default-value-changed: o valor padrão da propriedade de resposta %s foi alterado de %s para %s para o status %s
-response-property-default-value-removed: o valor padrão %s foi removido da propriedade de resposta %s para o status %s
-response-body-default-value-added: "o valor padrão %[2]s foi adicionado ao corpo da resposta %[1]s para o status %[3]s"
-response-body-default-value-changed: o valor padrão do corpo da resposta %s foi alterado de %s para %s para o status %s
-response-body-default-value-removed: "o valor padrão %[2]s foi removido do corpo da resposta %[1]s para o status %[3]s"
-request-property-default-value-added: o valor padrão %s foi adicionado à propriedade de requisição %s
+response-property-default-value-removed: "o valor padrão %[2]s foi removido da propriedade de resposta %[1]s para o status %[3]s"
+response-body-default-value-added: "o valor padrão %s foi adicionado ao corpo da resposta para o status %s"
+response-body-default-value-changed: "o valor padrão do corpo da resposta foi alterado de %s para %s para o status %s"
+response-body-default-value-removed: "o valor padrão %s foi removido do corpo da resposta para o status %s"
+request-property-default-value-added: "o valor padrão %[2]s foi adicionado à propriedade de requisição %[1]s"
 request-property-default-value-changed: o valor padrão da propriedade de requisição %s foi alterado de %s para %s
-request-property-default-value-removed: o valor padrão %s foi removido da propriedade de requisição %s
-request-body-default-value-added: "o valor padrão %[2]s foi adicionado ao corpo da requisição %[1]s"
-request-body-default-value-changed: o valor padrão do corpo da requisição %s foi alterado de %s para %s
-request-body-default-value-removed: "o valor padrão %[2]s foi removido do corpo da requisição %[1]s"
+request-property-default-value-removed: "o valor padrão %[2]s foi removido da propriedade de requisição %[1]s"
+request-body-default-value-added: "o valor padrão %s foi adicionado ao corpo da requisição"
+request-body-default-value-changed: "o valor padrão do corpo da requisição foi alterado de %s para %s"
+request-body-default-value-removed: "o valor padrão %s foi removido do corpo da requisição"
 request-body-any-of-added: "%s foi  à lista `anyOf` do corpo da requisição"
 request-body-any-of-removed: "%s foi removido da lista `anyOf` do corpo da requisição"
 request-property-any-of-added: "%s foi adicionado à lista `anyOf` da propriedade de requisição %s"
@@ -357,9 +374,17 @@ request-property-all-of-added: "%s foi adicionado à lista `allOf` da propriedad
 request-property-all-of-removed: "%s foi removido da lista `allOf` da propriedade de requisição %s"
 response-body-all-of-added: "%s foi adicionado à lista `allOf` do corpo da resposta para o status %s"
 response-body-all-of-removed: "%s foi removido da lista `allOf` do corpo da resposta para o status %s"
-all-of-not-flattened-comment: "Isto comparou os ramos do `allOf` um a um, então outro ramo já pode descrever o que mudou aqui, deixando o esquema mesclado igual. Execute com --flatten-allof para mesclar os ramos e comparar o que eles descrevem em conjunto."
+all-of-not-flattened-comment: "Isto comparou os ramos do `allOf` um a um, então outro ramo já pode descrever o que mudou aqui, deixando o esquema mesclado igual."
 read-only-comment: "A propriedade é somente leitura, portanto nunca aparece em requisições e esta mudança não pode invalidar nenhuma."
 write-only-comment: "A propriedade é somente escrita, portanto nunca aparece em respostas e esta mudança não pode invalidar nenhuma."
+negated-comment: "O esquema está sob `not`, o que inverte o efeito da mudança."
+response-open-union-comment: "Outro ramo de `anyOf` já aceitava o valor, portanto um cliente escrito com base no contrato anterior já o trata."
+request-open-union-comment: "Outro ramo de `anyOf` ainda aceita o valor, portanto uma requisição que o envia continua válida."
+request-additional-properties-false-comment: "O objeto tem `additionalProperties: false`, portanto uma requisição que ainda envia a propriedade é rejeitada."
+response-additional-properties-false-comment: "O objeto tinha `additionalProperties: false`, portanto um cliente que valida a resposta rejeita a nova propriedade."
+webhook-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe, então a requisição é avaliada como uma resposta e as respostas como uma requisição."
+removed-required-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era obrigatório, então um consumidor pode depender dele."
+removed-optional-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era opcional, então nenhum consumidor podia depender dele."
 required-in-requests-comment: "No OpenAPI 3.1 e posteriores, required também se aplica nas requisições a uma propriedade somente leitura, então os clientes já a enviam e esta mudança não pode invalidar uma requisição."
 response-property-all-of-added: "%s foi adicionado à lista `allOf` da propriedade de resposta %s para o status %s"
 response-property-all-of-removed: "%s foi removido da lista `allOf` da propriedade de resposta %s para o status %s"
@@ -453,6 +478,12 @@ new-required-request-property-description: propriedade obrigatória adicionada �
 new-required-request-property-with-default-description: propriedade obrigatória com valor padrão adicionada à requisição
 optional-response-header-removed-description: cabeçalho de resposta opcional removido
 response-header-added-description: cabeçalho de resposta adicionado
+response-header-deprecated-description: cabeçalho de resposta depreciado
+response-header-deprecated-with-sunset-description: cabeçalho de resposta depreciado com data de expiração
+response-header-deprecated-sunset-missing-description: cabeçalho de resposta depreciado sem data de expiração
+response-header-deprecated-sunset-invalid-description: cabeçalho de resposta depreciado com data de expiração inválida
+response-header-reactivated-description: cabeçalho de resposta reativado (depreciação definida como falsa)
+response-header-sunset-date-too-small-description: cabeçalho de resposta depreciado antes do número mínimo de dias exigidos
 api-invalid-stability-level-description: nível de estabilidade inválido
 request-body-all-of-added-description: subesquema adicionado ao allOf no corpo da requisição
 request-body-all-of-removed-description: subesquema removido do allOf no corpo da requisição
@@ -511,6 +542,13 @@ request-parameter-became-nullable-description: o parâmetro de requisição torn
 request-parameter-became-not-nullable-description: o parâmetro de requisição tornou-se não anulável
 request-parameter-property-became-nullable-description: a propriedade do parâmetro de requisição tornou-se anulável
 request-parameter-property-became-not-nullable-description: a propriedade do parâmetro de requisição tornou-se não anulável
+request-parameter-property-removed-description: propriedade do parâmetro de requisição removida
+request-parameter-property-removed-with-deprecation-description: propriedade do parâmetro de requisição removida com depreciação
+request-parameter-property-removed-before-sunset-description: propriedade do parâmetro de requisição removida antes da data de expiração
+new-required-request-parameter-property-description: propriedade obrigatória adicionada ao parâmetro de requisição
+new-optional-request-parameter-property-description: propriedade opcional adicionada ao parâmetro de requisição
+request-parameter-property-became-required-description: a propriedade do parâmetro de requisição tornou-se obrigatória
+request-parameter-property-became-enum-description: propriedade do parâmetro de requisição restrita a enum
 request-parameter-became-optional-description: parâmetro da requisição tornou-se opcional
 request-parameter-became-required-description: parâmetro da requisição tornou-se obrigatório
 request-parameter-default-value-added-description: valor padrão do parâmetro da requisição definido
@@ -607,6 +645,8 @@ request-required-property-became-not-write-only-description: propriedade obrigat
 request-required-property-became-read-only-description: propriedade obrigatória da requisição tornou-se somente leitura
 request-required-property-became-write-only-description: propriedade obrigatória da requisição tornou-se somente escrita
 required-response-header-removed-description: cabeçalho de resposta obrigatório removido
+required-response-header-removed-with-deprecation-description: cabeçalho de resposta obrigatório removido com depreciação
+required-response-header-removed-before-sunset-description: cabeçalho de resposta obrigatório removido antes da data de expiração
 response-body-all-of-added-description: subesquema adicionado ao allOf no corpo da resposta
 response-body-all-of-removed-description: subesquema removido do allOf no corpo da resposta
 response-body-any-of-added-description: subesquema adicionado ao anyOf no corpo da resposta
@@ -667,6 +707,7 @@ response-property-discriminator-mapping-deleted-description: mapeamento do discr
 response-property-discriminator-property-name-changed-description: nome da propriedade do discriminador da resposta alterado
 response-property-discriminator-removed-description: discriminador da propriedade de resposta removido
 response-property-enum-value-added-description: valor do enum da propriedade de resposta adicionado
+response-property-x-extensible-enum-value-added-description: valor x-extensible-enum da propriedade de resposta adicionado
 response-property-enum-value-removed-description: valor do enum da propriedade de resposta removido
 response-property-became-not-enum-description: enum da propriedade de resposta removido
 response-property-became-enum-description: propriedade de resposta restrita a enum
@@ -725,20 +766,24 @@ request-body-removed: removido o corpo da requisição
 request-body-removed-description: corpo da requisição removido
 webhook-added: "webhook %s adicionado"
 webhook-removed: "webhook %s removido"
-request-body-const-added: "o corpo da requisição %s teve o valor const %s adicionado"
-request-body-const-removed: "o corpo da requisição %s teve o valor const %s removido"
-request-body-const-changed: "o corpo da requisição %s teve o valor const alterado de %s para %s"
+webhook-removed-with-deprecation: "webhook %s removido com depreciação"
+webhook-removed-before-sunset: "webhook %s removido antes da data de expiração %s"
+request-body-const-added: "o corpo da requisição teve o valor const %s adicionado"
+request-body-const-removed: "o corpo da requisição teve o valor const %s removido"
+request-body-const-changed: "o corpo da requisição teve o valor const alterado de %s para %s"
 request-property-const-added: "a propriedade de requisição %s teve o valor const %s adicionado"
 request-property-const-removed: "a propriedade de requisição %s teve o valor const %s removido"
 request-property-const-changed: "a propriedade de requisição %s teve o valor const alterado de %s para %s"
-response-body-const-added: "o corpo da resposta %s teve o valor const %s adicionado para o status %s"
-response-body-const-removed: "o corpo da resposta %s teve o valor const %s removido para o status %s"
-response-body-const-changed: "o corpo da resposta %s teve o valor const alterado de %s para %s para o status %s"
+response-body-const-added: "o corpo da resposta teve o valor const %s adicionado para o status %s"
+response-body-const-removed: "o corpo da resposta teve o valor const %s removido para o status %s"
+response-body-const-changed: "o corpo da resposta teve o valor const alterado de %s para %s para o status %s"
 response-property-const-added: "a propriedade de resposta %s teve o valor const %s adicionado para o status %s"
 response-property-const-removed: "a propriedade de resposta %s teve o valor const %s removido para o status %s"
 response-property-const-changed: "a propriedade de resposta %s teve o valor const alterado de %s para %s para o status %s"
 webhook-added-description: webhook adicionado
 webhook-removed-description: webhook removido
+webhook-removed-with-deprecation-description: webhook removido com depreciação
+webhook-removed-before-sunset-description: webhook removido antes da data de expiração
 request-body-const-added-description: valor const do corpo da requisição definido
 request-body-const-changed-description: valor const do corpo da requisição modificado
 request-body-const-removed-description: valor const do corpo da requisição removido
@@ -933,21 +978,69 @@ response-body-pattern-property-removed-description: propriedade de padrão remov
 response-property-pattern-property-added-description: propriedade de padrão adicionada à propriedade de resposta
 response-property-pattern-property-removed-description: propriedade de padrão removida da propriedade de resposta
 request-body-property-names-added: adicionada a restrição 'propertyNames' ao corpo da requisição
+request-body-not-added: adicionada a restrição 'not' ao corpo da requisição
 request-body-property-names-removed: removida a restrição 'propertyNames' do corpo da requisição
+request-body-additional-properties-narrowed: "restringido 'additionalProperties' do corpo da requisição de %s para %s"
+request-body-unevaluated-properties-narrowed: "restringido 'unevaluatedProperties' do corpo da requisição de %s para %s"
+request-body-additional-properties-widened: "ampliado 'additionalProperties' do corpo da requisição de %s para %s"
+request-body-not-removed: removida a restrição 'not' do corpo da requisição
+request-body-unevaluated-properties-widened: "ampliado 'unevaluatedProperties' do corpo da requisição de %s para %s"
 request-property-property-names-added: adicionada a restrição 'propertyNames' à propriedade de requisição %s
+request-property-not-added: adicionada a restrição 'not' à propriedade de requisição %s
 request-property-property-names-removed: removida a restrição 'propertyNames' da propriedade de requisição %s
+request-property-additional-properties-narrowed: "restringido 'additionalProperties' da propriedade de requisição %s de %s para %s"
+request-property-unevaluated-properties-narrowed: "restringido 'unevaluatedProperties' da propriedade de requisição %s de %s para %s"
+request-property-additional-properties-widened: "ampliado 'additionalProperties' da propriedade de requisição %s de %s para %s"
+request-property-not-removed: removida a restrição 'not' da propriedade de requisição %s
+request-property-unevaluated-properties-widened: "ampliado 'unevaluatedProperties' da propriedade de requisição %s de %s para %s"
 response-body-property-names-added: adicionada a restrição 'propertyNames' ao corpo da resposta para o status %s
+response-body-not-added: adicionada a restrição 'not' ao corpo da resposta para o status %s
 response-body-property-names-removed: removida a restrição 'propertyNames' do corpo da resposta para o status %s
+response-body-additional-properties-narrowed: "restringido 'additionalProperties' do corpo da resposta de %s para %s para o status %s"
+response-body-unevaluated-properties-narrowed: "restringido 'unevaluatedProperties' do corpo da resposta de %s para %s para o status %s"
+response-body-additional-properties-widened: "ampliado 'additionalProperties' do corpo da resposta de %s para %s para o status %s"
+response-body-not-removed: removida a restrição 'not' do corpo da resposta para o status %s
+response-body-unevaluated-properties-widened: "ampliado 'unevaluatedProperties' do corpo da resposta de %s para %s para o status %s"
 response-property-property-names-added: adicionada a restrição 'propertyNames' à propriedade de resposta %s para o status %s
+response-property-not-added: adicionada a restrição 'not' à propriedade de resposta %s para o status %s
 response-property-property-names-removed: removida a restrição 'propertyNames' da propriedade de resposta %s para o status %s
+response-property-additional-properties-narrowed: "restringido 'additionalProperties' da propriedade de resposta %s de %s para %s para o status %s"
+response-property-unevaluated-properties-narrowed: "restringido 'unevaluatedProperties' da propriedade de resposta %s de %s para %s para o status %s"
+response-property-additional-properties-widened: "ampliado 'additionalProperties' da propriedade de resposta %s de %s para %s para o status %s"
+response-property-not-removed: removida a restrição 'not' da propriedade de resposta %s para o status %s
+response-property-unevaluated-properties-widened: "ampliado 'unevaluatedProperties' da propriedade de resposta %s de %s para %s para o status %s"
 request-body-property-names-added-description: restrição 'propertyNames' adicionada ao corpo da requisição
+request-body-not-added-description: restrição 'not' adicionada ao corpo da requisição
 request-body-property-names-removed-description: restrição 'propertyNames' removida do corpo da requisição
+request-body-additional-properties-narrowed-description: "'additionalProperties' restringido no corpo da requisição"
+request-body-unevaluated-properties-narrowed-description: "'unevaluatedProperties' restringido no corpo da requisição"
+request-body-additional-properties-widened-description: "'additionalProperties' ampliado no corpo da requisição"
+request-body-not-removed-description: restrição 'not' removida do corpo da requisição
+request-body-unevaluated-properties-widened-description: "'unevaluatedProperties' ampliado no corpo da requisição"
 request-property-property-names-added-description: restrição 'propertyNames' adicionada à propriedade de requisição
+request-property-not-added-description: restrição 'not' adicionada à propriedade de requisição
 request-property-property-names-removed-description: restrição 'propertyNames' removida da propriedade de requisição
+request-property-additional-properties-narrowed-description: "'additionalProperties' restringido na propriedade de requisição"
+request-property-unevaluated-properties-narrowed-description: "'unevaluatedProperties' restringido na propriedade de requisição"
+request-property-additional-properties-widened-description: "'additionalProperties' ampliado na propriedade de requisição"
+request-property-not-removed-description: restrição 'not' removida da propriedade de requisição
+request-property-unevaluated-properties-widened-description: "'unevaluatedProperties' ampliado na propriedade de requisição"
 response-body-property-names-added-description: restrição 'propertyNames' adicionada ao corpo da resposta
+response-body-not-added-description: restrição 'not' adicionada ao corpo da resposta
 response-body-property-names-removed-description: restrição 'propertyNames' removida do corpo da resposta
+response-body-additional-properties-narrowed-description: "'additionalProperties' restringido no corpo da resposta"
+response-body-unevaluated-properties-narrowed-description: "'unevaluatedProperties' restringido no corpo da resposta"
+response-body-additional-properties-widened-description: "'additionalProperties' ampliado no corpo da resposta"
+response-body-not-removed-description: restrição 'not' removida do corpo da resposta
+response-body-unevaluated-properties-widened-description: "'unevaluatedProperties' ampliado no corpo da resposta"
 response-property-property-names-added-description: restrição 'propertyNames' adicionada à propriedade de resposta
+response-property-not-added-description: restrição 'not' adicionada à propriedade de resposta
 response-property-property-names-removed-description: restrição 'propertyNames' removida da propriedade de resposta
+response-property-additional-properties-narrowed-description: "'additionalProperties' restringido na propriedade de resposta"
+response-property-unevaluated-properties-narrowed-description: "'unevaluatedProperties' restringido na propriedade de resposta"
+response-property-additional-properties-widened-description: "'additionalProperties' ampliado na propriedade de resposta"
+response-property-not-removed-description: restrição 'not' removida da propriedade de resposta
+response-property-unevaluated-properties-widened-description: "'unevaluatedProperties' ampliado na propriedade de resposta"
 request-body-unevaluated-items-added: adicionada a restrição 'unevaluatedItems' ao corpo da requisição
 request-body-unevaluated-items-removed: removida a restrição 'unevaluatedItems' do corpo da requisição
 request-body-unevaluated-properties-added: adicionada a restrição 'unevaluatedProperties' ao corpo da requisição

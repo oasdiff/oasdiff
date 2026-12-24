@@ -1,0 +1,8 @@
+description: Adding a type constraint to a previously untyped request (no type -> [string]) is breaking; it restricts the accepted values.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: the request's body `type` changed from `any` to `string`
+      operation: POST
+      path: /test
+      revision: "12:15"

@@ -1,0 +1,32 @@
+description: Removing a required response header follows its deprecation. It is not reported once the sunset date has passed, and an optional header does not need one.
+changes:
+    - id: required-response-header-removed
+      level: error
+      text: the mandatory response header `X-Active` removed for the status `200`
+      operation: GET
+      path: /pets
+      base: "12:13"
+    - id: required-response-header-removed
+      level: error
+      text: the mandatory response header `X-Invalid-Sunset` removed for the status `200`
+      operation: GET
+      path: /pets
+      base: "33:13"
+    - id: required-response-header-removed-before-sunset
+      level: error
+      text: the mandatory response header `X-Before-Sunset` removed for the status `200` before the sunset date `9999-08-10`
+      operation: GET
+      path: /pets
+      base: "21:13"
+    - id: optional-response-header-removed
+      level: info
+      text: the optional response header `X-Optional` removed for the status `200`
+      operation: GET
+      path: /pets
+      base: "39:13"
+    - id: required-response-header-removed-with-deprecation
+      level: info
+      text: removed the deprecated mandatory response header `X-No-Sunset` for the status `200`
+      operation: GET
+      path: /pets
+      base: "16:13"

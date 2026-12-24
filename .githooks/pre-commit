@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-STAGED_GO_FILES=$(git diff --cached --name-only | grep ".go$")
+echo "==> Running pre-commit hook"
 
-echo "Running pre-commit hook"
-
+before=$(git diff --name-only)
+make lint
 make localize
 
-for FILE in ${STAGED_GO_FILES}
-do
-    gofmt -w -s "${FILE}"
-    goimports -w "${FILE}"
-    git add "${FILE}"
-done
+# git runs a hook with variables that name the repository being committed to.
+# In a linked worktree they are absolute paths (GIT_DIR, GIT_INDEX_FILE), so a
+# test that creates a repository in a temporary directory would run its git
+# commands against the worktree being committed from and overwrite its index.
+# The tests run without them: each git command then finds its repository from
+# its working directory. The rest of the hook keeps them, because with
+# "git commit -a" they name the index that git is committing from, which a
+# git command here has to use while git holds the lock on the usual one.
+(
+    # shellcheck disable=SC2046 # the variable names are word-split into arguments on purpose
+    unset $(git rev-parse --local-env-vars)
+    echo "==> Running tests..."
+    go test ./...
+)
+after=$(git diff --name-only)
 
-set -o errexit
-make test
-set +o errexit
+if [ "$before" != "$after" ]; then
+    echo "make changed files; review and stage them, then commit again:"
+    comm -13 <(echo "$before") <(echo "$after")
+    exit 1
+fi

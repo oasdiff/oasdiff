@@ -59,9 +59,9 @@ func getChecksCmd() *cobra.Command {
 //     usage block, and without this it reads `oasdiff checks [flags]` while the
 //     flags actually live on the subcommands.
 //
-// Upstream: reported since 2020 in https://github.com/spf13/cobra/issues/1156
-// (also #706, #981, #2130). https://github.com/spf13/cobra/pull/2167 proposes
-// an ErrorOnUnknownSubcommand field and has been awaiting review since 2024.
+// Upstream: reported since 2020 in https://github.com/spf13/cobra/issues/1156.
+// https://github.com/spf13/cobra/pull/2167 proposes an ErrorOnUnknownSubcommand
+// field and has been awaiting review since 2024.
 //
 // To remove once cobra ships it: set ErrorOnUnknownSubcommand on this command,
 // restore `Args: cobra.NoArgs`, and drop all three parts above plus

@@ -1,8 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -21,81 +22,61 @@ const (
 	ResponsePropertyMaxContainsDecreasedId = "response-property-max-contains-decreased"
 )
 
-func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyContainsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if containsDiff := info.schemaDiff.ContainsDiff; containsDiff != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "contains")
-			if containsDiff.SchemaAdded {
-				result = append(result, info.newChange(ResponseBodyContainsAddedId, []any{info.responseStatus}, "").
-					WithSources(nil, revisionSource))
-			}
-			if containsDiff.SchemaDeleted {
-				result = append(result, info.newChange(ResponseBodyContainsRemovedId, []any{info.responseStatus}, "").
-					WithSources(baseSource, nil))
-			}
-		}
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		result = append(result, bodySingleSchemaKeywordChanges(info, DirectionResponse, containsKeyword)...)
 
-		if d := info.schemaDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minContains")
-			if isIncreasedValue(d) {
-				result = append(result, info.newChange(ResponseBodyMinContainsIncreasedId, []any{d.From, d.To, info.responseStatus}, "").
+		if d := info.SchemaDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minContains")
+			if bound.Increased(d) {
+				result = append(result, info.NewChange(ResponseBodyMinContainsIncreasedId, []any{d.From, d.To, info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
-			if isDecreasedValue(d) {
-				result = append(result, info.newChange(ResponseBodyMinContainsDecreasedId, []any{d.From, d.To, info.responseStatus}, "").
+			if bound.Decreased(d) {
+				result = append(result, info.NewChange(ResponseBodyMinContainsDecreasedId, []any{d.From, d.To, info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
 		}
 
-		if d := info.schemaDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "maxContains")
-			if isIncreasedValue(d) {
-				result = append(result, info.newChange(ResponseBodyMaxContainsIncreasedId, []any{d.From, d.To, info.responseStatus}, "").
+		if d := info.SchemaDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "maxContains")
+			if bound.Increased(d) {
+				result = append(result, info.NewChange(ResponseBodyMaxContainsIncreasedId, []any{d.From, d.To, info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
-			if isDecreasedValue(d) {
-				result = append(result, info.newChange(ResponseBodyMaxContainsDecreasedId, []any{d.From, d.To, info.responseStatus}, "").
+			if bound.Decreased(d) {
+				result = append(result, info.NewChange(ResponseBodyMaxContainsDecreasedId, []any{d.From, d.To, info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			propName := p.FullName()
 
-			if containsDiff := p.propertyDiff.ContainsDiff; containsDiff != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "contains")
-				if containsDiff.SchemaAdded {
-					result = append(result, p.newChange(ResponsePropertyContainsAddedId, []any{propName, info.responseStatus}, "").
-						WithSources(nil, propRevisionSource))
-				}
-				if containsDiff.SchemaDeleted {
-					result = append(result, p.newChange(ResponsePropertyContainsRemovedId, []any{propName, info.responseStatus}, "").
-						WithSources(propBaseSource, nil))
-				}
-			}
+			result = append(result, propertySingleSchemaKeywordChanges(p, DirectionResponse, containsKeyword)...)
 
-			if d := p.propertyDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minContains")
-				if isIncreasedValue(d) {
-					result = append(result, p.newChange(ResponsePropertyMinContainsIncreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
+			if d := p.PropertyDiff.MinContainsDiff; d != nil && d.From != nil && d.To != nil {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minContains")
+				if bound.Increased(d) {
+					result = append(result, p.NewChange(ResponsePropertyMinContainsIncreasedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}
-				if isDecreasedValue(d) {
-					result = append(result, p.newChange(ResponsePropertyMinContainsDecreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
+				if bound.Decreased(d) {
+					result = append(result, p.NewChange(ResponsePropertyMinContainsDecreasedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}
 			}
 
-			if d := p.propertyDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maxContains")
-				if isIncreasedValue(d) {
-					result = append(result, p.newChange(ResponsePropertyMaxContainsIncreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
+			if d := p.PropertyDiff.MaxContainsDiff; d != nil && d.From != nil && d.To != nil {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "maxContains")
+				if bound.Increased(d) {
+					result = append(result, p.NewChange(ResponsePropertyMaxContainsIncreasedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}
-				if isDecreasedValue(d) {
-					result = append(result, p.newChange(ResponsePropertyMaxContainsDecreasedId, []any{propName, d.From, d.To, info.responseStatus}, "").
+				if bound.Decreased(d) {
+					result = append(result, p.NewChange(ResponsePropertyMaxContainsDecreasedId, []any{propName, d.From, d.To, info.ResponseStatus}, "").
 						WithSources(propBaseSource, propRevisionSource))
 				}
 			}

@@ -1,0 +1,10 @@
+description: Increasing minimum value of request property.
+changes:
+    - id: request-property-min-increased
+      level: error
+      text: the `age` request property's min was increased to `15.00`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "17:19"
+      revision: "17:19"

@@ -1,0 +1,10 @@
+description: Changing optional request property to not write-only.
+changes:
+    - id: request-optional-property-became-not-write-only
+      level: info
+      text: the request optional property `name` became not write-only
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "18:37"
+      revision: "23:19"

@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,38 +11,28 @@ const (
 	RequestBodyBecameRequiredId = "request-body-became-required"
 )
 
-func RequestBodyRequiredUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestBodyRequiredUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	if diffReport.PathsDiff == nil {
-		return result
-	}
-	for path, pathItem := range diffReport.PathsDiff.Modified {
-		if pathItem.OperationsDiff == nil {
-			continue
+	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
+		if methodDiff.RequestBodyDiff == nil {
+			return
 		}
-		for operation, operationItem := range pathItem.OperationsDiff.Modified {
-			if operationItem.RequestBodyDiff == nil {
-				continue
-			}
 
-			if operationItem.RequestBodyDiff.RequiredDiff == nil {
-				continue
-			}
-
-			opInfo := newOpInfoFromDiff(config, operationItem, operationsSources, operation, path)
-
-			id := RequestBodyBecameOptionalId
-			if operationItem.RequestBodyDiff.RequiredDiff.To == true {
-				id = RequestBodyBecameRequiredId
-			}
-
-			baseSource, revisionSource := location.RequestBodyFieldSources(operationsSources, operationItem, "required")
-			result = append(result, opInfo.NewApiChange(
-				id,
-				nil,
-				"",
-			).WithSources(baseSource, revisionSource))
+		if methodDiff.RequestBodyDiff.RequiredDiff == nil {
+			return
 		}
-	}
+
+		id := RequestBodyBecameOptionalId
+		if methodDiff.RequestBodyDiff.RequiredDiff.To == true {
+			id = RequestBodyBecameRequiredId
+		}
+
+		baseSource, revisionSource := location.RequestBodyFieldSources(methodDiff, "required")
+		result = append(result, opInfo.NewChange(
+			id,
+			nil,
+			"",
+		).WithSources(baseSource, revisionSource))
+	})
 	return result
 }

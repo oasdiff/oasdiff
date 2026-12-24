@@ -1,0 +1,70 @@
+description: Parameters are added to existing operations, at the path level and at the operation level, some required and some optional. A required one is an error and an optional one is info.
+changes:
+    - id: new-required-request-default-parameter-to-existing-path
+      level: error
+      text: added the new required `query` request parameter `version` to all path's operations
+      operation: GET
+      operationId: getTest
+      path: /api/test1
+      revision: "13:9"
+    - id: new-required-request-default-parameter-to-existing-path
+      level: error
+      text: added the new required `query` request parameter `version` to all path's operations
+      operation: POST
+      path: /api/test1
+      revision: "13:9"
+    - id: new-required-request-default-parameter-to-existing-path
+      level: error
+      text: added the new required `query` request parameter `id` to all path's operations
+      operation: GET
+      operationId: getTest
+      path: /api/test2
+      revision: "46:9"
+    - id: new-required-request-default-parameter-to-existing-path
+      level: error
+      text: added the new required `header` request parameter `If-None-Match` to all path's operations
+      operation: GET
+      operationId: getTest
+      path: /api/test3
+      revision: "70:9"
+    - id: new-optional-request-default-parameter-to-existing-path
+      level: info
+      text: added the new optional `query` request parameter `optionalQueryParam` to all path's operations
+      operation: GET
+      operationId: getTest
+      path: /api/test1
+      revision: "18:9"
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `header` request parameter `X-NewRequestHeaderParam`
+      operation: GET
+      operationId: getTest
+      path: /api/test1
+      revision: "26:11"
+    - id: new-optional-request-default-parameter-to-existing-path
+      level: info
+      text: added the new optional `query` request parameter `optionalQueryParam` to all path's operations
+      operation: POST
+      path: /api/test1
+      revision: "18:9"
+    - id: new-optional-request-default-parameter-to-existing-path
+      level: info
+      text: added the new optional `header` request parameter `optionalHeaderParam` to all path's operations
+      operation: GET
+      operationId: getTest
+      path: /api/test2
+      revision: "51:9"
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `query` request parameter `newQueryParam`
+      operation: GET
+      operationId: getTest
+      path: /api/test2
+      revision: "59:11"
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `cookie` request parameter `csrf-token`
+      operation: GET
+      operationId: getTest
+      path: /api/test3
+      revision: "76:11"

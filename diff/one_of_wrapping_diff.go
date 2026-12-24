@@ -24,8 +24,7 @@ import (
 // the object case it skips (alternatives that are objects differing by
 // properties/required). The checker reads it to (a) suppress the spurious
 // "property removed" findings the raw property diff would otherwise produce for
-// the moved properties, and (b) emit an accurate breaking finding. See
-// oasdiff/oasdiff#702.
+// the moved properties, and (b) emit an accurate breaking finding.
 type OneOfWrappingDiff struct {
 	// NumAlternatives is the number of oneOf alternatives on the revision side.
 	NumAlternatives int `json:"numAlternatives,omitempty" yaml:"numAlternatives,omitempty"`
@@ -42,7 +41,7 @@ type OneOfWrappingDiff struct {
 // Empty indicates whether a change was found in this element.
 func (diff *OneOfWrappingDiff) Empty() bool {
 	return diff == nil ||
-		(diff.NumAlternatives == 0 && len(diff.MovedProperties) == 0)
+		(diff.NumAlternatives == 0 && len(diff.MovedProperties) == 0 && !diff.OriginalPreserved)
 }
 
 // getOneOfWrappingDiff detects the "oneOf wrapping" pattern (base is a concrete

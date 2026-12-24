@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  title: enum added to properties of a parameter schema
+  version: 1.0.0
+paths:
+  /pets/{coords}:
+    get:
+      operationId: listPets
+      parameters:
+        - name: coords
+          in: path
+          required: true
+          schema:
+            type: object
+            properties:
+              unit:
+                type: string
+                enum: [m, km]
+        - name: filter
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum: [a, b]
+              internal:
+                type: string
+                readOnly: true
+                enum: [a, b]
+              inner:
+                type: object
+                properties:
+                  kind:
+                    type: string
+                    enum: [a, b]
+        - name: prefs
+          in: cookie
+          schema:
+            type: object
+            properties:
+              theme:
+                type: string
+                enum: [light, dark]
+        - name: X-Meta
+          in: header
+          schema:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum: [a, b]
+        - name: X-Kind
+          in: header
+          schema:
+            type: string
+            enum: [a, b]
+      responses:
+        "200":
+          description: OK

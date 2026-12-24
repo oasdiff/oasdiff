@@ -1,0 +1,16 @@
+description: Adding pattern property to request and response property.
+changes:
+    - id: request-property-pattern-property-added
+      level: error
+      text: added the pattern property `^x-` to the `details` request property
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "18:21"
+    - id: response-property-pattern-property-added
+      level: info
+      text: added the pattern property `^x-` to the `details` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      revision: "31:23"

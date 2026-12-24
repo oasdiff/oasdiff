@@ -1,0 +1,2 @@
+description: Removing a `true` schema is the same non-event in the other direction.
+changes: []

@@ -1,23 +1,26 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
 const (
-	ResponseMediaTypeBecameNotEnumId = "response-mediatype-became-not-enum"
+	ResponseMediaTypeBecameNotEnumId        = "response-mediatype-became-not-enum"
+	ResponseMediaTypeBecameNotEnumCommentId = "response-mediatype-became-not-enum-comment"
 )
 
-func ResponseMediaTypeBecameNotEnumCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseMediaTypeBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if !becameNotEnum(info.schemaDiff) {
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if !values.BecameNotEnum(info.SchemaDiff) {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "enum")
-		result = append(result, info.newChange(ResponseMediaTypeBecameNotEnumId, []any{info.mediaType, info.responseStatus}, commentId(ResponseMediaTypeBecameNotEnumId)).
+		baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "enum")
+		result = append(result, info.NewChange(ResponseMediaTypeBecameNotEnumId, []any{info.ResponseStatus}, ResponseMediaTypeBecameNotEnumCommentId).
 			WithSources(baseSource, revisionSource))
 	})
 

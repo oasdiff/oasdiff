@@ -51,6 +51,7 @@ type SchemaCollection struct {
 	Items                []*openapi3.SchemaRef
 	Required             [][]string
 	Properties           []openapi3.Schemas
+	PatternProperties    []openapi3.Schemas
 	MinProps             []uint64
 	MaxProps             []*uint64
 	AdditionalProperties []openapi3.BoolSchema
@@ -87,7 +88,7 @@ type state struct {
 	// flattenSchemas, mapping each to the result Value being populated
 	// for that call. Re-entry with an in-flight schema short-circuits
 	// to that result Value, which breaks recursion through cyclic
-	// Properties / Items / Contains / PropertyNames sub-schemas (#890).
+	// Properties / Items / Contains / PropertyNames sub-schemas.
 	flattening map[*openapi3.Schema]*openapi3.Schema
 
 	// replaced maps a result value the in-flight guard replaced
@@ -298,7 +299,7 @@ func mergeInternal(state *state, base *openapi3.SchemaRef) (*openapi3.SchemaRef,
 	// nothing to combine, loses them. For the 3.1 keywords that is not a
 	// neutral loss: without unevaluatedProperties a closed schema becomes open,
 	// and without the conditionals a validation branch disappears. A subschema
-	// carrying one of them still loses it, which is #878.
+	// that has one of them loses it: only the outer schema's value is copied.
 	result.Value.Example = base.Value.Example
 	result.Value.Deprecated = base.Value.Deprecated
 	result.Value.AllowEmptyValue = base.Value.AllowEmptyValue
@@ -501,7 +502,7 @@ func splitInFlight(state *state, schemas openapi3.SchemaRefs) ([]*openapi3.Schem
 // recursion. A set that is one such schema merges to that in-flight value; a
 // set that also carries other schemas keeps their constraints as a residual
 // allOf of the anchors and the merge of the rest, unflattened at this node
-// but complete (#1242). Every anchor edge joins state.anchored so
+// but complete. Every anchor edge joins state.anchored so
 // nameAnchoredCycles can give it a $ref.
 func anchorInFlight(state *state, result *openapi3.SchemaRef, schemas openapi3.SchemaRefs) (bool, error) {
 	anchors, rest := splitInFlight(state, schemas)
@@ -632,6 +633,10 @@ func flattenSchemas(state *state, result *openapi3.SchemaRef, schemas []*openapi
 		return err
 	}
 	result.Value, err = resolveProperties(state, result.Value, &collection)
+	if err != nil {
+		return err
+	}
+	result.Value.PatternProperties, err = resolvePatternProperties(state, &collection)
 	if err != nil {
 		return err
 	}
@@ -1089,6 +1094,53 @@ func resolveProperties(state *state, schema *openapi3.Schema, collection *Schema
 	}
 }
 
+// resolvePatternProperties takes the union of the patterns of the outer schema
+// and of every subschema; a pattern declared more than once has its schemas
+// merged, the way the values of properties are. A branch with
+// additionalProperties set to false rejects every name it does not declare, so
+// when such branches exist only the patterns each of them declares are kept.
+func resolvePatternProperties(state *state, collection *SchemaCollection) (openapi3.Schemas, error) {
+	byPattern := map[string]openapi3.SchemaRefs{}
+	for _, patterns := range collection.PatternProperties {
+		for pattern, ref := range patterns {
+			byPattern[pattern] = append(byPattern[pattern], ref)
+		}
+	}
+	if hasFalseValue(collection.AdditionalProperties) {
+		for pattern := range byPattern {
+			if !declaredByEveryFalseBranch(collection, pattern) {
+				delete(byPattern, pattern)
+			}
+		}
+	}
+	if len(byPattern) == 0 {
+		return nil, nil
+	}
+	result := make(openapi3.Schemas, len(byPattern))
+	for pattern, refs := range byPattern {
+		merged, err := mergeSubschemas(state, refs)
+		if err != nil {
+			return nil, err
+		}
+		result[pattern] = merged
+	}
+	return result, nil
+}
+
+// declaredByEveryFalseBranch reports whether every branch with
+// additionalProperties set to false declares the pattern.
+func declaredByEveryFalseBranch(collection *SchemaCollection, pattern string) bool {
+	for i, patterns := range collection.PatternProperties {
+		additionalProps := collection.AdditionalProperties[i].Has
+		if additionalProps != nil && !*additionalProps {
+			if _, ok := patterns[pattern]; !ok {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func mergeProps(state *state, schema *openapi3.Schema, collection *SchemaCollection, propsToMerge []string) (*openapi3.Schema, error) {
 	propsToSchemasMap := map[string]openapi3.SchemaRefs{}
 	for _, schema := range collection.Properties {
@@ -1455,6 +1507,7 @@ func collect(schemas []*openapi3.SchemaRef) SchemaCollection {
 		collection.Items = append(collection.Items, s.Value.Items)
 		collection.Required = append(collection.Required, s.Value.Required)
 		collection.Properties = append(collection.Properties, s.Value.Properties)
+		collection.PatternProperties = append(collection.PatternProperties, s.Value.PatternProperties)
 		collection.MinProps = append(collection.MinProps, s.Value.MinProps)
 		collection.MaxProps = append(collection.MaxProps, s.Value.MaxProps)
 		collection.AdditionalProperties = append(collection.AdditionalProperties, s.Value.AdditionalProperties)

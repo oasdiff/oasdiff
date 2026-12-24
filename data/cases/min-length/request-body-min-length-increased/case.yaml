@@ -1,0 +1,10 @@
+description: Increasing minLength of request body.
+changes:
+    - id: request-body-min-length-increased
+      level: error
+      text: the request's body minLength was increased from `10` to `100`
+      operation: POST
+      operationId: addProduct
+      path: /products
+      base: "14:15"
+      revision: "14:15"

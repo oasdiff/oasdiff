@@ -1,0 +1,11 @@
+description: 'Widening a weakly-typed (query) parameter from a union of scalar types to a form/explode array is safe when the item type accepts every value the base did. A query value is a string on the wire, so [string, integer] -> array<string> is a generalization: the string branch already accepted every wire value, and a single value is a valid one-element array. Mirrors the scalar-to-scalar case [string, integer] -> string, which is also non-breaking. The change carries the form/explode comment so the verdict is not surprising.'
+changes:
+    - id: request-parameter-type-generalized
+      level: info
+      text: for the `query` request parameter `token`, the `type` was widened from `string, integer` to `array<string>`
+      comment: This parameter uses form/explode serialization, where a single value is a valid one-element array, so widening it to an array whose items still accept the previous values does not break existing clients.
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "13:13"
+      revision: "13:13"

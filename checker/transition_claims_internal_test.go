@@ -3,26 +3,34 @@ package checker
 import (
 	"testing"
 
+	"github.com/oasdiff/oasdiff/checker/internal/transition"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/stretchr/testify/require"
 )
 
-// Every reporter named in the transitions table must be a registered rule: a
-// claim whose reporter doesn't exist would silence changes with no finding.
+// Every transition must have a rule that reports it, since a transition with
+// no reporter would silence changes with no finding, and every transition a
+// rule names must be a recognized one.
 func TestTransitionReportersRegistered(t *testing.T) {
-	registered := map[string]bool{}
-	for _, rule := range GetAllRules() {
-		registered[rule.Id] = true
+	recognized := map[string]bool{}
+	for _, tr := range transition.All() {
+		recognized[tr.Name] = true
+		require.NotEmpty(t, reportedBy(tr.Name), "no rule reports the transition %q", tr.Name)
 	}
-	for _, tr := range transitions {
-		require.NotEmpty(t, tr.reportedBy, "every transition must name its reporters")
-		for _, id := range tr.reportedBy {
-			require.True(t, registered[id], "transition reporter %q is not a registered rule", id)
+	for _, rule := range GetAllRules() {
+		for _, name := range rule.Transitions {
+			require.True(t, recognized[name], "rule %q reports the unrecognized transition %q", rule.Id, name)
 		}
 	}
 }
 
+// The pairing of the registered rules with the transitions: a rule's kind and
+// the transitions it reports decide whether a transition claims its changes.
 func TestClaimedByTransition(t *testing.T) {
+	claimedByTransition := func(schemaDiff *diff.SchemaDiff, ruleId string) bool {
+		return transition.Claimed(schemaDiff, *rulesById()[ruleId])
+	}
+
 	nullable := &diff.SchemaDiff{NullableWrappingDiff: &diff.NullableWrappingDiff{NullabilityAdded: true}}
 	listOfTypes := &diff.SchemaDiff{ListOfTypesDiff: &diff.ListOfTypesDiff{Added: []string{"integer"}}}
 	nullTypeOnly := &diff.SchemaDiff{TypeDiff: &diff.StringsDiff{Added: []string{"null"}}}
@@ -50,7 +58,7 @@ func TestClaimedByTransition(t *testing.T) {
 	require.True(t, claimedByTransition(nullTypeOnly, RequestPropertyTypeChangedId))
 	require.False(t, claimedByTransition(nullTypeOnly, RequestPropertyOneOfAddedId))
 
-	// The reportedBy exemption: a transition never claims its own reporters,
+	// The reporter exemption: a transition never claims its own reporters,
 	// regardless of the kind they are registered under.
 	require.False(t, claimedByTransition(listOfTypes, RequestPropertyListOfTypesWidenedId),
 		"a KindType reporter at its own KindType-claiming transition still reports")
@@ -63,27 +71,5 @@ func TestClaimedByTransition(t *testing.T) {
 
 	// Missing plumbing never claims: over-reporting, not a lost finding.
 	require.False(t, claimedByTransition(nil, RequestPropertyEnumValueRemovedId), "no schema node")
-	require.False(t, claimedByTransition(nullable, "no-such-rule"), "unregistered id")
 	require.False(t, claimedByTransition(&diff.SchemaDiff{}, RequestPropertyTypeChangedId), "no transition present")
-
-	// A change keeps the last node recorded for it, and is claimed from that
-	// node: a property's own diff replaces the body's it was first given.
-	change := ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, &diff.SchemaDiff{}, "").WithSchema(nil, nullable, "")
-	require.True(t, claimedByTransition(change.schema, change.Id))
-	change = ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, nullable, "").WithSchema(nil, nil, "")
-	require.False(t, claimedByTransition(change.schema, change.Id))
-}
-
-// The claimed change goes, and the others pass through.
-func TestDropClaimed(t *testing.T) {
-	nullable := &diff.SchemaDiff{NullableWrappingDiff: &diff.NullableWrappingDiff{NullabilityAdded: true}}
-	claimed := ApiChange{Id: RequestPropertyEnumValueRemovedId}.WithSchema(nil, nullable, "")
-	kept := ApiChange{Id: RequestParameterBecameNullableId}.WithSchema(nil, nullable, "")
-	component := ComponentChange{Id: APIComponentsSecurityComponentOauthUrlUpdatedId}
-
-	result := dropClaimed(Changes{claimed, kept, component})
-
-	require.Len(t, result, 2)
-	require.Equal(t, RequestParameterBecameNullableId, result[0].GetId())
-	require.Equal(t, component, result[1])
 }

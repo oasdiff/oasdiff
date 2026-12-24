@@ -1,0 +1,74 @@
+description: Exercise processModifiedPropertiesDiff traversal for minimum changes through if/then sub-schemas. Exercise processModifiedPropertiesDiff traversal through 3.1 sub-schema paths (if, then, else, contains, prefixItems, propertyNames, unevaluatedItems, unevaluatedProperties, contentSchema).
+changes:
+    - id: request-property-const-changed
+      level: error
+      text: the `kind` request property const value changed from `typeA` to `typeB`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:25"
+      revision: "21:25"
+    - id: request-property-min-increased
+      level: error
+      text: the `data/then/value` request property's min was increased to `5.00`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "26:25"
+      revision: "26:25"
+    - id: request-property-min-length-increased
+      level: error
+      text: the `data/contains` request property's minLength was increased from `1` to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "34:21"
+      revision: "34:21"
+    - id: request-property-min-length-increased
+      level: error
+      text: the `data/contentSchema` request property's minLength was increased from `1` to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "49:21"
+      revision: "49:21"
+    - id: request-property-min-length-increased
+      level: error
+      text: the `data/else/value` request property's minLength was increased from `1` to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "31:25"
+      revision: "31:25"
+    - id: request-property-min-length-increased
+      level: error
+      text: 'the `data/prefixItems[subschema #1]` request property''s minLength was increased from `1` to `3`'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "37:23"
+      revision: "37:23"
+    - id: request-property-min-length-increased
+      level: error
+      text: the `data/propertyNames` request property's minLength was increased from `1` to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "40:21"
+      revision: "40:21"
+    - id: request-property-min-length-increased
+      level: error
+      text: the `data/unevaluatedItems` request property's minLength was increased from `1` to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "43:21"
+      revision: "43:21"
+    - id: request-property-min-length-increased
+      level: error
+      text: the `data/unevaluatedProperties` request property's minLength was increased from `1` to `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "46:21"
+      revision: "46:21"

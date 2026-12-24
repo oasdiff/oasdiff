@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,10 +11,10 @@ const (
 	RequestParameterExclusiveMinSetId = "request-parameter-exclusive-min-set"
 )
 
-func RequestParameterMinSetCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMinSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if p.SchemaDiff == nil {
 			return
 		}
 		for _, entry := range []struct {
@@ -24,14 +25,14 @@ func RequestParameterMinSetCheck(diffReport *diff.Diff, operationsSources diff.O
 			{RequestParameterMinSetId, "minimum", minimumBound},
 			{RequestParameterExclusiveMinSetId, "exclusiveMinimum", exclusiveMinimumBound},
 		} {
-			value, ok := entry.bound.WasSet(p.paramDiff.SchemaDiff)
+			value, ok := entry.bound.WasSet(p.SchemaDiff)
 			if !ok {
 				continue
 			}
-			_, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, entry.field)
-			result = append(result, p.opInfo.NewApiChange(
+			_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, entry.field)
+			result = append(result, p.NewChange(
 				entry.id,
-				[]any{p.location, p.name, value},
+				[]any{p.Location, p.ParamName, value},
 				boundSetComment,
 			).WithSources(nil, revisionSource))
 		}

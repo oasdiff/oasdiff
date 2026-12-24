@@ -1,0 +1,8 @@
+description: 'An enum added to an unconstrained response body narrows what the server returns: reported once, as safe, not as each value added.'
+changes:
+    - id: response-mediatype-became-enum
+      level: info
+      text: the response schema for the response status `200` was restricted to a list of enum values
+      operation: POST
+      path: /t
+      revision: "13:33"

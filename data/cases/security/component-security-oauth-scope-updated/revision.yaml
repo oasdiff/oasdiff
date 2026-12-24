@@ -1,0 +1,15 @@
+components:
+  securitySchemes:
+    petstore_auth:
+      flows:
+        implicit:
+          authorizationUrl: http://example.org/api/oauth/dialog
+          scopes:
+            read:pets: grants access to pets (deprecated)
+            write:pets: modify pets in your account
+      type: oauth2
+info:
+  title: Security Requirement Example
+  version: 1.0.0
+openapi: 3.0.0
+paths: {}

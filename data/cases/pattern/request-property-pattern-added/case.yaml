@@ -1,0 +1,10 @@
+description: Adding request property pattern.
+changes:
+    - id: request-property-pattern-added
+      level: error
+      text: added the pattern `^\w+$` to the request property `name`
+      comment: This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients
+      operation: POST
+      path: /test
+      base: "23:11"
+      revision: "23:11"

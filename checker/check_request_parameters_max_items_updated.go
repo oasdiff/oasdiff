@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -10,18 +12,18 @@ const (
 	RequestParameterMaxItemsDecreasedId = "request-parameter-max-items-decreased"
 )
 
-func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedParameters(diffReport, operationsSources, config, func(p paramInfo) {
-		if p.paramDiff.SchemaDiff == nil {
+	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
+		if p.SchemaDiff == nil {
 			return
 		}
 
 		// Check for maxItems on the parameter schema itself (for array parameters)
-		maxItemsDiff := p.paramDiff.SchemaDiff.MaxItemsDiff
-		if maxItemsDiff == nil && p.paramDiff.SchemaDiff.ItemsDiff != nil {
+		maxItemsDiff := p.SchemaDiff.MaxItemsDiff
+		if maxItemsDiff == nil && p.SchemaDiff.ItemsDiff != nil {
 			// Fallback: check for maxItems on the items schema (legacy behavior)
-			maxItemsDiff = p.paramDiff.SchemaDiff.ItemsDiff.MaxItemsDiff
+			maxItemsDiff = p.SchemaDiff.ItemsDiff.MaxItemsDiff
 		}
 
 		if maxItemsDiff == nil {
@@ -32,16 +34,16 @@ func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, operationsSourc
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(operationsSources, p.opInfo.methodDiff, p.paramDiff.SchemaDiff, "maxItems")
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "maxItems")
 
 		id := RequestParameterMaxItemsDecreasedId
-		if isIncreasedValue(maxItemsDiff) {
+		if bound.Increased(maxItemsDiff) {
 			id = RequestParameterMaxItemsIncreasedId
 		}
 
-		result = append(result, p.opInfo.NewApiChange(
+		result = append(result, p.NewChange(
 			id,
-			[]any{p.location, p.name, maxItemsDiff.From, maxItemsDiff.To},
+			[]any{p.Location, p.ParamName, maxItemsDiff.From, maxItemsDiff.To},
 			"",
 		).WithSources(baseSource, revisionSource))
 	})

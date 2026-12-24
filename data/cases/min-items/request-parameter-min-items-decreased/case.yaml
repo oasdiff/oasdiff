@@ -1,0 +1,10 @@
+description: Decreasing minItems value of request parameter.
+changes:
+    - id: request-parameter-min-items-decreased
+      level: info
+      text: for the `query` request parameter `category`, the minItems was decreased from `3` to `2`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "24:13"
+      revision: "24:13"

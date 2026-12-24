@@ -1,0 +1,11 @@
+description: Deprecating an operation with a deprecation policy but without specifying sunset date is breaking.
+options:
+    deprecation-days-beta: 30
+    deprecation-days-stable: 100
+changes:
+    - id: api-deprecated-sunset-missing
+      level: error
+      text: sunset date is missing for deprecated API
+      operation: GET
+      path: /api/test
+      revision: "12:7"

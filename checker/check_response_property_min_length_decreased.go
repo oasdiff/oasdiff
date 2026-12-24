@@ -1,8 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,33 +12,33 @@ const (
 	ResponsePropertyMinLengthDecreasedId = "response-property-min-length-decreased"
 )
 
-func ResponsePropertyMinLengthDecreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyMinLengthDecreasedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minLengthDiff := info.schemaDiff.MinLengthDiff; minLengthDiff != nil &&
-			!uintBoundUnset(minLengthDiff) && isDecreasedValue(minLengthDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minLength")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if minLengthDiff := info.SchemaDiff.MinLengthDiff; minLengthDiff != nil &&
+			!bound.UintUnset(minLengthDiff) && bound.Decreased(minLengthDiff) {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minLength")
+			result = append(result, info.NewChange(
 				ResponseBodyMinLengthDecreasedId,
 				[]any{minLengthDiff.From, minLengthDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			minLengthDiff := p.propertyDiff.MinLengthDiff
-			if minLengthDiff == nil || uintBoundUnset(minLengthDiff) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minLengthDiff := p.PropertyDiff.MinLengthDiff
+			if minLengthDiff == nil || bound.UintUnset(minLengthDiff) {
 				return
 			}
-			if !isDecreasedValue(minLengthDiff) {
+			if !bound.Decreased(minLengthDiff) {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minLength")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minLength")
+			result = append(result, p.NewChange(
 				ResponsePropertyMinLengthDecreasedId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), minLengthDiff.From, minLengthDiff.To, info.responseStatus},
+				[]any{p.FullName(), minLengthDiff.From, minLengthDiff.To, info.ResponseStatus},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

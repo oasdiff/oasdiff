@@ -1,0 +1,44 @@
+description: Removing contains constraint from request and response property.
+changes:
+    - id: response-property-contains-removed
+      level: error
+      text: removed 'contains' constraint from the `tags` response property for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "35:21"
+    - id: response-property-max-contains-unset
+      level: error
+      text: the `tags` response property's maxContains was unset from `3` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "38:21"
+    - id: response-property-min-contains-unset
+      level: error
+      text: the `tags` response property's minContains was unset from `1` for the response status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "37:21"
+    - id: request-property-contains-removed
+      level: info
+      text: removed 'contains' constraint from the request property `tags`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:19"
+    - id: request-property-max-contains-unset
+      level: info
+      text: the `tags` request property's maxContains was unset from `3`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "22:19"
+    - id: request-property-min-contains-unset
+      level: info
+      text: the `tags` request property's minContains was unset from `1`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "21:19"

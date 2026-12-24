@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: shared schema in a request header
+  version: 1.0.0
+paths:
+  /example:
+    post:
+      parameters:
+        - name: X-Options
+          in: header
+          schema:
+            type: object
+            properties:
+              left:
+                $ref: '#/components/schemas/Shared'
+              right:
+                $ref: '#/components/schemas/Shared'
+      responses:
+        '200':
+          description: ok
+components:
+  schemas:
+    Shared:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string

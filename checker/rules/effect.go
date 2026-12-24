@@ -26,6 +26,20 @@ const (
 	EffectViolation
 )
 
+// Reversed returns the effect the change has under `not`: a value is valid
+// against `not` when it is invalid against the schema inside it, so narrowing
+// that schema widens what is accepted and widening it narrows. An effect with
+// no direction is its own reverse.
+func (e Effect) Reversed() Effect {
+	switch e {
+	case EffectNarrows:
+		return EffectWidens
+	case EffectWidens:
+		return EffectNarrows
+	}
+	return e
+}
+
 func (e Effect) String() string {
 	switch e {
 	case EffectWidens:

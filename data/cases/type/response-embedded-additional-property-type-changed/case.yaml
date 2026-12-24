@@ -1,0 +1,10 @@
+description: Changing an embedded additionalResponse property schema type from integer to string is breaking.
+changes:
+    - id: response-property-type-changed
+      level: error
+      text: the `composite-property/additionalProperties/property1` response's property `type` changed from `integer` to `string` for status `200`
+      operation: GET
+      operationId: get_value
+      path: /value
+      base: "11:11"
+      revision: "11:11"

@@ -1,0 +1,34 @@
+description: A change to the root security is reported on each operation that inherits it, of a path and of a webhook, and not on a webhook operation with its own security.
+changes:
+    - id: api-security-removed
+      level: error
+      text: the endpoint scheme security `basic` was removed from the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      base: "5:1"
+    - id: api-security-removed
+      level: error
+      text: the endpoint scheme security `basic` was removed from the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: POST
+      operationId: orderUpdatedHandler
+      path: webhook:orderUpdated
+      base: "5:1"
+    - id: api-security-added
+      level: info
+      text: the endpoint scheme security `bearer` was added to the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      revision: "5:1"
+    - id: api-security-added
+      level: info
+      text: the endpoint scheme security `bearer` was added to the API
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: POST
+      operationId: orderUpdatedHandler
+      path: webhook:orderUpdated
+      revision: "5:1"

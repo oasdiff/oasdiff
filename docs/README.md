@@ -18,48 +18,18 @@ No install needed — try it with Docker against two sample specs:
 
 ```bash
 docker run --rm -t tufin/oasdiff changelog \
-  https://raw.githubusercontent.com/oasdiff/oasdiff/main/data/openapi-test1.yaml \
-  https://raw.githubusercontent.com/oasdiff/oasdiff/main/data/openapi-test5.yaml
+  https://raw.githubusercontent.com/oasdiff/oasdiff/main/examples/base.yaml \
+  https://raw.githubusercontent.com/oasdiff/oasdiff/main/examples/revision.yaml
 ```
 
 That prints a human-readable changelog of the changes that can affect API consumers, breaking and non-breaking. Swap `changelog` for `breaking` to see only the changes that break existing API clients, or `diff` for the full machine-readable diff of the API definition, including documentation-only edits.
 
-## Installation
-
-### Install with Go
-```bash
-go install github.com/oasdiff/oasdiff@latest
-```
-
-### Install on macOS with Brew
-```bash
-brew install oasdiff
-```
-
-### Install on macOS and Linux using curl
-
-The [install.sh](../install.sh) script downloads the latest oasdiff binary into `/usr/local/bin`:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | sh
-```
-
-To pin a specific version, set the `version` env var:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.11.7 sh
-```
-
-### Install with asdf
-
-https://github.com/oasdiff/asdf-oasdiff
-
-### Download a binary
-Pre-built binaries for macOS, Linux, and Windows (both x86_64 and arm64) are on the [releases page](https://github.com/oasdiff/oasdiff/releases/).
-
 ## Documentation
 
 Grouped by what you're trying to do. New to oasdiff? Start with **Commands**.
+
+### Installation
+- [Install oasdiff](INSTALL.md): with Homebrew, npm, Go, curl or asdf, or download a binary
 
 ### Commands
 The top-level subcommands, grouped as in `oasdiff --help`.
@@ -112,7 +82,7 @@ How oasdiff pairs up base and revision and what counts as a difference.
 Align each spec before diffing so equivalent things line up.
 
 - [Merge `allOf` schemas](ALLOF.md)
-- [Merge common (path-level) parameters](COMMON-PARAMS.md)
+- [Path-level parameters](COMMON-PARAMS.md): `breaking` and `changelog` check them on every operation under the path; `diff` compares them where they are written, or merged with `--flatten-params`
 - [Path prefix modification](PATH-PREFIX.md): strip or add a prefix so a moved API still matches
 - [Case-insensitive header comparison](HEADER-DIFF.md): treat `Content-Type` and `content-type` as the same header
 

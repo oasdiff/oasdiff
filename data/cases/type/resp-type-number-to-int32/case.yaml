@@ -1,0 +1,9 @@
+description: Changing response's body schema type from number/none to integer/int32 is not breaking.
+changes:
+    - id: response-body-type-specialized
+      level: info
+      text: the response's body `type/format` was narrowed from `number` to `integer/int32` for status `200`
+      operation: GET
+      path: /test
+      base: "13:33"
+      revision: "14:33"

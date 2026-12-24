@@ -1,0 +1,8 @@
+description: A request header's property that became required is reported at the property, so the other place is the same property under right.
+changes:
+    - id: request-header-property-became-required
+      level: error
+      text: 'the `X-Options` request header''s property `left/id` became required (shared schema: `Shared`, also at `right/id`)'
+      operation: POST
+      path: /example
+      revision: "26:11"

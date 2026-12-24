@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info:
+  title: Header with allowReserved
+  version: 1.0.0
+paths:
+  /items:
+    get:
+      responses:
+        "200":
+          description: OK
+          headers:
+            X-Rate-Limit:
+              allowReserved: true
+              schema:
+                type: integer

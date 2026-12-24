@@ -1,0 +1,8 @@
+description: Deleting a deprecated operation without sunset date is not breaking.
+changes:
+    - id: api-removed-with-deprecation
+      level: info
+      text: API removed with deprecation
+      operation: GET
+      path: /api/test
+      base: "11:5"

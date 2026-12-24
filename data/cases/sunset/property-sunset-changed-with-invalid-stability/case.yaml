@@ -1,0 +1,23 @@
+description: Deleting the sunset date of a deprecated property is reported even when the stability level does not parse, which only the grace period needs.
+changes:
+    - id: api-invalid-stability-level
+      level: error
+      text: stability level `[34,105,110,118,97,108,105,100,45,115,116,97,98,105,108,105,116,121,34]` is not one of `draft`, `alpha`, `beta` or `stable`
+      operation: POST
+      operationId: createTest
+      path: /test
+      revision: "45:13"
+    - id: request-property-sunset-deleted
+      level: error
+      text: request property `oldField` sunset date removed, but deprecated=true kept
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "36:11"
+    - id: response-property-sunset-deleted
+      level: error
+      text: response property `legacyField` sunset date removed, but deprecated=true kept
+      operation: POST
+      operationId: createTest
+      path: /test
+      base: "47:11"

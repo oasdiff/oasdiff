@@ -1,0 +1,8 @@
+description: Deleting sunset header for a deprecated parameter is breaking.
+changes:
+    - id: request-parameter-sunset-deleted
+      level: error
+      text: '`query` request parameter `id` sunset date removed, but deprecated=true kept'
+      operation: GET
+      path: /api/test
+      base: "23:7"

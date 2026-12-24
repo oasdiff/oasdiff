@@ -1,0 +1,8 @@
+description: Changing an existing property in request body to required is breaking.
+changes:
+    - id: request-property-became-required
+      level: error
+      text: the request property `id` became required
+      operation: POST
+      path: /test
+      revision: "14:19"

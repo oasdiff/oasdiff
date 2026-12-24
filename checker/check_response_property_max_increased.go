@@ -1,8 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,48 +14,48 @@ const (
 	ResponsePropertyExclusiveMaxIncreasedId = "response-property-exclusive-max-increased"
 )
 
-func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if maxDiff := info.schemaDiff.MaxDiff; maxDiff != nil &&
-			maxDiff.From != nil && maxDiff.To != nil && isIncreasedValue(maxDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "maximum")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if maxDiff := info.SchemaDiff.MaxDiff; maxDiff != nil &&
+			maxDiff.From != nil && maxDiff.To != nil && bound.Increased(maxDiff) {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "maximum")
+			result = append(result, info.NewChange(
 				ResponseBodyMaxIncreasedId,
 				[]any{maxDiff.From, maxDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
-		if exMaxDiff := info.schemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
-			exMaxDiff.From != nil && exMaxDiff.To != nil && isIncreasedValue(exMaxDiff) {
-			exBaseSource, exRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "exclusiveMaximum")
-			result = append(result, info.newChange(
+		if exMaxDiff := info.SchemaDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
+			exMaxDiff.From != nil && exMaxDiff.To != nil && bound.Increased(exMaxDiff) {
+			exBaseSource, exRevisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "exclusiveMaximum")
+			result = append(result, info.NewChange(
 				ResponseBodyExclusiveMaxIncreasedId,
 				[]any{exMaxDiff.From, exMaxDiff.To},
 				"",
 			).WithSources(exBaseSource, exRevisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			propName := p.FullName()
 
-			if maxDiff := p.propertyDiff.MaxDiff; maxDiff != nil &&
-				maxDiff.To != nil && maxDiff.From != nil && isIncreasedValue(maxDiff) {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "maximum")
-				result = append(result, p.newChange(
+			if maxDiff := p.PropertyDiff.MaxDiff; maxDiff != nil &&
+				maxDiff.To != nil && maxDiff.From != nil && bound.Increased(maxDiff) {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "maximum")
+				result = append(result, p.NewChange(
 					ResponsePropertyMaxIncreasedId,
-					[]any{propName, maxDiff.From, maxDiff.To, info.responseStatus},
+					[]any{propName, maxDiff.From, maxDiff.To, info.ResponseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}
 
-			if exMaxDiff := p.propertyDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
-				exMaxDiff.To != nil && exMaxDiff.From != nil && isIncreasedValue(exMaxDiff) {
-				propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "exclusiveMaximum")
-				result = append(result, p.newChange(
+			if exMaxDiff := p.PropertyDiff.ExclusiveMaxDiff; exMaxDiff != nil &&
+				exMaxDiff.To != nil && exMaxDiff.From != nil && bound.Increased(exMaxDiff) {
+				propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "exclusiveMaximum")
+				result = append(result, p.NewChange(
 					ResponsePropertyExclusiveMaxIncreasedId,
-					[]any{propName, exMaxDiff.From, exMaxDiff.To, info.responseStatus},
+					[]any{propName, exMaxDiff.From, exMaxDiff.To, info.ResponseStatus},
 					"",
 				).WithSources(propBaseSource, propRevisionSource))
 			}

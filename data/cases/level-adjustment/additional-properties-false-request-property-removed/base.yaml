@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: {title: a property removed from a request object that allows no additional properties, version: "1"}
+paths:
+  /pets:
+    post:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              keep: {type: string}
+              gone: {type: string}
+        - name: sort
+          in: query
+          schema:
+            type: object
+            properties:
+              keep: {type: string}
+              gone: {type: string}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              patternProperties:
+                "^x-": {type: string}
+              properties:
+                keep: {type: string}
+                gone: {type: string}
+                x-trace: {type: string}
+                internal: {type: string, readOnly: true}
+                open:
+                  type: object
+                  properties:
+                    keep: {type: string}
+                    gone: {type: string}
+      responses:
+        "200":
+          description: OK

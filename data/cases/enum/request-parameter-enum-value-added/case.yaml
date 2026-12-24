@@ -1,0 +1,9 @@
+description: Adding an enum value to request parameter.
+changes:
+    - id: request-parameter-enum-value-added
+      level: info
+      text: added the new enum value `available` to the `query` request parameter `status`
+      operation: GET
+      operationId: getTest
+      path: /test
+      revision: "15:17"

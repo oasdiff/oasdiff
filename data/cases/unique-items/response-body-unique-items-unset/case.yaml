@@ -1,0 +1,9 @@
+description: Unsetting response body uniqueItems.
+changes:
+    - id: response-body-unique-items-unset
+      level: error
+      text: the response's body uniqueItems was unset
+      operation: PUT
+      operationId: setTags
+      path: /tags
+      base: "25:33"

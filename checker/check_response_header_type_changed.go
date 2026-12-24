@@ -1,7 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/typeformat"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -27,15 +29,15 @@ const (
 // change (the value "123" is still valid text a string client reads), while
 // dropping a format a client parses -- the motivating case, Retry-After
 // string/date-time -> integer -- is breaking on the format axis.
-func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
-	walkModifiedResponseHeaders(diffReport, operationsSources, config, func(h headerInfo) {
+	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
 		// Only the simple schema serialization (the common case), where
 		// the value is text on the wire and non-strongly-typed. A header
 		// serialized via `content` (e.g. content: application/json)
 		// produces a ContentDiff, not a SchemaDiff, and would be
 		// strongly typed; that is a separate slice, not covered here.
-		schemaDiff := h.headerDiff.SchemaDiff
+		schemaDiff := h.SchemaDiff
 		if schemaDiff == nil || schemaDiff.Base == nil || schemaDiff.Revision == nil {
 			return
 		}
@@ -52,12 +54,12 @@ func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, operationsSources dif
 		id, comment := responseTypeChangeId(typeDiff, formatDiff, false, ResponseHeaderTypeCompatibleCommentId, schemaDiff,
 			ResponseHeaderTypeSpecializedId, ResponseHeaderTypeCompatibleId, ResponseHeaderTypeGeneralizedId, ResponseHeaderTypeChangedId)
 
-		baseSource, revisionSource := location.HeaderSources(operationsSources, h.opInfo.methodDiff, h.responseDiff, h.name)
-		result = append(result, h.opInfo.NewApiChange(
+		baseSource, revisionSource := location.HeaderSources(h.OpInfo, h.ResponseDiff, h.HeaderDiff)
+		result = append(result, h.NewChange(
 			id,
-			[]any{h.name, getTypeFormatDimension(schemaDiff), getBaseTypeFormat(schemaDiff), getRevisionTypeFormat(schemaDiff), h.responseStatus},
+			[]any{h.HeaderName, typeformat.Dimension(schemaDiff), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff), h.ResponseStatus},
 			comment,
-		).WithSchema(schemaDiff, schemaDiff, "").WithSources(baseSource, revisionSource))
+		).WithSources(baseSource, revisionSource))
 	})
 	return result
 }

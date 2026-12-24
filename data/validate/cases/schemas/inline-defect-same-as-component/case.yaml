@@ -1,0 +1,14 @@
+description: An inline schema of an operation with the same defect as a component. They are two defects, told apart by their location and by the operation of the inline one.
+findings:
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      operation: GET
+      path: /things
+      section: paths
+      location: "14:17"
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "18:7"

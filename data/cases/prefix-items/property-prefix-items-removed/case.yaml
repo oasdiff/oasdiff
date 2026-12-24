@@ -1,0 +1,18 @@
+description: Removing prefixItems from request and response property.
+changes:
+    - id: request-property-prefix-items-removed
+      level: warning
+      text: 'removed `subschema #1` from the `details` request property ''prefixItems'' list'
+      comment: 'This is a warning because oasdiff cannot determine whether the change is breaking. An array position not covered by prefixItems is validated against the items schema: when items is absent the position accepts any value, and when items is false it allows no value, so this change may either reject arrays that were previously valid or allow arrays that previously were not.'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "19:19"
+    - id: response-property-prefix-items-removed
+      level: warning
+      text: 'removed `subschema #1` from the `details` response property ''prefixItems'' list for the response status `200`'
+      comment: 'This is a warning because oasdiff cannot determine whether the change is breaking. An array position not covered by prefixItems is validated against the items schema: when items is absent the position accepts any value, and when items is false it allows no value, so this change may either reject arrays that were previously valid or allow arrays that previously were not.'
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "33:21"

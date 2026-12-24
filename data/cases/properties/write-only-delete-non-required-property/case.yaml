@@ -1,0 +1,23 @@
+description: 'Deleting a non-required non-write-only property is breaking on the request side only: a client that conformed already tolerates the property''s absence in a response, so its removal there is reported at info level.'
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `test`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "58:9"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `test` from the response with the `200` status
+      operation: POST
+      operationId: createOneGroup
+      path: /api/atlas/v1.0/groups
+      base: "58:9"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `test` from the response with the `200` status
+      operation: GET
+      operationId: returnOneGroup
+      path: /api/atlas/v1.0/groups/{groupId}
+      base: "58:9"

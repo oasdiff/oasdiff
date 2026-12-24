@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info: {title: t, version: "1"}
+paths:
+  /pets:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              not:
+                type: object
+                additionalProperties: false
+                properties:
+                  a: {type: string}
+                  b: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                not:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    a: {type: string}
+

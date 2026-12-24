@@ -1,0 +1,10 @@
+openapi: 3.0.0
+info:
+  title: Security Requirement Example
+  version: 1.0.0
+paths: {}
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic

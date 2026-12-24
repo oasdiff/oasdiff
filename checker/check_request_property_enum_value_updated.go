@@ -3,8 +3,9 @@ package checker
 import (
 	"fmt"
 
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/internal/values"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -14,35 +15,35 @@ const (
 	RequestPropertyEnumValueAddedId           = "request-property-enum-value-added"
 )
 
-func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		info.walkProperties(func(p propertyInfo) {
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			propName := p.FullName()
 
-			for _, enumVal := range deletedEnumValues(p.propertyDiff) {
-				baseSource, revisionSource := location.SchemaDeletedItemSources(operationsSources, info.operationItem, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+			for _, enumVal := range values.DeletedEnumValues(p.PropertyDiff) {
+				baseSource, revisionSource := location.SchemaDeletedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
 
 				id := RequestPropertyEnumValueRemovedId
-				if p.propertyDiff.Revision.ReadOnly {
+				if p.PropertyDiff.Revision.ReadOnly {
 					id = RequestReadOnlyPropertyEnumValueRemovedId
 				}
 
-				result = append(result, p.newChange(
+				result = append(result, p.NewChange(
 					id,
 					[]any{enumVal, propName},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).WithSources(baseSource, revisionSource).WithAdjustments(p.RemovedEnumValueAdjustments(enumVal)))
 			}
 
-			for _, enumVal := range addedEnumValues(p.propertyDiff) {
-				baseSource, revisionSource := location.SchemaAddedItemSources(operationsSources, info.operationItem, p.propertyDiff, "enum", fmt.Sprintf("%v", enumVal))
-				result = append(result, p.newChange(
+			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
+				baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, p.PropertyDiff, "enum", fmt.Sprintf("%v", enumVal))
+				result = append(result, p.NewChange(
 					RequestPropertyEnumValueAddedId,
 					[]any{enumVal, propName},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).WithSources(baseSource, revisionSource).WithAdjustments(p.AddedEnumValueAdjustments(enumVal)))
 			}
 		})
 	})

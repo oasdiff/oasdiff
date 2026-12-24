@@ -1,8 +1,8 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -13,37 +13,37 @@ const (
 	ResponsePropertyAnyOfRemovedId = "response-property-any-of-removed"
 )
 
-func ResponsePropertyAnyOfUpdatedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func ResponsePropertyAnyOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedResponseSchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if info.schemaDiff.AnyOfDiff != nil {
-			if added := info.schemaDiff.AnyOfDiff.Added; len(added) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.operationItem, info.schemaDiff, "anyOf", -1, added[0].Index)
-				result = append(result, info.newChange(ResponseBodyAnyOfAddedId, []any{added.String(), info.responseStatus}, "").
+	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if info.SchemaDiff.AnyOfDiff != nil {
+			if added := info.SchemaDiff.AnyOfDiff.Added; len(added) > 0 {
+				baseSource, revisionSource := location.SubschemaSources(info.OpInfo, info.SchemaDiff, "anyOf", -1, added[0].Index)
+				result = append(result, info.NewChange(ResponseBodyAnyOfAddedId, []any{added.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
-			if deleted := info.schemaDiff.AnyOfDiff.Deleted; len(deleted) > 0 {
-				baseSource, revisionSource := location.SubschemaSources(operationsSources, info.operationItem, info.schemaDiff, "anyOf", deleted[0].Index, -1)
-				result = append(result, info.newChange(ResponseBodyAnyOfRemovedId, []any{deleted.String(), info.responseStatus}, "").
+			if deleted := info.SchemaDiff.AnyOfDiff.Deleted; len(deleted) > 0 {
+				baseSource, revisionSource := location.SubschemaSources(info.OpInfo, info.SchemaDiff, "anyOf", deleted[0].Index, -1)
+				result = append(result, info.NewChange(ResponseBodyAnyOfRemovedId, []any{deleted.String(), info.ResponseStatus}, "").
 					WithSources(baseSource, revisionSource))
 			}
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			if p.propertyDiff.AnyOfDiff == nil {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if p.PropertyDiff.AnyOfDiff == nil {
 				return
 			}
-			propName := schemawalk.PropertyFullName(p.propertyPath, p.propertyName)
+			propName := p.FullName()
 
-			if added := p.propertyDiff.AnyOfDiff.Added; len(added) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.operationItem, p.propertyDiff, "anyOf", -1, added[0].Index)
-				result = append(result, p.newChange(ResponsePropertyAnyOfAddedId, []any{added.String(), propName, info.responseStatus}, "").
+			if added := p.PropertyDiff.AnyOfDiff.Added; len(added) > 0 {
+				propBaseSource, propRevisionSource := location.SubschemaSources(info.OpInfo, p.PropertyDiff, "anyOf", -1, added[0].Index)
+				result = append(result, p.NewChange(ResponsePropertyAnyOfAddedId, []any{added.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
-			if deleted := p.propertyDiff.AnyOfDiff.Deleted; len(deleted) > 0 {
-				propBaseSource, propRevisionSource := location.SubschemaSources(operationsSources, info.operationItem, p.propertyDiff, "anyOf", deleted[0].Index, -1)
-				result = append(result, p.newChange(ResponsePropertyAnyOfRemovedId, []any{deleted.String(), propName, info.responseStatus}, "").
+			if deleted := p.PropertyDiff.AnyOfDiff.Deleted; len(deleted) > 0 {
+				propBaseSource, propRevisionSource := location.SubschemaSources(info.OpInfo, p.PropertyDiff, "anyOf", deleted[0].Index, -1)
+				result = append(result, p.NewChange(ResponsePropertyAnyOfRemovedId, []any{deleted.String(), propName, info.ResponseStatus}, "").
 					WithSources(propBaseSource, propRevisionSource))
 			}
 		})

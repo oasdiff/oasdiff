@@ -1,0 +1,10 @@
+description: Decreasing request property maximum value.
+changes:
+    - id: request-property-max-decreased
+      level: error
+      text: the `name` request property's max was decreased to `10.00`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "17:19"
+      revision: "15:37"

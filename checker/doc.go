@@ -11,7 +11,7 @@ breaking changes and other notable differences. It supports both path operations
 The main entry point is CheckBackwardCompatibility:
 
 	diffReport, _ := diff.Get(config, spec1, spec2)
-	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllRules()), diffReport, operationsSources)
+	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllRules()), diffReport)
 
 # Configuration
 
@@ -43,10 +43,15 @@ This metadata enables filtering and categorization of changes.
 
 # Webhooks
 
-Webhooks are handled by merging modified webhooks into PathsDiff with a "webhook:" prefix,
-allowing all path/operation rules to apply without duplication. Added/deleted webhooks are
-handled separately by WebhookUpdatedCheck since PathsDiff.Added/Deleted require lookup in
-openapi3.Paths objects that don't contain webhooks.
+The walkers that give the checks their operations go over the modified webhooks after the
+modified paths, so every rule about an operation applies to the operations of a webhook. A
+change in a webhook is printed with the path "webhook:" followed by the name of the webhook.
+An added or removed webhook is reported once for each of its operations, as an added or
+removed path is. A removed one follows the deprecation process.
+
+A webhook reverses the roles of an operation: the API provider sends the request and the API
+consumer receives it. ApiChange.adjustLevel therefore derives the level of a change in a webhook with the
+request and response sides swapped (see internal/adjust).
 
 # Localization
 

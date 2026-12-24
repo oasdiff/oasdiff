@@ -1,0 +1,17 @@
+description: Changing request parameter type to enum.
+changes:
+    - id: request-parameter-became-enum
+      level: error
+      text: the `path` request parameter `groupId` was restricted to a list of enum values
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      revision: "22:13"
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `path` request parameter `groupId`, the `type` was changed from `string` to `integer`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "21:13"
+      revision: "21:13"

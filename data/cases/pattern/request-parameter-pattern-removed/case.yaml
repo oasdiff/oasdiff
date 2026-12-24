@@ -1,0 +1,8 @@
+description: Removing pattern from request parameters.
+changes:
+    - id: request-parameter-pattern-removed
+      level: info
+      text: removed the pattern `^\w+$` from the `query` request parameter `category`
+      operation: POST
+      path: /test
+      base: "14:13"

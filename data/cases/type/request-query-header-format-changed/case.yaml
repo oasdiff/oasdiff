@@ -1,0 +1,10 @@
+description: Changing request header parameter format.
+changes:
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `header` request parameter `X-Request-ID`, the `format` was changed from `uuid` to `uri`
+      operation: POST
+      operationId: createOneGroup
+      path: /api/v1.0/groups
+      base: "34:13"
+      revision: "49:13"

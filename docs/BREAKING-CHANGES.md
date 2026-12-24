@@ -83,21 +83,21 @@ How oasdiff pairs up base and revision and what counts as a difference.
 
 - [Endpoint matching](MATCHING-ENDPOINTS.md): rename a path parameter without it counting as a new endpoint (`--include-path-params` turns this off)
 - [Subschema matching](MATCHING-SUBSCHEMAS.md): move an inline schema into `components` without a false report (`--match-inline-refs=false` turns this off)
+- [Path-level parameters](COMMON-PARAMS.md): a parameter declared once for a whole path is checked on every operation under it, and moving it between the path and its operations is not a change
+- [Case-insensitive header comparison](HEADER-DIFF.md): `Content-Type` and `content-type` are the same header, so renaming a header only in case is not a change
 - [Enum values](EXTENSIBLE-ENUM.md): add a value to an enum that clients receive, with `x-extensible-enum`
 
 ### Normalization
 Align each spec before comparing so equivalent things line up.
 
 - [Merge `allOf` schemas](ALLOF.md): get exact results, not warnings, for schemas that use `allOf`, with `--flatten-allof`
-- [Merge common (path-level) parameters](COMMON-PARAMS.md): handle parameters declared once for a whole path, with `--flatten-params`
 - [Path prefix modification](PATH-PREFIX.md): compare an API that moved to a new base path, with `--prefix-base`, `--prefix-revision`, `--strip-prefix-base` and `--strip-prefix-revision`
-- [Case-insensitive header comparison](HEADER-DIFF.md): treat `Content-Type` and `content-type` as the same header (`--case-insensitive-headers=false` turns this off)
 
 ### API lifecycle
 Communicate intent across versions.
 
 - [Deprecate APIs and parameters](DEPRECATION.md): remove an endpoint, parameter or property after giving clients time, set with `--deprecation-days-stable` and `--deprecation-days-beta`
-- [API stability levels](STABILITY.md): let draft, alpha and beta endpoints change freely, with `--stability-level`
+- [API stability levels](STABILITY.md): let endpoints below a stability level change freely, draft and alpha by default, with `--stability-level`
 - [Version bumps](VERSIONING.md): allow breaking changes only in a new major version, with `--fail-on MISSING-VERSION-BUMP`
 
 ### Filtering changes
@@ -126,5 +126,13 @@ Shape and enrich the report.
 - [Schemas used in several places](SHARED-SCHEMAS.md): a change to a shared schema is reported once
 
 ## Known Limitations
-- no checks for request parameters that use `content` instead of `schema`
-- no checks for `callback`s
+- no checks for request parameters that use `content` instead of `schema` ([#1166](https://github.com/oasdiff/oasdiff/issues/1166))
+- no checks for `callback`s ([#1161](https://github.com/oasdiff/oasdiff/issues/1161))
+- no checks for the properties of a response header's object schema ([#1117](https://github.com/oasdiff/oasdiff/issues/1117))
+- `unevaluatedProperties: false` is not treated like `additionalProperties: false` when a property is added to a response object or removed from a request object ([#1513](https://github.com/oasdiff/oasdiff/issues/1513))
+- `patternProperties` is matched with Go's regular expressions, which lack some of the syntax JSON Schema allows ([#1514](https://github.com/oasdiff/oasdiff/issues/1514))
+- every schema in an OpenAPI 3.1 document is read as JSON Schema 2020-12, whatever its `$schema` or the document's `jsonSchemaDialect` says ([#1511](https://github.com/oasdiff/oasdiff/issues/1511))
+- for a property of a parameter's schema ([#1515](https://github.com/oasdiff/oasdiff/issues/1515)):
+  - a new required property is reported with the same id whether or not it has a default value
+  - in a header, a new required property and a property that became required keep the ids `new-required-request-header-property` and `request-header-property-became-required`; in a query, path or cookie parameter they are `new-required-request-parameter-property` and `request-parameter-property-became-required`
+  - in a header, a property restricted to an enum keeps the id `request-header-property-became-enum`; in a query, path or cookie parameter it is `request-parameter-property-became-enum`

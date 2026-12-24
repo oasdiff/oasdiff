@@ -1,8 +1,9 @@
 package checker
 
 import (
+	"github.com/oasdiff/oasdiff/checker/internal/bound"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -11,33 +12,33 @@ const (
 	RequestPropertyMinPropertiesIncreasedId = "request-property-min-properties-increased"
 )
 
-func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyMinPropertiesIncreasedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if minPropertiesDiff := info.schemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
-			!uintBoundSet(minPropertiesDiff) && isIncreasedValue(minPropertiesDiff) {
-			baseSource, revisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, info.schemaDiff, "minProperties")
-			result = append(result, info.newChange(
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if minPropertiesDiff := info.SchemaDiff.MinPropsDiff; minPropertiesDiff != nil &&
+			!bound.UintSet(minPropertiesDiff) && bound.Increased(minPropertiesDiff) {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "minProperties")
+			result = append(result, info.NewChange(
 				RequestBodyMinPropertiesIncreasedId,
 				[]any{minPropertiesDiff.To},
 				"",
 			).WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			minPropertiesDiff := p.propertyDiff.MinPropsDiff
-			if minPropertiesDiff == nil || uintBoundSet(minPropertiesDiff) {
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			minPropertiesDiff := p.PropertyDiff.MinPropsDiff
+			if minPropertiesDiff == nil || bound.UintSet(minPropertiesDiff) {
 				return
 			}
-			if !isIncreasedValue(minPropertiesDiff) {
+			if !bound.Increased(minPropertiesDiff) {
 				return
 			}
 
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(operationsSources, info.operationItem, p.propertyDiff, "minProperties")
-			result = append(result, p.newChange(
+			propBaseSource, propRevisionSource := location.SchemaFieldSources(info.OpInfo, p.PropertyDiff, "minProperties")
+			result = append(result, p.NewChange(
 				RequestPropertyMinPropertiesIncreasedId,
-				[]any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName), minPropertiesDiff.To},
+				[]any{p.FullName(), minPropertiesDiff.To},
 				"",
 			).WithSources(propBaseSource, propRevisionSource))
 		})

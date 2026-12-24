@@ -1,0 +1,9 @@
+description: A number removed from the x-extensible-enum of a request property is written as it is in the spec.
+changes:
+    - id: request-property-x-extensible-enum-value-removed
+      level: error
+      text: removed the x-extensible-enum value `3` of the request property `name`
+      operation: POST
+      operationId: addPet
+      path: /pets
+      base: "20:23"

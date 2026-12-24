@@ -1,0 +1,9 @@
+description: Widening a response header's type (integer -> number, the server may now return values the client can't handle) is breaking, reported as generalized.
+changes:
+    - id: response-header-type-generalized
+      level: error
+      text: the `X-RateLimit-Limit` response header's `type` was widened from `integer` to `number` for the status `default`
+      operation: GET
+      path: /api/{domain}/{project}/install-command
+      base: "52:13"
+      revision: "52:13"

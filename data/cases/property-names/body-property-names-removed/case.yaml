@@ -1,0 +1,16 @@
+description: Removing propertyNames from request and response body.
+changes:
+    - id: response-body-property-names-removed
+      level: error
+      text: removed 'propertyNames' constraint from the response body for the status `200`
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "29:17"
+    - id: request-body-property-names-removed
+      level: info
+      text: removed 'propertyNames' constraint from the request body
+      operation: POST
+      operationId: createProduct
+      path: /products
+      base: "17:15"

@@ -1,7 +1,8 @@
 package checker
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
+	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
+	"github.com/oasdiff/oasdiff/checker/internal/nullchange"
 	"github.com/oasdiff/oasdiff/diff"
 )
 
@@ -12,20 +13,20 @@ const (
 	RequestPropertyBecomeNullableId    = "request-property-became-nullable"
 )
 
-func RequestPropertyBecameNotNullableCheck(diffReport *diff.Diff, operationsSources diff.OperationsSourcesMap, config *Config) Changes {
+func RequestPropertyBecameNotNullableCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 
-	walkModifiedRequestBodySchemas(diffReport, operationsSources, config, func(info mediaTypeInfo) {
-		if id, comment := nullabilityChangeId(nil, info.schemaDiff, RequestBodyBecomeNullableId, RequestBodyBecomeNotNullableId); id != "" {
-			baseSource, revisionSource := nullabilitySources(operationsSources, info.operationItem, info.schemaDiff)
-			result = append(result, info.newChange(id, nil, comment).
+	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if id, comment := nullchange.ChangeId(nil, info.SchemaDiff, RequestBodyBecomeNullableId, RequestBodyBecomeNotNullableId); id != "" {
+			baseSource, revisionSource := nullchange.Sources(info.OpInfo, info.SchemaDiff)
+			result = append(result, info.NewChange(id, nil, comment).
 				WithSources(baseSource, revisionSource))
 		}
 
-		info.walkProperties(func(p propertyInfo) {
-			if id, comment := nullabilityChangeId(p.parent, p.propertyDiff, RequestPropertyBecomeNullableId, RequestPropertyBecomeNotNullableId); id != "" {
-				propBaseSource, propRevisionSource := nullabilitySources(operationsSources, info.operationItem, p.propertyDiff)
-				result = append(result, p.newChange(id, []any{schemawalk.PropertyFullName(p.propertyPath, p.propertyName)}, comment).
+		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
+			if id, comment := nullchange.ChangeId(p.Parent, p.PropertyDiff, RequestPropertyBecomeNullableId, RequestPropertyBecomeNotNullableId); id != "" {
+				propBaseSource, propRevisionSource := nullchange.Sources(info.OpInfo, p.PropertyDiff)
+				result = append(result, p.NewChange(id, []any{p.FullName()}, comment).
 					WithSources(propBaseSource, propRevisionSource))
 			}
 		})

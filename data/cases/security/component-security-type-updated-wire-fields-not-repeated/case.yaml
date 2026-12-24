@@ -1,0 +1,7 @@
+description: A type change replaces the whole authentication method, so the fields that come and go with it are reported as the type change alone.
+changes:
+    - id: api-security-component-type-changed
+      level: error
+      text: the component security scheme `api_key` type changed from `apiKey` to `http`
+      base: "8:5"
+      revision: "3:5"

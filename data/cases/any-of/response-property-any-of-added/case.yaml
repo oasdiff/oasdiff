@@ -1,0 +1,16 @@
+description: Adding anyOf schema to the response body or response body property.
+changes:
+    - id: response-body-any-of-added
+      level: error
+      text: added `#/components/schemas/Rabbit` to the response body `anyOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "18:21"
+    - id: response-property-any-of-added
+      level: error
+      text: added `#/components/schemas/Breed3` to the `anyOf[#/components/schemas/Dog]/breed` response property `anyOf` list for the response status `200`
+      operation: GET
+      operationId: listPets
+      path: /pets
+      revision: "32:15"
