@@ -382,6 +382,8 @@ response-open-union-comment: "Outro ramo de `anyOf` já aceitava o valor, portan
 request-open-union-comment: "Outro ramo de `anyOf` ainda aceita o valor, portanto uma requisição que o envia continua válida."
 request-additional-properties-false-comment: "O objeto tem `additionalProperties: false`, portanto uma requisição que ainda envia a propriedade é rejeitada."
 response-additional-properties-false-comment: "O objeto tinha `additionalProperties: false`, portanto um cliente que valida a resposta rejeita a nova propriedade."
+request-additional-properties-false-uncompilable-pattern-comment: "O objeto tem `additionalProperties: false`, mas um padrão de `patternProperties` não pôde ser compilado pelo motor de expressões regulares do Go, portanto a propriedade ainda pode ser admitida."
+response-additional-properties-false-uncompilable-pattern-comment: "O objeto tinha `additionalProperties: false`, mas um padrão de `patternProperties` não pôde ser compilado pelo motor de expressões regulares do Go, portanto um cliente pode admitir a nova propriedade."
 webhook-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe, então a requisição é avaliada como uma resposta e as respostas como uma requisição."
 removed-required-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era obrigatório, então um consumidor pode depender dele."
 removed-optional-comment: "A operação é um webhook: o provedor da API envia a requisição e o consumidor da API a recebe. O elemento removido era opcional, então nenhum consumidor podia depender dele."

@@ -39,14 +39,19 @@ func PropertyAdjustments(property schemawalk.Property, propertyDiff *diff.Schema
 //     required it;
 //   - a property removed from a request object, or added to a response object,
 //     that an object with additionalProperties: false rejects there (see
-//     object.RejectedAsAdditional).
+//     object.CheckRejectedAsAdditional).
 func addedOrRemovedAdjustments(direction rules.Direction, referrers func() schemawalk.Referrers, property schemawalk.Property, removed bool) adjust.List {
 	result := PropertyAdjustments(property, nil)
 	if removed && direction == rules.DirectionRequest {
 		result = result.With(adjust.Removal{Required: object.RequiredInBase(referrers(), property)})
 	}
-	if removed == (direction == rules.DirectionRequest) && object.RejectedAsAdditional(direction, property) {
-		result = result.With(adjust.AdditionalPropertiesFalse{})
+	if removed == (direction == rules.DirectionRequest) {
+		switch object.CheckRejectedAsAdditional(direction, property) {
+		case object.UndeclaredPropertyRejected:
+			result = result.With(adjust.AdditionalPropertiesFalse{})
+		case object.UndeclaredPropertyUncertain:
+			result = result.With(adjust.AdditionalPropertiesFalse{UncompilablePattern: true})
+		}
 	}
 	return result
 }

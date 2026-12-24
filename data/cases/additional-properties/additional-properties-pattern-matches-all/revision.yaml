@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /m:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              patternProperties:
+                ".*": {type: string}
+              additionalProperties: false
+              properties:
+                partial:
+                  type: object
+                  patternProperties:
+                    "^.*$": {type: string}
+                  additionalProperties: false
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                patternProperties:
+                  ".*": {type: string}

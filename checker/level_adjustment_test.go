@@ -109,3 +109,23 @@ func TestAdditionalPropertiesFalse_OverriddenLevelWins(t *testing.T) {
 	require.Equal(t, checker.WARN, changes["closed/y"].GetLevel())
 	require.Empty(t, changes["closed/y"].GetComment(checker.NewDefaultLocalizer()))
 }
+
+// A level set with --severity-levels is kept and gets no uncompilable-pattern comment.
+func TestAdditionalPropertiesFalseUncompilablePattern_OverriddenLevelWins(t *testing.T) {
+	config := allChecksConfig(checker.WithSeverityLevels(map[string]checker.Level{
+		checker.RequestPropertyRemovedId:        checker.ERR,
+		checker.ResponseOptionalPropertyAddedId: checker.WARN,
+	}))
+	changes := changesBetween(t, config,
+		"../data/cases/level-adjustment/additional-properties-false-uncompilable-pattern/base.yaml",
+		"../data/cases/level-adjustment/additional-properties-false-uncompilable-pattern/revision.yaml",
+	)
+
+	req := findChangeByText(t, changes, checker.RequestPropertyRemovedId, "`b`")
+	require.Equal(t, checker.ERR, req.GetLevel())
+	require.Empty(t, req.GetComment(checker.NewDefaultLocalizer()))
+
+	resp := findChangeByText(t, changes, checker.ResponseOptionalPropertyAddedId, "`b`")
+	require.Equal(t, checker.WARN, resp.GetLevel())
+	require.Empty(t, resp.GetComment(checker.NewDefaultLocalizer()))
+}
