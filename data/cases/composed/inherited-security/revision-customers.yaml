@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info: {title: Customers, version: v1}
+security: [{bearer: []}]
+paths:
+  /customers:
+    get:
+      operationId: listCustomers
+      responses:
+        "200": {description: ok}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
