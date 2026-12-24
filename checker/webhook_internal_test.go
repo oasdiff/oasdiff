@@ -24,6 +24,7 @@ var webhookUnknownEffects = map[string]struct {
 		"as for response-required-property-removed-with-deprecation"},
 	RequestParameterPropertyRemovedWithDeprecationId: {INFO, "same as request-property-removed-with-deprecation"},
 	RequestParameterPatternChangedId:                 {WARN, "a changed pattern may accept or reject old values; response-property-pattern-changed is a warning too"},
+	RequestBodyPatternChangedId:                      {WARN, "same as request-parameter-pattern-changed"},
 	RequestPropertyPatternChangedId:                  {WARN, "same as request-parameter-pattern-changed"},
 	RequestParameterPropertyTypeChangedId:            {WARN, "the warning comes from the ways a parameter object can be serialized, which do not depend on the side"},
 	RequestBodyWrappedInOneOfOriginalPreservedId: {WARN, "whether the alternatives overlap is unknown on either side; " +

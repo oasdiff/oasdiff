@@ -1,0 +1,14 @@
+openapi: 3.0.1
+info:
+  title: Test API
+  version: "1.0"
+paths:
+  /test:
+    post:
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string

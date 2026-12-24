@@ -1,0 +1,8 @@
+description: Removing the pattern of a string response body lets clients receive values they do not expect.
+changes:
+    - id: response-body-pattern-removed
+      level: error
+      text: the response's body pattern `^[a-z]+$` was removed for the status `200`
+      operation: POST
+      path: /test
+      base: "15:17"

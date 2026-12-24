@@ -7,6 +7,10 @@ import (
 )
 
 const (
+	RequestBodyPatternRemovedId         = "request-body-pattern-removed"
+	RequestBodyPatternAddedId           = "request-body-pattern-added"
+	RequestBodyPatternChangedId         = "request-body-pattern-changed"
+	RequestBodyPatternGeneralizedId     = "request-body-pattern-generalized"
 	RequestPropertyPatternRemovedId     = "request-property-pattern-removed"
 	RequestPropertyPatternAddedId       = "request-property-pattern-added"
 	RequestPropertyPatternChangedId     = "request-property-pattern-changed"
@@ -17,6 +21,36 @@ func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, config *Config) C
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if patternDiff := info.SchemaDiff.PatternDiff; patternDiff != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "pattern")
+
+			if patternDiff.To == "" {
+				result = append(result, info.NewChange(
+					RequestBodyPatternRemovedId,
+					[]any{patternDiff.From},
+					"",
+				).WithSources(baseSource, revisionSource))
+			} else if patternDiff.From == "" {
+				result = append(result, info.NewChange(
+					RequestBodyPatternAddedId,
+					[]any{patternDiff.To},
+					PatternAddedCommentId,
+				).WithSources(baseSource, revisionSource))
+			} else {
+				id := RequestBodyPatternChangedId
+				comment := PatternChangedCommentId
+				if patternDiff.To == ".*" {
+					id = RequestBodyPatternGeneralizedId
+					comment = ""
+				}
+				result = append(result, info.NewChange(
+					id,
+					[]any{patternDiff.From, patternDiff.To},
+					comment,
+				).WithSources(baseSource, revisionSource))
+			}
+		}
+
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			patternDiff := p.PropertyDiff.PatternDiff
 			if patternDiff == nil {

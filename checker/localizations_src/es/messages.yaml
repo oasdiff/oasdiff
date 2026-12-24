@@ -771,12 +771,19 @@ webhook-removed-before-sunset: "webhook %s removido antes de la fecha de expirac
 request-body-const-added: "el cuerpo de solicitud tuvo el valor const %s agregado"
 request-body-const-removed: "el cuerpo de solicitud tuvo el valor const %s removido"
 request-body-const-changed: "el cuerpo de solicitud tuvo el valor const cambiado de %s a %s"
+request-body-pattern-added: "el cuerpo de solicitud tuvo el patrón %s agregado"
+request-body-pattern-removed: "el cuerpo de solicitud tuvo el patrón %s removido"
+request-body-pattern-changed: "el cuerpo de solicitud tuvo el patrón cambiado de %s a %s"
+request-body-pattern-generalized: "el cuerpo de solicitud tuvo el patrón cambiado de %s a un patrón más general %s"
 request-property-const-added: "la propiedad de solicitud %s tuvo el valor const %s agregado"
 request-property-const-removed: "la propiedad de solicitud %s tuvo el valor const %s removido"
 request-property-const-changed: "la propiedad de solicitud %s tuvo el valor const cambiado de %s a %s"
 response-body-const-added: "el cuerpo de respuesta tuvo el valor const %s agregado para el estado %s"
 response-body-const-removed: "el cuerpo de respuesta tuvo el valor const %s removido para el estado %s"
 response-body-const-changed: "el cuerpo de respuesta tuvo el valor const cambiado de %s a %s para el estado %s"
+response-body-pattern-added: "el cuerpo de respuesta tuvo el patrón %s agregado para el estado %s"
+response-body-pattern-removed: "el cuerpo de respuesta tuvo el patrón %s removido para el estado %s"
+response-body-pattern-changed: "el cuerpo de respuesta tuvo el patrón cambiado de %s a %s para el estado %s"
 response-property-const-added: "la propiedad de respuesta %s tuvo el valor const %s agregado para el estado %s"
 response-property-const-removed: "la propiedad de respuesta %s tuvo el valor const %s removido para el estado %s"
 response-property-const-changed: "la propiedad de respuesta %s tuvo el valor const cambiado de %s a %s para el estado %s"
@@ -787,12 +794,19 @@ webhook-removed-before-sunset-description: webhook removido antes de la fecha de
 request-body-const-added-description: valor const del cuerpo de solicitud establecido
 request-body-const-changed-description: valor const del cuerpo de solicitud modificado
 request-body-const-removed-description: valor const del cuerpo de solicitud removido
+request-body-pattern-added-description: patrón del cuerpo de solicitud establecido
+request-body-pattern-removed-description: patrón del cuerpo de solicitud removido
+request-body-pattern-changed-description: patrón del cuerpo de solicitud cambiado
+request-body-pattern-generalized-description: patrón del cuerpo de solicitud generalizado
 request-property-const-added-description: valor const de la propiedad de solicitud establecido
 request-property-const-changed-description: valor const de la propiedad de solicitud modificado
 request-property-const-removed-description: valor const de la propiedad de solicitud removido
 response-body-const-added-description: valor const del cuerpo de respuesta establecido
 response-body-const-changed-description: valor const del cuerpo de respuesta modificado
 response-body-const-removed-description: valor const del cuerpo de respuesta removido
+response-body-pattern-added-description: patrón del cuerpo de respuesta establecido
+response-body-pattern-removed-description: patrón del cuerpo de respuesta removido
+response-body-pattern-changed-description: patrón del cuerpo de respuesta cambiado
 response-property-const-added-description: valor const de la propiedad de respuesta establecido
 response-property-const-changed-description: valor const de la propiedad de respuesta modificado
 response-property-const-removed-description: valor const de la propiedad de respuesta removido
