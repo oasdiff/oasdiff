@@ -332,7 +332,7 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 // The paths of a spec are matched by endpoint, so of two paths that are the
 // same endpoint, one would be left out of the diff.
 func checkDuplicateEndpoints(config *Config, s1, s2 *openapi3.T) error {
-	for _, spec := range []namedSpec{{s1, "the base spec"}, {s2, "the revision spec"}} {
+	for _, spec := range []namedSpec{{s1, "base spec"}, {s2, "revision spec"}} {
 		if _, err := mergedPaths([]namedSpec{spec}, config.IncludePathParams); err != nil {
 			return err
 		}

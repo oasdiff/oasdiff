@@ -1177,7 +1177,7 @@ func TestGetPathsDiff_DuplicateEndpoint(t *testing.T) {
 
 	for range 10 {
 		_, err = diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s}, []*load.SpecInfo{s})
-		require.EqualError(t, err, "duplicate endpoint: GET /pet/{petId2} in "+spec+" and GET /pet/{petId3} in "+spec+". You may add the x-since-date extension to specify order, or include path parameter names in endpoint matching with --include-path-params")
+		require.EqualError(t, err, "duplicate endpoint in "+spec+": GET /pet/{petId2} and GET /pet/{petId3}. You may add the x-since-date extension to specify order, or include path parameter names in endpoint matching with --include-path-params")
 	}
 }
 
@@ -1189,7 +1189,7 @@ func TestGet_DuplicateEndpoint(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = diff.Get(diff.NewConfig(), base, revision)
-	require.EqualError(t, err, "duplicate endpoint: GET /pet/{petId2} in the base spec and GET /pet/{petId3} in the base spec. You may add the x-since-date extension to specify order, or include path parameter names in endpoint matching with --include-path-params")
+	require.EqualError(t, err, "duplicate endpoint in base spec: GET /pet/{petId2} and GET /pet/{petId3}. You may add the x-since-date extension to specify order, or include path parameter names in endpoint matching with --include-path-params")
 
 	config := diff.NewConfig()
 	config.IncludePathParams = true
