@@ -15,11 +15,9 @@ func TestSecurityContext(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), base, revision)
 	require.NoError(t, err)
-	require.Empty(t, d.SecurityContext.Base)
-	require.Equal(t, revision.Security, d.SecurityContext.Revision)
 	require.Equal(t, []diff.OperationPair{
-		{Path: "/health", Method: "GET", Base: base.Paths.Find("/health").Get, Revision: revision.Paths.Find("/health").Get},
-		{Path: "/pets", Method: "GET", Base: base.Paths.Find("/pets").Get, Revision: revision.Paths.Find("/pets").Get},
+		{Path: "/health", Method: "GET", Base: base.Paths.Find("/health").Get, Revision: revision.Paths.Find("/health").Get, BaseSpec: base, RevisionSpec: revision},
+		{Path: "/pets", Method: "GET", Base: base.Paths.Find("/pets").Get, Revision: revision.Paths.Find("/pets").Get, BaseSpec: base, RevisionSpec: revision},
 	}, d.SecurityContext.Operations)
 }
 
@@ -45,6 +43,6 @@ func TestSecurityContext_Webhook(t *testing.T) {
 		}
 	}
 	require.Equal(t, []diff.OperationPair{
-		{Path: "newPet", Method: "POST", Webhook: true, Base: base.Spec.Webhooks["newPet"].Post, Revision: revision.Spec.Webhooks["newPet"].Post},
+		{Path: "newPet", Method: "POST", Webhook: true, Base: base.Spec.Webhooks["newPet"].Post, Revision: revision.Spec.Webhooks["newPet"].Post, BaseSpec: base.Spec, RevisionSpec: revision.Spec},
 	}, webhooks)
 }

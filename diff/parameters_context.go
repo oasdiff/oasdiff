@@ -45,21 +45,21 @@ func (parametersContext *ParametersContext) Without(remove func(OperationPair) b
 	return &result
 }
 
-func getParametersContext(config *Config, state *state, paths, webhooks pathItemPairs) (*ParametersContext, error) {
-	operations, err := getOperationsParameters(config, state, paths, false)
+func getParametersContext(config *Config, state *state, paths, webhooks pathItemPairs, specsOf specsOf) (*ParametersContext, error) {
+	operations, err := getOperationsParameters(config, state, paths, false, specsOf)
 	if err != nil {
 		return nil, err
 	}
-	webhookOperations, err := getOperationsParameters(config, state, webhooks, true)
+	webhookOperations, err := getOperationsParameters(config, state, webhooks, true, specsOf)
 	if err != nil {
 		return nil, err
 	}
 	return &ParametersContext{Operations: append(operations, webhookOperations...)}, nil
 }
 
-func getOperationsParameters(config *Config, state *state, pathItemPairs pathItemPairs, webhook bool) ([]OperationParameters, error) {
+func getOperationsParameters(config *Config, state *state, pathItemPairs pathItemPairs, webhook bool, specsOf specsOf) ([]OperationParameters, error) {
 	result := []OperationParameters{}
-	for _, pair := range getOperationPairs(pathItemPairs, webhook) {
+	for _, pair := range getOperationPairs(pathItemPairs, webhook, specsOf) {
 		pathItemPair := pathItemPairs[pair.Path]
 		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, pair.Base.Parameters)
 		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, pair.Revision.Parameters)
