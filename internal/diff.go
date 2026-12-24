@@ -149,7 +149,7 @@ func normalDiff(loader *openapi3.Loader, flags *Flags) (*diffResult, *ReturnErro
 
 	autoUpgradeSpecs(flags.getAutoUpgrade(), s1, s2)
 
-	diffReport, err := diff.GetFromSpecInfo(flags.toConfig(), s1, s2)
+	diffReport, err := diff.Get(flags.toConfig(), s1.Spec, s2.Spec)
 	if err != nil {
 		return nil, getErrDiffFailed(err)
 	}
