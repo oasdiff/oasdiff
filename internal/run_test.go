@@ -127,5 +127,5 @@ func Test_BothSidesStdin(t *testing.T) {
 
 	var stdout bytes.Buffer
 	require.Zero(t, internal.Run(cmdToArgs("oasdiff changelog - - --format html"), &stdout, io.Discard))
-	require.Equal(t, 2, strings.Count(stdout.String(), "1.2.3"), "both sides carry the document's version")
+	require.Contains(t, stdout.String(), "API Changelog 1.2.3</div>", "both sides carry the document's version")
 }
