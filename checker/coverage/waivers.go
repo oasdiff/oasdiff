@@ -54,7 +54,7 @@ var Waivers = []Waiver{
 	{CategoryOpen, "paths.*.*.responses.*.content.*.itemSchema.**", "only itemSchema existence is checked; changes inside it are not (tracked in #1167)"},
 	{CategoryOpen, "paths.*.*.responses.*.headers.*.**", "response headers are checked for existence, required, and schema type/format/nullable and the bound keywords; serialization fields, the content form, and the remaining schema keywords are unchecked (tracked in #1162)"},
 	{CategoryOpen, "paths.*.*.parameters.*.schema:set,unset", "a parameter schema appearing or disappearing is unchecked (the media-type analog has request-body-media-type-schema-added/removed) (tracked in #1054)"},
-	{CategoryOpen, "paths.*.*.parameters.*.schema.**", "parameter schemas are checked for type/format, enum, bounds, pattern, nullable, default, and required/property membership; the remaining schema keywords are unchecked (tracked in #1054, #1155, #1156, #1157)"},
+	{CategoryOpen, "paths.*.*.parameters.*.schema.**", "parameter schemas are checked for type/format, enum, const, bounds, pattern, nullable, default, and required/property membership; the remaining schema keywords are unchecked (tracked in #1054, #1155, #1156, #1157)"},
 	{CategoryOpen, "paths.*.*.parameters.*.style", "parameter serialization style changes the wire format but is unchecked (tracked in #1164)"},
 	{CategoryOpen, "paths.*.*.parameters.*.explode", "explode changes the wire format of array/object parameters but is unchecked (tracked in #1164)"},
 	{CategoryOpen, "paths.*.*.parameters.*.allowReserved", "allowReserved changes accepted query characters but is unchecked (tracked in #1164)"},

@@ -82,6 +82,9 @@ request-parameter-property-became-required: свойство %s параметр
 request-parameter-property-became-enum: свойство %s параметра запроса %s %s было ограничено списком значений перечисления
 request-parameter-enum-value-removed: удалено значение enum %s у %s параметра запроса %s
 request-parameter-enum-value-added: добавлено значение enum %s у %s параметра запроса %s
+request-parameter-const-added: добавлено значение const %s у %s параметра запроса %s
+request-parameter-const-removed: удалено значение const %s у %s параметра запроса %s
+request-parameter-const-changed: изменено значение const у %s параметра запроса %s со значения %s на значение %s
 request-parameter-became-not-enum: удалено ограничение enum у %s параметра запроса %s
 request-parameter-property-enum-value-removed: удалено значение enum %s из свойства %s %s параметра запроса %s
 request-parameter-property-enum-value-added: добавлено значение enum %s в свойство %s %s параметра запроса %s
@@ -566,6 +569,9 @@ request-parameter-deprecated: "%s параметр запроса %s объяв�
 request-parameter-enum-value-added-description: добавлено enum значение параметра запроса
 request-parameter-became-not-enum-description: удалено enum параметра запроса
 request-parameter-enum-value-removed-description: удалено enum значение параметра запроса
+request-parameter-const-added-description: установлено значение const параметра запроса
+request-parameter-const-changed-description: изменено значение const параметра запроса
+request-parameter-const-removed-description: удалено значение const параметра запроса
 request-parameter-property-enum-value-added-description: добавлено enum значение свойства параметра запроса
 request-parameter-property-became-not-enum-description: удалено enum свойства параметра запроса
 request-parameter-property-enum-value-removed-description: удалено enum значение свойства параметра запроса
