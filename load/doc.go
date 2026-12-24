@@ -36,7 +36,7 @@ These options use the flatten subpackages:
 
 SpecInfo wraps a loaded spec with metadata:
   - Spec: the parsed openapi3.T object with resolved references
-  - Url: the source path/URL the spec was loaded from
-  - Version: the API version extracted from info.version
+  - Source: where the spec was loaded from
+  - Sources: the raw text of the files of the spec, when loaded with capture
 */
 package load
