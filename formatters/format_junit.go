@@ -32,7 +32,7 @@ type JUnitTestCase struct {
 
 type JUnitFailure struct {
 	Message string `xml:"message,attr"`
-	CDATA   string `xml:",innerxml"`
+	CDATA   string `xml:",chardata"`
 }
 
 type JUnitFormatter struct {
