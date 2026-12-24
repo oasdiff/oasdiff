@@ -1,0 +1,7 @@
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /p:
+    parameters: [{name: h, in: header, required: true, schema: {type: string}}]
+    get:
+      responses: {"200": {description: ok}}
