@@ -1,8 +1,6 @@
 package diff
 
 import (
-	"fmt"
-
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
@@ -48,7 +46,7 @@ func getPathDiffInternal(config *Config, state *state, pathItemPair *pathItemPai
 	pathItem2 := pathItemPair.PathItem2
 
 	if pathItem1 == nil || pathItem2 == nil {
-		return nil, fmt.Errorf("path item is nil")
+		return nil, errPathItemNil
 	}
 
 	result := newPathDiff()

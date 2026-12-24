@@ -55,7 +55,7 @@ func TestRequestPropertyRequiredAcrossAllOf(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			base := positionDoc("request-property", schema(tc.base))
 			revision := positionDoc("request-property", schema(tc.revision))
-			report, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+			report, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 			require.NoError(t, err)
 			changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), report, checker.INFO)
 			if tc.wantID == "" {
@@ -101,7 +101,7 @@ func TestRequestPropertyRequiredInParentAndBranch(t *testing.T) {
 				{optional, required, checker.RequestPropertyBecameRequiredId},
 				{required, optional, checker.RequestPropertyBecameOptionalId},
 			} {
-				report, err := diff.GetFromSpecInfo(diff.NewConfig(), pair.base, pair.revision)
+				report, err := diff.Get(diff.NewConfig(), pair.base.Spec, pair.revision.Spec)
 				require.NoError(t, err)
 				changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyRequiredUpdatedCheck), report, checker.INFO)
 				requireSingleChange(t, changes, pair.wantID)
