@@ -19,7 +19,7 @@ func TestXOfTitles_Identical(t *testing.T) {
 
 	dd, err := diff.Get(&diff.Config{}, s1, s2)
 	require.NoError(t, err)
-	require.Empty(t, dd)
+	require.True(t, dd.Empty())
 }
 
 func TestXOfTitles_TitleNameChanged(t *testing.T) {

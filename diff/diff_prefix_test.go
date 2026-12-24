@@ -35,7 +35,7 @@ func TestPrefix_BasePrefix(t *testing.T) {
 		PathPrefixBase: "/tenant",
 	}, s1, s2)
 	require.NoError(t, err)
-	require.Empty(t, dd)
+	require.True(t, dd.Empty())
 }
 
 func TestPrefix_RevisionPrefix(t *testing.T) {
@@ -51,7 +51,7 @@ func TestPrefix_RevisionPrefix(t *testing.T) {
 		PathPrefixRevision: "/tenant",
 	}, s1, s2)
 	require.NoError(t, err)
-	require.Empty(t, dd)
+	require.True(t, dd.Empty())
 }
 
 func TestPrefix_BasePrefixModified(t *testing.T) {
@@ -83,7 +83,7 @@ func TestPrefix_RevisionStrip(t *testing.T) {
 		PathStripPrefixRevision: "/tenant",
 	}, s1, s2)
 	require.NoError(t, err)
-	require.Empty(t, dd)
+	require.True(t, dd.Empty())
 }
 
 func TestPrefix_BaseStrip(t *testing.T) {
@@ -99,7 +99,7 @@ func TestPrefix_BaseStrip(t *testing.T) {
 		PathStripPrefixBase: "/tenant",
 	}, s1, s2)
 	require.NoError(t, err)
-	require.Empty(t, dd)
+	require.True(t, dd.Empty())
 }
 
 func TestPrefix_StripAndPrefix(t *testing.T) {
@@ -116,5 +116,5 @@ func TestPrefix_StripAndPrefix(t *testing.T) {
 		PathPrefixBase:      "/tenant1",
 	}, s1, s2)
 	require.NoError(t, err)
-	require.Empty(t, dd)
+	require.True(t, dd.Empty())
 }

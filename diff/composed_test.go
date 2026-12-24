@@ -31,7 +31,7 @@ func TestComposed_Empty(t *testing.T) {
 
 	diffReport, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	require.Nil(t, diffReport)
+	require.True(t, diffReport.Empty())
 }
 
 func TestComposed_Duplicate(t *testing.T) {
@@ -71,7 +71,7 @@ func TestComposed_CompareMostRecent(t *testing.T) {
 
 	diffReport, err := diff.GetPathsDiff(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	require.Nil(t, diffReport)
+	require.True(t, diffReport.Empty())
 }
 
 func TestComposed_WebhookModified(t *testing.T) {

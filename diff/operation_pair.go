@@ -37,13 +37,6 @@ func (pair OperationPair) RootSecurityDiff() *SecurityRequirementsDiff {
 	return getSecurityRequirementsDiff(&pair.BaseSpec.Security, &pair.RevisionSpec.Security)
 }
 
-// inheritedSecurityChanged reports whether the security of the operation
-// changed through the root list alone, which the diff of the operation does
-// not show.
-func (pair OperationPair) inheritedSecurityChanged() bool {
-	return pair.InheritsSecurity() && pair.RootSecurityDiff() != nil
-}
-
 // BaseAndRevision returns the operation in the base spec and in the revision spec.
 func (pair OperationPair) BaseAndRevision() (base, revision *openapi3.Operation) {
 	return pair.Base, pair.Revision

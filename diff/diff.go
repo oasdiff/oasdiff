@@ -81,6 +81,7 @@ func (diff *Diff) Empty() bool {
 
 /*
 Get calculates the diff between a pair of OpenAPI objects.
+The result is never nil when there is no error: call Empty to learn whether the specs differ.
 It fails on a spec that declares an endpoint twice, in two paths that differ
 only in the names of their path parameters.
 
@@ -105,6 +106,7 @@ If such path doesn't have the x-since-date extension, its value is default "2000
 If there are same paths with the same x-since-date value, then function returns error.
 The format of the x-since-date is the RFC3339 full-date format
 Webhooks are merged by name in the same way, and compared as in Get.
+The result is never nil when there is no error: call Empty to learn whether the specs differ.
 
 Note that Get expects OpenAPI References (https://swagger.io/docs/specification/using-ref/) to be resolved.
 References are normally resolved automatically when you load the spec.
@@ -142,13 +144,6 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 	}
 	pairs := append(getOperationPairs(pathItemPairs, false, specsOf), getOperationPairs(webhookPairs, true, specsOf)...)
 
-	// The root security of a spec is not compared in a composed diff, so an
-	// operation that inherits a changed root list is a change that the diff
-	// does not show. The diff is then returned with the security context, for
-	// the checks to report the operation.
-	if result.Empty() && !slices.ContainsFunc(pairs, OperationPair.inheritedSecurityChanged) {
-		return nil, nil
-	}
 	result.SecurityContext = &SecurityContext{Operations: pairs}
 	if result.ParametersContext, err = getParametersContext(config, state, pathItemPairs, webhookPairs, specsOf); err != nil {
 		return nil, err
@@ -314,10 +309,6 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 	diff, err := getDiffInternal(config, state, s1, s2)
 	if err != nil {
 		return nil, err
-	}
-
-	if diff.Empty() {
-		return nil, nil
 	}
 
 	diff.BaseInfo, diff.RevisionInfo = s1.Info, s2.Info
