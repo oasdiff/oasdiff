@@ -118,7 +118,7 @@ func stabilityScopeChanges(t *testing.T, how string, webhook bool, level any, th
 		base = &openapi3.PathItem{Post: operation(false)}
 	}
 
-	diffReport, err := diff.GetFromSpecInfo(diff.NewConfig(), stabilityScopeSpec(base, webhook), stabilityScopeSpec(revision, webhook))
+	diffReport, err := diff.Get(diff.NewConfig(), stabilityScopeSpec(base, webhook).Spec, stabilityScopeSpec(revision, webhook).Spec)
 	require.NoError(t, err)
 
 	config := allChecksConfig(checker.WithStabilityLevel(threshold))

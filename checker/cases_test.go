@@ -160,7 +160,7 @@ func caseDiff(t *testing.T, dir string, options caseOptions, loadOptions []load.
 
 	base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), loadOptions...)
 	revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), loadOptions...)
-	diffReport, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+	diffReport, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 	return diffReport
 }
