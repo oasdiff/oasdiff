@@ -28,6 +28,7 @@ var webhookUnknownEffects = map[string]struct {
 	RequestParameterPropertyTypeChangedId:            {WARN, "the warning comes from the ways a parameter object can be serialized, which do not depend on the side"},
 	RequestBodyWrappedInOneOfOriginalPreservedId: {WARN, "whether the alternatives overlap is unknown on either side; " +
 		"response-body-wrapped-in-one-of-original-preserved is a warning too"},
+	RequestBodyMediaTypeNameChangedId:   {WARN, "a media type that changed in more than one way is not ordered on either side; response-media-type-name-changed is a warning too"},
 	RequestBodyPrefixItemsAddedId:       {WARN, "the response-side prefixItems rules are warnings too"},
 	RequestBodyPrefixItemsRemovedId:     {WARN, "the response-side prefixItems rules are warnings too"},
 	RequestPropertyPrefixItemsAddedId:   {WARN, "the response-side prefixItems rules are warnings too"},

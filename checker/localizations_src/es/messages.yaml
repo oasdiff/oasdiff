@@ -335,6 +335,16 @@ response-property-became-required: la propiedad de respuesta %s se volvió reque
 response-write-only-property-became-required: la propiedad de solo escritura %s se volvió requerida para el estado %s
 request-body-media-type-removed: removido el tipo de media %s del cuerpo de solicitud
 request-body-media-type-added: agregado el tipo de media %s al cuerpo de solicitud
+request-body-media-type-name-changed: el tipo de media %s fue cambiado a %s en el cuerpo de solicitud
+request-body-media-type-parameter-added: el parámetro de tipo de medio %s se añadió a %s en el cuerpo de solicitud
+request-body-media-type-parameter-removed: el parámetro de tipo de medio %s se removió de %s en el cuerpo de solicitud
+request-body-media-type-parameter-changed: el parámetro de tipo de medio %s de %s cambió de %s a %s en el cuerpo de solicitud
+request-body-media-type-parameter-added-description: parámetro de tipo de medio del cuerpo de solicitud añadido
+request-body-media-type-parameter-removed-description: parámetro de tipo de medio del cuerpo de solicitud removido
+request-body-media-type-parameter-changed-description: valor del parámetro de tipo de medio del cuerpo de solicitud cambiado
+request-body-media-type-name-changed-warning-comment: "Esta es una advertencia porque el tipo de media cambió de más de una forma, y oasdiff no puede saber qué efecto tienen los cambios en conjunto. Añadir un parámetro restringe lo que el servidor acepta, eliminarlo lo amplía, y cambiar su valor puede hacer que el servidor rechace una solicitud que antes aceptaba."
+request-body-media-type-name-generalized: el tipo de media %s fue cambiado a un tipo de media más general %s en el cuerpo de solicitud
+request-body-media-type-name-specialized: el tipo de media %s fue cambiado a un tipo de media más específico %s en el cuerpo de solicitud
 response-write-only-property-enum-value-added: agregado el nuevo valor enum %s a la propiedad de solo escritura %s para el estado %s
 response-required-property-became-write-only: la propiedad requerida %s se volvió de solo escritura para el estado %s
 response-required-property-became-read-only: la propiedad requerida %s se volvió de solo lectura para el estado %s
@@ -1175,6 +1185,9 @@ request-property-sunset-date-changed-too-small-description: la fecha de expiraci
 response-media-type-name-changed-description: tipo de media de respuesta cambiado
 response-media-type-name-generalized-description: tipo de media de respuesta cambiado a un tipo más general
 response-media-type-name-specialized-description: tipo de media de respuesta cambiado a un tipo más específico
+request-body-media-type-name-changed-description: tipo de media del cuerpo de solicitud cambiado
+request-body-media-type-name-generalized-description: tipo de media del cuerpo de solicitud cambiado a un tipo más general
+request-body-media-type-name-specialized-description: tipo de media del cuerpo de solicitud cambiado a un tipo más específico
 response-property-deprecated-description: propiedad de respuesta deprecada
 response-property-deprecated-sunset-invalid-description: propiedad de respuesta deprecada con fecha de expiración inválida
 response-property-deprecated-sunset-missing-description: propiedad de respuesta deprecada sin fecha de expiración

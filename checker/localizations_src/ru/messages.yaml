@@ -311,6 +311,16 @@ response-property-became-required: свойство %s перестало быт
 response-write-only-property-became-required: свойство только для записи %s перестало быть необязательным для ответа со статусом %s
 request-body-media-type-added: добавлен тип медиа для тела запроса %s
 request-body-media-type-removed: удален тип медиа для тела запроса %s
+request-body-media-type-name-changed: медиа-тип %s изменен на %s в теле запроса
+request-body-media-type-parameter-added: параметр типа содержимого %s добавлен к %s в теле запроса
+request-body-media-type-parameter-removed: параметр типа содержимого %s удалён из %s в теле запроса
+request-body-media-type-parameter-changed: параметр типа содержимого %s у %s изменён с %s на %s в теле запроса
+request-body-media-type-parameter-added-description: добавлен параметр типа содержимого тела запроса
+request-body-media-type-parameter-removed-description: удалён параметр типа содержимого тела запроса
+request-body-media-type-parameter-changed-description: изменено значение параметра типа содержимого тела запроса
+request-body-media-type-name-changed-warning-comment: "Это предупреждение, потому что медиа-тип изменился сразу в нескольких отношениях, и oasdiff не может определить, к чему изменения приводят вместе. Добавление параметра сужает то, что принимает сервер, удаление расширяет, а изменение значения может привести к тому, что сервер отклонит запрос, который раньше принимал."
+request-body-media-type-name-generalized: медиа-тип %s изменен на более общий медиа-тип %s в теле запроса
+request-body-media-type-name-specialized: медиа-тип %s изменен на более специфичный медиа-тип %s в теле запроса
 response-write-only-property-enum-value-added: добавлено значение enum %s для свойства только для записи %s в ответе со статусом %s
 response-property-became-write-only: свойство %s перестало быть только для записи для ответа со статусом %s
 response-required-property-became-read-only: обязательное свойство %s перестало быть только для записи для ответа со статусом %s
@@ -1178,6 +1188,9 @@ request-property-sunset-date-changed-too-small-description: измененная
 response-media-type-name-changed-description: изменен медиа-тип ответа
 response-media-type-name-generalized-description: медиа-тип ответа изменен на более общий
 response-media-type-name-specialized-description: медиа-тип ответа изменен на более конкретный
+request-body-media-type-name-changed-description: изменен медиа-тип тела запроса
+request-body-media-type-name-generalized-description: медиа-тип тела запроса изменен на более общий
+request-body-media-type-name-specialized-description: медиа-тип тела запроса изменен на более конкретный
 response-property-deprecated-description: свойство ответа устарело
 response-property-deprecated-sunset-invalid-description: свойство ответа устарело с неверной датой прекращения действия
 response-property-deprecated-sunset-missing-description: свойство ответа устарело без даты прекращения действия

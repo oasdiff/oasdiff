@@ -1,0 +1,20 @@
+description: A media type whose name and parameters both change, or whose parameters change in more than one way, is a warning.
+changes:
+    - id: request-body-media-type-name-changed
+      level: warning
+      text: media type `application/json` was changed to `application/problem+json; version=1` in the request body
+      comment: This is a warning because the media type changed in more than one way, and oasdiff cannot tell what the changes add up to. Adding a parameter narrows what the server accepts, removing one widens it, and changing its value may make the server reject a request it accepted before.
+      operation: POST
+      operationId: createOrder
+      path: /orders
+      base: "11:11"
+      revision: "11:11"
+    - id: request-body-media-type-name-changed
+      level: warning
+      text: media type `application/json; version=1` was changed to `application/json; profile=full` in the request body
+      comment: This is a warning because the media type changed in more than one way, and oasdiff cannot tell what the changes add up to. Adding a parameter narrows what the server accepts, removing one widens it, and changing its value may make the server reject a request it accepted before.
+      operation: POST
+      operationId: createReport
+      path: /reports
+      base: "22:11"
+      revision: "22:11"
