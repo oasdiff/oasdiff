@@ -87,7 +87,7 @@ paths:
 	os.Stdin = tmpfile
 	specInfo, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("-"))
 	require.NoError(t, err)
-	require.Equal(t, "n/a", specInfo.GetVersion())
+	require.Empty(t, specInfo.GetVersion())
 }
 
 func TestSpecInfo_GlobOK(t *testing.T) {
@@ -156,11 +156,11 @@ func TestSpecInfo_FromData(t *testing.T) {
 
 func TestSpecInfo_GetVersion_NoSpecInfo(t *testing.T) {
 	var specInfo *load.SpecInfo
-	require.Equal(t, "n/a", specInfo.GetVersion())
+	require.Empty(t, specInfo.GetVersion())
 }
 
 func TestSpecInfo_GetVersion_NoInfo(t *testing.T) {
-	require.Equal(t, "n/a", (&load.SpecInfo{Spec: &openapi3.T{}}).GetVersion())
+	require.Empty(t, (&load.SpecInfo{Spec: &openapi3.T{}}).GetVersion())
 }
 
 func TestSpecInfo_FromData_InvalidData(t *testing.T) {

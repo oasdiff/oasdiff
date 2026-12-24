@@ -113,7 +113,7 @@ func Test_InvalidEnumValue(t *testing.T) {
 
 // Two "-" operands name the same document (as in diff, where both stand for
 // the same file): the single stdin read serves both sides, and the revision
-// side carries the document's version, not an empty second read's ("n/a").
+// side carries the document's version, not that of an empty second read.
 func Test_BothSidesStdin(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "openapi.yaml")
@@ -128,5 +128,4 @@ func Test_BothSidesStdin(t *testing.T) {
 	var stdout bytes.Buffer
 	require.Zero(t, internal.Run(cmdToArgs("oasdiff changelog - - --format html"), &stdout, io.Discard))
 	require.Equal(t, 2, strings.Count(stdout.String(), "1.2.3"), "both sides carry the document's version")
-	require.NotContains(t, stdout.String(), "n/a")
 }

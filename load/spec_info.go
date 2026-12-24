@@ -23,10 +23,10 @@ type SpecInfo struct {
 }
 
 // GetVersion returns the version of the API that the spec describes, or
-// "n/a" when there is none.
+// an empty string when there is none.
 func (specInfo *SpecInfo) GetVersion() string {
-	if specInfo == nil || specInfo.Spec == nil || specInfo.Spec.Info == nil || specInfo.Spec.Info.Version == "" {
-		return "n/a"
+	if specInfo == nil || specInfo.Spec == nil || specInfo.Spec.Info == nil {
+		return ""
 	}
 	return specInfo.Spec.Info.Version
 }
