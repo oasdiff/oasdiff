@@ -1,0 +1,10 @@
+description: Removing a media type parameter widens what the server accepts, which does not break clients.
+changes:
+    - id: request-body-media-type-parameter-removed
+      level: info
+      text: the media type parameter `charset` was removed from `application/json` in the request body
+      operation: POST
+      operationId: createOrder
+      path: /orders
+      base: "11:11"
+      revision: "11:11"

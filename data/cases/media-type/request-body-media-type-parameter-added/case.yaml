@@ -1,0 +1,10 @@
+description: A media type parameter appearing narrows what the server accepts, so a client that does not send it can break.
+changes:
+    - id: request-body-media-type-parameter-added
+      level: error
+      text: the media type parameter `charset` was added to `application/json` in the request body
+      operation: POST
+      operationId: createOrder
+      path: /orders
+      base: "11:11"
+      revision: "11:11"

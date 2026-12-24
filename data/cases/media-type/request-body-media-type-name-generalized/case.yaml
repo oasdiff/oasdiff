@@ -1,0 +1,10 @@
+description: Making the media type of a request body more general is not breaking.
+changes:
+    - id: request-body-media-type-name-generalized
+      level: info
+      text: media type `application/problem+json` was changed to a more general media type `application/json` in the request body
+      operation: POST
+      operationId: createOrder
+      path: /orders
+      base: "11:11"
+      revision: "11:11"

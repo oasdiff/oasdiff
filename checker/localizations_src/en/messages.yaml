@@ -335,6 +335,16 @@ response-property-became-required: the response property %s became required for 
 response-write-only-property-became-required: the response write-only property %s became required for the status %s
 request-body-media-type-removed: removed the media type %s from the request body
 request-body-media-type-added: added the media type %s to the request body
+request-body-media-type-name-changed: media type %s was changed to %s in the request body
+request-body-media-type-parameter-added: the media type parameter %s was added to %s in the request body
+request-body-media-type-parameter-removed: the media type parameter %s was removed from %s in the request body
+request-body-media-type-parameter-changed: the media type parameter %s of %s was changed from %s to %s in the request body
+request-body-media-type-parameter-added-description: request body media type parameter added
+request-body-media-type-parameter-removed-description: request body media type parameter removed
+request-body-media-type-parameter-changed-description: request body media type parameter value changed
+request-body-media-type-name-changed-warning-comment: "This is a warning because the media type changed in more than one way, and oasdiff cannot tell what the changes add up to. Adding a parameter narrows what the server accepts, removing one widens it, and changing its value may make the server reject a request it accepted before."
+request-body-media-type-name-generalized: media type %s was changed to a more general media type %s in the request body
+request-body-media-type-name-specialized: media type %s was changed to a more specific media type %s in the request body
 response-write-only-property-enum-value-added: added the new %s enum value to the %s response write-only property for the response status %s
 response-required-property-became-write-only: the response required property %s became write-only for the status %s
 response-required-property-became-read-only: the response required property %s became read-only for the status %s
@@ -1186,6 +1196,9 @@ request-property-sunset-date-changed-too-small-description: request property sun
 response-media-type-name-changed-description: response media type changed
 response-media-type-name-generalized-description: response media type changed to a more general type
 response-media-type-name-specialized-description: response media type changed to a more specific type
+request-body-media-type-name-changed-description: request body media type changed
+request-body-media-type-name-generalized-description: request body media type changed to a more general type
+request-body-media-type-name-specialized-description: request body media type changed to a more specific type
 response-property-deprecated-description: response property deprecated
 response-property-deprecated-sunset-invalid-description: response property deprecated with invalid sunset date
 response-property-deprecated-sunset-missing-description: response property deprecated without sunset date
