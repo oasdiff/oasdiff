@@ -52,6 +52,7 @@ new-required-request-property-with-default: добавлено новое обя
 required-request-property-with-default-error-comment: Запрос, в котором отсутствует это обязательное поле, недопустим согласно новому контракту, даже если у поля есть значение по умолчанию. Значение по умолчанию — это механизм на стороне сервера, оно не делает пропущенное поле допустимым.
 new-optional-request-property: добавлено новое необязательное поле запроса %s
 new-required-request-header-property: в заголовке запроса %s добавлено новое обязательное поле %s
+new-required-request-header-property-with-default: в заголовке запроса %s добавлено новое обязательное поле %s со значением по умолчанию
 request-body-became-required: тело запроса стало обязательным
 request-body-became-optional: тело запроса стало необязательным
 request-body-became-enum: тело запроса было ограничено списком значений перечисления
@@ -77,6 +78,7 @@ request-parameter-property-removed: удалено свойство %s пара�
 request-parameter-property-removed-with-deprecation: удалено устаревшее свойство %s параметра запроса %s %s
 request-parameter-property-removed-before-sunset: удалено свойство %s параметра запроса %s %s до даты прекращения действия %s
 new-required-request-parameter-property: добавлено новое обязательное свойство %s параметра запроса %s %s
+new-required-request-parameter-property-with-default: добавлено новое обязательное свойство %s параметра запроса %s %s со значением по умолчанию
 new-optional-request-parameter-property: добавлено новое необязательное свойство %s параметра запроса %s %s
 request-parameter-property-became-required: свойство %s параметра запроса %s %s стало обязательным
 request-parameter-property-became-enum: свойство %s параметра запроса %s %s было ограничено списком значений перечисления
@@ -477,6 +479,7 @@ new-optional-request-property-description: необязательное свой
 new-request-path-parameter-description: новый параметр пути запроса
 new-required-request-default-parameter-to-existing-path-description: обязательный параметр запроса добавлен на уровне пути
 new-required-request-header-property-description: новый обязательный заголовок запроса
+new-required-request-header-property-with-default-description: новое обязательное поле заголовка запроса со значением по умолчанию
 new-required-request-parameter-description: обязательный параметр запроса добавлен к эндпоинту
 new-required-request-property-description: обязательное свойство добавлено к запросу
 new-required-request-property-with-default-description: обязательное свойство со значением по умолчанию добавлено к запросу
@@ -553,6 +556,7 @@ request-parameter-property-removed-description: удалено свойство 
 request-parameter-property-removed-with-deprecation-description: свойство параметра запроса удалено после объявления устаревшим
 request-parameter-property-removed-before-sunset-description: свойство параметра запроса удалено до даты прекращения действия
 new-required-request-parameter-property-description: обязательное свойство добавлено к параметру запроса
+new-required-request-parameter-property-with-default-description: обязательное свойство со значением по умолчанию добавлено к параметру запроса
 new-optional-request-parameter-property-description: необязательное свойство добавлено к параметру запроса
 request-parameter-property-became-required-description: свойство параметра запроса стало обязательным
 request-parameter-property-became-enum-description: свойство параметра запроса ограничено enum

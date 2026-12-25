@@ -13,14 +13,12 @@ const (
 	RequestParameterPropertyRemovedWithDeprecationId = "request-parameter-property-removed-with-deprecation"
 	RequestParameterPropertyRemovedBeforeSunsetId    = "request-parameter-property-removed-before-sunset"
 	NewRequiredRequestParameterPropertyId            = "new-required-request-parameter-property"
+	NewRequiredRequestParameterPropertyWithDefaultId = "new-required-request-parameter-property-with-default"
 	NewOptionalRequestParameterPropertyId            = "new-optional-request-parameter-property"
 )
 
 // RequestParameterPropertyUpdatedCheck reports a property that was added to
 // or removed from the schema of a request parameter.
-//
-// Unlike RequestPropertyUpdatedCheck for a request body, it does not tell a
-// new required property with a default value from one without.
 func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
@@ -48,19 +46,22 @@ func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, config *Config)
 			if prop.Schema.ReadOnly {
 				return
 			}
-			id := NewOptionalRequestParameterPropertyId
+			id, comment := NewOptionalRequestParameterPropertyId, ""
 			if object.RequiredInRevision(prop.Referrers(), prop.Property) {
 				if p.Location == "header" {
-					// Reported as new-required-request-header-property.
+					// Reported by NewRequiredRequestHeaderPropertyCheck.
 					return
 				}
 				id = NewRequiredRequestParameterPropertyId
+				if prop.Schema.Default != nil {
+					id, comment = NewRequiredRequestParameterPropertyWithDefaultId, RequiredRequestPropertyWithDefaultCommentId
+				}
 			}
 			_, revisionSource := location.ParameterSources(p.OpInfo, p.ParamDiff)
 			result = append(result, prop.NewChange(
 				id,
 				[]any{prop.FullName(), p.Location, p.ParamName},
-				"",
+				comment,
 			).WithSources(nil, revisionSource))
 		})
 	})

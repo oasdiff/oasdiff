@@ -69,6 +69,7 @@ new-required-request-property-with-default: added the new required request prope
 required-request-property-with-default-error-comment: A request that omits this required property is invalid under the new contract, even though the property has a default. The default is a server-side fallback, it does not make the omitted property valid.
 new-optional-request-property: added the new optional request property %s
 new-required-request-header-property: added the new required %s request header's property %s
+new-required-request-header-property-with-default: added the new required %s request header's property %s with a default value
 request-body-became-required: request body became required
 request-body-became-optional: request body became optional
 request-body-became-enum: request body was restricted to a list of enum values
@@ -94,6 +95,7 @@ request-parameter-property-removed: removed the property %s from the %s request 
 request-parameter-property-removed-with-deprecation: removed the deprecated property %s from the %s request parameter %s
 request-parameter-property-removed-before-sunset: removed the property %s from the %s request parameter %s before the sunset date %s
 new-required-request-parameter-property: added the new required property %s to the %s request parameter %s
+new-required-request-parameter-property-with-default: added the new required property %s to the %s request parameter %s with a default value
 new-optional-request-parameter-property: added the new optional property %s to the %s request parameter %s
 request-parameter-property-became-required: the property %s of the %s request parameter %s became required
 request-parameter-property-became-enum: the property %s of the %s request parameter %s was restricted to a list of enum values
@@ -485,6 +487,7 @@ new-optional-request-property-description: optional property added to request
 new-request-path-parameter-description: new request path parameter
 new-required-request-default-parameter-to-existing-path-description: required request parameter added at path level
 new-required-request-header-property-description: new required request header
+new-required-request-header-property-with-default-description: new required request header property with default value
 new-required-request-parameter-description: required request parameter added to endpoint
 new-required-request-property-description: required property added to request
 new-required-request-property-with-default-description: required property with default value added to request
@@ -561,6 +564,7 @@ request-parameter-property-removed-description: request parameter property remov
 request-parameter-property-removed-with-deprecation-description: request parameter property removed after deprecation
 request-parameter-property-removed-before-sunset-description: request parameter property removed before sunset date
 new-required-request-parameter-property-description: required property added to request parameter
+new-required-request-parameter-property-with-default-description: required property with default value added to request parameter
 new-optional-request-parameter-property-description: optional property added to request parameter
 request-parameter-property-became-required-description: request parameter property became required
 request-parameter-property-became-enum-description: request parameter property restricted to enum

@@ -53,6 +53,7 @@ new-required-request-property-with-default: agregada la nueva propiedad de solic
 required-request-property-with-default-error-comment: "Una solicitud que omite esta propiedad obligatoria es inválida según el nuevo contrato, aunque la propiedad tenga un valor por defecto. El valor por defecto es un mecanismo del servidor, no hace que la propiedad omitida sea válida."
 new-optional-request-property: agregada la nueva propiedad de solicitud opcional %s
 new-required-request-header-property: agregada la nueva propiedad %s requerida del encabezado de solicitud %s
+new-required-request-header-property-with-default: agregada al encabezado de solicitud %s la nueva propiedad requerida %s con un valor por defecto
 request-body-became-required: el cuerpo de solicitud se volvió requerido
 request-body-became-optional: el cuerpo de solicitud se volvió opcional
 request-body-became-enum: el cuerpo de solicitud fue restringido a una lista de valores enum
@@ -78,6 +79,7 @@ request-parameter-property-removed: removida la propiedad %s del parámetro de s
 request-parameter-property-removed-with-deprecation: removida la propiedad deprecada %s del parámetro de solicitud %s %s
 request-parameter-property-removed-before-sunset: removida la propiedad %s del parámetro de solicitud %s %s antes de la fecha de expiración %s
 new-required-request-parameter-property: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s
+new-required-request-parameter-property-with-default: agregada la nueva propiedad requerida %s al parámetro de solicitud %s %s con un valor por defecto
 new-optional-request-parameter-property: agregada la nueva propiedad opcional %s al parámetro de solicitud %s %s
 request-parameter-property-became-required: la propiedad %s del parámetro de solicitud %s %s se volvió requerida
 request-parameter-property-became-enum: la propiedad %s del parámetro de solicitud %s %s fue restringida a una lista de valores enum
@@ -484,6 +486,7 @@ new-optional-request-property-description: propiedad opcional agregada a la soli
 new-request-path-parameter-description: nuevo parámetro de path de solicitud
 new-required-request-default-parameter-to-existing-path-description: parámetro requerido de solicitud agregado en el nivel del path
 new-required-request-header-property-description: nuevo encabezado requerido de solicitud
+new-required-request-header-property-with-default-description: nueva propiedad requerida de encabezado de solicitud con valor por defecto
 new-required-request-parameter-description: parámetro requerido de solicitud agregado al endpoint
 new-required-request-property-description: propiedad requerida agregada a la solicitud
 new-required-request-property-with-default-description: propiedad requerida con valor por defecto agregada a la solicitud
@@ -558,6 +561,7 @@ request-parameter-property-removed-description: propiedad del parámetro de soli
 request-parameter-property-removed-with-deprecation-description: propiedad del parámetro de solicitud removida con deprecación
 request-parameter-property-removed-before-sunset-description: propiedad del parámetro de solicitud removida antes de la fecha de expiración
 new-required-request-parameter-property-description: propiedad requerida agregada al parámetro de solicitud
+new-required-request-parameter-property-with-default-description: propiedad requerida con valor por defecto agregada al parámetro de solicitud
 new-optional-request-parameter-property-description: propiedad opcional agregada al parámetro de solicitud
 request-parameter-property-became-required-description: la propiedad del parámetro de solicitud se volvió requerida
 request-parameter-property-became-enum-description: propiedad del parámetro de solicitud restringida a enum

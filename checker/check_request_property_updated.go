@@ -27,7 +27,7 @@ const (
 	// valid before may or may not still be accepted.
 	WrappedInOneOfOriginalPreservedCommentId = "wrapped-in-one-of-original-preserved-warning-comment"
 
-	// Shared by the two "required request property with a default" checks. A
+	// Shared by the "required request property with a default" checks. A
 	// request that omits a required property is invalid under the new contract
 	// whether or not the property has a default: the default is a server-side
 	// fallback, not a rule that makes the omitted property valid. So these are
