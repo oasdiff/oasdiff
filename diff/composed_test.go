@@ -135,3 +135,23 @@ func TestComposed_RootSecurityIsNotDiffed(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, diffReport.Empty())
 }
+
+// An operation taken into a merged path item from another path item is
+// copied, so the specs that were passed in keep their parameters.
+func TestComposed_MergeKeepsTheSpecs(t *testing.T) {
+	const dir = "../data/cases/composed/later-declaration-drops-path-item-parameter/"
+	load1 := func(name string) *load.SpecInfo {
+		specInfo, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource(dir+name))
+		require.NoError(t, err)
+		return specInfo
+	}
+	base, revision, later := load1("base.yaml"), load1("revision.yaml"), load1("revision-later.yaml")
+
+	d, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{base}, []*load.SpecInfo{revision, later})
+	require.NoError(t, err)
+	require.NotNil(t, d)
+
+	require.Len(t, revision.Spec.Paths.Value("/p").Parameters, 1)
+	require.Empty(t, revision.Spec.Paths.Value("/p").Get.Parameters)
+	require.Empty(t, later.Spec.Paths.Value("/p").Get.Parameters)
+}
