@@ -83,19 +83,29 @@ func calcDiff(flags *Flags) (*diffResult, *ReturnError) {
 }
 
 type diffResult struct {
-	diffReport   *diff.Diff
-	specInfoPair *load.SpecInfoPair
+	diffReport *diff.Diff
 	// The spec sets per side (one for a normal diff, N for composed); on the
 	// --open path each SpecInfo.Sources carries its captured file texts.
 	baseSpecs []*load.SpecInfo
 	revSpecs  []*load.SpecInfo
 }
 
-func newDiffResult(d *diff.Diff, s *load.SpecInfoPair) *diffResult {
+func newDiffResult(d *diff.Diff, baseSpecs, revSpecs []*load.SpecInfo) *diffResult {
 	return &diffResult{
-		diffReport:   d,
-		specInfoPair: s,
+		diffReport: d,
+		baseSpecs:  baseSpecs,
+		revSpecs:   revSpecs,
 	}
+}
+
+// getVersion returns the version of the API of one side. A side that is
+// several specs, as in a composed comparison, has no single version.
+func getVersion(specs []*load.SpecInfo) string {
+	var specInfo *load.SpecInfo
+	if len(specs) == 1 {
+		specInfo = specs[0]
+	}
+	return specInfo.GetVersion()
 }
 
 // loaderForOpen returns the capturing loader variant when --open is set, and the
@@ -139,14 +149,12 @@ func normalDiff(loader *openapi3.Loader, flags *Flags) (*diffResult, *ReturnErro
 
 	autoUpgradeSpecs(flags.getAutoUpgrade(), s1, s2)
 
-	diffReport, err := diff.GetFromSpecInfo(flags.toConfig(), s1, s2)
+	diffReport, err := diff.Get(flags.toConfig(), s1.Spec, s2.Spec)
 	if err != nil {
 		return nil, getErrDiffFailed(err)
 	}
 
-	r := newDiffResult(diffReport, load.NewSpecInfoPair(s1, s2))
-	r.baseSpecs, r.revSpecs = []*load.SpecInfo{s1}, []*load.SpecInfo{s2}
-	return r, nil
+	return newDiffResult(diffReport, []*load.SpecInfo{s1}, []*load.SpecInfo{s2}), nil
 }
 
 func composedDiff(loader *openapi3.Loader, flags *Flags) (*diffResult, *ReturnError) {
@@ -177,7 +185,5 @@ func composedDiff(loader *openapi3.Loader, flags *Flags) (*diffResult, *ReturnEr
 		return nil, getErrDiffFailed(err)
 	}
 
-	r := newDiffResult(diffReport, nil)
-	r.baseSpecs, r.revSpecs = s1, s2
-	return r, nil
+	return newDiffResult(diffReport, s1, s2), nil
 }

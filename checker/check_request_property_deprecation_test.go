@@ -22,7 +22,7 @@ func TestRequestPropertyDeprecation_WithEarlySunset(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(9).String()
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.RequestPropertyDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibility(c, d)
@@ -42,7 +42,7 @@ func TestRequestPropertyDeprecation_WithProperSunset(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(10).String()
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.RequestPropertyDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
@@ -70,7 +70,7 @@ func TestRequestPropertyDeprecation_EveryStageNamesTheMediaType(t *testing.T) {
 			s2, err := open(deprecationFile(test.revision))
 			require.NoError(t, err)
 
-			d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+			d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 			require.NoError(t, err)
 
 			errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyDeprecationCheck), d, checker.INFO)
@@ -94,7 +94,7 @@ func TestRequestPropertyDeprecation_MessageWithSunsetDate(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(30).String()
 	s2.Spec.Components.Schemas["TestRequest"].Value.Properties["oldField"].Value.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	c := singleCheckConfig(checker.RequestPropertyDeprecationCheck, checker.WithDeprecation(0, 10))

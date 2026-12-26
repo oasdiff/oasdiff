@@ -183,8 +183,7 @@ func TestUploadAndOpen_EncryptsSpecsAndEmitsFragmentURL(t *testing.T) {
 	flags.setRevision(load.NewSource(revPath))
 
 	var out bytes.Buffer
-	// nil specInfoPair is safe (version getters return "n/a"); empty changes
-	// is a valid changelog.
+	// empty changes is a valid changelog
 	require.NoError(t, uploadAndOpen(flags, &out, false, checker.Changes{}, nil, nil, true))
 
 	// The emitted URL must point at the encrypted review surface and carry
@@ -525,7 +524,7 @@ func TestUploadAndOpen_URLSources(t *testing.T) {
 	s2, err := load.NewSpecInfoWithCapture(loader, load.NewSource(revURL))
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(checker.NewConfig(checker.GetAllChecks()), d, checker.INFO)
 	require.NotEmpty(t, errs)
