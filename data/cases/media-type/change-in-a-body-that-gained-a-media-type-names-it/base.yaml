@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info:
+  title: a body that gained a media type
+  version: 1.0.0
+paths:
+  /example:
+    post:
+      requestBody:
+        content:
+          application/xml:
+            schema:
+              type: string
+              maxLength: 100
+      responses:
+        '200':
+          description: ok
