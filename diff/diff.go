@@ -77,10 +77,37 @@ References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
 func Get(config *Config, s1, s2 *openapi3.T) (*Diff, error) {
-	diff, err := getDiff(config, newState(), s1, s2)
+	if s1 == nil || s2 == nil {
+		return nil, errors.New("spec is nil")
+	}
+
+	// The paths of a spec are matched by endpoint, so paths that are the same
+	// endpoint are merged into one, as in a composed comparison.
+	base, err := newMergedSpecs([]namedSpec{{s1, "base spec"}}, config.IncludePathParams)
 	if err != nil {
 		return nil, err
 	}
+	revision, err := newMergedSpecs([]namedSpec{{s2, "revision spec"}}, config.IncludePathParams)
+	if err != nil {
+		return nil, err
+	}
+
+	state := newState()
+	diff, err := getSpecDiff(config, state, base.asSpec(s1), revision.asSpec(s2))
+	if err != nil {
+		return nil, err
+	}
+
+	if diff.Empty() {
+		return nil, nil
+	}
+
+	diff.BaseInfo, diff.RevisionInfo = s1.Info, s2.Info
+	diff.BaseOpenAPI, diff.RevisionOpenAPI = s1.OpenAPI, s2.OpenAPI
+	if err := diff.setContexts(config, state, base, revision); err != nil {
+		return nil, err
+	}
+
 	return diff, nil
 }
 
@@ -162,42 +189,8 @@ func (diff *Diff) setContexts(config *Config, state *state, base, revision *merg
 	return err
 }
 
-func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
-
-	if s1 == nil || s2 == nil {
-		return nil, errors.New("spec is nil")
-	}
-
-	// The paths of a spec are matched by endpoint, so paths that are the same
-	// endpoint are merged into one, as in a composed comparison.
-	base, err := newMergedSpecs([]namedSpec{{s1, "base spec"}}, config.IncludePathParams)
-	if err != nil {
-		return nil, err
-	}
-	revision, err := newMergedSpecs([]namedSpec{{s2, "revision spec"}}, config.IncludePathParams)
-	if err != nil {
-		return nil, err
-	}
-
-	diff, err := getDiffInternal(config, state, base.asSpec(s1), revision.asSpec(s2))
-	if err != nil {
-		return nil, err
-	}
-
-	if diff.Empty() {
-		return nil, nil
-	}
-
-	diff.BaseInfo, diff.RevisionInfo = s1.Info, s2.Info
-	diff.BaseOpenAPI, diff.RevisionOpenAPI = s1.OpenAPI, s2.OpenAPI
-	if err := diff.setContexts(config, state, base, revision); err != nil {
-		return nil, err
-	}
-
-	return diff, nil
-}
-
-func getDiffInternal(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
+// getSpecDiff returns the diff of every part of a pair of specs.
+func getSpecDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 
 	state.baseComponents, state.revisionComponents = componentNames(s1), componentNames(s2)
 
