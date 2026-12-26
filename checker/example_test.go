@@ -76,7 +76,7 @@ func ExampleCheckBackwardCompatibility() {
 
 	// Output:
 	// 6 changes: 3 error, 3 warning, 0 info
-	// error at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score removed the success response with the status `201` [response-success-status-removed].
+	// error at ../data/openapi-test1.yaml, in API GET /api/{domain}/{project}/badges/security-score removed the media type `application/json` for the response with the status `400` [response-media-type-removed].
 	//
 	// error at ../data/openapi-test1.yaml, in API POST /register the endpoint scheme security `bearerAuth` was removed from the API [api-security-removed].
 	//

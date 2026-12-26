@@ -444,7 +444,7 @@ func RequestBodyMediaTypeSource(op *openapi3.Operation, mediaType string) *Sourc
 	if op == nil || op.RequestBody == nil || op.RequestBody.Value == nil || op.RequestBody.Value.Content == nil {
 		return nil
 	}
-	if mt := op.RequestBody.Value.Content[mediaType]; mt != nil && mt.Origin != nil {
+	if mt := op.RequestBody.Value.Content.Get(mediaType); mt != nil && mt.Origin != nil {
 		return NewSourceFromOrigin(op, mt.Origin)
 	}
 	return nil
@@ -456,7 +456,7 @@ func MediaTypeSource(op *openapi3.Operation, response *openapi3.Response, mediaT
 	if op == nil || response == nil || response.Content == nil {
 		return nil
 	}
-	if mt := response.Content[mediaType]; mt != nil && mt.Origin != nil {
+	if mt := response.Content.Get(mediaType); mt != nil && mt.Origin != nil {
 		return NewSourceFromOrigin(op, mt.Origin)
 	}
 	return nil

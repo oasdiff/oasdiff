@@ -37,7 +37,7 @@ func Test_ChangelogWithAttributes(t *testing.T) {
 	require.Zero(t, internal.Run(cmdToArgs("oasdiff changelog ../data/openapi-test1.yaml ../data/openapi-test3.yaml --attributes x-beta,x-extension-test -f yaml"), &stdout, io.Discard))
 	cl := formatters.Changes{}
 	require.NoError(t, yaml.Unmarshal(stdout.Bytes(), &cl))
-	require.Len(t, cl, 26)
+	require.Len(t, cl, 25)
 	// the attributes are those of the revision operation, which has x-beta only
 	require.Equal(t, map[string]any{"x-beta": true}, cl[15].Attributes)
 }

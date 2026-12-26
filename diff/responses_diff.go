@@ -8,9 +8,10 @@ import (
 
 // ResponsesDiff describes the changes between a pair of sets of response objects: https://swagger.io/specification/#responses-object
 type ResponsesDiff struct {
-	Added    []string          `json:"added,omitempty" yaml:"added,omitempty"`
-	Deleted  []string          `json:"deleted,omitempty" yaml:"deleted,omitempty"`
-	Modified ModifiedResponses `json:"modified,omitempty" yaml:"modified,omitempty"`
+	Added         []string          `json:"added,omitempty" yaml:"added,omitempty"`
+	Deleted       []string          `json:"deleted,omitempty" yaml:"deleted,omitempty"`
+	Modified      ModifiedResponses `json:"modified,omitempty" yaml:"modified,omitempty"`
+	compatibility *ResponsesDiff
 }
 
 // Empty indicates whether a change was found in this element
@@ -46,6 +47,9 @@ func getResponsesDiff(config *Config, state *state, responses1, responses2 *open
 		return nil, nil
 	}
 
+	if err := diff.compareCoveredResponses(config, state, responses1, responses2); err != nil {
+		return nil, err
+	}
 	return diff, nil
 }
 
