@@ -23,7 +23,7 @@ func WalkModifiedRequestBodySchemas(
 			walkMediaTypeSchemas(mediaTypeDiff, rules.DirectionRequest, MediaTypeInfo{
 				OpInfo:           o,
 				MediaType:        mediaType,
-				MediaTypeDetails: mediaTypeDetails(mediaType, base, revision),
+				includeMediaType: severalMediaTypes(base, revision),
 			}, processor)
 		}
 	})

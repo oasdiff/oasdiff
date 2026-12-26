@@ -1,29 +1,29 @@
-description: Body-level anyOf added/removed changes carry media-type details so reports can tell which media type each change belongs to when a request body has more than one. Without WithDetails the entries are identical and visitors can't tell apart "added Rabbit on application/json" from "added Rabbit on application/xml".
+description: Body-level anyOf added/removed changes carry media-type details so reports can tell which media type each change belongs to when a request body has more than one. Without these details the entries are identical and visitors can't tell apart "added Rabbit on application/json" from "added Rabbit on application/xml".
 changes:
     - id: request-body-any-of-removed
       level: error
-      text: 'removed `#/components/schemas/Cat` from the request body `anyOf` list (media type: application/json)'
+      text: 'removed `#/components/schemas/Cat` from the request body `anyOf` list (media type: `application/json`)'
       operation: POST
       operationId: updatePets
       path: /pets
       base: "16:19"
     - id: request-body-any-of-removed
       level: error
-      text: 'removed `#/components/schemas/Cat` from the request body `anyOf` list (media type: application/xml)'
+      text: 'removed `#/components/schemas/Cat` from the request body `anyOf` list (media type: `application/xml`)'
       operation: POST
       operationId: updatePets
       path: /pets
       base: "21:19"
     - id: request-body-any-of-added
       level: info
-      text: 'added `#/components/schemas/Rabbit` to the request body `anyOf` list (media type: application/json)'
+      text: 'added `#/components/schemas/Rabbit` to the request body `anyOf` list (media type: `application/json`)'
       operation: POST
       operationId: updatePets
       path: /pets
       revision: "16:19"
     - id: request-body-any-of-added
       level: info
-      text: 'added `#/components/schemas/Rabbit` to the request body `anyOf` list (media type: application/xml)'
+      text: 'added `#/components/schemas/Rabbit` to the request body `anyOf` list (media type: `application/xml`)'
       operation: POST
       operationId: updatePets
       path: /pets

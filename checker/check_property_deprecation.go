@@ -4,7 +4,6 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
-	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -95,7 +94,7 @@ func propertyDeprecationCheck(
 			// a finding about the sunset date, and off a reactivation. The
 			// media type stays on every change, as NewChange put it there.
 			if stage.Id == ids.Deprecated || stage.Id == ids.WithSunset {
-				change = change.WithDetails(model.CombineDetails(formatDeprecationDetails(op.Extensions), info.MediaTypeDetails))
+				change = withDeprecationDetails(change, op.Extensions, "")
 			}
 
 			result = append(result, change)

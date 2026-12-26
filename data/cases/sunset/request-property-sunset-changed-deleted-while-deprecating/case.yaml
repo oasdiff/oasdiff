@@ -2,14 +2,14 @@ description: 'Deprecating a request property while deleting its sunset date is n
 changes:
     - id: request-property-deprecated
       level: info
-      text: 'request property `oldField` deprecated (stability: stable)'
+      text: 'request property `oldField` deprecated (stability: `stable`)'
       operation: POST
       operationId: createTest
       path: /test
       revision: "35:11"
     - id: response-property-deprecated
       level: info
-      text: 'response property `legacyField` deprecated (stability: stable)'
+      text: 'response property `legacyField` deprecated (stability: `stable`)'
       operation: POST
       operationId: createTest
       path: /test

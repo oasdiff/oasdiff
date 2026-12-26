@@ -1,0 +1,15 @@
+description: A change to a body names its media type also when the body has several media types only in the revision.
+changes:
+    - id: request-body-max-length-decreased
+      level: error
+      text: 'the request''s body maxLength was decreased to `50` (media type: `application/xml`)'
+      operation: POST
+      path: /example
+      base: "13:15"
+      revision: "17:15"
+    - id: request-body-media-type-added
+      level: info
+      text: added the media type `text/plain` to the request body
+      operation: POST
+      path: /example
+      revision: "10:11"

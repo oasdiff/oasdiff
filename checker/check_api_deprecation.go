@@ -1,13 +1,10 @@
 package checker
 
 import (
-	"fmt"
-	"strings"
-
-	"cloud.google.com/go/civil"
 	"github.com/oasdiff/oasdiff/checker/internal/deprecation"
 	"github.com/oasdiff/oasdiff/checker/internal/diffwalk"
 	"github.com/oasdiff/oasdiff/checker/internal/location"
+	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/internal/stability"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -21,28 +18,17 @@ const (
 	EndpointDeprecatedWithSunsetId = "endpoint-deprecated-with-sunset"
 )
 
-// formatDeprecationDetails formats optional deprecation details (stability level only)
-// Returns empty string if stability is not set or invalid, otherwise returns formatted string like "(stability: X)"
-func formatDeprecationDetails(extensions map[string]any) string {
-	stability, err := stability.Level(extensions)
-	if err != nil || stability == "" {
-		return ""
+func withDeprecationDetails(change ApiChange, extensions map[string]any, sunset string) ApiChange {
+	level, _ := stability.Level(extensions)
+	switch {
+	case sunset != "" && level != "":
+		return model.PrependDetail(change, "deprecation-detail-sunset-stability", sunset, level)
+	case sunset != "":
+		return model.PrependDetail(change, "deprecation-detail-sunset", sunset)
+	case level != "":
+		return model.PrependDetail(change, "deprecation-detail-stability", level)
 	}
-	return "(stability: " + stability + ")"
-}
-
-// formatDeprecationDetailsWithSunset formats deprecation details with sunset date and optional stability level
-// Returns formatted string like "(sunset: X)" or "(sunset: X, stability: Y)"
-func formatDeprecationDetailsWithSunset(sunset civil.Date, extensions map[string]any) string {
-	var parts []string
-	parts = append(parts, fmt.Sprintf("sunset: %s", sunset.String()))
-
-	stability, err := stability.Level(extensions)
-	if err == nil && stability != "" {
-		parts = append(parts, fmt.Sprintf("stability: %s", stability))
-	}
-
-	return "(" + strings.Join(parts, ", ") + ")"
+	return change
 }
 
 var apiDeprecationIds = deprecation.Ids{
@@ -78,16 +64,15 @@ func APIDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
 		}
 		baseSource, revisionSource := location.OperationFieldSources(methodDiff, field)
 
+		change := opInfo.NewChange(stage.Id, stage.Args, "").WithSources(baseSource, revisionSource)
 		// The details describe the deprecation, so they are left off a
 		// finding about the sunset date.
-		details := ""
 		switch stage.Id {
 		case EndpointReactivatedId, EndpointDeprecatedId, EndpointDeprecatedWithSunsetId:
-			details = formatDeprecationDetails(op.Extensions)
+			change = withDeprecationDetails(change, op.Extensions, "")
 		}
 
-		result = append(result, opInfo.NewChange(stage.Id, stage.Args, "").
-			WithSources(baseSource, revisionSource).WithDetails(details))
+		result = append(result, change)
 	})
 
 	return result

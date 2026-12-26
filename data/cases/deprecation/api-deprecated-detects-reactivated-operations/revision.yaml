@@ -9,6 +9,7 @@ paths:
         201:
           description: OK
     get:
+      x-stability-level: beta
       responses:
         200:
           description: OK
