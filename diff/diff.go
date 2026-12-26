@@ -56,9 +56,14 @@ func newDiff() *Diff {
 }
 
 // Empty reports whether no change was found. The context fields, which are
-// excluded from output, are not changes.
+// excluded from output, are not changes, with one exception: the security
+// context of a composed diff shows a change when an operation inherits a
+// changed root list, since the root lists themselves are not compared.
 func (diff *Diff) Empty() bool {
-	return diff == nil || *diff == Diff{
+	if diff == nil {
+		return true
+	}
+	unchanged := Diff{
 		BaseInfo:          diff.BaseInfo,
 		RevisionInfo:      diff.RevisionInfo,
 		BaseOpenAPI:       diff.BaseOpenAPI,
@@ -66,6 +71,7 @@ func (diff *Diff) Empty() bool {
 		SecurityContext:   diff.SecurityContext,
 		ParametersContext: diff.ParametersContext,
 	}
+	return *diff == unchanged && !diff.SecurityContext.inheritedSecurityChanged()
 }
 
 /*
@@ -118,11 +124,7 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 		return nil, err
 	}
 
-	// The root security of a spec is not compared in a composed diff, so an
-	// operation that inherits a changed root list is a change that the diff
-	// does not show. The diff is then returned with the security context, for
-	// the checks to report the operation.
-	if result.Empty() && !result.SecurityContext.inheritedSecurityChanged() {
+	if result.Empty() {
 		return nil, nil
 	}
 

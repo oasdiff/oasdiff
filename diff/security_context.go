@@ -28,5 +28,5 @@ func (securityContext *SecurityContext) Without(remove func(OperationPair) bool)
 // inheritedSecurityChanged reports whether the security of an operation
 // changed through the root list of its spec alone.
 func (securityContext *SecurityContext) inheritedSecurityChanged() bool {
-	return slices.ContainsFunc(securityContext.Operations, OperationPair.inheritedSecurityChanged)
+	return securityContext != nil && slices.ContainsFunc(securityContext.Operations, OperationPair.inheritedSecurityChanged)
 }

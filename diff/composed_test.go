@@ -115,9 +115,10 @@ func TestComposed_DuplicateWebhook(t *testing.T) {
 	require.EqualError(t, err, "duplicate endpoint: POST webhook:pet.updated in ../data/composed/webhooks/spec2.yaml and POST webhook:pet.updated in ../data/composed/webhooks/spec3.yaml. You may add the x-since-date extension to specify order")
 }
 
-// Root security is not part of the diff of composed documents. It reaches
-// the checks through the SecurityContext, for each operation.
-func TestComposed_RootSecurityIsNotDiffed(t *testing.T) {
+// The root security of composed documents is not compared, so a change to it
+// sets no part of the diff. An operation that inherits it has changed, and
+// the diff is then not empty: it carries the SecurityContext to the checks.
+func TestComposed_InheritedRootSecurityIsAChange(t *testing.T) {
 	loadSpecs := func(names ...string) []*load.SpecInfo {
 		specs := make([]*load.SpecInfo, len(names))
 		for i, name := range names {
@@ -133,7 +134,9 @@ func TestComposed_RootSecurityIsNotDiffed(t *testing.T) {
 		loadSpecs("base.yaml", "base-customers.yaml"),
 		loadSpecs("revision.yaml", "revision-customers.yaml"))
 	require.NoError(t, err)
-	require.True(t, diffReport.Empty())
+	require.False(t, diffReport.Empty())
+	require.Nil(t, diffReport.SecurityDiff)
+	require.Nil(t, diffReport.PathsDiff)
 }
 
 // An operation taken into a merged path item from another path item is
