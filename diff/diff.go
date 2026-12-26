@@ -156,11 +156,9 @@ func getComposedDiff(config *Config, state *state, base, revision *mergedSpecs) 
 func (diff *Diff) setContexts(config *Config, state *state, base, revision *mergedSpecs) error {
 	paths := matchPaths(config, base.paths, revision.paths).pairs
 	webhooks := getWebhookPairs(base.webhooks, revision.webhooks)
-	specsOf := mergedSpecsOf(base, revision)
-
-	diff.SecurityContext = &SecurityContext{Operations: getAllOperationPairs(paths, webhooks, specsOf)}
+	diff.SecurityContext = &SecurityContext{Operations: getAllOperationPairs(paths, webhooks, base, revision)}
 	var err error
-	diff.ParametersContext, err = getParametersContext(config, state, paths, webhooks, specsOf)
+	diff.ParametersContext, err = getParametersContext(config, state, paths, webhooks, base, revision)
 	return err
 }
 
