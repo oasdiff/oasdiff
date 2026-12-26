@@ -17,7 +17,7 @@ func TestSecurityContext(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []diff.OperationPair{
 		{Path: "/health", Method: "GET", Base: base.Paths.Find("/health").Get, Revision: revision.Paths.Find("/health").Get, BaseSpec: base, RevisionSpec: revision},
-		{Path: "/pets", Method: "GET", Base: base.Paths.Find("/pets").Get, Revision: revision.Paths.Find("/pets").Get, BaseSpec: base, RevisionSpec: revision},
+		{Path: "/pets", Method: "GET", Base: base.Paths.Find("/pets").Get, Revision: revision.Paths.Find("/pets").Get, BaseSpec: base, RevisionSpec: revision, BaseInheritsSecurity: true, RevisionInheritsSecurity: true},
 	}, d.SecurityContext.Operations)
 }
 
@@ -43,6 +43,6 @@ func TestSecurityContext_Webhook(t *testing.T) {
 		}
 	}
 	require.Equal(t, []diff.OperationPair{
-		{Path: "newPet", Method: "POST", Webhook: true, Base: base.Spec.Webhooks["newPet"].Post, Revision: revision.Spec.Webhooks["newPet"].Post, BaseSpec: base.Spec, RevisionSpec: revision.Spec},
+		{Path: "newPet", Method: "POST", Webhook: true, Base: base.Spec.Webhooks["newPet"].Post, Revision: revision.Spec.Webhooks["newPet"].Post, BaseSpec: base.Spec, RevisionSpec: revision.Spec, BaseInheritsSecurity: true, RevisionInheritsSecurity: true},
 	}, webhooks)
 }
