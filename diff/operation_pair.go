@@ -41,7 +41,7 @@ func (pair OperationPair) RootSecurityDiff() *SecurityRequirementsDiff {
 // changed through the root list alone, which the diff of the operation does
 // not show.
 func (pair OperationPair) inheritedSecurityChanged() bool {
-	return pair.InheritsSecurity() && pair.RootSecurityDiff() != nil
+	return pair.InheritsSecurity() && !pair.RootSecurityDiff().Empty()
 }
 
 // BaseAndRevision returns the operation in the base spec and in the revision spec.
@@ -52,6 +52,12 @@ func (pair OperationPair) BaseAndRevision() (base, revision *openapi3.Operation)
 // RevisionOperation returns the operation in the revision spec.
 func (pair OperationPair) RevisionOperation() *openapi3.Operation {
 	return pair.Revision
+}
+
+// getAllOperationPairs returns the operations present in both specs: those
+// of paths, then those of webhooks.
+func getAllOperationPairs(paths, webhooks pathItemPairs, specsOf specsOf) []OperationPair {
+	return append(getOperationPairs(paths, false, specsOf), getOperationPairs(webhooks, true, specsOf)...)
 }
 
 // getOperationPairs returns the operations of pathItemPairs, which are those
