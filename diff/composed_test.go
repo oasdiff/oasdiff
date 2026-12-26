@@ -115,9 +115,10 @@ func TestComposed_DuplicateWebhook(t *testing.T) {
 	require.EqualError(t, err, "duplicate endpoint: POST webhook:pet.updated in ../data/composed/webhooks/spec2.yaml and POST webhook:pet.updated in ../data/composed/webhooks/spec3.yaml. You may add the x-since-date extension to specify order")
 }
 
-// Root security is not part of the diff of composed documents. It reaches
-// the checks through the SecurityContext, for each operation.
-func TestComposed_RootSecurityIsNotDiffed(t *testing.T) {
+// The merge of composed documents has no root security list, so each
+// operation holds the list that it inherits, and a change to the root list of
+// its spec is a change to the operation.
+func TestComposed_InheritedSecurityIsDiffedInTheOperation(t *testing.T) {
 	loadSpecs := func(names ...string) []*load.SpecInfo {
 		specs := make([]*load.SpecInfo, len(names))
 		for i, name := range names {
@@ -133,7 +134,12 @@ func TestComposed_RootSecurityIsNotDiffed(t *testing.T) {
 		loadSpecs("base.yaml", "base-customers.yaml"),
 		loadSpecs("revision.yaml", "revision-customers.yaml"))
 	require.NoError(t, err)
-	require.True(t, diffReport.Empty())
+	require.Nil(t, diffReport.SecurityDiff)
+
+	securityDiff := diffReport.PathsDiff.Modified["/pets"].OperationsDiff.Modified["GET"].SecurityDiff
+	require.Len(t, securityDiff.Added, 1)
+	require.Contains(t, diffReport.WebhooksDiff.Modified, "pet.updated")
+	require.NotContains(t, diffReport.PathsDiff.Modified, "/customers")
 }
 
 // An operation taken into a merged path item from another path item is
@@ -154,4 +160,31 @@ func TestComposed_MergeKeepsTheSpecs(t *testing.T) {
 	require.Len(t, revision.Spec.Paths.Value("/p").Parameters, 1)
 	require.Empty(t, revision.Spec.Paths.Value("/p").Get.Parameters)
 	require.Empty(t, later.Spec.Paths.Value("/p").Get.Parameters)
+}
+
+// An endpoint that moves to a spec with another root security list inherits
+// that list, though no root list changed.
+func TestComposed_EndpointMovedToSpecWithOtherRootSecurity(t *testing.T) {
+	spec := func(scheme string, paths ...string) *load.SpecInfo {
+		oas := &openapi3.T{
+			OpenAPI:  "3.0.3",
+			Info:     &openapi3.Info{Title: scheme, Version: "1"},
+			Security: openapi3.SecurityRequirements{{scheme: {}}},
+			Paths:    openapi3.NewPaths(),
+		}
+		for _, path := range paths {
+			oas.Paths.Set(path, &openapi3.PathItem{Get: openapi3.NewOperation()})
+		}
+		return &load.SpecInfo{Spec: oas}
+	}
+
+	diffReport, err := diff.GetPathsDiff(diff.NewConfig(),
+		[]*load.SpecInfo{spec("basic", "/pets", "/health"), spec("bearer", "/orders")},
+		[]*load.SpecInfo{spec("basic", "/health"), spec("bearer", "/orders", "/pets")})
+	require.NoError(t, err)
+
+	require.Len(t, diffReport.PathsDiff.Modified, 1)
+	securityDiff := diffReport.PathsDiff.Modified["/pets"].OperationsDiff.Modified["GET"].SecurityDiff
+	require.Len(t, securityDiff.Added, 1)
+	require.Len(t, securityDiff.Deleted, 1)
 }

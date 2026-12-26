@@ -13,6 +13,10 @@ type mergedSpecs struct {
 	paths    *openapi3.Paths
 	webhooks map[string]*openapi3.PathItem
 	specOf   specOf
+
+	// the operations with no security list of their own, to which the root
+	// list of their spec applies
+	inheritsSecurity map[*openapi3.Operation]bool
 }
 
 // specOf is the spec that each operation is declared in. It is keyed by
@@ -30,7 +34,40 @@ func newMergedSpecs(specs []namedSpec, includePathParams bool) (*mergedSpecs, er
 		return nil, err
 	}
 	maps.Copy(specOf, webhookSpecOf)
-	return &mergedSpecs{paths: paths, webhooks: webhooks, specOf: specOf}, nil
+
+	inheritsSecurity := map[*openapi3.Operation]bool{}
+	for operation := range specOf {
+		if operation.Security == nil {
+			inheritsSecurity[operation] = true
+		}
+	}
+	return &mergedSpecs{paths: paths, webhooks: webhooks, specOf: specOf, inheritsSecurity: inheritsSecurity}, nil
+}
+
+// inheritRootSecurity gives each operation that inherits the root security
+// list of its spec that list. The merge of several specs has no root list, so
+// the operation would otherwise lose the security that it is subject to.
+func (specs *mergedSpecs) inheritRootSecurity() {
+	for _, pathItem := range specs.paths.Map() {
+		specs.inheritRootSecurityIn(pathItem)
+	}
+	for _, pathItem := range specs.webhooks {
+		specs.inheritRootSecurityIn(pathItem)
+	}
+}
+
+func (specs *mergedSpecs) inheritRootSecurityIn(pathItem *openapi3.PathItem) {
+	for method, operation := range pathItem.Operations() {
+		spec := specs.specOf[operation]
+		if !specs.inheritsSecurity[operation] || spec.Security == nil {
+			continue
+		}
+		inheriting := *operation
+		inheriting.Security = &spec.Security
+		pathItem.SetOperation(method, &inheriting)
+		specs.specOf[&inheriting] = spec
+		specs.inheritsSecurity[&inheriting] = true
+	}
 }
 
 // asSpec returns a copy of spec, the one spec that was merged, with the
@@ -44,11 +81,4 @@ func (specs *mergedSpecs) asSpec(spec *openapi3.T) *openapi3.T {
 	result.Paths = specs.paths
 	result.Webhooks = specs.webhooks
 	return &result
-}
-
-// mergedSpecsOf returns the spec that each operation of a pair is declared in.
-func mergedSpecsOf(base, revision *mergedSpecs) specsOf {
-	return func(operation1, operation2 *openapi3.Operation) (*openapi3.T, *openapi3.T) {
-		return base.specOf[operation1], revision.specOf[operation2]
-	}
 }
