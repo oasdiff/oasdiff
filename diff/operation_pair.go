@@ -28,20 +28,30 @@ type specsOf func(base, revision *openapi3.Operation) (*openapi3.T, *openapi3.T)
 // InheritsSecurity reports whether the operation has no security list of its
 // own on either side, so that the root list of its spec applies on both.
 func (pair OperationPair) InheritsSecurity() bool {
-	return pair.Base.Security == nil && pair.Revision.Security == nil
+	return pair.BaseInheritsSecurity() && pair.RevisionInheritsSecurity()
+}
+
+// BaseInheritsSecurity reports whether the root list of its spec applies to the base operation.
+func (pair OperationPair) BaseInheritsSecurity() bool {
+	return inheritsSecurity(pair.Base, pair.BaseSpec)
+}
+
+// RevisionInheritsSecurity reports whether the root list of its spec applies to the revision operation.
+func (pair OperationPair) RevisionInheritsSecurity() bool {
+	return inheritsSecurity(pair.Revision, pair.RevisionSpec)
+}
+
+// inheritsSecurity reports whether the operation has no security list of its
+// own. In a composed comparison such an operation holds the root list of its
+// spec itself; see inheritRootSecurity.
+func inheritsSecurity(operation *openapi3.Operation, spec *openapi3.T) bool {
+	return operation.Security == nil || operation.Security == &spec.Security
 }
 
 // RootSecurityDiff returns the diff of the root security lists of the specs
 // that the operation is declared in.
 func (pair OperationPair) RootSecurityDiff() *SecurityRequirementsDiff {
 	return getSecurityRequirementsDiff(&pair.BaseSpec.Security, &pair.RevisionSpec.Security)
-}
-
-// inheritedSecurityChanged reports whether the security of the operation
-// changed through the root list alone, which the diff of the operation does
-// not show.
-func (pair OperationPair) inheritedSecurityChanged() bool {
-	return pair.InheritsSecurity() && !pair.RootSecurityDiff().Empty()
 }
 
 // BaseAndRevision returns the operation in the base spec and in the revision spec.

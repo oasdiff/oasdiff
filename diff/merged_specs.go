@@ -33,6 +33,36 @@ func newMergedSpecs(specs []namedSpec, includePathParams bool) (*mergedSpecs, er
 	return &mergedSpecs{paths: paths, webhooks: webhooks, specOf: specOf}, nil
 }
 
+// inheritRootSecurity gives each operation that has no security list of its
+// own the root list of the spec that it is declared in. The merge of several
+// specs has no root list, so the operation would otherwise lose the security
+// that it is subject to.
+//
+// The operation is replaced by a copy whose list points at the root list of
+// its spec, which is how OperationPair tells an inherited list from the
+// operation's own.
+func (specs *mergedSpecs) inheritRootSecurity() {
+	for _, pathItem := range specs.paths.Map() {
+		specs.inheritRootSecurityIn(pathItem)
+	}
+	for _, pathItem := range specs.webhooks {
+		specs.inheritRootSecurityIn(pathItem)
+	}
+}
+
+func (specs *mergedSpecs) inheritRootSecurityIn(pathItem *openapi3.PathItem) {
+	for method, operation := range pathItem.Operations() {
+		spec := specs.specOf[operation]
+		if operation.Security != nil || spec.Security == nil {
+			continue
+		}
+		inheriting := *operation
+		inheriting.Security = &spec.Security
+		pathItem.SetOperation(method, &inheriting)
+		specs.specOf[&inheriting] = spec
+	}
+}
+
 // asSpec returns a copy of spec, the one spec that was merged, with the
 // merged paths and webhooks in place of its own.
 func (specs *mergedSpecs) asSpec(spec *openapi3.T) *openapi3.T {

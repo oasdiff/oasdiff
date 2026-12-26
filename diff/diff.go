@@ -42,8 +42,7 @@ type Diff struct {
 	RevisionOpenAPI string `json:"-" yaml:"-"`
 
 	// SecurityContext is the security each operation is subject to, for
-	// checkers. Excluded from output. A composed diff can hold it with no
-	// change, when operations inherit a changed root list.
+	// checkers. Set and excluded like BaseInfo.
 	SecurityContext *SecurityContext `json:"-" yaml:"-"`
 
 	// ParametersContext is the parameters each operation takes, its own and
@@ -109,23 +108,21 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 		return nil, err
 	}
 
+	base.inheritRootSecurity()
+	revision.inheritRootSecurity()
+
 	state := newState()
 	result, err := getComposedDiff(config, state, base, revision)
 	if err != nil {
 		return nil, err
 	}
-	if err := result.setContexts(config, state, base, revision); err != nil {
-		return nil, err
-	}
-
-	// The root security of a spec is not compared in a composed diff, so an
-	// operation that inherits a changed root list is a change that the diff
-	// does not show. The diff is then returned with the security context, for
-	// the checks to report the operation.
-	if result.Empty() && !result.SecurityContext.inheritedSecurityChanged() {
+	if result.Empty() {
 		return nil, nil
 	}
 
+	if err := result.setContexts(config, state, base, revision); err != nil {
+		return nil, err
+	}
 	return result, nil
 }
 
