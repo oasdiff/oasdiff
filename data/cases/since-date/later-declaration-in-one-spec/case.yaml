@@ -1,0 +1,9 @@
+description: A spec declares an endpoint twice, under two names of its path parameter. The declaration with the later x-since-date is the one compared.
+changes:
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `path` request parameter `x`, the `type` was changed from `string` to `integer`
+      operation: GET
+      path: /a/{x}
+      base: 6:65
+      revision: 12:65
