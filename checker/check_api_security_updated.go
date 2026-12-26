@@ -120,7 +120,7 @@ func checkInheritedSecurity(diffReport *diff.Diff, config *Config) (Changes, map
 	}
 
 	for _, pair := range securityContext.Operations {
-		if pair.Base.Security != nil && pair.Revision.Security != nil {
+		if !pair.BaseInheritsSecurity && !pair.RevisionInheritsSecurity {
 			continue
 		}
 
@@ -137,8 +137,8 @@ func checkInheritedSecurity(diffReport *diff.Diff, config *Config) (Changes, map
 		handled[pair.Revision] = true
 		opInfo := diffwalk.NewModifiedOpInfo(config, pair, pair.Method, pair.Path, pair.Webhook)
 		rootChanged := !pair.RootSecurityDiff().Empty()
-		baseSource := inheritedSecuritySource(pair.Base, pair.BaseSpec, rootChanged)
-		revisionSource := inheritedSecuritySource(pair.Revision, pair.RevisionSpec, rootChanged)
+		baseSource := inheritedSecuritySource(pair.Base, pair.BaseSpec, pair.BaseInheritsSecurity && rootChanged)
+		revisionSource := inheritedSecuritySource(pair.Revision, pair.RevisionSpec, pair.RevisionInheritsSecurity && rootChanged)
 		securityDiff := diff.GetSecurityRequirementsDiff(baseSecurity, revisionSecurity)
 		result = append(result, operationSecurityChanges(opInfo, baseSource, revisionSource, revisionSecurity, securityDiff, access, comment)...)
 	}
@@ -151,9 +151,10 @@ func inheritsRootSecurity(operations []diff.OperationPair) bool {
 }
 
 // inheritedSecuritySource points at the root list of the operation's spec if
-// the operation inherits it and it changed, and otherwise at the operation.
-func inheritedSecuritySource(operation *openapi3.Operation, spec *openapi3.T, rootChanged bool) *Source {
-	if operation.Security != nil || !rootChanged {
+// atRoot, which is when the operation inherits the list and it changed, and
+// otherwise at the operation.
+func inheritedSecuritySource(operation *openapi3.Operation, spec *openapi3.T, atRoot bool) *Source {
+	if !atRoot {
 		return location.SecuritySource(operation)
 	}
 	return location.SourceFromField(spec.Origin, "security")
