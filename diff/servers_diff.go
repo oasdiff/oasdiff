@@ -54,8 +54,18 @@ func getServersDiffInternal(config *Config, pServers1, pServers2 *openapi3.Serve
 	servers1 := derefServers(pServers1)
 	servers2 := derefServers(pServers2)
 
+	revisionByURL := make(map[string]*openapi3.Server, len(servers2))
+	for _, server := range servers2 {
+		// The first occurrence wins, as in a linear lookup.
+		if _, exists := revisionByURL[server.URL]; !exists {
+			revisionByURL[server.URL] = server
+		}
+	}
+
+	baseURLs := make(map[string]struct{}, len(servers1))
 	for _, server1 := range servers1 {
-		if server2 := findServer(server1, servers2); server2 != nil {
+		baseURLs[server1.URL] = struct{}{}
+		if server2 := revisionByURL[server1.URL]; server2 != nil {
 			diff, err := getServerDiff(config, server1, server2)
 			if err != nil {
 				return nil
@@ -69,7 +79,7 @@ func getServersDiffInternal(config *Config, pServers1, pServers2 *openapi3.Serve
 	}
 
 	for _, server2 := range servers2 {
-		if server1 := findServer(server2, servers1); server1 == nil {
+		if _, exists := baseURLs[server2.URL]; !exists {
 			result.Added = append(result.Added, server2.URL)
 		}
 	}
@@ -83,17 +93,6 @@ func derefServers(servers *openapi3.Servers) openapi3.Servers {
 	}
 
 	return *servers
-}
-
-func findServer(server1 *openapi3.Server, servers2 openapi3.Servers) *openapi3.Server {
-	// TODO: optimize with a map
-	for _, server2 := range servers2 {
-		if server2.URL == server1.URL {
-			return server2
-		}
-	}
-
-	return nil
 }
 
 func (diff *ServersDiff) getSummary() *SummaryDetails {
