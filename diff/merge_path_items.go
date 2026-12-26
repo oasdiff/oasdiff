@@ -1,6 +1,8 @@
 package diff
 
 import (
+	"bytes"
+	"encoding/json"
 	"maps"
 	"slices"
 
@@ -23,6 +25,12 @@ func (declared declaredPathItem) sinceDate(method string, operation *openapi3.Op
 		return since, invalidSinceDateError(declared.spec.name, method, getPathPrefix(webhook)+declared.path, err)
 	}
 	return since, nil
+}
+
+// parametersNamedAs returns the parameters of the path item, with its path
+// parameters named as in the path of other.
+func (declared declaredPathItem) parametersNamedAs(other declaredPathItem) openapi3.Parameters {
+	return renamePathParameters(declared.pathItem.Parameters, declared.path, other.path)
 }
 
 // pathKey returns the key under which mergedPaths matches path: the path
@@ -159,31 +167,24 @@ func declaredLater(method string, declared declaredPathItem, operation *openapi3
 // it was declared, and returns the operations. host is the path item that
 // merged is a copy of.
 //
-// An operation taken from another path item was declared with that path
-// item's parameters and under that path. It is replaced by a copy that
-// carries those parameters, with its path parameters named as in the path of
-// host, as a renamed path parameter is matched in a comparison of two paths.
-// The parameters of host then move into its own operations, so that they
-// don't apply to the operations taken from other path items.
+// An operation taken from another path item was declared under that path and
+// with that path item's parameters. Its path parameters are named as in the
+// path of host, as a renamed path parameter is matched in a comparison of two
+// paths. A parameter that every path item of the operations declares, by
+// location and name, stays in the merged path item. An operation whose path
+// item declares it differently, or declares one that does not stay, holds
+// that parameter itself, where it overrides the one of the path item.
 func relocateOperations(merged *openapi3.PathItem, host declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) []*openapi3.Operation {
 	operations := merged.Operations()
-
-	// whether a path item that merged takes an operation from, or host itself, has parameters
-	pathItemParameters := false
-	for _, operation := range operations {
-		if declared := declaredIn[operation]; declared.pathItem != host.pathItem {
-			pathItemParameters = pathItemParameters || len(declared.pathItem.Parameters) > 0 || len(host.pathItem.Parameters) > 0
-		}
-	}
+	shared := sharedParameters(operations, host, declaredIn)
 
 	result := make([]*openapi3.Operation, 0, len(operations))
 	for method, operation := range operations {
 		declared := declaredIn[operation]
-		parameters := operation.Parameters
-		if pathItemParameters {
-			parameters = commonparams.Merge(declared.pathItem.Parameters, parameters)
+		parameters := renamePathParameters(operation.Parameters, declared.path, host.path)
+		if own := withoutShared(declared.parametersNamedAs(host), shared); len(own) > 0 {
+			parameters = commonparams.Merge(own, parameters)
 		}
-		parameters = renamePathParameters(parameters, declared.path, host.path)
 		if !slices.Equal(parameters, operation.Parameters) {
 			relocated := *operation
 			relocated.Parameters = parameters
@@ -193,10 +194,74 @@ func relocateOperations(merged *openapi3.PathItem, host declaredPathItem, declar
 		}
 		result = append(result, operation)
 	}
-	if pathItemParameters {
-		merged.Parameters = nil
+	if !slices.Equal(shared, merged.Parameters) {
+		merged.Parameters = shared
 	}
 	return result
+}
+
+// sharedParameters returns the parameters that stay in the merged path item:
+// those that every path item of the operations declares, by location and
+// name. Their path parameters are named as in the path of host.
+func sharedParameters(operations map[string]*openapi3.Operation, host declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) openapi3.Parameters {
+	// in the order of their methods, so that the result is the same on every run
+	pathItems := []declaredPathItem{}
+	for _, method := range slices.Sorted(maps.Keys(operations)) {
+		declared := declaredIn[operations[method]]
+		if !slices.ContainsFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == declared.pathItem }) {
+			pathItems = append(pathItems, declared)
+		}
+	}
+	if len(pathItems) == 0 {
+		return host.pathItem.Parameters
+	}
+
+	// The parameters are those of host when one of its operations is left, so
+	// that a path item with nothing to relocate is kept as it is.
+	first := pathItems[0]
+	if i := slices.IndexFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == host.pathItem }); i >= 0 {
+		first = pathItems[i]
+	}
+
+	result := first.parametersNamedAs(host)
+	for _, other := range pathItems {
+		if other.pathItem == first.pathItem {
+			continue
+		}
+		others := other.parametersNamedAs(host)
+		result = slices.DeleteFunc(slices.Clone(result), func(parameter *openapi3.ParameterRef) bool {
+			return !slices.ContainsFunc(others, func(other *openapi3.ParameterRef) bool { return sameLocationAndName(parameter, other) })
+		})
+	}
+	return result
+}
+
+// withoutShared returns the parameters that the shared ones do not stand
+// for: those that are not declared like one of them.
+func withoutShared(parameters, shared openapi3.Parameters) openapi3.Parameters {
+	return slices.DeleteFunc(slices.Clone(parameters), func(parameter *openapi3.ParameterRef) bool {
+		return slices.ContainsFunc(shared, func(other *openapi3.ParameterRef) bool { return sameParameter(parameter, other) })
+	})
+}
+
+// sameLocationAndName reports whether two parameters are the same parameter
+// of an operation, whatever else they declare.
+func sameLocationAndName(parameter1, parameter2 *openapi3.ParameterRef) bool {
+	if parameter1 == nil || parameter2 == nil || parameter1.Value == nil || parameter2.Value == nil {
+		return parameter1 == parameter2
+	}
+	return parameter1.Value.In == parameter2.Value.In && parameter1.Value.Name == parameter2.Value.Name
+}
+
+// sameParameter reports whether two parameters are declared alike. Their
+// position in the source is not part of the comparison.
+func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
+	if parameter1 == nil || parameter2 == nil || parameter1.Value == nil || parameter2.Value == nil {
+		return parameter1 == parameter2
+	}
+	json1, err1 := json.Marshal(parameter1.Value)
+	json2, err2 := json.Marshal(parameter2.Value)
+	return err1 == nil && err2 == nil && bytes.Equal(json1, json2)
 }
 
 // renamePathParameters returns the parameters with the path parameters of the
