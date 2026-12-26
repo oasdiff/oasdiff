@@ -24,9 +24,3 @@ func (securityContext *SecurityContext) Without(remove func(OperationPair) bool)
 	result.Operations = slices.DeleteFunc(slices.Clone(securityContext.Operations), remove)
 	return &result
 }
-
-// inheritedSecurityChanged reports whether the security of an operation
-// changed through the root list of its spec alone.
-func (securityContext *SecurityContext) inheritedSecurityChanged() bool {
-	return slices.ContainsFunc(securityContext.Operations, OperationPair.inheritedSecurityChanged)
-}
