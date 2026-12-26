@@ -161,3 +161,30 @@ func TestComposed_MergeKeepsTheSpecs(t *testing.T) {
 	require.Empty(t, revision.Spec.Paths.Value("/p").Get.Parameters)
 	require.Empty(t, later.Spec.Paths.Value("/p").Get.Parameters)
 }
+
+// An endpoint that moves to a spec with another root security list inherits
+// that list, though no root list changed.
+func TestComposed_EndpointMovedToSpecWithOtherRootSecurity(t *testing.T) {
+	spec := func(scheme string, paths ...string) *load.SpecInfo {
+		oas := &openapi3.T{
+			OpenAPI:  "3.0.3",
+			Info:     &openapi3.Info{Title: scheme, Version: "1"},
+			Security: openapi3.SecurityRequirements{{scheme: {}}},
+			Paths:    openapi3.NewPaths(),
+		}
+		for _, path := range paths {
+			oas.Paths.Set(path, &openapi3.PathItem{Get: openapi3.NewOperation()})
+		}
+		return &load.SpecInfo{Spec: oas}
+	}
+
+	diffReport, err := diff.GetPathsDiff(diff.NewConfig(),
+		[]*load.SpecInfo{spec("basic", "/pets", "/health"), spec("bearer", "/orders")},
+		[]*load.SpecInfo{spec("basic", "/health"), spec("bearer", "/orders", "/pets")})
+	require.NoError(t, err)
+
+	require.Len(t, diffReport.PathsDiff.Modified, 1)
+	securityDiff := diffReport.PathsDiff.Modified["/pets"].OperationsDiff.Modified["GET"].SecurityDiff
+	require.Len(t, securityDiff.Added, 1)
+	require.Len(t, securityDiff.Deleted, 1)
+}
