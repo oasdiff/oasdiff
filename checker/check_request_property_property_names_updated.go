@@ -12,7 +12,7 @@ const (
 	RequestPropertyPropertyNamesRemovedId = "request-property-property-names-removed"
 )
 
-func RequestPropertyPropertyNamesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyPropertyNamesUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

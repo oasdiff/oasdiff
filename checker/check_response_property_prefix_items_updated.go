@@ -14,7 +14,7 @@ const (
 	ResponsePropertyPrefixItemsRemovedId = "response-property-prefix-items-removed"
 )
 
-func ResponsePropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyPrefixItemsUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -10,7 +10,7 @@ import (
 // revision no longer has. withPathItem says whether the operation was removed
 // with its path item, a path or a webhook, or from a path item that remains.
 // The OpInfo has a base operation and no revision operation.
-func WalkRemovedOperations(diffReport *diff.Diff, config *model.Config, processor func(o OpInfo, withPathItem bool)) {
+func WalkRemovedOperations(diffReport *diff.Comparison, config *model.Config, processor func(o OpInfo, withPathItem bool)) {
 	walkRemovedPathItems(diffReport, func(name string, webhook bool, pathItem *openapi3.PathItem) {
 		for method, operation := range pathItem.Operations() {
 			processor(newRemovedOpInfo(config, operation, method, name, webhook), true)

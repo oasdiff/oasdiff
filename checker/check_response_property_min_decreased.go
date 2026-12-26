@@ -14,7 +14,7 @@ const (
 	ResponsePropertyExclusiveMinDecreasedId = "response-property-exclusive-min-decreased"
 )
 
-func ResponsePropertyMinDecreasedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyMinDecreasedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

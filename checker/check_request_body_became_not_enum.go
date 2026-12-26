@@ -11,7 +11,7 @@ const (
 	RequestBodyBecameNotEnumId = "request-body-became-not-enum"
 )
 
-func RequestBodyBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestBodyBecameNotEnumCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -15,7 +15,7 @@ const (
 	ResponsePropertyDefaultValueChangedId = "response-property-default-value-changed"
 )
 
-func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -12,7 +12,7 @@ const (
 	ResponsePropertyPropertyNamesRemovedId = "response-property-property-names-removed"
 )
 
-func ResponsePropertyPropertyNamesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyPropertyNamesUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

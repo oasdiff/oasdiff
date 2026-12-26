@@ -18,7 +18,7 @@ const (
 	RequestPropertyAllOfRemovedAnnotationOnlyId = "request-property-all-of-removed-annotation-only"
 )
 
-func RequestPropertyAllOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyAllOfUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

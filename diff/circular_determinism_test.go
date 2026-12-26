@@ -17,7 +17,7 @@ import (
 // Token only reachable ref-less from components, and with a paths $ref to
 // Token as well.
 func TestCircularTwoEdges_Deterministic(t *testing.T) {
-	get := func(base, revision string) (*diff.Diff, []byte) {
+	get := func(base, revision string) (*diff.Comparison, []byte) {
 		t.Helper()
 		loader := openapi3.NewLoader()
 		s1, err := loader.LoadFromFile(base)

@@ -16,7 +16,7 @@ const (
 	ResponseNonSuccessStatusAddedId   = "response-non-success-status-added"
 )
 
-func ResponseSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseSuccessStatusUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	success := func(status int) bool {
 		return status >= 200 && status <= 299
 	}
@@ -24,7 +24,7 @@ func ResponseSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config) Ch
 	return responseStatusUpdated(diffReport, config, success, ResponseSuccessStatusRemovedId)
 }
 
-func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	notSuccess := func(status int) bool {
 		return status < 200 || status > 299
 	}
@@ -32,7 +32,7 @@ func ResponseNonSuccessStatusUpdatedCheck(diffReport *diff.Diff, config *Config)
 	return responseStatusUpdated(diffReport, config, notSuccess, ResponseNonSuccessStatusRemovedId)
 }
 
-func responseStatusUpdated(diffReport *diff.Diff, config *Config, filter func(int) bool, id string) Changes {
+func responseStatusUpdated(diffReport *diff.Comparison, config *Config, filter func(int) bool, id string) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {

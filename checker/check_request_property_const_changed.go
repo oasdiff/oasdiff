@@ -15,7 +15,7 @@ const (
 	RequestPropertyConstChangedId = "request-property-const-changed"
 )
 
-func RequestPropertyConstChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyConstChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

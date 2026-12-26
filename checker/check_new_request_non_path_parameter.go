@@ -11,7 +11,7 @@ const (
 	NewOptionalRequestParameterId = "new-optional-request-parameter"
 )
 
-func NewRequestNonPathParameterCheck(diffReport *diff.Diff, config *Config) Changes {
+func NewRequestNonPathParameterCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkOperationsParameters(diffReport, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Added {

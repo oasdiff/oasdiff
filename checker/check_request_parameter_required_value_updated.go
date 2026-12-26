@@ -11,7 +11,7 @@ const (
 	RequestParameterBecomeOptionalId = "request-parameter-became-optional"
 )
 
-func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterRequiredValueUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		requiredDiff := p.ParamDiff.RequiredDiff

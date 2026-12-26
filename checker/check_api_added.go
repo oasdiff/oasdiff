@@ -13,7 +13,7 @@ const (
 
 // APIAddedCheck reports each added operation: one added with its path, with
 // its webhook, or to a path or a webhook that was there.
-func APIAddedCheck(diffReport *diff.Diff, config *Config) Changes {
+func APIAddedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkAddedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
 		id, args := EndpointAddedId, []any(nil)

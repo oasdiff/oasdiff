@@ -46,7 +46,7 @@ var (
 // APIRemovedCheck reports each removed operation, following the deprecation
 // process: an operation removed with its path, with its webhook, or from a
 // path or a webhook that remains.
-func APIRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
+func APIRemovedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkRemovedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, withPathItem bool) {
 		operation := opInfo.BaseOperation()

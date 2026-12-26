@@ -10,7 +10,7 @@ const (
 	RequestParameterMaxLengthSetId = "request-parameter-max-length-set"
 )
 
-func RequestParameterMaxLengthSetCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterMaxLengthSetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

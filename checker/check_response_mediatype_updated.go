@@ -11,7 +11,7 @@ const (
 	ResponseMediaTypeAddedId   = "response-media-type-added"
 )
 
-func ResponseMediaTypeUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseMediaTypeUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {

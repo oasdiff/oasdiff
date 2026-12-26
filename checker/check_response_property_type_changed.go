@@ -42,7 +42,7 @@ func responseTypeChangeId(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff
 	return specializedId, ""
 }
 
-func ResponsePropertyTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyTypeChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

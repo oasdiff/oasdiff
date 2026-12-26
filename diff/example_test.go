@@ -32,7 +32,7 @@ func ExampleGet() {
 		return
 	}
 
-	bytes, err := yaml.Marshal(diffReport)
+	bytes, err := yaml.Marshal(diffReport.Diff)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to marshal result with %v", err)
 		return

@@ -12,7 +12,7 @@ const (
 	ResponsePropertyXExtensibleEnumValueAddedCommentId = "response-property-x-extensible-enum-value-added-comment"
 )
 
-func ResponsePropertyXExtensibleEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyXExtensibleEnumValueAddedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

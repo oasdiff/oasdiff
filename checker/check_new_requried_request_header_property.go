@@ -11,7 +11,7 @@ const (
 	NewRequiredRequestHeaderPropertyId = "new-required-request-header-property"
 )
 
-func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, config *Config) Changes {
+func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.Location != "header" {

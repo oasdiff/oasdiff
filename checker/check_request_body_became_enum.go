@@ -10,7 +10,7 @@ const (
 	RequestBodyBecameEnumId = "request-body-became-enum"
 )
 
-func RequestBodyBecameEnumCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestBodyBecameEnumCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

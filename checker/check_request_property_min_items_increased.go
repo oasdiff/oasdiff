@@ -12,7 +12,7 @@ const (
 	RequestPropertyMinItemsIncreasedId = "request-property-min-items-increased"
 )
 
-func RequestPropertyMinItemsIncreasedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyMinItemsIncreasedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

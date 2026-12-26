@@ -22,7 +22,7 @@ var requiredResponseHeaderRemovalIds = deprecation.RemovalIds{
 	BeforeSunset:    RequiredResponseHeaderRemovedBeforeSunsetId,
 }
 
-func ResponseHeaderRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseHeaderRemovedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {

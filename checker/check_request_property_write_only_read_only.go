@@ -23,7 +23,7 @@ const (
 	RequestPropertyBecameReadOnlyCommentId           = "request-property-became-read-only-comment"
 )
 
-func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

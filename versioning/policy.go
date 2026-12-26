@@ -56,7 +56,7 @@ const breakingLevel = checker.WARN
 // the version stayed put, moved backwards, moved by too little, or carried
 // them correctly. The caller decides what the verdict is worth, which for the
 // CLI is --fail-on MISSING-VERSION-BUMP.
-func Check(diffReport *diff.Diff, changes checker.Changes) Verdict {
+func Check(diffReport *diff.Comparison, changes checker.Changes) Verdict {
 	// A change counts at the level it is reported at, which an override, a
 	// disclaimer or an ignore file may have moved.
 	if !changes.HasLevelOrHigher(breakingLevel) {

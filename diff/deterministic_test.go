@@ -67,11 +67,11 @@ func diffBytes(t *testing.T, base, revision string) []byte {
 		return nil
 	}
 
-	yamlBytes, err := formatters.YAMLFormatter{}.RenderDiff(d, formatters.RenderOpts{})
+	yamlBytes, err := formatters.YAMLFormatter{}.RenderDiff(d.Diff, formatters.RenderOpts{})
 	require.NoError(t, err)
 	// JSON can't hold the endpoints section, whose keys are structs
 	d.EndpointsDiff = nil
-	jsonBytes, err := formatters.JSONFormatter{}.RenderDiff(d, formatters.RenderOpts{})
+	jsonBytes, err := formatters.JSONFormatter{}.RenderDiff(d.Diff, formatters.RenderOpts{})
 	require.NoError(t, err)
 
 	return append(yamlBytes, jsonBytes...)

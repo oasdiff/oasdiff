@@ -20,7 +20,7 @@ const (
 	PrefixItemsChangedCommentId = "prefix-items-changed-warning-comment"
 )
 
-func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyPrefixItemsUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

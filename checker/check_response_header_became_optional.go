@@ -10,7 +10,7 @@ const (
 	ResponseHeaderBecameOptionalId = "response-header-became-optional"
 )
 
-func ResponseHeaderBecameOptionalCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseHeaderBecameOptionalCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
 		requiredDiff := h.HeaderDiff.RequiredDiff

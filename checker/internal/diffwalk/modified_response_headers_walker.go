@@ -7,7 +7,7 @@ import (
 
 // WalkModifiedResponseHeaders invokes processor for every modified header of
 // every modified response of every modified operation.
-func WalkModifiedResponseHeaders(diffReport *diff.Diff, config *model.Config, processor func(h HeaderInfo)) {
+func WalkModifiedResponseHeaders(diffReport *diff.Comparison, config *model.Config, processor func(h HeaderInfo)) {
 	walkModifiedResponses(diffReport, config, func(o OpInfo, responseStatus string, responseDiff *diff.ResponseDiff) {
 		if responseDiff.HeadersDiffIgnoringCase == nil {
 			return

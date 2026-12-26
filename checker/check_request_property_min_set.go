@@ -13,7 +13,7 @@ const (
 	RequestPropertyExclusiveMinSetId = "request-property-exclusive-min-set"
 )
 
-func RequestPropertyMinSetCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyMinSetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

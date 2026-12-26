@@ -35,7 +35,7 @@ func requestTypeChangeId(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff,
 	return generalizedId, ""
 }
 
-func RequestPropertyTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyTypeChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -44,12 +44,12 @@ var responsePropertyDeprecationIds = deprecation.Ids{
 }
 
 // RequestPropertyDeprecationCheck detects deprecated properties in request bodies
-func RequestPropertyDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyDeprecationCheck(diffReport *diff.Comparison, config *Config) Changes {
 	return propertyDeprecationCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, config, requestPropertyDeprecationIds)
 }
 
 // ResponsePropertyDeprecationCheck detects deprecated properties in response bodies
-func ResponsePropertyDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyDeprecationCheck(diffReport *diff.Comparison, config *Config) Changes {
 	return propertyDeprecationCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, config, responsePropertyDeprecationIds)
 }
 
@@ -57,8 +57,8 @@ func ResponsePropertyDeprecationCheck(diffReport *diff.Diff, config *Config) Cha
 // stands in the deprecation process. The ids decide which side it reports,
 // request or response, so the two checks differ only in their walker and ids.
 func propertyDeprecationCheck(
-	walk func(*diff.Diff, *Config, func(diffwalk.MediaTypeInfo)),
-	diffReport *diff.Diff,
+	walk func(*diff.Comparison, *Config, func(diffwalk.MediaTypeInfo)),
+	diffReport *diff.Comparison,
 	config *Config,
 	ids deprecation.Ids,
 ) Changes {

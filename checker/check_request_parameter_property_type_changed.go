@@ -14,7 +14,7 @@ const (
 	RequestParameterPropertyTypeChangedCommentId = "request-parameter-property-type-changed-warn-comment"
 )
 
-func RequestParameterPropertyTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterPropertyTypeChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

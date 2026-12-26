@@ -12,7 +12,7 @@ const (
 	ResponsePropertyNotRemovedId = "response-property-not-removed"
 )
 
-func ResponsePropertyNotUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyNotUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

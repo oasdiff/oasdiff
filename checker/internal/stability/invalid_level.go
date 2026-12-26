@@ -16,7 +16,7 @@ const APIInvalidStabilityLevelId = "api-invalid-stability-level"
 
 // invalidOperationLevels reports each x-stability-level that does not parse
 // on an added operation and on the revision of a modified one.
-func invalidOperationLevels(config *model.Config, diffReport *diff.Diff) model.Changes {
+func invalidOperationLevels(config *model.Config, diffReport *diff.Comparison) model.Changes {
 	var result model.Changes
 
 	report := func(opInfo diffwalk.OpInfo) {
@@ -37,7 +37,7 @@ func invalidOperationLevels(config *model.Config, diffReport *diff.Diff) model.C
 
 // invalidPropertyLevels reports each x-stability-level that does not parse
 // on the revision of a request or response property whose extensions changed.
-func invalidPropertyLevels(config *model.Config, diffReport *diff.Diff) model.Changes {
+func invalidPropertyLevels(config *model.Config, diffReport *diff.Comparison) model.Changes {
 	var result model.Changes
 
 	report := func(info diffwalk.MediaTypeInfo) {

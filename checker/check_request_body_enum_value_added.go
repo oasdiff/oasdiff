@@ -13,7 +13,7 @@ const (
 	RequestBodyEnumValueAddedId = "request-body-enum-value-added"
 )
 
-func RequestBodyEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestBodyEnumValueAddedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -21,6 +21,8 @@ diffReport, err := diff.Get(diff.NewConfig(), s1, s2)
 // handle err
 ```
 
+`diff.Get` returns a `diff.Comparison`. Its `Diff` field holds the changes and is nil when the specs are the same. The other fields hold what the checks need to know about the two specs, and are set whether or not anything changed. Pass the `Comparison` to the checker, and its `Diff` to a formatter or a report.
+
 Use `diff.NewConfig()` rather than `&diff.Config{}` — the constructor initializes internal maps that the diff engine expects to be non-nil.
 
 ## Runnable Examples

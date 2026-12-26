@@ -19,7 +19,7 @@ const (
 	ResponsePropertyDependentRequiredChangedId = "response-property-dependent-required-changed"
 )
 
-func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyDependentRequiredChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

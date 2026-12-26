@@ -12,7 +12,7 @@ const (
 	ResponsePropertyMinItemsUnsetId = "response-property-min-items-unset"
 )
 
-func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyMinItemsUnsetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

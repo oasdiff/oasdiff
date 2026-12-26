@@ -13,6 +13,8 @@ The main entry point is Get:
 	config := diff.NewConfig()
 	diffReport, err := diff.Get(config, spec1, spec2)
 
+Get returns a Comparison. Its Diff holds the changes, and is nil when the specs are the same.
+
 # Configuration
 
 Config controls diff behavior:

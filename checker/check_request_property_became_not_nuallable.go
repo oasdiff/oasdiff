@@ -13,7 +13,7 @@ const (
 	RequestPropertyBecomeNullableId    = "request-property-became-nullable"
 )
 
-func RequestPropertyBecameNotNullableCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyBecameNotNullableCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

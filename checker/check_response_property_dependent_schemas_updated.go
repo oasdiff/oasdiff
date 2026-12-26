@@ -13,7 +13,7 @@ const (
 	ResponsePropertyDependentSchemaRemovedId = "response-property-dependent-schema-removed"
 )
 
-func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyDependentSchemasUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -21,7 +21,7 @@ const (
 	RequestPropertyElseRemovedId = "request-property-else-removed"
 )
 
-func RequestPropertyIfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyIfUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

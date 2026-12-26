@@ -14,7 +14,7 @@ const (
 	ResponsePropertyExclusiveMaxIncreasedId = "response-property-exclusive-max-increased"
 )
 
-func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyMaxIncreasedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

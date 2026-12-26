@@ -90,7 +90,7 @@ func itemAcceptsBaseScalarValues(base, item *openapi3.Schema) bool {
 		&openapi3.SchemaRef{Value: &baseValue}, &openapi3.SchemaRef{Value: &itemValue})
 }
 
-func RequestParameterTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterTypeChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

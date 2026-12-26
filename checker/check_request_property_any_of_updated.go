@@ -13,7 +13,7 @@ const (
 	RequestPropertyAnyOfRemovedId = "request-property-any-of-removed"
 )
 
-func RequestPropertyAnyOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyAnyOfUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

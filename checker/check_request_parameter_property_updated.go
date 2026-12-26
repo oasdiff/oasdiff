@@ -21,7 +21,7 @@ const (
 //
 // Unlike RequestPropertyUpdatedCheck for a request body, it does not tell a
 // new required property with a default value from one without.
-func RequestParameterPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterPropertyUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		p.WalkRemovedProperties(func(prop diffwalk.ParamAddedOrRemovedPropertyInfo) {

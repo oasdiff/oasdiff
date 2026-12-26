@@ -14,7 +14,7 @@ const (
 
 // operationLevelChanges reports each modified operation whose stability
 // level increased or decreased.
-func operationLevelChanges(config *model.Config, diffReport *diff.Diff) model.Changes {
+func operationLevelChanges(config *model.Config, diffReport *diff.Comparison) model.Changes {
 	var result model.Changes
 
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {

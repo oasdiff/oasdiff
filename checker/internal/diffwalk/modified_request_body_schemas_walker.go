@@ -10,7 +10,7 @@ import (
 // WalkModifiedRequestBodySchemas invokes processor for each modified
 // request-body media type.
 func WalkModifiedRequestBodySchemas(
-	diffReport *diff.Diff,
+	diffReport *diff.Comparison,
 	config *model.Config,
 	processor func(info MediaTypeInfo),
 ) {

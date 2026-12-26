@@ -82,7 +82,7 @@ func falseSchemaComment(id string) string {
 	return ""
 }
 
-func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
@@ -121,7 +121,7 @@ func RequestPropertySchemaBecameFalseCheck(diffReport *diff.Diff, config *Config
 	return result
 }
 
-func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
@@ -160,7 +160,7 @@ func ResponsePropertySchemaBecameFalseCheck(diffReport *diff.Diff, config *Confi
 	return result
 }
 
-func RequestParameterSchemaBecameFalseCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterSchemaBecameFalseCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
@@ -192,7 +192,7 @@ func RequestParameterSchemaBecameFalseCheck(diffReport *diff.Diff, config *Confi
 	return result
 }
 
-func ResponseHeaderSchemaBecameFalseCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseHeaderSchemaBecameFalseCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {

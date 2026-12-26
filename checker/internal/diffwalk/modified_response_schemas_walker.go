@@ -10,7 +10,7 @@ import (
 // WalkModifiedResponseSchemas mirrors WalkModifiedRequestBodySchemas for
 // response bodies, setting ResponseStatus on the info it passes.
 func WalkModifiedResponseSchemas(
-	diffReport *diff.Diff,
+	diffReport *diff.Comparison,
 	config *model.Config,
 	processor func(info MediaTypeInfo),
 ) {

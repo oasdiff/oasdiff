@@ -17,7 +17,7 @@ const (
 // A response header becoming nullable means a client that never expected a null
 // value can now receive one (breaking); becoming not-nullable narrows the
 // server's output and is safe (info).
-func ResponseHeaderBecameNullableCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseHeaderBecameNullableCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
 		if id, comment := nullchange.ChangeId(nil, h.SchemaDiff, ResponseHeaderBecameNullableId, ResponseHeaderBecameNotNullableId); id != "" {

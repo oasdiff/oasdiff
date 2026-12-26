@@ -11,7 +11,7 @@ const (
 	APITagAddedId   = "api-tag-added"
 )
 
-func APITagUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func APITagUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.TagsDiff == nil {

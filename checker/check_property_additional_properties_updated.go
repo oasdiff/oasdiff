@@ -18,7 +18,7 @@ const (
 	ResponsePropertyAdditionalPropertiesWidenedId  = "response-property-additional-properties-widened"
 )
 
-func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
@@ -31,7 +31,7 @@ func RequestPropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, conf
 	return result
 }
 
-func ResponsePropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyAdditionalPropertiesUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

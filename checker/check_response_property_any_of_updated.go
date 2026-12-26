@@ -13,7 +13,7 @@ const (
 	ResponsePropertyAnyOfRemovedId = "response-property-any-of-removed"
 )
 
-func ResponsePropertyAnyOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyAnyOfUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

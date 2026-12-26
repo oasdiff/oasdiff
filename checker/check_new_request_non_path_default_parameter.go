@@ -13,7 +13,7 @@ const (
 
 // NewRequestNonPathDefaultParameterCheck reports a parameter added to a path
 // item at each operation that didn't have it before.
-func NewRequestNonPathDefaultParameterCheck(diffReport *diff.Diff, config *Config) Changes {
+func NewRequestNonPathDefaultParameterCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkOperationsParameters(diffReport, config, func(o diffwalk.OperationParams) {
 		for paramLocation, paramItems := range o.ParametersDiff.Added {

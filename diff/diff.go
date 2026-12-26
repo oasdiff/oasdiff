@@ -21,55 +21,20 @@ type Diff struct {
 	ExternalDocsDiff      *ExternalDocsDiff         `json:"externalDocs,omitempty" yaml:"externalDocs,omitempty"`
 	ComponentsDiff        *ComponentsDiff           `json:"components,omitempty" yaml:"components,omitempty"`
 	JSONSchemaDialectDiff *ValueDiff                `json:"jsonSchemaDialect,omitempty" yaml:"jsonSchemaDialect,omitempty"`
-
-	// BaseInfo and RevisionInfo are the info object from each spec, carried as
-	// context for checkers that judge it against the changes (see the
-	// versioning policy in checker). Same Base/Revision convention as
-	// PathsDiff, SchemaDiff and the rest.
-	//
-	// They live here rather than on InfoDiff because InfoDiff is nil exactly
-	// when info is unchanged, which is the case the versioning policy cares
-	// about most, and making it non-nil would emit "info": {} into every diff
-	// whose info did not change.
-	//
-	// Set only on a non-empty diff and excluded from output.
-	BaseInfo     *openapi3.Info `json:"-" yaml:"-"`
-	RevisionInfo *openapi3.Info `json:"-" yaml:"-"`
-
-	// BaseOpenAPI and RevisionOpenAPI are each spec's openapi version, for
-	// checkers whose verdict depends on it. Set and excluded like BaseInfo.
-	BaseOpenAPI     string `json:"-" yaml:"-"`
-	RevisionOpenAPI string `json:"-" yaml:"-"`
-
-	// SecurityContext is the security each operation is subject to, for
-	// checkers. Excluded from output. A composed diff can hold it with no
-	// change, when operations inherit a changed root list.
-	SecurityContext *SecurityContext `json:"-" yaml:"-"`
-
-	// ParametersContext is the parameters each operation takes, its own and
-	// its path item's, for checkers. Set and excluded like SecurityContext.
-	ParametersContext *ParametersContext `json:"-" yaml:"-"`
 }
 
 func newDiff() *Diff {
 	return &Diff{}
 }
 
-// Empty reports whether no change was found. The context fields, which are
-// excluded from output, are not changes.
+// Empty reports whether no change was found.
 func (diff *Diff) Empty() bool {
-	return diff == nil || *diff == Diff{
-		BaseInfo:          diff.BaseInfo,
-		RevisionInfo:      diff.RevisionInfo,
-		BaseOpenAPI:       diff.BaseOpenAPI,
-		RevisionOpenAPI:   diff.RevisionOpenAPI,
-		SecurityContext:   diff.SecurityContext,
-		ParametersContext: diff.ParametersContext,
-	}
+	return diff == nil || *diff == Diff{}
 }
 
 /*
-Get calculates the diff between a pair of OpenAPI objects.
+Get compares a pair of OpenAPI objects.
+The Diff of the result is nil when they are the same.
 It fails on a spec that declares an endpoint twice, in two paths that differ
 only in the names of their path parameters.
 
@@ -77,12 +42,8 @@ Note that Get expects OpenAPI References (https://swagger.io/docs/specification/
 References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
-func Get(config *Config, s1, s2 *openapi3.T) (*Diff, error) {
-	diff, err := getDiff(config, newState(), s1, s2)
-	if err != nil {
-		return nil, err
-	}
-	return diff, nil
+func Get(config *Config, s1, s2 *openapi3.T) (*Comparison, error) {
+	return getComparison(config, newState(), s1, s2)
 }
 
 /*
@@ -94,12 +55,13 @@ If such path doesn't have the x-since-date extension, its value is default "2000
 If there are same paths with the same x-since-date value, then function returns error.
 The format of the x-since-date is the RFC3339 full-date format
 Webhooks are merged by name in the same way, and compared as in Get.
+The Diff of the result is nil when the paths and the webhooks are the same.
 
 Note that Get expects OpenAPI References (https://swagger.io/docs/specification/using-ref/) to be resolved.
 References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
-func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
+func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Comparison, error) {
 	base, err := newMergedSpecs(namedSpecs(s1), config.IncludePathParams)
 	if err != nil {
 		return nil, err
@@ -110,22 +72,15 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 	}
 
 	state := newState()
-	result, err := getComposedDiff(config, state, base, revision)
+	diff, err := getComposedDiff(config, state, base, revision)
 	if err != nil {
 		return nil, err
 	}
+
+	result := newComparison(diff)
 	if err := result.setContexts(config, state, base, revision); err != nil {
 		return nil, err
 	}
-
-	// The root security of a spec is not compared in a composed diff, so an
-	// operation that inherits a changed root list is a change that the diff
-	// does not show. The diff is then returned with the security context, for
-	// the checks to report the operation.
-	if result.Empty() && !result.SecurityContext.inheritedSecurityChanged() {
-		return nil, nil
-	}
-
 	return result, nil
 }
 
@@ -150,24 +105,7 @@ func getComposedDiff(config *Config, state *state, base, revision *mergedSpecs) 
 	return result, nil
 }
 
-// setContexts sets what the checks need beyond the changes: the operations
-// present in both sides, and the parameters that each of them takes.
-//
-// It runs after the diff, which filters the merged paths and webhooks in
-// place, so the operations excluded by the path and extension filters are
-// left out.
-func (diff *Diff) setContexts(config *Config, state *state, base, revision *mergedSpecs) error {
-	paths := matchPaths(config, base.paths, revision.paths).pairs
-	webhooks := getWebhookPairs(base.webhooks, revision.webhooks)
-	specsOf := mergedSpecsOf(base, revision)
-
-	diff.SecurityContext = &SecurityContext{Operations: getAllOperationPairs(paths, webhooks, specsOf)}
-	var err error
-	diff.ParametersContext, err = getParametersContext(config, state, paths, webhooks, specsOf)
-	return err
-}
-
-func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
+func getComparison(config *Config, state *state, s1, s2 *openapi3.T) (*Comparison, error) {
 
 	if s1 == nil || s2 == nil {
 		return nil, errors.New("spec is nil")
@@ -189,17 +127,13 @@ func getDiff(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {
 		return nil, err
 	}
 
-	if diff.Empty() {
-		return nil, nil
-	}
-
-	diff.BaseInfo, diff.RevisionInfo = s1.Info, s2.Info
-	diff.BaseOpenAPI, diff.RevisionOpenAPI = s1.OpenAPI, s2.OpenAPI
-	if err := diff.setContexts(config, state, base, revision); err != nil {
+	result := newComparison(diff)
+	result.BaseInfo, result.RevisionInfo = s1.Info, s2.Info
+	result.BaseOpenAPI, result.RevisionOpenAPI = s1.OpenAPI, s2.OpenAPI
+	if err := result.setContexts(config, state, base, revision); err != nil {
 		return nil, err
 	}
-
-	return diff, nil
+	return result, nil
 }
 
 func getDiffInternal(config *Config, state *state, s1, s2 *openapi3.T) (*Diff, error) {

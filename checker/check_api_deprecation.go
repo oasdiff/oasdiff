@@ -54,7 +54,7 @@ var apiDeprecationIds = deprecation.Ids{
 	SunsetTooSmall: APISunsetDateTooSmallId,
 }
 
-func APIDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
+func APIDeprecationCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.DeprecatedDiff == nil {

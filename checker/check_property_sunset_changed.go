@@ -35,12 +35,12 @@ var responsePropertySunsetChangeIds = deprecation.SunsetChangeIds{
 }
 
 // RequestPropertySunsetChangedCheck detects changed sunset dates of deprecated properties in request bodies
-func RequestPropertySunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertySunsetChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	return propertySunsetChangedCheck(diffwalk.WalkModifiedRequestBodySchemas, diffReport, config, requestPropertySunsetChangeIds)
 }
 
 // ResponsePropertySunsetChangedCheck detects changed sunset dates of deprecated properties in response bodies
-func ResponsePropertySunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertySunsetChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	return propertySunsetChangedCheck(diffwalk.WalkModifiedResponseSchemas, diffReport, config, responsePropertySunsetChangeIds)
 }
 
@@ -49,8 +49,8 @@ func ResponsePropertySunsetChangedCheck(diffReport *diff.Diff, config *Config) C
 // reports, request or response, so the two checks differ only in their walker
 // and ids.
 func propertySunsetChangedCheck(
-	walk func(*diff.Diff, *Config, func(diffwalk.MediaTypeInfo)),
-	diffReport *diff.Diff,
+	walk func(*diff.Comparison, *Config, func(diffwalk.MediaTypeInfo)),
+	diffReport *diff.Comparison,
 	config *Config,
 	ids deprecation.SunsetChangeIds,
 ) Changes {

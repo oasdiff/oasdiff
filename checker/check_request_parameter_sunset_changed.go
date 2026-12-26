@@ -22,7 +22,7 @@ var requestParameterSunsetChangeIds = deprecation.SunsetChangeIds{
 	ChangedTooSmall:       RequestParameterSunsetDateChangedTooSmallId,
 }
 
-func RequestParameterSunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterSunsetChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {

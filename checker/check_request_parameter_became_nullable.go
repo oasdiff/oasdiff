@@ -11,7 +11,7 @@ const (
 	RequestParameterBecameNotNullableId = "request-parameter-became-not-nullable"
 )
 
-func RequestParameterBecameNullableCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterBecameNullableCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

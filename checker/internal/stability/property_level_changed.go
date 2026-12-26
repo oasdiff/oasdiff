@@ -16,7 +16,7 @@ const (
 
 // propertyLevelChanges reports each request and response property whose
 // stability level increased or decreased.
-func propertyLevelChanges(config *model.Config, diffReport *diff.Diff) model.Changes {
+func propertyLevelChanges(config *model.Config, diffReport *diff.Comparison) model.Changes {
 	var result model.Changes
 
 	report := func(increasedId, decreasedId string) func(diffwalk.MediaTypeInfo) {

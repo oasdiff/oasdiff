@@ -257,7 +257,7 @@ func classifyBound(spec boundSpec, d *diff.SchemaDiff) (boundAction, []any, bool
 // response-header level. Parameter and header root schemas go through
 // p.newChange and h.newChange, which attach no guards: readOnly and writeOnly
 // are property-scoped, so there they declare nothing.
-func BoundCheck(diffReport *diff.Diff, config *Config) Changes {
+func BoundCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

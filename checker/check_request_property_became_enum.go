@@ -10,7 +10,7 @@ const (
 	RequestPropertyBecameEnumId = "request-property-became-enum"
 )
 
-func RequestPropertyBecameEnumCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyBecameEnumCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

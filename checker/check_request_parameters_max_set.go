@@ -11,7 +11,7 @@ const (
 	RequestParameterExclusiveMaxSetId = "request-parameter-exclusive-max-set"
 )
 
-func RequestParameterMaxSetCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterMaxSetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

@@ -14,7 +14,7 @@ const (
 	ResponseOptionalPropertyBecameNonReadOnlyId  = "response-optional-property-became-not-read-only"
 )
 
-func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseOptionalPropertyWriteOnlyReadOnlyCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

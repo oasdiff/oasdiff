@@ -11,7 +11,7 @@ const (
 	RequestParameterPropertyBecameNotEnumId = "request-parameter-property-became-not-enum"
 )
 
-func RequestParameterPropertyBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterPropertyBecameNotEnumCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

@@ -16,7 +16,7 @@ const (
 	ResponseOptionalWriteOnlyPropertyAddedId   = "response-optional-write-only-property-added"
 )
 
-func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseOptionalPropertyUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -20,7 +20,7 @@ const (
 	RequestPropertyExclusiveMaxIncreasedId         = "request-property-exclusive-max-increased"
 )
 
-func RequestPropertyMaxDecreasedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyMaxDecreasedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

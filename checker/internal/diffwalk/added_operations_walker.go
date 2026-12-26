@@ -10,7 +10,7 @@ import (
 // does not have. withPathItem says whether the operation was added with its
 // path item, a path or a webhook, or to a path item that was there. The
 // OpInfo has a revision operation and no base operation.
-func WalkAddedOperations(diffReport *diff.Diff, config *model.Config, processor func(o OpInfo, withPathItem bool)) {
+func WalkAddedOperations(diffReport *diff.Comparison, config *model.Config, processor func(o OpInfo, withPathItem bool)) {
 	walkAddedPathItems(diffReport, func(name string, webhook bool, pathItem *openapi3.PathItem) {
 		for method, operation := range pathItem.Operations() {
 			processor(newAddedOpInfo(config, operation, method, name, webhook), true)

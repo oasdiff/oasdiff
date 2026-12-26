@@ -22,7 +22,7 @@ const (
 	RequestPropertyMaxContainsDecreasedId = "request-property-max-contains-decreased"
 )
 
-func RequestPropertyContainsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyContainsUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

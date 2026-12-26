@@ -18,7 +18,7 @@ const (
 	RequestPropertyContentEncodingChangedId  = "request-property-content-encoding-changed"
 )
 
-func RequestPropertyContentUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyContentUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

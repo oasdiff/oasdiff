@@ -13,7 +13,7 @@ const (
 	RequestPropertyPatternGeneralizedId = "request-property-pattern-generalized"
 )
 
-func RequestPropertyPatternUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyPatternUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

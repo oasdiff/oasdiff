@@ -8,7 +8,7 @@ import (
 // ApplyPolicy returns the changes to stability levels and leaves out of
 // diffReport the operations below the configured threshold, so that the
 // checks that run after it do not see them.
-func ApplyPolicy(config *model.Config, diffReport *diff.Diff) model.Changes {
+func ApplyPolicy(config *model.Config, diffReport *diff.Comparison) model.Changes {
 	var result model.Changes
 
 	// The operation checks run on the whole diff: an invalid level is reported

@@ -16,16 +16,16 @@ import (
 // schema did not change. Every walker passes over what is not there, so no
 // check has to.
 func TestWalkersPassOverWhatDidNotChange(t *testing.T) {
-	operation := func(methodDiff *diff.MethodDiff) *diff.Diff {
-		return &diff.Diff{PathsDiff: &diff.PathsDiff{Modified: diff.ModifiedPaths{
+	operation := func(methodDiff *diff.MethodDiff) *diff.Comparison {
+		return &diff.Comparison{Diff: &diff.Diff{PathsDiff: &diff.PathsDiff{Modified: diff.ModifiedPaths{
 			"/test": &diff.PathDiff{OperationsDiff: &diff.OperationsDiff{Modified: diff.ModifiedOperations{"POST": methodDiff}}},
-		}}}
+		}}}}
 	}
 	mediaTypes := &diff.ContentDiff{MediaTypeModified: diff.ModifiedMediaTypes{"application/json": &diff.MediaTypeDiff{}}}
 
-	diffs := map[string]*diff.Diff{
-		"no paths diff":                         {},
-		"no operations diff":                    {PathsDiff: &diff.PathsDiff{Modified: diff.ModifiedPaths{"/test": &diff.PathDiff{}}}},
+	diffs := map[string]*diff.Comparison{
+		"no paths diff":                         {Diff: &diff.Diff{}},
+		"no operations diff":                    {Diff: &diff.Diff{PathsDiff: &diff.PathsDiff{Modified: diff.ModifiedPaths{"/test": &diff.PathDiff{}}}}},
 		"no body, responses or parameters diff": operation(&diff.MethodDiff{}),
 		"no content diff": operation(&diff.MethodDiff{
 			RequestBodyDiff: &diff.RequestBodyDiff{},
@@ -78,7 +78,7 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 		openapi3.WithPath("/added", &openapi3.PathItem{Get: operation("addedWithPath")}),
 		openapi3.WithPath("/kept", &openapi3.PathItem{Get: operation("kept"), Post: operation("addedToPath")}),
 	)
-	diffReport := &diff.Diff{PathsDiff: &diff.PathsDiff{
+	diffReport := &diff.Comparison{Diff: &diff.Diff{PathsDiff: &diff.PathsDiff{
 		Added:    []string{"/added"},
 		Deleted:  []string{"/removed"},
 		Base:     base,
@@ -88,7 +88,7 @@ func TestWalkRemovedAndAddedOperations(t *testing.T) {
 			Revision:       revision.Value("/kept"),
 			OperationsDiff: &diff.OperationsDiff{Added: []string{"POST"}, Deleted: []string{"DELETE"}},
 		}},
-	}}
+	}}}
 	config := model.NewConfig(nil, nil)
 
 	removed := map[string]bool{}
@@ -118,7 +118,7 @@ func TestWalkersReachWebhooks(t *testing.T) {
 	webhook := &openapi3.PathItem{Post: operation("kept"), Put: operation("added")}
 	baseWebhook := &openapi3.PathItem{Post: operation("kept"), Delete: operation("removed")}
 
-	diffReport := &diff.Diff{WebhooksDiff: &diff.WebhooksDiff{Modified: diff.ModifiedWebhooks{
+	diffReport := &diff.Comparison{Diff: &diff.Diff{WebhooksDiff: &diff.WebhooksDiff{Modified: diff.ModifiedWebhooks{
 		"orderUpdated": &diff.PathDiff{
 			Base:     baseWebhook,
 			Revision: webhook,
@@ -128,7 +128,7 @@ func TestWalkersReachWebhooks(t *testing.T) {
 				Modified: diff.ModifiedOperations{"POST": &diff.MethodDiff{Base: baseWebhook.Post, Revision: webhook.Post}},
 			},
 		},
-	}}}
+	}}}}
 	rule := &rules.Rule{Id: "a-rule", Level: rules.INFO}
 	config := model.NewConfig(nil, map[string]*rules.Rule{rule.Id: rule})
 

@@ -10,7 +10,7 @@ const (
 	RequestParameterBecameEnumId = "request-parameter-became-enum"
 )
 
-func RequestParameterBecameEnumCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterBecameEnumCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

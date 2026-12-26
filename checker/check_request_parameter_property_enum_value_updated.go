@@ -10,7 +10,7 @@ const (
 	RequestParameterPropertyEnumValueRemovedId = "request-parameter-property-enum-value-removed"
 )
 
-func RequestParameterPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterPropertyEnumValueUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

@@ -11,7 +11,7 @@ const (
 	APIOperationIdAddId     = "api-operation-id-added"
 )
 
-func APIOperationIdUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func APIOperationIdUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.OperationIDDiff == nil {

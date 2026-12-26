@@ -11,7 +11,7 @@ import (
 
 // walkAddedPathItems invokes processor for every path item that the base
 // does not have.
-func walkAddedPathItems(diffReport *diff.Diff, processor func(name string, webhook bool, pathItem *openapi3.PathItem)) {
+func walkAddedPathItems(diffReport *diff.Comparison, processor func(name string, webhook bool, pathItem *openapi3.PathItem)) {
 	if diffReport == nil {
 		return
 	}
@@ -33,7 +33,7 @@ func walkAddedPathItems(diffReport *diff.Diff, processor func(name string, webho
 
 // walkRemovedPathItems invokes processor for every path item that the
 // revision no longer has.
-func walkRemovedPathItems(diffReport *diff.Diff, processor func(name string, webhook bool, pathItem *openapi3.PathItem)) {
+func walkRemovedPathItems(diffReport *diff.Comparison, processor func(name string, webhook bool, pathItem *openapi3.PathItem)) {
 	if diffReport == nil {
 		return
 	}
@@ -55,7 +55,7 @@ func walkRemovedPathItems(diffReport *diff.Diff, processor func(name string, web
 
 // walkModifiedPathItems invokes processor for every path item that both
 // specs have and that differs between them.
-func walkModifiedPathItems(diffReport *diff.Diff, processor func(name string, webhook bool, pathDiff *diff.PathDiff)) {
+func walkModifiedPathItems(diffReport *diff.Comparison, processor func(name string, webhook bool, pathDiff *diff.PathDiff)) {
 	if diffReport == nil {
 		return
 	}

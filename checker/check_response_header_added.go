@@ -13,7 +13,7 @@ const (
 // ResponseHeaderAddedCheck reports a response header that was added. Adding a
 // response header is non-breaking, so it is reported at INFO. It is the mirror
 // of ResponseHeaderRemovedCheck.
-func ResponseHeaderAddedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseHeaderAddedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {

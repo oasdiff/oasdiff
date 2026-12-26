@@ -18,7 +18,7 @@ const (
 	ResponsePropertyMultipleOfSpecializedCommentId = "response-property-multiple-of-specialized-comment"
 )
 
-func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyMultipleOfUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

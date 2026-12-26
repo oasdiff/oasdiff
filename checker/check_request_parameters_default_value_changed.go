@@ -12,7 +12,7 @@ const (
 	RequestParameterDefaultValueRemovedId = "request-parameter-default-value-removed"
 )
 
-func RequestParameterDefaultValueChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterDefaultValueChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 

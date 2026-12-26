@@ -47,7 +47,7 @@ const (
 // The itemSchema variants are classified by shape alone: an item schema added
 // or removed as `false`, or as one equivalent to the empty schema, is reported
 // as a plain addition or removal.
-func MediaTypeSchemaExistenceCheck(diffReport *diff.Diff, config *Config) Changes {
+func MediaTypeSchemaExistenceCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.RequestBodyDiff != nil && methodDiff.RequestBodyDiff.ContentDiff != nil {

@@ -13,7 +13,7 @@ const (
 	RequestPropertyExclusiveMaxSetId = "request-property-exclusive-max-set"
 )
 
-func RequestPropertyMaxSetCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyMaxSetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

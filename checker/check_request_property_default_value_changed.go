@@ -15,7 +15,7 @@ const (
 	RequestPropertyDefaultValueChangedId = "request-property-default-value-changed"
 )
 
-func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyDefaultValueChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

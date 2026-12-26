@@ -10,7 +10,7 @@ const (
 	RequestParameterPropertyListOfTypesNarrowedId = "request-parameter-property-list-of-types-narrowed"
 )
 
-func RequestParameterPropertyListOfTypesChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterPropertyListOfTypesChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		param := p.ParamDiff.Revision

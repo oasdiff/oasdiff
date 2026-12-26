@@ -20,7 +20,7 @@ const (
 	RequestPropertyMultipleOfGeneralizedCommentId = "request-property-multiple-of-generalized-comment"
 )
 
-func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyMultipleOfUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

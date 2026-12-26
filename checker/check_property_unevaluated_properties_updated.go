@@ -29,7 +29,7 @@ const (
 // RequestPropertyUnevaluatedPropertiesUpdatedCheck reports a request body or
 // property whose unevaluatedProperties changed between true, false and a
 // subschema.
-func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
@@ -55,7 +55,7 @@ func RequestPropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, con
 // ResponsePropertyUnevaluatedPropertiesUpdatedCheck reports a response body or
 // property whose unevaluatedProperties changed between true, false and a
 // subschema.
-func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyUnevaluatedPropertiesUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

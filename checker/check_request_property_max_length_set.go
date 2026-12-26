@@ -11,7 +11,7 @@ const (
 	RequestPropertyMaxLengthSetId = "request-property-max-length-set"
 )
 
-func RequestPropertyMaxLengthSetCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyMaxLengthSetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

@@ -14,7 +14,7 @@ const (
 	ResponseMediaTypeEnumValueAddedCommentId = "response-mediatype-enum-value-added-comment"
 )
 
-func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

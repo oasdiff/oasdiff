@@ -28,7 +28,7 @@ var responseHeaderDeprecationIds = deprecation.Ids{
 
 // ResponseHeaderDeprecationCheck reports where each response header with a
 // changed deprecated flag stands in the deprecation process.
-func ResponseHeaderDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseHeaderDeprecationCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
 		deprecatedDiff := h.HeaderDiff.DeprecatedDiff

@@ -26,7 +26,7 @@ var apiSunsetChangeIds = deprecation.SunsetChangeIds{
 	ChangedTooSmall:       APISunsetDateChangedTooSmallId,
 }
 
-func APISunsetChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func APISunsetChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		opRevision := methodDiff.Revision

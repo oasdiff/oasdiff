@@ -13,7 +13,7 @@ const (
 	ResponsePropertyUnevaluatedItemsRemovedId = "response-property-unevaluated-items-removed"
 )
 
-func ResponsePropertyUnevaluatedItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyUnevaluatedItemsUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

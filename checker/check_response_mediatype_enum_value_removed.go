@@ -13,7 +13,7 @@ const (
 	ResponseMediaTypeEnumValueRemovedId = "response-mediatype-enum-value-removed"
 )
 
-func ResponseMediaTypeEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseMediaTypeEnumValueRemovedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

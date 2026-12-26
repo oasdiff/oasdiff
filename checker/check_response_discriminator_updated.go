@@ -21,7 +21,7 @@ const (
 	ResponsePropertyDiscriminatorMappingChangedId      = "response-property-discriminator-mapping-changed"
 )
 
-func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseDiscriminatorUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

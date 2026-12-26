@@ -24,7 +24,7 @@ func l(t *testing.T, v int) *openapi3.T {
 	return oas
 }
 
-func d(t *testing.T, config *diff.Config, v1, v2 int) *diff.Diff {
+func d(t *testing.T, config *diff.Config, v1, v2 int) *diff.Comparison {
 	t.Helper()
 	d, err := diff.Get(config, l(t, v1), l(t, v2))
 	require.NoError(t, err)
@@ -32,7 +32,7 @@ func d(t *testing.T, config *diff.Config, v1, v2 int) *diff.Diff {
 }
 
 func TestDiff_Same(t *testing.T) {
-	require.Nil(t, d(t, diff.NewConfig(), 1, 1))
+	require.Nil(t, d(t, diff.NewConfig(), 1, 1).Diff)
 }
 
 func TestDiff_Empty(t *testing.T) {
@@ -207,7 +207,7 @@ func TestDiff_IdenticalFilesNoDiff(t *testing.T) {
 	require.NoError(t, err)
 	d, err := diff.Get(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	require.Nil(t, d)
+	require.Nil(t, d.Diff)
 }
 
 // Regression test: loading a spec with an empty mapping node in a sequence (e.g. security: - {})
@@ -233,7 +233,7 @@ func TestSchemaDiff_ObjectEnumNoDiff(t *testing.T) {
 	require.NoError(t, err)
 	d, err := diff.Get(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
-	require.Nil(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestSchemaDiff_RequiredAdded(t *testing.T) {
@@ -849,7 +849,7 @@ func TestDiff_InfoNil(t *testing.T) {
 	s1 := &openapi3.T{}
 	d, err := diff.Get(diff.NewConfig(), s1, s1)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestDiff_InfoAdded(t *testing.T) {
@@ -969,7 +969,7 @@ func TestDiff_DifferentComponentSameParam(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), s1.Spec, s1.Spec)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestDiff_DifferentComponentModifiedParam(t *testing.T) {
@@ -994,7 +994,7 @@ func TestDiff_DifferentComponentSameSchema(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), s1.Spec, s1.Spec)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestDiff_DifferentComponentSameHeader(t *testing.T) {
@@ -1003,7 +1003,7 @@ func TestDiff_DifferentComponentSameHeader(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), s1.Spec, s1.Spec)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestDiff_Extensions(t *testing.T) {
@@ -1036,7 +1036,7 @@ func TestDiff_ExtensionsExcluded(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(diff.WithExcludeElements([]string{diff.ExcludeExtensionsOption})), s1.Spec, s2.Spec)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestDiff_ExtensionsExcludeSpecificName(t *testing.T) {
@@ -1051,7 +1051,7 @@ func TestDiff_ExtensionsExcludeSpecificName(t *testing.T) {
 	// Exclude the specific extension that has changes
 	d, err := diff.Get(diff.NewConfig(diff.WithExcludeExtensions([]string{"x-amazon-apigateway-integration"})), s1.Spec, s2.Spec)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestDiff_ExtensionsExcludeUnrelatedName(t *testing.T) {
@@ -1124,7 +1124,7 @@ func TestDiff_ExtensionsIssue519(t *testing.T) {
 
 	d, err := diff.Get(diff.NewConfig(), s1.Spec, s1.Spec)
 	require.NoError(t, err)
-	require.Empty(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestGetPathsDiff_BasicDiff(t *testing.T) {
@@ -1150,7 +1150,7 @@ func TestGetPathsDiff_NoDiff(t *testing.T) {
 
 	d, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1}, []*load.SpecInfo{s1})
 	require.NoError(t, err)
-	require.Nil(t, d)
+	require.Nil(t, d.Diff)
 }
 
 func TestGetPathsDiff_WithSinceDate(t *testing.T) {
@@ -1165,7 +1165,7 @@ func TestGetPathsDiff_WithSinceDate(t *testing.T) {
 	// Test with multiple specs that have x-since-date extensions
 	d, err := diff.GetPathsDiff(diff.NewConfig(), []*load.SpecInfo{s1, s2}, []*load.SpecInfo{s1, s2})
 	require.NoError(t, err)
-	require.Nil(t, d)
+	require.Nil(t, d.Diff)
 }
 
 // The spec has three paths that are the same endpoint once parameter names are
@@ -1221,7 +1221,7 @@ func TestDiff_SharedSchemeORAlternatives_NoPhantomOnSelf(t *testing.T) {
 	require.NoError(t, err)
 	d, err := diff.Get(diff.NewConfig(), s, s)
 	require.NoError(t, err)
-	require.Nil(t, d)
+	require.Nil(t, d.Diff)
 }
 
 // A scope added to one shared-scheme OR-alternative is still reported as a scope

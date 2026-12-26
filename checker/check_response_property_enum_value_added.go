@@ -15,7 +15,7 @@ const (
 	ResponseWriteOnlyPropertyEnumValueAddedId = "response-write-only-property-enum-value-added"
 )
 
-func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyEnumValueAddedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

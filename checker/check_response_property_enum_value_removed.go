@@ -13,7 +13,7 @@ const (
 	ResponsePropertyEnumValueRemovedId = "response-property-enum-value-removed"
 )
 
-func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseParameterEnumValueRemovedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

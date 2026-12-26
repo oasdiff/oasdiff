@@ -15,7 +15,7 @@ const (
 // RequestParameterPropertyBecameEnumCheck reports a property of a request
 // parameter's schema that was restricted to an enum. A header's property is
 // reported as request-header-property-became-enum.
-func RequestParameterPropertyBecameEnumCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterPropertyBecameEnumCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

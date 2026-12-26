@@ -13,7 +13,7 @@ import (
 // custom http methods. Both hold operations like any other, so the diff
 // compares them alongside the methods with a dedicated field.
 
-func oas32Diff(t *testing.T) *diff.Diff {
+func oas32Diff(t *testing.T) *diff.Comparison {
 	t.Helper()
 
 	loader := openapi3.NewLoader()

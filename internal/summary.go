@@ -37,7 +37,7 @@ func runSummary(flags *Flags, stdout io.Writer, _ io.Writer) (bool, *ReturnError
 		return false, err
 	}
 
-	if err := outputSummary(stdout, diffResult.diffReport, flags.getFormat()); err != nil {
+	if err := outputSummary(stdout, diffResult.diffReport.Diff, flags.getFormat()); err != nil {
 		return false, err
 	}
 

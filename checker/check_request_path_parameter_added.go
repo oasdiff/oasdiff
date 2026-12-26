@@ -10,7 +10,7 @@ const (
 	NewRequestPathParameterId = "new-request-path-parameter"
 )
 
-func NewRequestPathParameterCheck(diffReport *diff.Diff, config *Config) Changes {
+func NewRequestPathParameterCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkOperationsParameters(diffReport, config, func(o diffwalk.OperationParams) {
 		for _, paramName := range o.ParametersDiff.Added["path"] {

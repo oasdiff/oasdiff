@@ -13,7 +13,7 @@ const (
 	RequestBodyEnumValueRemovedId = "request-body-enum-value-removed"
 )
 
-func RequestBodyEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestBodyEnumValueRemovedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

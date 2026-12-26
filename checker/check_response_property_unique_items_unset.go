@@ -11,7 +11,7 @@ const (
 	ResponsePropertyUniqueItemsUnsetId = "response-property-unique-items-unset"
 )
 
-func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyUniqueItemsUnsetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

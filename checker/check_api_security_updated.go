@@ -29,7 +29,7 @@ const (
 
 // checkGlobalSecurity reports changes to the root list when no operation
 // inherits it, since there is then no operation to report them on.
-func checkGlobalSecurity(diffReport *diff.Diff, config *Config) Changes {
+func checkGlobalSecurity(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	if diffReport.SecurityDiff == nil {
 		return result
@@ -85,7 +85,7 @@ func checkGlobalSecurity(diffReport *diff.Diff, config *Config) Changes {
 	return result
 }
 
-func APISecurityUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func APISecurityUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	result = append(result, checkGlobalSecurity(diffReport, config)...)
@@ -110,7 +110,7 @@ func APISecurityUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 // least one side, from the document-root list. It returns the operations it
 // reported on, by their revision side, so the caller skips their own security
 // diff, which does not account for the inherited list.
-func checkInheritedSecurity(diffReport *diff.Diff, config *Config) (Changes, map[*openapi3.Operation]bool) {
+func checkInheritedSecurity(diffReport *diff.Comparison, config *Config) (Changes, map[*openapi3.Operation]bool) {
 	result := make(Changes, 0)
 	handled := map[*openapi3.Operation]bool{}
 

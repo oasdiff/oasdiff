@@ -21,7 +21,7 @@ const (
 	ResponseMediaTypeNameChangedCommentId = "response-media-type-name-changed-warning-comment"
 )
 
-func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponseMediaTypeNameUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedOperations(diffReport, config, func(opInfo diffwalk.OpInfo, methodDiff *diff.MethodDiff) {
 		if methodDiff.ResponsesDiff == nil {

@@ -36,7 +36,7 @@ const (
 	RequiredRequestPropertyWithDefaultCommentId = "required-request-property-with-default-error-comment"
 )
 
-func RequestPropertyUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

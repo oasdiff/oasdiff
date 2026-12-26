@@ -43,7 +43,7 @@ func runDiff(flags *Flags, stdout io.Writer, _ io.Writer) (bool, *ReturnError) {
 		return false, err
 	}
 
-	if err := outputDiff(stdout, diffResult.diffReport, flags.getFormat()); err != nil {
+	if err := outputDiff(stdout, diffResult.diffReport.Diff, flags.getFormat()); err != nil {
 		return false, err
 	}
 
@@ -83,14 +83,14 @@ func calcDiff(flags *Flags) (*diffResult, *ReturnError) {
 }
 
 type diffResult struct {
-	diffReport *diff.Diff
+	diffReport *diff.Comparison
 	// The spec sets per side (one for a normal diff, N for composed); on the
 	// --open path each SpecInfo.Sources carries its captured file texts.
 	baseSpecs []*load.SpecInfo
 	revSpecs  []*load.SpecInfo
 }
 
-func newDiffResult(d *diff.Diff, baseSpecs, revSpecs []*load.SpecInfo) *diffResult {
+func newDiffResult(d *diff.Comparison, baseSpecs, revSpecs []*load.SpecInfo) *diffResult {
 	return &diffResult{
 		diffReport: d,
 		baseSpecs:  baseSpecs,

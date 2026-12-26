@@ -15,7 +15,7 @@ const (
 	PatternAddedCommentId                = "pattern-added-error-comment"
 )
 
-func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

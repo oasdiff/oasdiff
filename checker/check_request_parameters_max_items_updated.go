@@ -12,7 +12,7 @@ const (
 	RequestParameterMaxItemsDecreasedId = "request-parameter-max-items-decreased"
 )
 
-func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterMaxItemsUpdatedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

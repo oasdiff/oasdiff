@@ -147,7 +147,7 @@ func caseChanges(t *testing.T, dir string, options caseOptions, loadOptions ...l
 
 // caseDiff returns the diff of the case in dir: of base.yaml and
 // revision.yaml, or in a composed case of the specs of each side.
-func caseDiff(t *testing.T, dir string, options caseOptions, loadOptions []load.Option) *diff.Diff {
+func caseDiff(t *testing.T, dir string, options caseOptions, loadOptions []load.Option) *diff.Comparison {
 	t.Helper()
 
 	if options.Composed {

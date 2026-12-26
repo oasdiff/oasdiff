@@ -25,7 +25,7 @@ var requestParameterDeprecationIds = deprecation.Ids{
 	SunsetTooSmall: RequestParameterSunsetDateTooSmallId,
 }
 
-func RequestParameterDeprecationCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterDeprecationCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.ParamDiff.DeprecatedDiff == nil {

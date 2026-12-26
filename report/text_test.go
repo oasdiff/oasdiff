@@ -24,7 +24,7 @@ func d(t *testing.T, config *diff.Config, v1, v2 int) *diff.Diff {
 
 	d, err := diff.Get(config, l(t, v1), l(t, v2))
 	require.NoError(t, err)
-	return d
+	return d.Diff
 }
 
 func Test_NoChanges(t *testing.T) {
@@ -44,7 +44,7 @@ func Test_NoEndpointChanges(t *testing.T) {
 	dd, err := diff.Get(diff.NewConfig(), &s1, &s2)
 	require.NoError(t, err)
 
-	require.Equal(t, report.GetTextReportAsString(dd), "No endpoint changes, but there are some other changes\n")
+	require.Equal(t, report.GetTextReportAsString(dd.Diff), "No endpoint changes, but there are some other changes\n")
 }
 
 func TestText1(t *testing.T) {
@@ -101,6 +101,6 @@ func TestText_RequestBody(t *testing.T) {
 	dd, err := diff.Get(diff.NewConfig(), s1, s2)
 	require.NoError(t, err)
 
-	textReport := report.GetTextReportAsString(dd)
+	textReport := report.GetTextReportAsString(dd.Diff)
 	require.Contains(t, textReport, "Request body changed")
 }

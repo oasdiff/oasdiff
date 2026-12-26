@@ -15,7 +15,7 @@ const (
 	ResponsePropertyConstChangedId = "response-property-const-changed"
 )
 
-func ResponsePropertyConstChangedCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyConstChangedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

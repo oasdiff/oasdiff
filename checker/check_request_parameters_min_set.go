@@ -11,7 +11,7 @@ const (
 	RequestParameterExclusiveMinSetId = "request-parameter-exclusive-min-set"
 )
 
-func RequestParameterMinSetCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestParameterMinSetCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		if p.SchemaDiff == nil {

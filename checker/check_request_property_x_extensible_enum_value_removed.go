@@ -11,7 +11,7 @@ const (
 	RequestPropertyXExtensibleEnumValueRemovedId = "request-property-x-extensible-enum-value-removed"
 )
 
-func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Diff, config *Config) Changes {
+func RequestPropertyXExtensibleEnumValueRemovedCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedRequestBodySchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {

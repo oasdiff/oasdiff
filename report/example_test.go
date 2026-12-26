@@ -31,7 +31,7 @@ func ExampleGetTextReportAsString() {
 		return
 	}
 
-	fmt.Print(report.GetTextReportAsString(diffReport))
+	fmt.Print(report.GetTextReportAsString(diffReport.Diff))
 
 	// Output:
 	// ### New Endpoints: None
@@ -144,7 +144,7 @@ func ExampleGetHTMLReportAsString() {
 		return
 	}
 
-	html, err := report.GetHTMLReportAsString(diffReport)
+	html, err := report.GetHTMLReportAsString(diffReport.Diff)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to generate HTML with %v", err)
 		return

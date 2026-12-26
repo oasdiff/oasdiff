@@ -12,7 +12,7 @@ const (
 	ResponsePropertyBecameNotEnumCommentId = "response-property-became-not-enum-comment"
 )
 
-func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Diff, config *Config) Changes {
+func ResponsePropertyBecameNotEnumCheck(diffReport *diff.Comparison, config *Config) Changes {
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
