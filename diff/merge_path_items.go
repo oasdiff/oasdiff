@@ -48,58 +48,25 @@ func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) 
 	hosts := map[*openapi3.PathItem]declaredPathItem{}
 	declaredIn := map[*openapi3.Operation]declaredPathItem{}
 	for _, s := range specs {
-		specItems := s.spec.Paths.Map()
-		if webhook {
-			specItems = s.spec.Webhooks
+		pathItems, err := declaredPathItems(s, webhook)
+		if err != nil {
+			return nil, nil, err
 		}
-		// sorted, so a duplicate is reported the same way on every run
-		for _, path := range slices.Sorted(maps.Keys(specItems)) {
-			pathItem := specItems[path]
-			if pathItem == nil {
-				return nil, nil, errPathItemNil
-			}
-			declared := declaredPathItem{spec: s, path: path, pathItem: pathItem}
-
-			key := keyOf(path)
-			p := byKey[key]
-			if p == nil {
-				p = copyPathItem(pathItem)
-				result[path] = p
-				byKey[key] = p
-				hosts[p] = declared
-				for _, opItem := range pathItem.Operations() {
-					declaredIn[opItem] = declared
+		for _, declared := range pathItems {
+			key := keyOf(declared.path)
+			merged := byKey[key]
+			if merged == nil {
+				merged = copyPathItem(declared.pathItem)
+				result[declared.path] = merged
+				byKey[key] = merged
+				hosts[merged] = declared
+				for _, operation := range declared.pathItem.Operations() {
+					declaredIn[operation] = declared
 				}
 				continue
 			}
-
-			operations := pathItem.Operations()
-			for _, op := range slices.Sorted(maps.Keys(operations)) {
-				opItem := operations[op]
-				oldOperation := p.GetOperation(op)
-				if oldOperation == nil {
-					p.SetOperation(op, opItem)
-					declaredIn[opItem] = declared
-					continue
-				}
-
-				old := declaredIn[oldOperation]
-				oldSince, err := sinceDateFrom(*old.pathItem, *oldOperation)
-				if err != nil {
-					return nil, nil, invalidSinceDateError(old.spec.name, op, getPathPrefix(webhook)+old.path, err)
-				}
-				newSince, err := sinceDateFrom(*pathItem, *opItem)
-				if err != nil {
-					return nil, nil, invalidSinceDateError(s.name, op, getPathPrefix(webhook)+path, err)
-				}
-				if newSince.After(oldSince) {
-					p.SetOperation(op, opItem)
-					declaredIn[opItem] = declared
-				}
-
-				if newSince == oldSince {
-					return nil, nil, &DuplicateEndpointError{Method: op, Path1: old.path, Source1: old.spec.name, Path2: path, Source2: s.name, Webhook: webhook}
-				}
+			if err := mergeOperations(merged, declared, declaredIn, webhook); err != nil {
+				return nil, nil, err
 			}
 		}
 	}
@@ -111,6 +78,64 @@ func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) 
 		}
 	}
 	return result, specOf, nil
+}
+
+// declaredPathItems returns the path items of the spec: those of its webhooks, or of its paths.
+// They are sorted by name, so a duplicate is reported the same way on every run.
+func declaredPathItems(s namedSpec, webhook bool) ([]declaredPathItem, error) {
+	pathItems := s.spec.Paths.Map()
+	if webhook {
+		pathItems = s.spec.Webhooks
+	}
+	result := make([]declaredPathItem, 0, len(pathItems))
+	for _, path := range slices.Sorted(maps.Keys(pathItems)) {
+		pathItem := pathItems[path]
+		if pathItem == nil {
+			return nil, errPathItemNil
+		}
+		result = append(result, declaredPathItem{spec: s, path: path, pathItem: pathItem})
+	}
+	return result, nil
+}
+
+// mergeOperations adds the operations of a declared path item to a merged path item.
+// An operation that merged already has is replaced if the declared one has a later x-since-date.
+// declaredIn is updated with the operations that are added.
+func mergeOperations(merged *openapi3.PathItem, declared declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem, webhook bool) error {
+	operations := declared.pathItem.Operations()
+	for _, method := range slices.Sorted(maps.Keys(operations)) {
+		operation := operations[method]
+		if current := merged.GetOperation(method); current != nil {
+			later, err := declaredLater(method, declared, operation, declaredIn[current], current, webhook)
+			if err != nil {
+				return err
+			}
+			if !later {
+				continue
+			}
+		}
+		merged.SetOperation(method, operation)
+		declaredIn[operation] = declared
+	}
+	return nil
+}
+
+// declaredLater reports whether an operation has a later x-since-date than
+// another declaration of the same endpoint. Two declarations with the same
+// date are an error, since neither can be chosen.
+func declaredLater(method string, declared declaredPathItem, operation *openapi3.Operation, other declaredPathItem, otherOperation *openapi3.Operation, webhook bool) (bool, error) {
+	otherSince, err := other.sinceDate(method, otherOperation, webhook)
+	if err != nil {
+		return false, err
+	}
+	since, err := declared.sinceDate(method, operation, webhook)
+	if err != nil {
+		return false, err
+	}
+	if since == otherSince {
+		return false, &DuplicateEndpointError{Method: method, Path1: other.path, Source1: other.spec.name, Path2: declared.path, Source2: declared.spec.name, Webhook: webhook}
+	}
+	return since.After(otherSince), nil
 }
 
 // relocateOperations makes a merged path item hold each of its operations as
