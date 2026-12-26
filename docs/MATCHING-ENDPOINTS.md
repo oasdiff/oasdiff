@@ -28,6 +28,7 @@ If duplicate matching endpoints are found in either of the compared specs (or co
 - If an endpoint doesn't have the `x-since-date` extension, its value is set to the default: "2000-01-01".
 - Duplicate endpoints with the same `x-since-date` value will trigger an error.
 - The format of the `x-since-date` is the RFC3339 full-date format.
+- The endpoint that is used keeps the parameters of the path it is declared under. If the duplicate paths name a path parameter differently, for example `/pet/{id}` and `/pet/{petId}`, the endpoint is reported under the first of the paths, with that path's parameter name.
 
 Example of the `x-since-date` usage:
    ```
