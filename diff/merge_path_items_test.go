@@ -1,7 +1,6 @@
 package diff_test
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -13,36 +12,23 @@ import (
 // under a second path, which is the same endpoint. The diff shows what the
 // second path declares differently, and nothing for the split itself.
 func TestMerge_PathItemParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
-	const idParameter = `{name: id, in: path, required: true, schema: {type: string}}`
-	spec := func(paths string) *openapi3.T {
-		result, err := openapi3.NewLoader().LoadFromData(fmt.Appendf(nil, "openapi: 3.0.3\ninfo: {title: test, version: '1'}\npaths:\n%s", paths))
+	caseDiff := func(t *testing.T, name string) *diff.Diff {
+		dir := "../data/cases/parameters/" + name + "/"
+		base, err := openapi3.NewLoader().LoadFromFile(dir + "base.yaml")
+		require.NoError(t, err)
+		revision, err := openapi3.NewLoader().LoadFromFile(dir + "revision.yaml")
+		require.NoError(t, err)
+		result, err := diff.Get(diff.NewConfig(), base, revision)
 		require.NoError(t, err)
 		return result
-	}
-	operations := func(names ...string) string {
-		result := ""
-		for _, name := range names {
-			result += "    " + name + ":\n      responses: {'200': {description: ok}}\n"
-		}
-		return result
-	}
-	base := spec("  /pet/{id}:\n    parameters: [" + idParameter + "]\n" + operations("get", "post"))
-	split := func(secondPathParameters string) *openapi3.T {
-		return spec("  /pet/{id}:\n    parameters: [" + idParameter + "]\n" + operations("get") +
-			"  /pet/{petId}:\n    parameters: [" + secondPathParameters + "]\n" + operations("post"))
 	}
 
 	t.Run("same parameters", func(t *testing.T) {
-		d, err := diff.Get(diff.NewConfig(), base, split(`{name: petId, in: path, required: true, schema: {type: string}}`))
-		require.NoError(t, err)
-		require.Nil(t, d)
+		require.Nil(t, caseDiff(t, "endpoint-split-over-two-paths"))
 	})
 
 	t.Run("a parameter that the first path lacks", func(t *testing.T) {
-		d, err := diff.Get(diff.NewConfig(), base, split(`{name: petId, in: path, required: true, schema: {type: string}}, {name: X-Trace, in: header, schema: {type: string}}`))
-		require.NoError(t, err)
-
-		pathDiff := d.PathsDiff.Modified["/pet/{id}"]
+		pathDiff := caseDiff(t, "endpoint-split-over-two-paths-parameter-added").PathsDiff.Modified["/pet/{id}"]
 		require.Nil(t, pathDiff.ParametersDiff)
 		require.Len(t, pathDiff.OperationsDiff.Modified, 1)
 		require.Equal(t, []string{"X-Trace"}, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added["header"])
@@ -50,10 +36,7 @@ func TestMerge_PathItemParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
 	})
 
 	t.Run("a parameter declared differently", func(t *testing.T) {
-		d, err := diff.Get(diff.NewConfig(), base, split(`{name: petId, in: path, required: true, schema: {type: integer}}`))
-		require.NoError(t, err)
-
-		pathDiff := d.PathsDiff.Modified["/pet/{id}"]
+		pathDiff := caseDiff(t, "endpoint-split-over-two-paths-parameter-type-changed").PathsDiff.Modified["/pet/{id}"]
 		require.Nil(t, pathDiff.ParametersDiff)
 		require.Len(t, pathDiff.OperationsDiff.Modified, 1)
 		require.Equal(t, []string{"id"}, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added["path"])
