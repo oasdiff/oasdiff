@@ -8,37 +8,52 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// caseDiff returns the diff of the two specs of a case.
+func caseDiff(t *testing.T, name string) *diff.Diff {
+	dir := "../data/cases/" + name + "/"
+	base, err := openapi3.NewLoader().LoadFromFile(dir + "base.yaml")
+	require.NoError(t, err)
+	revision, err := openapi3.NewLoader().LoadFromFile(dir + "revision.yaml")
+	require.NoError(t, err)
+	result, err := diff.Get(diff.NewConfig(), base, revision)
+	require.NoError(t, err)
+	return result
+}
+
+// The revision declares the endpoint a second time, under another name of
+// its path parameter, and that declaration is the one compared. The diff
+// shows the other name as a change of the parameter.
+func TestMerge_OperationDeclaredUnderAnotherNameOfItsPathParameter(t *testing.T) {
+	parameters := caseDiff(t, "since-date/later-declaration-in-one-spec").PathsDiff.Modified["/a/{x}"].OperationsDiff.Modified["GET"].ParametersDiff
+	require.Empty(t, parameters.Added)
+	require.Empty(t, parameters.Deleted)
+	require.Equal(t, &diff.ValueDiff{From: "x", To: "y"}, parameters.Modified["path"]["x"].NameDiff)
+}
+
 // The base declares GET and POST under one path. Each revision declares POST
-// under a second path, which is the same endpoint. The diff shows what the
-// second path declares differently, and nothing for the split itself.
+// under a second path, which is the same endpoint and names the path
+// parameter differently. The diff shows what the second path declares
+// differently, under POST only.
 func TestMerge_PathItemParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
-	caseDiff := func(t *testing.T, name string) *diff.Diff {
-		dir := "../data/cases/parameters/" + name + "/"
-		base, err := openapi3.NewLoader().LoadFromFile(dir + "base.yaml")
-		require.NoError(t, err)
-		revision, err := openapi3.NewLoader().LoadFromFile(dir + "revision.yaml")
-		require.NoError(t, err)
-		result, err := diff.Get(diff.NewConfig(), base, revision)
-		require.NoError(t, err)
-		return result
-	}
 
 	t.Run("same parameters", func(t *testing.T) {
-		require.Nil(t, caseDiff(t, "endpoint-split-over-two-paths"))
+		pathDiff := caseDiff(t, "parameters/endpoint-split-over-two-paths").PathsDiff.Modified["/pet/{id}"]
+		require.Nil(t, pathDiff.ParametersDiff)
+		require.Len(t, pathDiff.OperationsDiff.Modified, 1)
+		require.Equal(t, diff.ParamNamesByLocation{"path": {"petId"}}, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added)
 	})
 
 	t.Run("a parameter that the first path lacks", func(t *testing.T) {
-		pathDiff := caseDiff(t, "endpoint-split-over-two-paths-parameter-added").PathsDiff.Modified["/pet/{id}"]
+		pathDiff := caseDiff(t, "parameters/endpoint-split-over-two-paths-parameter-added").PathsDiff.Modified["/pet/{id}"]
 		require.Nil(t, pathDiff.ParametersDiff)
 		require.Len(t, pathDiff.OperationsDiff.Modified, 1)
-		require.Equal(t, []string{"X-Trace"}, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added["header"])
-		require.NotContains(t, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added, "path")
+		require.Equal(t, diff.ParamNamesByLocation{"header": {"X-Trace"}, "path": {"petId"}}, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added)
 	})
 
 	t.Run("a parameter declared differently", func(t *testing.T) {
-		pathDiff := caseDiff(t, "endpoint-split-over-two-paths-parameter-type-changed").PathsDiff.Modified["/pet/{id}"]
+		pathDiff := caseDiff(t, "parameters/endpoint-split-over-two-paths-parameter-type-changed").PathsDiff.Modified["/pet/{id}"]
 		require.Nil(t, pathDiff.ParametersDiff)
 		require.Len(t, pathDiff.OperationsDiff.Modified, 1)
-		require.Equal(t, []string{"id"}, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added["path"])
+		require.Equal(t, diff.ParamNamesByLocation{"path": {"petId"}}, pathDiff.OperationsDiff.Modified["POST"].ParametersDiff.Added)
 	})
 }

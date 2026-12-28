@@ -30,7 +30,7 @@ func (declared declaredPathItem) sinceDate(method string, operation *openapi3.Op
 // parametersNamedAs returns the parameters of the path item, with its path
 // parameters named as in the path of other.
 func (declared declaredPathItem) parametersNamedAs(other declaredPathItem) openapi3.Parameters {
-	return renamePathParameters(declared.pathItem.Parameters, declared.path, other.path)
+	return renamePathParameters(declared.pathItem.Parameters, pathParameterNames(declared.path, other.path))
 }
 
 // pathKey returns the key under which mergedPaths matches path: the path
@@ -43,28 +43,31 @@ func pathKey(path string, includePathParams bool) string {
 	return normalized
 }
 
-func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, specOf, error) {
-	pathItems, specOf, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
+func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, specOf, declaredNames, error) {
+	pathItems, specOf, renamed, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	result := openapi3.NewPaths()
 	for path, pathItem := range pathItems {
 		result.Set(path, pathItem)
 	}
-	return result, specOf, nil
+	return result, specOf, renamed, nil
 }
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
 func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, specOf, error) {
-	return mergePathItems(specs, true, func(name string) string { return name })
+	// webhooks with the same key have the same name, so none is renamed
+	result, specOf, _, err := mergePathItems(specs, true, func(name string) string { return name })
+	return result, specOf, err
 }
 
 // mergePathItems merges the path items of the specs: those of their webhooks, or of their paths.
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
-// It also returns the spec that each operation of the merged path items is declared in.
-func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, specOf, error) {
+// It also returns the spec that each operation of the merged path items is
+// declared in, and the names that the operations are declared with.
+func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, specOf, declaredNames, error) {
 	result := map[string]*openapi3.PathItem{}
 	// Matching each name against result by its key would scan every name
 	// added so far, which is quadratic in the number of names.
@@ -75,7 +78,7 @@ func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) 
 	for _, s := range specs {
 		pathItems, err := declaredPathItems(s, webhook)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		for _, declared := range pathItems {
 			key := keyOf(declared.path)
@@ -91,18 +94,24 @@ func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) 
 				continue
 			}
 			if err := mergeOperations(merged, declared, declaredIn, webhook); err != nil {
-				return nil, nil, err
+				return nil, nil, nil, err
 			}
 		}
 	}
 
 	specOf := specOf{}
+	renamed := declaredNames{}
 	for _, merged := range result {
-		for _, operation := range relocateOperations(merged, hosts[merged], declaredIn) {
-			specOf[operation] = declaredIn[operation].spec.spec
+		host := hosts[merged]
+		for _, operation := range relocateOperations(merged, host, declaredIn) {
+			declared := declaredIn[operation]
+			specOf[operation] = declared.spec.spec
+			if names := pathParameterNames(host.path, declared.path); len(names) > 0 {
+				renamed[operation] = names
+			}
 		}
 	}
-	return result, specOf, nil
+	return result, specOf, renamed, nil
 }
 
 // declaredPathItems returns the path items of the spec: those of its webhooks, or of its paths.
@@ -167,13 +176,14 @@ func declaredLater(method string, declared declaredPathItem, operation *openapi3
 // it was declared, and returns the operations. host is the path item that
 // merged is a copy of.
 //
-// An operation taken from another path item was declared under that path and
-// with that path item's parameters. Its path parameters are named as in the
-// path of host, as a renamed path parameter is matched in a comparison of two
-// paths. A parameter that every path item of the operations declares, by
-// location and name, stays in the merged path item. An operation whose path
-// item declares it differently, or declares one that does not stay, holds
-// that parameter itself, where it overrides the one of the path item.
+// An operation taken from another path item was declared with that path
+// item's parameters. A parameter that every path item of the operations
+// declares, by location and name, stays in the merged path item. A path
+// parameter has the same name in two paths if it is at the same position. An
+// operation whose path item declares a parameter differently, or declares one
+// that does not stay, holds that parameter itself. The parameter keeps the
+// name it is declared with, so that a path parameter with another name in the
+// path of the operation is a difference of the operation.
 func relocateOperations(merged *openapi3.PathItem, host declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) []*openapi3.Operation {
 	operations := merged.Operations()
 	shared := sharedParameters(operations, host, declaredIn)
@@ -181,13 +191,9 @@ func relocateOperations(merged *openapi3.PathItem, host declaredPathItem, declar
 	result := make([]*openapi3.Operation, 0, len(operations))
 	for method, operation := range operations {
 		declared := declaredIn[operation]
-		parameters := renamePathParameters(operation.Parameters, declared.path, host.path)
-		if own := withoutShared(declared.parametersNamedAs(host), shared); len(own) > 0 {
-			parameters = commonparams.Merge(own, parameters)
-		}
-		if !slices.Equal(parameters, operation.Parameters) {
+		if own := withoutShared(declared.pathItem.Parameters, shared); len(own) > 0 {
 			relocated := *operation
-			relocated.Parameters = parameters
+			relocated.Parameters = commonparams.Merge(own, operation.Parameters)
 			operation = &relocated
 			merged.SetOperation(method, operation)
 			declaredIn[operation] = declared
@@ -264,17 +270,24 @@ func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 	return err1 == nil && err2 == nil && bytes.Equal(json1, json2)
 }
 
-// renamePathParameters returns the parameters with the path parameters of the
-// path from named as those of the path to, which is the same path except for
-// the names of its parameters. It doesn't modify the parameters.
-func renamePathParameters(parameters openapi3.Parameters, from, to string) openapi3.Parameters {
+// pathParameterNames returns the name in the path to of each path parameter
+// that the path from names differently. The two are the same path except for
+// the names of their parameters.
+func pathParameterNames(from, to string) PathParamsMap {
 	if from == to {
-		return parameters
+		return nil
 	}
 	_, _, fromNames := normalizeTemplatedPath(from)
 	_, _, toNames := normalizeTemplatedPath(to)
-	names, ok := NewPathParamsMap(fromNames, toNames)
-	if !ok {
+	names, _ := NewPathParamsMap(fromNames, toNames)
+	maps.DeleteFunc(names, func(from, to string) bool { return from == to })
+	return names
+}
+
+// renamePathParameters returns the parameters with each path parameter under
+// its name in names, if it has one. It doesn't modify the parameters.
+func renamePathParameters(parameters openapi3.Parameters, names PathParamsMap) openapi3.Parameters {
+	if len(names) == 0 {
 		return parameters
 	}
 
@@ -283,7 +296,7 @@ func renamePathParameters(parameters openapi3.Parameters, from, to string) opena
 		if parameter == nil || parameter.Value == nil || parameter.Value.In != openapi3.ParameterInPath {
 			continue
 		}
-		if name, ok := names[parameter.Value.Name]; ok && name != parameter.Value.Name {
+		if name, ok := names[parameter.Value.Name]; ok {
 			renamed := *parameter
 			value := *parameter.Value
 			value.Name = name

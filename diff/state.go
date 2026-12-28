@@ -15,6 +15,11 @@ type state struct {
 	// its operations' callbacks.
 	callbacksInProgress map[callbackPair]struct{}
 
+	// The names that the operations of each side are declared with, where
+	// they differ from those of the path that the operation is merged under.
+	baseDeclaredNames     declaredNames
+	revisionDeclaredNames declaredNames
+
 	// The compiled path and extension filters, set on first use.
 	filters *pathFilters
 }
