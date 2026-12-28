@@ -1,7 +1,6 @@
 package diff
 
 import (
-	"cmp"
 	"maps"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -27,30 +26,6 @@ type mergedSpecs struct {
 // than the path it is declared under, the declared name of each path
 // parameter that is named differently, by its name in the merged path.
 type declaredNames map[*openapi3.Operation]PathParamsMap
-
-// operationPathParamsMap returns the PathParamsMap of a pair of operations:
-// that of their merged paths, with each name replaced by the name that the
-// operation is declared with.
-func operationPathParamsMap(merged PathParamsMap, base, revision PathParamsMap) PathParamsMap {
-	if len(base) == 0 && len(revision) == 0 {
-		return merged
-	}
-	if len(merged) == 0 {
-		// the merged paths name their parameters alike
-		merged = PathParamsMap{}
-		for name := range base {
-			merged[name] = name
-		}
-		for name := range revision {
-			merged[name] = name
-		}
-	}
-	result := make(PathParamsMap, len(merged))
-	for name1, name2 := range merged {
-		result[cmp.Or(base[name1], name1)] = cmp.Or(revision[name2], name2)
-	}
-	return result
-}
 
 // specOf is the spec that each operation is declared in. It is keyed by
 // operation, since the operations of one merged path item can come from
