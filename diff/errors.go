@@ -32,7 +32,7 @@ type DuplicateEndpointError struct {
 }
 
 func (e *DuplicateEndpointError) Error() string {
-	hint := fmt.Sprintf("add the %s extension to specify order", SinceDateExtension)
+	hint := fmt.Sprintf("add the %s extension to specify order", merge.SinceDateExtension)
 	// different paths only match because path parameter names are ignored
 	if e.Path1 != e.Path2 {
 		hint += ", or include path parameter names in endpoint matching with --include-path-params"
@@ -65,7 +65,7 @@ func mergeSpecs(specs []merge.NamedSpec, config *Config) (*merge.Specs, error) {
 
 	if invalid, ok := errors.AsType[*merge.InvalidSinceDateError](err); ok {
 		return nil, fmt.Errorf("invalid %s extension value in %s (%s %s), %w",
-			SinceDateExtension, invalid.Source, invalid.Method, getPathPrefix(invalid.Webhook)+invalid.Path, invalid.Err)
+			merge.SinceDateExtension, invalid.Source, invalid.Method, getPathPrefix(invalid.Webhook)+invalid.Path, invalid.Err)
 	}
 
 	return result, err
