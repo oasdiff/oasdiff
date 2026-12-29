@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 	"github.com/oasdiff/oasdiff/load"
 )
 
@@ -83,18 +84,18 @@ func Get(config *Config, s1, s2 *openapi3.T) (*Diff, error) {
 
 	// The paths of a spec are matched by endpoint, so paths that are the same
 	// endpoint are merged into one, as in a composed comparison.
-	base, err := newMergedSpecs([]namedSpec{{s1, "base spec"}}, config.IncludePathParams)
+	base, err := mergeSpecs([]merge.NamedSpec{{Spec: s1, Name: "base spec"}}, config)
 	if err != nil {
 		return nil, err
 	}
-	revision, err := newMergedSpecs([]namedSpec{{s2, "revision spec"}}, config.IncludePathParams)
+	revision, err := mergeSpecs([]merge.NamedSpec{{Spec: s2, Name: "revision spec"}}, config)
 	if err != nil {
 		return nil, err
 	}
 
 	state := newState()
-	state.baseOperations, state.revisionOperations = base.operations, revision.operations
-	diff, err := getSpecDiff(config, state, base.asSpec(s1), revision.asSpec(s2))
+	state.baseOperations, state.revisionOperations = base.Operations, revision.Operations
+	diff, err := getSpecDiff(config, state, base.AsSpec(s1), revision.AsSpec(s2))
 	if err != nil {
 		return nil, err
 	}
@@ -127,20 +128,20 @@ References are normally resolved automatically when you load the spec.
 In other cases you can resolve refs using https://pkg.go.dev/github.com/getkin/kin-openapi/openapi3#Loader.ResolveRefsIn.
 */
 func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
-	base, err := newMergedSpecs(namedSpecs(s1), config.IncludePathParams)
+	base, err := mergeSpecs(namedSpecs(s1), config)
 	if err != nil {
 		return nil, err
 	}
-	revision, err := newMergedSpecs(namedSpecs(s2), config.IncludePathParams)
+	revision, err := mergeSpecs(namedSpecs(s2), config)
 	if err != nil {
 		return nil, err
 	}
 
-	base.inheritRootSecurity()
-	revision.inheritRootSecurity()
+	base.InheritRootSecurity()
+	revision.InheritRootSecurity()
 
 	state := newState()
-	state.baseOperations, state.revisionOperations = base.operations, revision.operations
+	state.baseOperations, state.revisionOperations = base.Operations, revision.Operations
 	result, err := getComposedDiff(config, state, base, revision)
 	if err != nil {
 		return nil, err
@@ -157,19 +158,19 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 
 // getComposedDiff returns the diff of what a composed comparison compares:
 // paths, webhooks and endpoints.
-func getComposedDiff(config *Config, state *state, base, revision *mergedSpecs) (*Diff, error) {
+func getComposedDiff(config *Config, state *state, base, revision *merge.Specs) (*Diff, error) {
 	result := newDiff()
 	var err error
 
-	if result.PathsDiff, err = getPathsDiff(config, state, base.paths, revision.paths); err != nil {
+	if result.PathsDiff, err = getPathsDiff(config, state, base.Paths, revision.Paths); err != nil {
 		return nil, err
 	}
 
-	if result.WebhooksDiff, err = getWebhooksDiff(config, state, base.webhooks, revision.webhooks); err != nil {
+	if result.WebhooksDiff, err = getWebhooksDiff(config, state, base.Webhooks, revision.Webhooks); err != nil {
 		return nil, err
 	}
 
-	if result.EndpointsDiff, err = getEndpointsDiff(config, state, base.paths, revision.paths); err != nil {
+	if result.EndpointsDiff, err = getEndpointsDiff(config, state, base.Paths, revision.Paths); err != nil {
 		return nil, err
 	}
 
@@ -182,9 +183,9 @@ func getComposedDiff(config *Config, state *state, base, revision *mergedSpecs) 
 // It runs after the diff, which filters the merged paths and webhooks in
 // place, so the operations excluded by the path and extension filters are
 // left out.
-func (diff *Diff) setContexts(config *Config, state *state, base, revision *mergedSpecs) error {
-	paths := matchPaths(config, base.paths, revision.paths).pairs
-	webhooks := getWebhookPairs(base.webhooks, revision.webhooks)
+func (diff *Diff) setContexts(config *Config, state *state, base, revision *merge.Specs) error {
+	paths := matchPaths(config, base.Paths, revision.Paths).pairs
+	webhooks := getWebhookPairs(base.Webhooks, revision.Webhooks)
 	diff.SecurityContext = &SecurityContext{Operations: getAllOperationPairs(paths, webhooks, base, revision)}
 	var err error
 	diff.ParametersContext, err = getParametersContext(config, state, paths, webhooks, base, revision)
