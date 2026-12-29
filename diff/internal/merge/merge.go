@@ -7,7 +7,6 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
 // pathKey returns the key under which mergedPaths matches path: the path
@@ -57,95 +56,6 @@ func mergePathItems(specs []NamedSpec, webhook bool, keyOf func(string) string) 
 	return merge.pathItems, merge.relocate(), nil
 }
 
-// declaredLater reports whether an operation has a later x-since-date than
-// another declaration of the same endpoint. Two declarations with the same
-// date are an error, since neither can be chosen.
-func declaredLater(method string, declared declaredPathItem, operation *openapi3.Operation, other declaredPathItem, otherOperation *openapi3.Operation, webhook bool) (bool, error) {
-	otherSince, err := other.sinceDate(method, otherOperation, webhook)
-	if err != nil {
-		return false, err
-	}
-	since, err := declared.sinceDate(method, operation, webhook)
-	if err != nil {
-		return false, err
-	}
-	if since == otherSince {
-		return false, &DuplicateEndpointError{Method: method, Path1: other.path, Source1: other.spec.Name, Path2: declared.path, Source2: declared.spec.Name, Webhook: webhook}
-	}
-	return since.After(otherSince), nil
-}
-
-// relocateOperations makes a merged path item hold each of its operations as
-// it was declared, and returns the operations. first is the first path item
-// declared for the endpoint, which merged is a copy of.
-//
-// An operation taken from another path item was declared with that path
-// item's parameters. A parameter that every path item of the operations
-// declares, by location and name, stays in the merged path item. A path
-// parameter has the same name in two paths if it is at the same position. An
-// operation whose path item declares a parameter differently, or declares one
-// that does not stay, holds that parameter itself. The parameter keeps the
-// name it is declared with, so that a path parameter with another name in the
-// path of the operation is a difference of the operation.
-func relocateOperations(merged *openapi3.PathItem, first declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) []*openapi3.Operation {
-	operations := merged.Operations()
-	shared := sharedParameters(operations, first, declaredIn)
-
-	result := make([]*openapi3.Operation, 0, len(operations))
-	for method, operation := range operations {
-		declared := declaredIn[operation]
-		if own := withoutShared(declared.pathItem.Parameters, shared); len(own) > 0 {
-			relocated := *operation
-			relocated.Parameters = commonparams.Merge(own, operation.Parameters)
-			operation = &relocated
-			merged.SetOperation(method, operation)
-			declaredIn[operation] = declared
-		}
-		result = append(result, operation)
-	}
-	if !slices.Equal(shared, merged.Parameters) {
-		merged.Parameters = shared
-	}
-	return result
-}
-
-// sharedParameters returns the parameters that stay in the merged path item:
-// those that every path item of the operations declares, by location and
-// name. Their path parameters are named as in the path of first, the first
-// path item declared for the endpoint.
-func sharedParameters(operations map[string]*openapi3.Operation, first declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) openapi3.Parameters {
-	// in the order of their methods, so that the result is the same on every run
-	pathItems := []declaredPathItem{}
-	for _, method := range slices.Sorted(maps.Keys(operations)) {
-		declared := declaredIn[operations[method]]
-		if !slices.ContainsFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == declared.pathItem }) {
-			pathItems = append(pathItems, declared)
-		}
-	}
-	if len(pathItems) == 0 {
-		return first.pathItem.Parameters
-	}
-
-	// The parameters are taken from first when one of its operations is left,
-	// so that a path item with nothing to relocate is kept as it is.
-	source := pathItems[0]
-	if i := slices.IndexFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == first.pathItem }); i >= 0 {
-		source = pathItems[i]
-	}
-
-	result := source.parametersNamedAs(first)
-	for _, other := range pathItems {
-		if other.pathItem == source.pathItem {
-			continue
-		}
-		others := other.parametersNamedAs(first)
-		result = slices.DeleteFunc(slices.Clone(result), func(parameter *openapi3.ParameterRef) bool {
-			return !slices.ContainsFunc(others, func(other *openapi3.ParameterRef) bool { return sameLocationAndName(parameter, other) })
-		})
-	}
-	return result
-}
-
 // withoutShared returns the parameters of a path item that its operation
 // has to hold itself: those that are not identical to one of the shared
 // parameters. A parameter that is identical to a shared one is left out,
@@ -165,11 +75,17 @@ func sameLocationAndName(parameter1, parameter2 *openapi3.ParameterRef) bool {
 	return parameter1.Value.In == parameter2.Value.In && parameter1.Value.Name == parameter2.Value.Name
 }
 
-// sameParameter reports whether two parameters are declared alike. Their
-// position in the source is not part of the comparison.
+// sameParameter reports whether two parameters are declared alike.
+//
+// Two parameters that are not one object are compared as JSON: it leaves out
+// the position of each value in the source, which the values hold at every
+// level and which differs between two declarations that are alike.
 func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 	if parameter1 == nil || parameter2 == nil || parameter1.Value == nil || parameter2.Value == nil {
 		return parameter1 == parameter2
+	}
+	if parameter1.Value == parameter2.Value {
+		return true
 	}
 	json1, err1 := json.Marshal(parameter1.Value)
 	json2, err2 := json.Marshal(parameter2.Value)
