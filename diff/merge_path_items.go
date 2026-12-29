@@ -242,8 +242,10 @@ func sharedParameters(operations map[string]*openapi3.Operation, host declaredPa
 	return result
 }
 
-// withoutShared returns the parameters that the shared ones do not stand
-// for: those that are not declared like one of them.
+// withoutShared returns the parameters of a path item that its operation
+// has to hold itself: those that are not identical to one of the shared
+// parameters. A parameter that is identical to a shared one is left out,
+// since the operation takes it from the merged path item.
 func withoutShared(parameters, shared openapi3.Parameters) openapi3.Parameters {
 	return slices.DeleteFunc(slices.Clone(parameters), func(parameter *openapi3.ParameterRef) bool {
 		return slices.ContainsFunc(shared, func(other *openapi3.ParameterRef) bool { return sameParameter(parameter, other) })
