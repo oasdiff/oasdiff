@@ -15,19 +15,20 @@ type pathItemMerge struct {
 	pathItems map[string]*openapi3.PathItem // the merged path items, each under the first of its names
 	// Matching each name against pathItems by its key would scan every name
 	// added so far, which is quadratic in the number of names.
-	byKey      map[string]*openapi3.PathItem
-	hosts      map[*openapi3.PathItem]declaredPathItem  // the path item that each merged path item is a copy of
-	declaredIn map[*openapi3.Operation]declaredPathItem // the path item that each operation is declared in
+	byKey map[string]*openapi3.PathItem
+	// the first path item declared for each merged path item, which it is a copy of
+	firstDeclared map[*openapi3.PathItem]declaredPathItem
+	declaredIn    map[*openapi3.Operation]declaredPathItem // the path item that each operation is declared in
 }
 
 func newPathItemMerge(webhook bool, keyOf func(string) string) *pathItemMerge {
 	return &pathItemMerge{
-		webhook:    webhook,
-		keyOf:      keyOf,
-		pathItems:  map[string]*openapi3.PathItem{},
-		byKey:      map[string]*openapi3.PathItem{},
-		hosts:      map[*openapi3.PathItem]declaredPathItem{},
-		declaredIn: map[*openapi3.Operation]declaredPathItem{},
+		webhook:       webhook,
+		keyOf:         keyOf,
+		pathItems:     map[string]*openapi3.PathItem{},
+		byKey:         map[string]*openapi3.PathItem{},
+		firstDeclared: map[*openapi3.PathItem]declaredPathItem{},
+		declaredIn:    map[*openapi3.Operation]declaredPathItem{},
 	}
 }
 
@@ -43,7 +44,7 @@ func (merge *pathItemMerge) add(declared declaredPathItem) error {
 	merged = copyPathItem(declared.pathItem)
 	merge.pathItems[declared.path] = merged
 	merge.byKey[key] = merged
-	merge.hosts[merged] = declared
+	merge.firstDeclared[merged] = declared
 	for _, operation := range declared.pathItem.Operations() {
 		merge.declaredIn[operation] = declared
 	}
@@ -76,13 +77,13 @@ func (merge *pathItemMerge) addOperations(merged *openapi3.PathItem, declared de
 func (merge *pathItemMerge) relocate() Operations {
 	result := Operations{}
 	for _, merged := range merge.pathItems {
-		host := merge.hosts[merged]
-		for _, operation := range relocateOperations(merged, host, merge.declaredIn) {
+		first := merge.firstDeclared[merged]
+		for _, operation := range relocateOperations(merged, first, merge.declaredIn) {
 			declared := merge.declaredIn[operation]
 			result[operation] = Operation{
 				Spec:             declared.spec.Spec,
 				InheritsSecurity: operation.Security == nil,
-				DeclaredNames:    pathParameterNames(host.path, declared.path),
+				DeclaredNames:    pathParameterNames(first.path, declared.path),
 			}
 		}
 	}

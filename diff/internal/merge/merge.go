@@ -76,8 +76,8 @@ func declaredLater(method string, declared declaredPathItem, operation *openapi3
 }
 
 // relocateOperations makes a merged path item hold each of its operations as
-// it was declared, and returns the operations. host is the path item that
-// merged is a copy of.
+// it was declared, and returns the operations. first is the first path item
+// declared for the endpoint, which merged is a copy of.
 //
 // An operation taken from another path item was declared with that path
 // item's parameters. A parameter that every path item of the operations
@@ -87,9 +87,9 @@ func declaredLater(method string, declared declaredPathItem, operation *openapi3
 // that does not stay, holds that parameter itself. The parameter keeps the
 // name it is declared with, so that a path parameter with another name in the
 // path of the operation is a difference of the operation.
-func relocateOperations(merged *openapi3.PathItem, host declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) []*openapi3.Operation {
+func relocateOperations(merged *openapi3.PathItem, first declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) []*openapi3.Operation {
 	operations := merged.Operations()
-	shared := sharedParameters(operations, host, declaredIn)
+	shared := sharedParameters(operations, first, declaredIn)
 
 	result := make([]*openapi3.Operation, 0, len(operations))
 	for method, operation := range operations {
@@ -111,8 +111,9 @@ func relocateOperations(merged *openapi3.PathItem, host declaredPathItem, declar
 
 // sharedParameters returns the parameters that stay in the merged path item:
 // those that every path item of the operations declares, by location and
-// name. Their path parameters are named as in the path of host.
-func sharedParameters(operations map[string]*openapi3.Operation, host declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) openapi3.Parameters {
+// name. Their path parameters are named as in the path of first, the first
+// path item declared for the endpoint.
+func sharedParameters(operations map[string]*openapi3.Operation, first declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem) openapi3.Parameters {
 	// in the order of their methods, so that the result is the same on every run
 	pathItems := []declaredPathItem{}
 	for _, method := range slices.Sorted(maps.Keys(operations)) {
@@ -122,22 +123,22 @@ func sharedParameters(operations map[string]*openapi3.Operation, host declaredPa
 		}
 	}
 	if len(pathItems) == 0 {
-		return host.pathItem.Parameters
+		return first.pathItem.Parameters
 	}
 
-	// The parameters are those of host when one of its operations is left, so
-	// that a path item with nothing to relocate is kept as it is.
-	first := pathItems[0]
-	if i := slices.IndexFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == host.pathItem }); i >= 0 {
-		first = pathItems[i]
+	// The parameters are taken from first when one of its operations is left,
+	// so that a path item with nothing to relocate is kept as it is.
+	source := pathItems[0]
+	if i := slices.IndexFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == first.pathItem }); i >= 0 {
+		source = pathItems[i]
 	}
 
-	result := first.parametersNamedAs(host)
+	result := source.parametersNamedAs(first)
 	for _, other := range pathItems {
-		if other.pathItem == first.pathItem {
+		if other.pathItem == source.pathItem {
 			continue
 		}
-		others := other.parametersNamedAs(host)
+		others := other.parametersNamedAs(first)
 		result = slices.DeleteFunc(slices.Clone(result), func(parameter *openapi3.ParameterRef) bool {
 			return !slices.ContainsFunc(others, func(other *openapi3.ParameterRef) bool { return sameLocationAndName(parameter, other) })
 		})
