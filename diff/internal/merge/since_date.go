@@ -1,4 +1,4 @@
-package diff
+package merge
 
 import (
 	"encoding/json"
@@ -10,18 +10,17 @@ import (
 
 const SinceDateExtension = "x-since-date"
 
-var (
-	DefaultSinceDate = civil.Date{Year: 2000, Month: 1, Day: 1}
-)
+// defaultSinceDate is the x-since-date of an operation that declares none.
+var defaultSinceDate = civil.Date{Year: 2000, Month: 1, Day: 1}
 
 func sinceDateFrom(pathItem openapi3.PathItem, operation openapi3.Operation) (civil.Date, error) {
 	since, _, err := getSinceDate(pathItem.Extensions)
 	if err != nil {
-		return DefaultSinceDate, err
+		return defaultSinceDate, err
 	}
 	opSince, ok, err := getSinceDate(operation.Extensions)
 	if err != nil {
-		return DefaultSinceDate, err
+		return defaultSinceDate, err
 	}
 	if ok {
 		since = opSince
@@ -32,7 +31,7 @@ func sinceDateFrom(pathItem openapi3.PathItem, operation openapi3.Operation) (ci
 func getSinceDate(extensions map[string]any) (civil.Date, bool, error) {
 	value, ok := extensions[SinceDateExtension]
 	if !ok {
-		return DefaultSinceDate, false, nil
+		return defaultSinceDate, false, nil
 	}
 	if raw, ok := value.(json.RawMessage); ok {
 		if err := json.Unmarshal(raw, &value); err != nil {
