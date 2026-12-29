@@ -72,10 +72,10 @@ func getOperationPairs(pathItemPairs pathItemPairs, webhook bool, base, revision
 				Webhook:                  webhook,
 				Base:                     operation1,
 				Revision:                 operation2,
-				BaseSpec:                 base.specOf[operation1],
-				RevisionSpec:             revision.specOf[operation2],
-				BaseInheritsSecurity:     base.inheritsSecurity[operation1],
-				RevisionInheritsSecurity: revision.inheritsSecurity[operation2],
+				BaseSpec:                 base.operations[operation1].spec,
+				RevisionSpec:             revision.operations[operation2].spec,
+				BaseInheritsSecurity:     base.operations[operation1].inheritsSecurity,
+				RevisionInheritsSecurity: revision.operations[operation2].inheritsSecurity,
 			})
 		}
 	}
