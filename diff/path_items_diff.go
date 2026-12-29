@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 type pathItemPair struct {
@@ -84,11 +85,11 @@ findNormalizedEndpoint finds a corresponding path ignoring differences in templa
 This implementation is based on Paths.Find in openapi3
 */
 func findNormalizedEndpoint(key string, paths *openapi3.Paths) (*openapi3.PathItem, PathParamsMap, bool) {
-	normalizedPath, expected, pathParams1 := normalizeTemplatedPath(key)
+	normalizedPath, expected, pathParams1 := merge.NormalizeTemplatedPath(key)
 	pathsMap := paths.Map()
 	// several paths can match; visit them in order so the match is the same on every run
 	for _, path := range slices.Sorted(maps.Keys(pathsMap)) {
-		pathNormalized, got, pathParams2 := normalizeTemplatedPath(path)
+		pathNormalized, got, pathParams2 := merge.NormalizeTemplatedPath(path)
 		if got == expected && pathNormalized == normalizedPath {
 			if pathParamsMap, ok := NewPathParamsMap(pathParams1, pathParams2); ok {
 				return pathsMap[path], pathParamsMap, true
