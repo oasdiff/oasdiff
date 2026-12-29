@@ -1,6 +1,10 @@
 package diff
 
-import "cmp"
+import (
+	"cmp"
+
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
+)
 
 // PathParamsMap handles path param renaming
 // for example:
@@ -10,18 +14,7 @@ import "cmp"
 type PathParamsMap map[string]string
 
 func NewPathParamsMap(pathParams1, pathParams2 []string) (PathParamsMap, bool) {
-	len1 := len(pathParams1)
-
-	if len1 != len(pathParams2) {
-		return nil, false
-	}
-
-	result := make(PathParamsMap, len1)
-
-	for i, pathParam1 := range pathParams1 {
-		result[pathParam1] = pathParams2[i]
-	}
-	return result, true
+	return merge.NamesByPosition(pathParams1, pathParams2)
 }
 
 func (pathParamsMap PathParamsMap) find(pathParam1, pathParam2 string) bool {
