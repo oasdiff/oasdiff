@@ -1,0 +1,2 @@
+description: Declaring an operation of an endpoint under a second path that names the path parameter differently is no change in the changelog.
+changes: []
