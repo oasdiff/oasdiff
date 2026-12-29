@@ -3,9 +3,9 @@ package diff
 import (
 	"errors"
 	"fmt"
-)
 
-var errPathItemNil = errors.New("path item is nil")
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
+)
 
 // WebhookPathPrefix starts the path that an operation of a webhook is
 // printed with: the name of the webhook follows it.
@@ -47,6 +47,26 @@ func (e *DuplicateEndpointError) Error() string {
 		e.Method, prefix, e.Path1, e.Source1, e.Method, prefix, e.Path2, e.Source2, hint)
 }
 
-func invalidSinceDateError(source, op, path string, err error) error {
-	return fmt.Errorf("invalid %s extension value in %s (%s %s), %w", SinceDateExtension, source, op, path, err)
+// mergeSpecs merges the specs of one side of a comparison. An error of the
+// merge is returned as this package reports it.
+func mergeSpecs(specs []merge.NamedSpec, config *Config) (*merge.Specs, error) {
+	result, err := merge.New(specs, config.IncludePathParams)
+
+	if duplicate, ok := errors.AsType[*merge.DuplicateEndpointError](err); ok {
+		return nil, &DuplicateEndpointError{
+			Method:  duplicate.Method,
+			Path1:   duplicate.Path1,
+			Source1: duplicate.Source1,
+			Path2:   duplicate.Path2,
+			Source2: duplicate.Source2,
+			Webhook: duplicate.Webhook,
+		}
+	}
+
+	if invalid, ok := errors.AsType[*merge.InvalidSinceDateError](err); ok {
+		return nil, fmt.Errorf("invalid %s extension value in %s (%s %s), %w",
+			SinceDateExtension, invalid.Source, invalid.Method, getPathPrefix(invalid.Webhook)+invalid.Path, invalid.Err)
+	}
+
+	return result, err
 }

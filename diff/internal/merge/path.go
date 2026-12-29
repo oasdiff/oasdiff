@@ -1,9 +1,9 @@
-package diff
+package merge
 
 import "strings"
 
 /*
-normalizeTemplatedPath converts a path to its normalized form, without parameter names
+NormalizeTemplatedPath converts a path to its normalized form, without parameter names
 
 For example:
 /person/{personName} -> /person/{}
@@ -13,9 +13,9 @@ Return values:
 2. Number of params
 3. List of param names
 
-This implementation is based on Paths.normalizeTemplatedPath in openapi3
+This implementation is based on Paths.NormalizeTemplatedPath in openapi3
 */
-func normalizeTemplatedPath(path string) (string, uint, []string) {
+func NormalizeTemplatedPath(path string) (string, uint, []string) {
 	if strings.IndexByte(path, '{') < 0 {
 		return path, 0, nil
 	}
@@ -62,4 +62,17 @@ func normalizeTemplatedPath(path string) (string, uint, []string) {
 		cc = c
 	}
 	return buffTpl.String(), count, vars
+}
+
+// NamesByPosition returns the name in names2 of each name in names1, by its
+// position. It reports false if the two do not hold the same number of names.
+func NamesByPosition(names1, names2 []string) (map[string]string, bool) {
+	if len(names1) != len(names2) {
+		return nil, false
+	}
+	result := make(map[string]string, len(names1))
+	for i, name := range names1 {
+		result[name] = names2[i]
+	}
+	return result, true
 }

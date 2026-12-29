@@ -1,4 +1,6 @@
-package diff
+// Package merge merges the specs of one side of a comparison into one set of
+// paths and one of webhooks, in which each endpoint appears once.
+package merge
 
 import (
 	"bytes"
@@ -16,11 +18,11 @@ func pathKey(path string, includePathParams bool) string {
 	if includePathParams {
 		return path
 	}
-	normalized, _, _ := normalizeTemplatedPath(path)
+	normalized, _, _ := NormalizeTemplatedPath(path)
 	return normalized
 }
 
-func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, mergedOperations, error) {
+func mergedPaths(specs []NamedSpec, includePathParams bool) (*openapi3.Paths, Operations, error) {
 	pathItems, operations, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
 	if err != nil {
 		return nil, nil, err
@@ -33,7 +35,7 @@ func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, me
 }
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
-func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, mergedOperations, error) {
+func mergedWebhooks(specs []NamedSpec) (map[string]*openapi3.PathItem, Operations, error) {
 	return mergePathItems(specs, true, func(name string) string { return name })
 }
 
@@ -41,7 +43,7 @@ func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, mergedOpe
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
 // It also returns what the merge records about each operation of the merged path items.
-func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, mergedOperations, error) {
+func mergePathItems(specs []NamedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, Operations, error) {
 	merge := newPathItemMerge(webhook, keyOf)
 	for _, s := range specs {
 		pathItems, err := declaredPathItems(s, webhook)
@@ -70,7 +72,7 @@ func declaredLater(method string, declared declaredPathItem, operation *openapi3
 		return false, err
 	}
 	if since == otherSince {
-		return false, &DuplicateEndpointError{Method: method, Path1: other.path, Source1: other.spec.name, Path2: declared.path, Source2: declared.spec.name, Webhook: webhook}
+		return false, &DuplicateEndpointError{Method: method, Path1: other.path, Source1: other.spec.Name, Path2: declared.path, Source2: declared.spec.Name, Webhook: webhook}
 	}
 	return since.After(otherSince), nil
 }
@@ -178,20 +180,20 @@ func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 // pathParameterNames returns the name in the path to of each path parameter
 // that the path from names differently. The two are the same path except for
 // the names of their parameters.
-func pathParameterNames(from, to string) PathParamsMap {
+func pathParameterNames(from, to string) map[string]string {
 	if from == to {
 		return nil
 	}
-	_, _, fromNames := normalizeTemplatedPath(from)
-	_, _, toNames := normalizeTemplatedPath(to)
-	names, _ := NewPathParamsMap(fromNames, toNames)
+	_, _, fromNames := NormalizeTemplatedPath(from)
+	_, _, toNames := NormalizeTemplatedPath(to)
+	names, _ := NamesByPosition(fromNames, toNames)
 	maps.DeleteFunc(names, func(from, to string) bool { return from == to })
 	return names
 }
 
 // renamePathParameters returns the parameters with each path parameter under
 // its name in names, if it has one. It doesn't modify the parameters.
-func renamePathParameters(parameters openapi3.Parameters, names PathParamsMap) openapi3.Parameters {
+func renamePathParameters(parameters openapi3.Parameters, names map[string]string) openapi3.Parameters {
 	if len(names) == 0 {
 		return parameters
 	}

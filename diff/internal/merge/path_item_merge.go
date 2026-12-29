@@ -1,4 +1,4 @@
-package diff
+package merge
 
 import (
 	"maps"
@@ -73,16 +73,16 @@ func (merge *pathItemMerge) addOperations(merged *openapi3.PathItem, declared de
 
 // relocate makes each merged path item hold its operations as they were
 // declared, and returns what the merge records about each operation.
-func (merge *pathItemMerge) relocate() mergedOperations {
-	result := mergedOperations{}
+func (merge *pathItemMerge) relocate() Operations {
+	result := Operations{}
 	for _, merged := range merge.pathItems {
 		host := merge.hosts[merged]
 		for _, operation := range relocateOperations(merged, host, merge.declaredIn) {
 			declared := merge.declaredIn[operation]
-			result[operation] = mergedOperation{
-				spec:             declared.spec.spec,
-				inheritsSecurity: operation.Security == nil,
-				declaredNames:    pathParameterNames(host.path, declared.path),
+			result[operation] = Operation{
+				Spec:             declared.spec.Spec,
+				InheritsSecurity: operation.Security == nil,
+				DeclaredNames:    pathParameterNames(host.path, declared.path),
 			}
 		}
 	}
