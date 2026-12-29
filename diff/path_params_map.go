@@ -1,5 +1,7 @@
 package diff
 
+import "cmp"
+
 // PathParamsMap handles path param renaming
 // for example:
 // person/{personName} -> /person/{name}
@@ -27,4 +29,30 @@ func (pathParamsMap PathParamsMap) find(pathParam1, pathParam2 string) bool {
 		return pathParam1 == pathParam2
 	}
 	return pathParamsMap[pathParam1] == pathParam2
+}
+
+// withDeclaredNames returns the map for a pair of operations that are
+// declared under other names than those of their paths. base and revision
+// hold the declared name of each path parameter that an operation names
+// differently, by its name in pathParamsMap.
+func (pathParamsMap PathParamsMap) withDeclaredNames(base, revision PathParamsMap) PathParamsMap {
+	if len(base) == 0 && len(revision) == 0 {
+		return pathParamsMap
+	}
+	names := pathParamsMap
+	if len(names) == 0 {
+		// the two paths name their parameters alike
+		names = PathParamsMap{}
+		for name := range base {
+			names[name] = name
+		}
+		for name := range revision {
+			names[name] = name
+		}
+	}
+	result := make(PathParamsMap, len(names))
+	for name1, name2 := range names {
+		result[cmp.Or(base[name1], name1)] = cmp.Or(revision[name2], name2)
+	}
+	return result
 }
