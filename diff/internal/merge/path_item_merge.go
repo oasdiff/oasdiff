@@ -13,8 +13,9 @@ type pathItemMerge struct {
 	keyOf   func(string) string
 
 	pathItems map[string]*openapi3.PathItem // the merged path items, each under the first of its names
-	// Matching each name against pathItems by its key would scan every name
-	// added so far, which is quadratic in the number of names.
+	// The merged path items by key, to find the one that a declared path
+	// item belongs to in one lookup. Finding it in pathItems would compute
+	// the key of every name added so far, for each path item that is added.
 	byKey map[string]*openapi3.PathItem
 	// the first path item declared for each merged path item, which it is a copy of
 	firstDeclared map[*openapi3.PathItem]declaredPathItem
