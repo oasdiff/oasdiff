@@ -2,6 +2,7 @@ package diff
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
 // comparedParameters is the parameters of a pair of operations that their
@@ -36,18 +37,21 @@ func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1,
 }
 
 // withPathItemParameters returns the parameters of an operation, followed by
-// each parameter of its path item that is the same parameter as one that the
-// operation of the other side holds from its path item. A parameter that the
-// operation overrides is left out.
+// each parameter that it takes from its path item and that is the same
+// parameter as one that the operation of the other side holds from its path
+// item.
 func withPathItemParameters(parameters, pathItemParameters, otherFromPathItem openapi3.Parameters, same func(parameter, other *openapi3.Parameter) (bool, error)) (openapi3.Parameters, error) {
+	if len(otherFromPathItem) == 0 {
+		return parameters, nil
+	}
+
+	// Merge returns the parameters of the operation, followed by those of
+	// the path item that the operation does not override.
 	result := parameters
-	for _, ref := range pathItemParameters {
+	for _, ref := range commonparams.Merge(pathItemParameters, parameters)[len(parameters):] {
 		parameter, err := derefParam(ref)
 		if err != nil {
 			return nil, err
-		}
-		if parameters.GetByInAndName(parameter.In, parameter.Name) != nil {
-			continue
 		}
 		for _, otherRef := range otherFromPathItem {
 			other, err := derefParam(otherRef)
