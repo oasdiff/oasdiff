@@ -15,8 +15,10 @@ type state struct {
 	// its operations' callbacks.
 	callbacksInProgress map[callbackPair]struct{}
 
-	// The names that the operations of each side are declared with, where
-	// they differ from those of the path that the operation is merged under.
+	// For each side, the path parameter names of the operations that are
+	// declared under other names than those of the path they are merged
+	// under. The diff of an operation uses them to match a path parameter of
+	// the base with one of the revision.
 	baseDeclaredNames     declaredNames
 	revisionDeclaredNames declaredNames
 
