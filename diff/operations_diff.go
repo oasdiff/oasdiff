@@ -93,7 +93,7 @@ func getOperationsDiffInternal(config *Config, state *state, pathItemPair *pathI
 
 	for _, op := range methodsToCompare(pathItemPair.PathItem1, pathItemPair.PathItem2) {
 		operation1, operation2 := pathItemPair.PathItem1.GetOperation(op), pathItemPair.PathItem2.GetOperation(op)
-		pathParamsMap := pathItemPair.PathParamsMap.withDeclaredNames(state.baseDeclaredNames[operation1], state.revisionDeclaredNames[operation2])
+		pathParamsMap := pathItemPair.PathParamsMap.withDeclaredNames(state.baseOperations[operation1].declaredNames, state.revisionOperations[operation2].declaredNames)
 		err = result.diffOperation(config, state, operation1, operation2, op, pathParamsMap)
 		if err != nil {
 			return nil, err

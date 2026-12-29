@@ -15,12 +15,11 @@ type state struct {
 	// its operations' callbacks.
 	callbacksInProgress map[callbackPair]struct{}
 
-	// For each side, the path parameter names of the operations that are
-	// declared under other names than those of the path they are merged
-	// under. The diff of an operation uses them to match a path parameter of
-	// the base with one of the revision.
-	baseDeclaredNames     declaredNames
-	revisionDeclaredNames declaredNames
+	// What the merge records about the operations of each side. The diff of
+	// an operation takes from it the names that the operation declares for
+	// its path parameters, to match one of the base with one of the revision.
+	baseOperations     mergedOperations
+	revisionOperations mergedOperations
 
 	// The compiled path and extension filters, set on first use.
 	filters *pathFilters

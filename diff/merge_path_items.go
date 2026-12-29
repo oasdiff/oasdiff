@@ -43,75 +43,123 @@ func pathKey(path string, includePathParams bool) string {
 	return normalized
 }
 
-func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, specOf, declaredNames, error) {
-	pathItems, specOf, renamed, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
+func mergedPaths(specs []namedSpec, includePathParams bool) (*openapi3.Paths, mergedOperations, error) {
+	pathItems, operations, err := mergePathItems(specs, false, func(path string) string { return pathKey(path, includePathParams) })
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	result := openapi3.NewPaths()
 	for path, pathItem := range pathItems {
 		result.Set(path, pathItem)
 	}
-	return result, specOf, renamed, nil
+	return result, operations, nil
 }
 
 // mergedWebhooks merges the webhooks of the specs by name, as mergedPaths merges paths.
-func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, specOf, error) {
-	// webhooks with the same key have the same name, so none is renamed
-	result, specOf, _, err := mergePathItems(specs, true, func(name string) string { return name })
-	return result, specOf, err
+func mergedWebhooks(specs []namedSpec) (map[string]*openapi3.PathItem, mergedOperations, error) {
+	return mergePathItems(specs, true, func(name string) string { return name })
 }
 
 // mergePathItems merges the path items of the specs: those of their webhooks, or of their paths.
 // Path items whose names have the same keyOf are merged into one, under the first name seen.
 // An operation declared in more than one of them is taken from the one with the latest x-since-date.
-// It also returns the spec that each operation of the merged path items is
-// declared in, and the names that the operations are declared with.
-func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, specOf, declaredNames, error) {
-	result := map[string]*openapi3.PathItem{}
-	// Matching each name against result by its key would scan every name
-	// added so far, which is quadratic in the number of names.
-	byKey := map[string]*openapi3.PathItem{}
-	// the path item that each merged path item is a copy of
-	hosts := map[*openapi3.PathItem]declaredPathItem{}
-	declaredIn := map[*openapi3.Operation]declaredPathItem{}
+// It also returns what the merge records about each operation of the merged path items.
+func mergePathItems(specs []namedSpec, webhook bool, keyOf func(string) string) (map[string]*openapi3.PathItem, mergedOperations, error) {
+	merge := newPathItemMerge(webhook, keyOf)
 	for _, s := range specs {
 		pathItems, err := declaredPathItems(s, webhook)
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, nil, err
 		}
 		for _, declared := range pathItems {
-			key := keyOf(declared.path)
-			merged := byKey[key]
-			if merged == nil {
-				merged = copyPathItem(declared.pathItem)
-				result[declared.path] = merged
-				byKey[key] = merged
-				hosts[merged] = declared
-				for _, operation := range declared.pathItem.Operations() {
-					declaredIn[operation] = declared
-				}
-				continue
-			}
-			if err := mergeOperations(merged, declared, declaredIn, webhook); err != nil {
-				return nil, nil, nil, err
+			if err := merge.add(declared); err != nil {
+				return nil, nil, err
 			}
 		}
+	}
+	return merge.pathItems, merge.relocate(), nil
+}
+
+// pathItemMerge is a merge of path items in progress.
+type pathItemMerge struct {
+	webhook bool
+	keyOf   func(string) string
+
+	pathItems map[string]*openapi3.PathItem // the merged path items, each under the first of its names
+	// Matching each name against pathItems by its key would scan every name
+	// added so far, which is quadratic in the number of names.
+	byKey      map[string]*openapi3.PathItem
+	hosts      map[*openapi3.PathItem]declaredPathItem  // the path item that each merged path item is a copy of
+	declaredIn map[*openapi3.Operation]declaredPathItem // the path item that each operation is declared in
+}
+
+func newPathItemMerge(webhook bool, keyOf func(string) string) *pathItemMerge {
+	return &pathItemMerge{
+		webhook:    webhook,
+		keyOf:      keyOf,
+		pathItems:  map[string]*openapi3.PathItem{},
+		byKey:      map[string]*openapi3.PathItem{},
+		hosts:      map[*openapi3.PathItem]declaredPathItem{},
+		declaredIn: map[*openapi3.Operation]declaredPathItem{},
+	}
+}
+
+// add adds a declared path item to the merge: as a merged path item of its
+// own, or, if one has the same key, as operations of that one.
+func (merge *pathItemMerge) add(declared declaredPathItem) error {
+	key := merge.keyOf(declared.path)
+	merged := merge.byKey[key]
+	if merged != nil {
+		return merge.addOperations(merged, declared)
 	}
 
-	specOf := specOf{}
-	renamed := declaredNames{}
-	for _, merged := range result {
-		host := hosts[merged]
-		for _, operation := range relocateOperations(merged, host, declaredIn) {
-			declared := declaredIn[operation]
-			specOf[operation] = declared.spec.spec
-			if names := pathParameterNames(host.path, declared.path); len(names) > 0 {
-				renamed[operation] = names
+	merged = copyPathItem(declared.pathItem)
+	merge.pathItems[declared.path] = merged
+	merge.byKey[key] = merged
+	merge.hosts[merged] = declared
+	for _, operation := range declared.pathItem.Operations() {
+		merge.declaredIn[operation] = declared
+	}
+	return nil
+}
+
+// addOperations adds the operations of a declared path item to a merged path item.
+// An operation that merged already has is replaced if the declared one has a later x-since-date.
+func (merge *pathItemMerge) addOperations(merged *openapi3.PathItem, declared declaredPathItem) error {
+	operations := declared.pathItem.Operations()
+	for _, method := range slices.Sorted(maps.Keys(operations)) {
+		operation := operations[method]
+		if current := merged.GetOperation(method); current != nil {
+			later, err := declaredLater(method, declared, operation, merge.declaredIn[current], current, merge.webhook)
+			if err != nil {
+				return err
+			}
+			if !later {
+				continue
+			}
+		}
+		merged.SetOperation(method, operation)
+		merge.declaredIn[operation] = declared
+	}
+	return nil
+}
+
+// relocate makes each merged path item hold its operations as they were
+// declared, and returns what the merge records about each operation.
+func (merge *pathItemMerge) relocate() mergedOperations {
+	result := mergedOperations{}
+	for _, merged := range merge.pathItems {
+		host := merge.hosts[merged]
+		for _, operation := range relocateOperations(merged, host, merge.declaredIn) {
+			declared := merge.declaredIn[operation]
+			result[operation] = mergedOperation{
+				spec:             declared.spec.spec,
+				inheritsSecurity: operation.Security == nil,
+				declaredNames:    pathParameterNames(host.path, declared.path),
 			}
 		}
 	}
-	return result, specOf, renamed, nil
+	return result
 }
 
 // declaredPathItems returns the path items of the spec: those of its webhooks, or of its paths.
@@ -130,28 +178,6 @@ func declaredPathItems(s namedSpec, webhook bool) ([]declaredPathItem, error) {
 		result = append(result, declaredPathItem{spec: s, path: path, pathItem: pathItem})
 	}
 	return result, nil
-}
-
-// mergeOperations adds the operations of a declared path item to a merged path item.
-// An operation that merged already has is replaced if the declared one has a later x-since-date.
-// declaredIn is updated with the operations that are added.
-func mergeOperations(merged *openapi3.PathItem, declared declaredPathItem, declaredIn map[*openapi3.Operation]declaredPathItem, webhook bool) error {
-	operations := declared.pathItem.Operations()
-	for _, method := range slices.Sorted(maps.Keys(operations)) {
-		operation := operations[method]
-		if current := merged.GetOperation(method); current != nil {
-			later, err := declaredLater(method, declared, operation, declaredIn[current], current, webhook)
-			if err != nil {
-				return err
-			}
-			if !later {
-				continue
-			}
-		}
-		merged.SetOperation(method, operation)
-		declaredIn[operation] = declared
-	}
-	return nil
 }
 
 // declaredLater reports whether an operation has a later x-since-date than

@@ -93,7 +93,7 @@ func Get(config *Config, s1, s2 *openapi3.T) (*Diff, error) {
 	}
 
 	state := newState()
-	state.baseDeclaredNames, state.revisionDeclaredNames = base.declaredNames, revision.declaredNames
+	state.baseOperations, state.revisionOperations = base.operations, revision.operations
 	diff, err := getSpecDiff(config, state, base.asSpec(s1), revision.asSpec(s2))
 	if err != nil {
 		return nil, err
@@ -140,7 +140,7 @@ func GetPathsDiff(config *Config, s1, s2 []*load.SpecInfo) (*Diff, error) {
 	revision.inheritRootSecurity()
 
 	state := newState()
-	state.baseDeclaredNames, state.revisionDeclaredNames = base.declaredNames, revision.declaredNames
+	state.baseOperations, state.revisionOperations = base.operations, revision.operations
 	result, err := getComposedDiff(config, state, base, revision)
 	if err != nil {
 		return nil, err
