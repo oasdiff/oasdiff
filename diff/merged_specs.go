@@ -21,10 +21,17 @@ type mergedSpecs struct {
 	inheritsSecurity map[*openapi3.Operation]bool
 }
 
-// declaredNames is the names that operations are declared with: for each
-// operation that is merged under a path with other names for its parameters
-// than the path it is declared under, the declared name of each path
-// parameter that is named differently, by its name in the merged path.
+// declaredNames holds, for each operation that is merged under a path with
+// other parameter names than the path it is declared under, the name that
+// the operation declares for each such parameter, by its name in the merged
+// path.
+//
+// For example, POST is declared under /pet/{petId} and merged under
+// /pet/{id}. Its entry is {"id": "petId"}. An operation whose names are those
+// of the merged path has no entry.
+//
+// The merge leaves the parameters of an operation under their declared
+// names, so this is what tells that petId of POST is id of the path.
 type declaredNames map[*openapi3.Operation]PathParamsMap
 
 // specOf is the spec that each operation is declared in. It is keyed by
