@@ -1,0 +1,13 @@
+openapi: 3.0.0
+info: {title: t, version: "1"}
+paths:
+  /a/{x}:
+    get:
+      x-since-date: "2024-01-01"
+      parameters: [{name: x, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: ok}}
+  /a/{y}:
+    get:
+      x-since-date: "2025-01-01"
+      parameters: [{name: y, in: path, required: true, schema: {type: integer}}]
+      responses: {"200": {description: ok}}
