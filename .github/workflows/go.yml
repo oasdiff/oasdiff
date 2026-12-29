@@ -106,7 +106,7 @@ jobs:
       run: |
         ! git grep -InE 'json:"' | grep -v _test.go | grep -v yaml:
 
-    - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # ratchet:codecov/codecov-action@v7
+    - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # ratchet:codecov/codecov-action@v7
       with:
         files: ./coverage.txt
         flags: unittests # optional
