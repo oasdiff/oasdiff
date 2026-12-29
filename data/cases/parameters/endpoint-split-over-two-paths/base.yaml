@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info: {title: test, version: "1"}
+paths:
+  /pet/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      responses: {"200": {description: ok}}
+    post:
+      responses: {"200": {description: ok}}
