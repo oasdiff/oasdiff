@@ -61,8 +61,8 @@ func getOperationsParameters(config *Config, state *state, pathItemPairs pathIte
 	result := []OperationParameters{}
 	for _, pair := range getOperationPairs(pathItemPairs, webhook, base, revision) {
 		pathItemPair := pathItemPairs[pair.Path]
-		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, pair.Base.Parameters)
-		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, pair.Revision.Parameters)
+		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, base.carriedParameters(pair.Base))
+		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, revision.carriedParameters(pair.Revision))
 		paramsDiff, err := getParametersDiffByLocation(config, state, params1, params2, pathItemPair.PathParamsMap, headerNamesIgnoringCase)
 		if err != nil {
 			return nil, err
