@@ -13,7 +13,7 @@ Return values:
 2. Number of params
 3. List of param names
 
-This implementation is based on Paths.NormalizeTemplatedPath in openapi3
+This implementation is based on Paths.normalizeTemplatedPath in openapi3
 */
 func NormalizeTemplatedPath(path string) (string, uint, []string) {
 	if strings.IndexByte(path, '{') < 0 {
