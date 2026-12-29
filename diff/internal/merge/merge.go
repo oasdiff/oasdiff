@@ -1,5 +1,3 @@
-// Package merge merges the specs of one side of a comparison into one set of
-// paths and one of webhooks, in which each endpoint appears once.
 package merge
 
 import (
