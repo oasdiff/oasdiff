@@ -2,6 +2,7 @@ package diff
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 // PathDiff describes the changes between a pair of path item objects: https://swagger.io/specification/#path-item-object
@@ -46,7 +47,7 @@ func getPathDiffInternal(config *Config, state *state, pathItemPair *pathItemPai
 	pathItem2 := pathItemPair.PathItem2
 
 	if pathItem1 == nil || pathItem2 == nil {
-		return nil, errPathItemNil
+		return nil, merge.ErrPathItemNil
 	}
 
 	result := newPathDiff()

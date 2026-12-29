@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 // OperationPair is an operation present in both specs.
@@ -51,13 +52,13 @@ func (pair OperationPair) RevisionOperation() *openapi3.Operation {
 
 // getAllOperationPairs returns the operations present in both specs: those
 // of paths, then those of webhooks.
-func getAllOperationPairs(paths, webhooks pathItemPairs, base, revision *mergedSpecs) []OperationPair {
+func getAllOperationPairs(paths, webhooks pathItemPairs, base, revision *merge.Specs) []OperationPair {
 	return append(getOperationPairs(paths, false, base, revision), getOperationPairs(webhooks, true, base, revision)...)
 }
 
 // getOperationPairs returns the operations of pathItemPairs, which are those
 // of paths or of webhooks, sorted by path and method.
-func getOperationPairs(pathItemPairs pathItemPairs, webhook bool, base, revision *mergedSpecs) []OperationPair {
+func getOperationPairs(pathItemPairs pathItemPairs, webhook bool, base, revision *merge.Specs) []OperationPair {
 	result := []OperationPair{}
 	for path, pathItemPair := range pathItemPairs {
 		for _, method := range methodsToCompare(pathItemPair.PathItem1, pathItemPair.PathItem2) {
@@ -72,10 +73,10 @@ func getOperationPairs(pathItemPairs pathItemPairs, webhook bool, base, revision
 				Webhook:                  webhook,
 				Base:                     operation1,
 				Revision:                 operation2,
-				BaseSpec:                 base.operations[operation1].spec,
-				RevisionSpec:             revision.operations[operation2].spec,
-				BaseInheritsSecurity:     base.operations[operation1].inheritsSecurity,
-				RevisionInheritsSecurity: revision.operations[operation2].inheritsSecurity,
+				BaseSpec:                 base.Operations[operation1].Spec,
+				RevisionSpec:             revision.Operations[operation2].Spec,
+				BaseInheritsSecurity:     base.Operations[operation1].InheritsSecurity,
+				RevisionInheritsSecurity: revision.Operations[operation2].InheritsSecurity,
 			})
 		}
 	}
