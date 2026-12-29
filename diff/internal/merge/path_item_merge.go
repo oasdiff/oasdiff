@@ -21,6 +21,8 @@ type pathItemMerge struct {
 	// the first path item declared for each merged path item, which it is a copy of
 	firstDeclared map[*openapi3.PathItem]declaredPathItem
 	declaredIn    map[*openapi3.Operation]declaredPathItem // the path item that each operation is declared in
+	// the parameters that each operation holds from the path item it is declared in
+	fromPathItem map[*openapi3.Operation]openapi3.Parameters
 }
 
 func newPathItemMerge(webhook bool, keyOf func(string) string) *pathItemMerge {
@@ -31,6 +33,7 @@ func newPathItemMerge(webhook bool, keyOf func(string) string) *pathItemMerge {
 		byKey:         map[string]*openapi3.PathItem{},
 		firstDeclared: map[*openapi3.PathItem]declaredPathItem{},
 		declaredIn:    map[*openapi3.Operation]declaredPathItem{},
+		fromPathItem:  map[*openapi3.Operation]openapi3.Parameters{},
 	}
 }
 
@@ -114,9 +117,13 @@ func (merge *pathItemMerge) relocateOperations(merged *openapi3.PathItem) []*ope
 		if own := withoutShared(declared.pathItem.Parameters, shared); len(own) > 0 {
 			relocated := *operation
 			relocated.Parameters = commonparams.Merge(own, operation.Parameters)
+			// Merge returns the parameters of the operation, followed by
+			// those of own that the operation does not override.
+			fromPathItem := relocated.Parameters[len(operation.Parameters):]
 			operation = &relocated
 			merged.SetOperation(method, operation)
 			merge.declaredIn[operation] = declared
+			merge.fromPathItem[operation] = fromPathItem
 		}
 		result = append(result, operation)
 	}
@@ -178,6 +185,7 @@ func (merge *pathItemMerge) relocate() Operations {
 				Spec:             declared.spec.Spec,
 				InheritsSecurity: operation.Security == nil,
 				DeclaredNames:    pathParameterNames(first.path, declared.path),
+				FromPathItem:     merge.fromPathItem[operation],
 			}
 		}
 	}

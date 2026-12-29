@@ -39,6 +39,14 @@ type Operation struct {
 	// The merge leaves the parameters of an operation under their declared
 	// names, so this is what tells that petId of POST is id of the path.
 	DeclaredNames map[string]string
+
+	// The parameters that the operation holds from the path item it is
+	// declared in, since its merged path item does not hold them. They are
+	// among the parameters of the operation.
+	//
+	// In the example above, petId of POST is one: /pet/{petId} declares it,
+	// and the merged path item holds id.
+	FromPathItem openapi3.Parameters
 }
 
 // New merges the specs of one side of a comparison. With includePathParams,
