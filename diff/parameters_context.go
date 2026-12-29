@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
@@ -45,7 +46,7 @@ func (parametersContext *ParametersContext) Without(remove func(OperationPair) b
 	return &result
 }
 
-func getParametersContext(config *Config, state *state, paths, webhooks pathItemPairs, base, revision *mergedSpecs) (*ParametersContext, error) {
+func getParametersContext(config *Config, state *state, paths, webhooks pathItemPairs, base, revision *merge.Specs) (*ParametersContext, error) {
 	operations, err := getOperationsParameters(config, state, paths, false, base, revision)
 	if err != nil {
 		return nil, err
@@ -57,12 +58,12 @@ func getParametersContext(config *Config, state *state, paths, webhooks pathItem
 	return &ParametersContext{Operations: append(operations, webhookOperations...)}, nil
 }
 
-func getOperationsParameters(config *Config, state *state, pathItemPairs pathItemPairs, webhook bool, base, revision *mergedSpecs) ([]OperationParameters, error) {
+func getOperationsParameters(config *Config, state *state, pathItemPairs pathItemPairs, webhook bool, base, revision *merge.Specs) ([]OperationParameters, error) {
 	result := []OperationParameters{}
 	for _, pair := range getOperationPairs(pathItemPairs, webhook, base, revision) {
 		pathItemPair := pathItemPairs[pair.Path]
-		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, base.carriedParameters(pair.Base))
-		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, revision.carriedParameters(pair.Revision))
+		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, base.CarriedParameters(pair.Base))
+		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, revision.CarriedParameters(pair.Revision))
 		paramsDiff, err := getParametersDiffByLocation(config, state, params1, params2, pathItemPair.PathParamsMap, headerNamesIgnoringCase)
 		if err != nil {
 			return nil, err
