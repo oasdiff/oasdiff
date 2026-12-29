@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
 // pathItemMerge is a merge of path items in progress.
@@ -59,7 +60,7 @@ func (merge *pathItemMerge) addOperations(merged *openapi3.PathItem, declared de
 	for _, method := range slices.Sorted(maps.Keys(operations)) {
 		operation := operations[method]
 		if current := merged.GetOperation(method); current != nil {
-			later, err := declaredLater(method, declared, operation, merge.declaredIn[current], current, merge.webhook)
+			later, err := merge.declaredLater(method, declared, operation, current)
 			if err != nil {
 				return err
 			}
@@ -73,13 +74,105 @@ func (merge *pathItemMerge) addOperations(merged *openapi3.PathItem, declared de
 	return nil
 }
 
+// declaredLater reports whether an operation has a later x-since-date than
+// otherOperation, a declaration of the same endpoint that the merge holds. Two declarations with the same
+// date are an error, since neither can be chosen.
+func (merge *pathItemMerge) declaredLater(method string, declared declaredPathItem, operation, otherOperation *openapi3.Operation) (bool, error) {
+	other := merge.declaredIn[otherOperation]
+	otherSince, err := other.sinceDate(method, otherOperation, merge.webhook)
+	if err != nil {
+		return false, err
+	}
+	since, err := declared.sinceDate(method, operation, merge.webhook)
+	if err != nil {
+		return false, err
+	}
+	if since == otherSince {
+		return false, &DuplicateEndpointError{Method: method, Path1: other.path, Source1: other.spec.Name, Path2: declared.path, Source2: declared.spec.Name, Webhook: merge.webhook}
+	}
+	return since.After(otherSince), nil
+}
+
+// relocateOperations makes a merged path item hold each of its operations as
+// it was declared, and returns the operations.
+//
+// An operation taken from another path item was declared with that path
+// item's parameters. A parameter that every path item of the operations
+// declares, by location and name, stays in the merged path item. A path
+// parameter has the same name in two paths if it is at the same position. An
+// operation whose path item declares a parameter differently, or declares one
+// that does not stay, holds that parameter itself. The parameter keeps the
+// name it is declared with, so that a path parameter with another name in the
+// path of the operation is a difference of the operation.
+func (merge *pathItemMerge) relocateOperations(merged *openapi3.PathItem) []*openapi3.Operation {
+	operations := merged.Operations()
+	shared := merge.sharedParameters(merged)
+
+	result := make([]*openapi3.Operation, 0, len(operations))
+	for method, operation := range operations {
+		declared := merge.declaredIn[operation]
+		if own := withoutShared(declared.pathItem.Parameters, shared); len(own) > 0 {
+			relocated := *operation
+			relocated.Parameters = commonparams.Merge(own, operation.Parameters)
+			operation = &relocated
+			merged.SetOperation(method, operation)
+			merge.declaredIn[operation] = declared
+		}
+		result = append(result, operation)
+	}
+	if !slices.Equal(shared, merged.Parameters) {
+		merged.Parameters = shared
+	}
+	return result
+}
+
+// sharedParameters returns the parameters that stay in the merged path item:
+// those that every path item of the operations declares, by location and
+// name. Their path parameters are named as in the path of the first path
+// item declared for the endpoint, which merged is a copy of.
+func (merge *pathItemMerge) sharedParameters(merged *openapi3.PathItem) openapi3.Parameters {
+	operations := merged.Operations()
+	first := merge.firstDeclared[merged]
+
+	// in the order of their methods, so that the result is the same on every run
+	pathItems := []declaredPathItem{}
+	for _, method := range slices.Sorted(maps.Keys(operations)) {
+		declared := merge.declaredIn[operations[method]]
+		if !slices.ContainsFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == declared.pathItem }) {
+			pathItems = append(pathItems, declared)
+		}
+	}
+	if len(pathItems) == 0 {
+		return first.pathItem.Parameters
+	}
+
+	// The parameters are taken from first when one of its operations is left,
+	// so that a path item with nothing to relocate is kept as it is.
+	source := pathItems[0]
+	if i := slices.IndexFunc(pathItems, func(other declaredPathItem) bool { return other.pathItem == first.pathItem }); i >= 0 {
+		source = pathItems[i]
+	}
+
+	result := source.parametersNamedAs(first)
+	for _, other := range pathItems {
+		if other.pathItem == source.pathItem {
+			continue
+		}
+		others := other.parametersNamedAs(first)
+		result = slices.DeleteFunc(slices.Clone(result), func(parameter *openapi3.ParameterRef) bool {
+			return !slices.ContainsFunc(others, func(other *openapi3.ParameterRef) bool { return sameLocationAndName(parameter, other) })
+		})
+	}
+	return result
+}
+
 // relocate makes each merged path item hold its operations as they were
 // declared, and returns what the merge records about each operation.
 func (merge *pathItemMerge) relocate() Operations {
 	result := Operations{}
 	for _, merged := range merge.pathItems {
 		first := merge.firstDeclared[merged]
-		for _, operation := range relocateOperations(merged, first, merge.declaredIn) {
+		for _, operation := range merge.relocateOperations(merged) {
 			declared := merge.declaredIn[operation]
 			result[operation] = Operation{
 				Spec:             declared.spec.Spec,
