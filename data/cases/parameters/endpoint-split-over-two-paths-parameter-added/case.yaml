@@ -1,0 +1,8 @@
+description: An operation declared under a second path of its endpoint takes a parameter that only the second path declares.
+changes:
+    - id: new-optional-request-parameter
+      level: info
+      text: added the new optional `header` request parameter `X-Trace`
+      operation: POST
+      path: /pet/{id}
+      revision: "12:10"
