@@ -16,11 +16,11 @@ declarations of an endpoint are merged into one path item first.
     to it. Where both declare a method, the one with the later x-since-date
     is used, and equal dates are an error.
  3. An operation that is merged under another path item was declared with
-    the parameters of its own. A parameter that every path item of the
-    operations declares stays in the merged path item. A parameter that the
-    path item of an operation declares differently, or that the others lack,
-    goes onto that operation. Parameters keep the names they are declared
-    with.
+    the path level parameters of its own. A path level parameter that every
+    path item of the operations declares stays in the merged path item. One
+    that the path item of an operation declares differently, or that the
+    others lack, goes onto that operation. Parameters keep the names they
+    are declared with.
  4. For each operation the merge records the spec it is declared in, whether
     it inherits the root security of that spec, and the names it declares for
     path parameters that its merged path names differently.

@@ -49,3 +49,13 @@ func (pathParamsMap PathParamsMap) withDeclaredNames(base, revision PathParamsMa
 	}
 	return result
 }
+
+// inverse returns the map in the other direction: the names of the base, by
+// those of the revision.
+func (pathParamsMap PathParamsMap) inverse() PathParamsMap {
+	result := make(PathParamsMap, len(pathParamsMap))
+	for name1, name2 := range pathParamsMap {
+		result[name2] = name1
+	}
+	return result
+}
