@@ -124,10 +124,8 @@ func (merge *pathItemMerge) relocateParameters(merged *openapi3.PathItem) []*ope
 		declared := merge.declaredIn[operation]
 		if own := withoutShared(declared.pathItem.Parameters, shared); len(own) > 0 {
 			relocated := *operation
-			relocated.Parameters = commonparams.Merge(own, operation.Parameters)
-			// Merge returns the parameters of the operation, followed by
-			// those of own that the operation does not override.
-			fromPathLevel := relocated.Parameters[len(operation.Parameters):]
+			fromPathLevel := commonparams.Inherited(own, operation.Parameters)
+			relocated.Parameters = append(slices.Clone(operation.Parameters), fromPathLevel...)
 			operation = &relocated
 			merged.SetOperation(method, operation)
 			merge.declaredIn[operation] = declared

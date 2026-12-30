@@ -46,10 +46,8 @@ func withPathLevelParameters(parameters, pathLevelParameters, otherFromPathLevel
 		return parameters, nil
 	}
 
-	// Merge returns the parameters of the operation, followed by the path
-	// level parameters that the operation does not override.
 	result := parameters
-	for _, ref := range commonparams.Merge(pathLevelParameters, parameters)[len(parameters):] {
+	for _, ref := range commonparams.Inherited(pathLevelParameters, parameters) {
 		parameter, err := derefParam(ref)
 		if err != nil {
 			return nil, err

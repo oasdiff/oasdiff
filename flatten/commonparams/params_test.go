@@ -63,3 +63,18 @@ func TestMergeIgnoringHeaderCase(t *testing.T) {
 	// Merge compares names as written
 	require.Len(t, commonparams.Merge(pathParams, opParams), 4)
 }
+
+func TestInherited(t *testing.T) {
+	parameter := func(in, name string) *openapi3.ParameterRef {
+		return &openapi3.ParameterRef{Value: &openapi3.Parameter{In: in, Name: name}}
+	}
+	pathParams := openapi3.Parameters{parameter("path", "id"), parameter("header", "X-Trace")}
+	opParams := openapi3.Parameters{parameter("path", "id"), parameter("query", "limit")}
+
+	inherited := commonparams.Inherited(pathParams, opParams)
+
+	require.Len(t, inherited, 1)
+	require.Equal(t, "X-Trace", inherited[0].Value.Name)
+	require.Len(t, pathParams, 2)
+	require.Len(t, opParams, 2)
+}
