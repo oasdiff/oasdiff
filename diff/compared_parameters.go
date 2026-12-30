@@ -7,20 +7,28 @@ import (
 	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
-// comparedParameters holds the parameters that the diff of a pair of
-// operations compares: each operation's own parameters, and one kind of path
-// level parameter.
+// comparedParameters holds the parameters of two operations to compare. It
+// exists for one edge case, in which they are not the operations' own
+// parameters. The case arises when:
+//   - one side declares the endpoint under two paths, such as /pet/{id} and
+//     /pet/{petId}, so that one path is merged into the other
+//   - an operation of the path that was merged holds a path level parameter
+//     itself, since the merge put it there
+//   - the other side declares that parameter at the path level
 //
-// When the operation of one side holds a path level parameter itself, since
-// its path was merged into another, and the other side declares that
-// parameter at the path level, the path level parameter is included. The two
-// are then compared as one parameter, and not reported as added or deleted.
+// The path level parameter is then included, so that the two are compared as
+// one parameter, and not reported as added or deleted.
 type comparedParameters struct {
 	base     openapi3.Parameters // base operation parameters
 	revision openapi3.Parameters // revision operation parameters
-	names    PathParamsMap       // map of base path parameter names to revision names
+	// the mapping from base path parameter names to revision names, to
+	// compare two operations that name a path parameter differently
+	names PathParamsMap
 }
 
+// getComparedParameters returns the parameters of the two operations, each
+// with the path level parameters that the other operation holds itself, so
+// that the operations are compared as if they were declared under one path.
 func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1, operation2 *openapi3.Operation) (comparedParameters, error) {
 	base, revision := state.baseOperations[operation1], state.revisionOperations[operation2]
 	names := pathItemPair.PathParamsMap.withDeclaredNames(base.DeclaredNames, revision.DeclaredNames)
