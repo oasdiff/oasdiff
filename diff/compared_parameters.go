@@ -23,13 +23,11 @@ func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1,
 	base, revision := state.baseOperations[operation1], state.revisionOperations[operation2]
 	names := pathItemPair.PathParamsMap.withDeclaredNames(base.DeclaredNames, revision.DeclaredNames)
 
-	parameters1, err := withPathItemParameters(operation1.Parameters, pathItemPair.PathItem1.Parameters, revision.FromPathItem,
-		func(parameter, other *openapi3.Parameter) (bool, error) { return equalParams(parameter, other, names) })
+	parameters1, err := withPathItemParameters(operation1.Parameters, pathItemPair.PathItem1.Parameters, revision.FromPathItem, names)
 	if err != nil {
 		return comparedParameters{}, err
 	}
-	parameters2, err := withPathItemParameters(operation2.Parameters, pathItemPair.PathItem2.Parameters, base.FromPathItem,
-		func(parameter, other *openapi3.Parameter) (bool, error) { return equalParams(other, parameter, names) })
+	parameters2, err := withPathItemParameters(operation2.Parameters, pathItemPair.PathItem2.Parameters, base.FromPathItem, names.inverse())
 	if err != nil {
 		return comparedParameters{}, err
 	}
@@ -39,8 +37,9 @@ func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1,
 // withPathItemParameters returns the parameters of an operation, followed by
 // each parameter that it takes from its path item and that is the same
 // parameter as one that the operation of the other side holds from its path
-// item.
-func withPathItemParameters(parameters, pathItemParameters, otherFromPathItem openapi3.Parameters, same func(parameter, other *openapi3.Parameter) (bool, error)) (openapi3.Parameters, error) {
+// item. names holds the names of the path parameters of the other side, by
+// those of this side.
+func withPathItemParameters(parameters, pathItemParameters, otherFromPathItem openapi3.Parameters, names PathParamsMap) (openapi3.Parameters, error) {
 	if len(otherFromPathItem) == 0 {
 		return parameters, nil
 	}
@@ -53,20 +52,13 @@ func withPathItemParameters(parameters, pathItemParameters, otherFromPathItem op
 		if err != nil {
 			return nil, err
 		}
-		for _, otherRef := range otherFromPathItem {
-			other, err := derefParam(otherRef)
-			if err != nil {
-				return nil, err
-			}
-			isSame, err := same(parameter, other)
-			if err != nil {
-				return nil, err
-			}
-			if isSame {
-				// a copy, so that the parameters of the operation are not modified
-				result = append(result[:len(result):len(result)], ref)
-				break
-			}
+		other, err := findParam(parameter, otherFromPathItem, names, headerNamesAsWritten)
+		if err != nil {
+			return nil, err
+		}
+		if other != nil {
+			// a copy, so that the parameters of the operation are not modified
+			result = append(result[:len(result):len(result)], ref)
 		}
 	}
 	return result, nil
