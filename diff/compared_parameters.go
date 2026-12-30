@@ -46,9 +46,7 @@ func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1,
 
 // withPathLevelParameters returns the parameters of an operation, followed by
 // each path level parameter that it takes and that is the same parameter as
-// one that the operation of the other side holds from the path level. names
-// holds the names of the path parameters of the other side, by those of this
-// side.
+// one that the operation of the other side holds from the path level.
 func withPathLevelParameters(parameters, pathLevelParameters, otherFromPathLevel openapi3.Parameters, names PathParamsMap) (openapi3.Parameters, error) {
 	if len(otherFromPathLevel) == 0 {
 		return parameters, nil
