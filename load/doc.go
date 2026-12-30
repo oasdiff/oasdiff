@@ -27,9 +27,9 @@ Options can preprocess specs after loading to improve diff accuracy:
 	    load.WithLowercaseHeaders(),  // Normalize header names to lowercase
 	)
 
-These options use the flatten subpackages:
+These options use the packages:
   - flatten/allof: merges allOf schemas for more accurate breaking change detection
-  - flatten/commonparams: moves path-level parameters to operations for consistent comparison
+  - commonparams: moves path-level parameters to operations for consistent comparison
   - flatten/headers: lowercases header names since HTTP headers are case-insensitive
 
 # SpecInfo

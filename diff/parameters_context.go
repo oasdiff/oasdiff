@@ -4,15 +4,15 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/commonparams"
 	"github.com/oasdiff/oasdiff/diff/internal/merge"
-	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
 // ParametersContext holds the parameters of each operation as a request
 // carries them, for the checks. It differs from the parameters in PathsDiff,
 // which are compared as written, in two ways:
-//   - the parameters of a path item are merged into each of its operations, so
-//     moving a parameter between a path item and its operations is no change
+//   - path level parameters are merged into each operation of the path, so
+//     moving a parameter between the path level and an operation is no change
 //   - header parameters are matched by name ignoring case, so renaming a header
 //     in case only is no change
 type ParametersContext struct {
