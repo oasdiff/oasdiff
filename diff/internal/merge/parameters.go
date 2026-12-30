@@ -3,7 +3,6 @@ package merge
 import (
 	"bytes"
 	"encoding/json"
-	"maps"
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -46,8 +45,8 @@ func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 }
 
 // pathParameterNames returns the name in the path to of each path parameter
-// that the path from names differently. The two are the same path except for
-// the names of their parameters.
+// of the path from, or nil for the same path. The two are the same path
+// except for the names of their parameters.
 func pathParameterNames(from, to string) map[string]string {
 	if from == to {
 		return nil
@@ -55,12 +54,12 @@ func pathParameterNames(from, to string) map[string]string {
 	_, _, fromNames := NormalizeTemplatedPath(from)
 	_, _, toNames := NormalizeTemplatedPath(to)
 	names, _ := NamesByPosition(fromNames, toNames)
-	maps.DeleteFunc(names, func(from, to string) bool { return from == to })
 	return names
 }
 
 // renamePathParameters returns the parameters with each path parameter under
-// its name in names, if it has one. It doesn't modify the parameters.
+// its name in names, if it has another one there. It doesn't modify the
+// parameters.
 func renamePathParameters(parameters openapi3.Parameters, names map[string]string) openapi3.Parameters {
 	if len(names) == 0 {
 		return parameters
@@ -71,7 +70,7 @@ func renamePathParameters(parameters openapi3.Parameters, names map[string]strin
 		if parameter == nil || parameter.Value == nil || parameter.Value.In != openapi3.ParameterInPath {
 			continue
 		}
-		if name, ok := names[parameter.Value.Name]; ok {
+		if name, ok := names[parameter.Value.Name]; ok && name != parameter.Value.Name {
 			renamed := *parameter
 			value := *parameter.Value
 			value.Name = name

@@ -70,3 +70,9 @@ func TestMerge_PathLevelParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
 		require.NotNil(t, parameters.Modified["path"]["id"].SchemaDiff)
 	})
 }
+
+// Both specs declare the endpoint under the same two paths, which name one
+// path parameter differently and the other alike. Nothing changed.
+func TestMerge_EndpointSplitOverTheSameTwoPathsOnBothSides(t *testing.T) {
+	require.True(t, caseDiff(t, "parameters/endpoint-split-over-two-paths-on-both-sides").Empty())
+}
