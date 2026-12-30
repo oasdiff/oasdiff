@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/flatten/commonparams"
+	"github.com/oasdiff/oasdiff/commonparams"
 )
 
 // comparedParameters holds the parameters of two operations to compare. It

@@ -4,8 +4,8 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/commonparams"
 	"github.com/oasdiff/oasdiff/diff/internal/merge"
-	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
 // ParametersContext holds the parameters of each operation as a request
