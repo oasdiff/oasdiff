@@ -1,64 +1,66 @@
 package diff
 
 import (
+	"slices"
+
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/flatten/commonparams"
 )
 
-// comparedParameters is the parameters of a pair of operations that their
-// diff compares: those that each operation declares itself.
+// comparedParameters holds the parameters that the diff of a pair of
+// operations compares: each operation's own parameters, and one kind of path
+// level parameter.
 //
-// An operation that is merged under another path item can hold a parameter
-// from the path item it is declared in. If the other side declares that
-// parameter in its path item, and not in the operation, that one is compared
-// with it. A parameter that an endpoint declares in the path item on one side
-// and in a second path item of the endpoint on the other is then a change of
-// the parameter, and not a parameter added to the operation.
+// When the operation of one side holds a path level parameter of a path item
+// that was merged into another, and the other side declares that parameter at
+// the path level, the path level parameter is included. The two are then
+// compared as one parameter, and not reported as added or deleted.
 type comparedParameters struct {
-	base, revision openapi3.Parameters
-	names          PathParamsMap // the names of the path parameters of the base, by those of the revision
+	base     openapi3.Parameters // base operation parameters
+	revision openapi3.Parameters // revision operation parameters
+	names    PathParamsMap       // map of base path parameter names to revision names
 }
 
 func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1, operation2 *openapi3.Operation) (comparedParameters, error) {
 	base, revision := state.baseOperations[operation1], state.revisionOperations[operation2]
 	names := pathItemPair.PathParamsMap.withDeclaredNames(base.DeclaredNames, revision.DeclaredNames)
 
-	parameters1, err := withPathItemParameters(operation1.Parameters, pathItemPair.PathItem1.Parameters, revision.FromPathItem, names)
+	parameters1, err := withPathLevelParameters(operation1.Parameters, pathItemPair.PathItem1.Parameters, revision.FromPathLevel, names)
 	if err != nil {
 		return comparedParameters{}, err
 	}
-	parameters2, err := withPathItemParameters(operation2.Parameters, pathItemPair.PathItem2.Parameters, base.FromPathItem, names.inverse())
+	parameters2, err := withPathLevelParameters(operation2.Parameters, pathItemPair.PathItem2.Parameters, base.FromPathLevel, names.inverse())
 	if err != nil {
 		return comparedParameters{}, err
 	}
 	return comparedParameters{base: parameters1, revision: parameters2, names: names}, nil
 }
 
-// withPathItemParameters returns the parameters of an operation, followed by
-// each parameter that it takes from its path item and that is the same
-// parameter as one that the operation of the other side holds from its path
-// item. names holds the names of the path parameters of the other side, by
-// those of this side.
-func withPathItemParameters(parameters, pathItemParameters, otherFromPathItem openapi3.Parameters, names PathParamsMap) (openapi3.Parameters, error) {
-	if len(otherFromPathItem) == 0 {
+// withPathLevelParameters returns the parameters of an operation, followed by
+// each path level parameter that it takes and that is the same parameter as
+// one that the operation of the other side holds from the path level. names
+// holds the names of the path parameters of the other side, by those of this
+// side.
+func withPathLevelParameters(parameters, pathLevelParameters, otherFromPathLevel openapi3.Parameters, names PathParamsMap) (openapi3.Parameters, error) {
+	if len(otherFromPathLevel) == 0 {
 		return parameters, nil
 	}
 
-	// Merge returns the parameters of the operation, followed by those of
-	// the path item that the operation does not override.
+	// Merge returns the parameters of the operation, followed by the path
+	// level parameters that the operation does not override.
 	result := parameters
-	for _, ref := range commonparams.Merge(pathItemParameters, parameters)[len(parameters):] {
+	for _, ref := range commonparams.Merge(pathLevelParameters, parameters)[len(parameters):] {
 		parameter, err := derefParam(ref)
 		if err != nil {
 			return nil, err
 		}
-		other, err := findParam(parameter, otherFromPathItem, names, headerNamesAsWritten)
+		other, err := findParam(parameter, otherFromPathLevel, names, headerNamesAsWritten)
 		if err != nil {
 			return nil, err
 		}
 		if other != nil {
 			// a copy, so that the parameters of the operation are not modified
-			result = append(result[:len(result):len(result)], ref)
+			result = append(slices.Clip(result), ref)
 		}
 	}
 	return result, nil

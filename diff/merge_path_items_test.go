@@ -34,7 +34,7 @@ func TestMerge_OperationDeclaredUnderAnotherNameOfItsPathParameter(t *testing.T)
 // under a second path, which is the same endpoint and names the path
 // parameter differently. The diff shows what the second path declares
 // differently, under POST only: the other name is a change of the parameter.
-func TestMerge_PathItemParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
+func TestMerge_PathLevelParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
 
 	renamed := &diff.ValueDiff{From: "id", To: "petId"}
 
