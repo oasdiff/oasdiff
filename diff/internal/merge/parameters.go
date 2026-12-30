@@ -9,10 +9,10 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
-// withoutShared returns the parameters of a path item that its operation
-// has to hold itself: those that are not identical to one of the shared
-// parameters. A parameter that is identical to a shared one is left out,
-// since the operation takes it from the merged path item.
+// withoutShared returns the path level parameters that an operation has to
+// hold itself: those that are not identical to one of the shared parameters.
+// A parameter that is identical to a shared one is left out, since the
+// operation takes it from the path level of the merged path item.
 func withoutShared(parameters, shared openapi3.Parameters) openapi3.Parameters {
 	return slices.DeleteFunc(slices.Clone(parameters), func(parameter *openapi3.ParameterRef) bool {
 		return slices.ContainsFunc(shared, func(other *openapi3.ParameterRef) bool { return sameParameter(parameter, other) })
