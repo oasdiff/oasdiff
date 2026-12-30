@@ -36,9 +36,9 @@ func (methodDiff *MethodDiff) Empty() bool {
 	return *methodDiff == MethodDiff{Base: methodDiff.Base, Revision: methodDiff.Revision}
 }
 
-func getMethodDiff(config *Config, state *state, operation1, operation2 *openapi3.Operation, pathParamsMap PathParamsMap) (*MethodDiff, error) {
+func getMethodDiff(config *Config, state *state, operation1, operation2 *openapi3.Operation, parameters comparedParameters) (*MethodDiff, error) {
 
-	diff, err := getMethodDiffInternal(config, state, operation1, operation2, pathParamsMap)
+	diff, err := getMethodDiffInternal(config, state, operation1, operation2, parameters)
 
 	if err != nil {
 		return nil, err
@@ -51,7 +51,7 @@ func getMethodDiff(config *Config, state *state, operation1, operation2 *openapi
 	return diff, nil
 }
 
-func getMethodDiffInternal(config *Config, state *state, operation1, operation2 *openapi3.Operation, pathParamsMap PathParamsMap) (*MethodDiff, error) {
+func getMethodDiffInternal(config *Config, state *state, operation1, operation2 *openapi3.Operation, parameters comparedParameters) (*MethodDiff, error) {
 
 	result := newMethodDiff()
 	var err error
@@ -66,7 +66,7 @@ func getMethodDiffInternal(config *Config, state *state, operation1, operation2 
 	result.SummaryDiff = getValueDiffConditional(config.IsExcludeSummary(), operation1.Summary, operation2.Summary)
 	result.DescriptionDiff = getValueDiffConditional(config.IsExcludeDescription(), operation1.Description, operation2.Description)
 	result.OperationIDDiff = getValueDiff(operation1.OperationID, operation2.OperationID)
-	result.ParametersDiff, err = getParametersDiffByLocation(config, state, operation1.Parameters, operation2.Parameters, pathParamsMap, headerNamesAsWritten)
+	result.ParametersDiff, err = getParametersDiffByLocation(config, state, parameters.base, parameters.revision, parameters.names, headerNamesAsWritten)
 	if err != nil {
 		return nil, err
 	}

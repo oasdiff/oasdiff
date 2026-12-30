@@ -5,7 +5,7 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/flatten/commonparams"
+	"github.com/oasdiff/oasdiff/commonparams"
 )
 
 // pathItemMerge is a merge of path items in progress.
@@ -21,6 +21,8 @@ type pathItemMerge struct {
 	// the first path item declared for each merged path item, which it is a copy of
 	firstDeclared map[*openapi3.PathItem]declaredPathItem
 	declaredIn    map[*openapi3.Operation]declaredPathItem // the path item that each operation is declared in
+	// the path level parameters that each operation holds itself
+	fromPathLevel map[*openapi3.Operation]openapi3.Parameters
 }
 
 func newPathItemMerge(webhook bool, keyOf func(string) string) *pathItemMerge {
@@ -31,6 +33,7 @@ func newPathItemMerge(webhook bool, keyOf func(string) string) *pathItemMerge {
 		byKey:         map[string]*openapi3.PathItem{},
 		firstDeclared: map[*openapi3.PathItem]declaredPathItem{},
 		declaredIn:    map[*openapi3.Operation]declaredPathItem{},
+		fromPathLevel: map[*openapi3.Operation]openapi3.Parameters{},
 	}
 }
 
@@ -93,18 +96,26 @@ func (merge *pathItemMerge) declaredLater(method string, declared declaredPathIt
 	return since.After(otherSince), nil
 }
 
-// relocateOperations makes a merged path item hold each of its operations as
-// it was declared, and returns the operations.
+// relocateParameters fixes the path level parameters of a merged path item,
+// and returns its operations.
 //
-// An operation taken from another path item was declared with that path
-// item's parameters. A parameter that every path item of the operations
-// declares, by location and name, stays in the merged path item. A path
-// parameter has the same name in two paths if it is at the same position. An
-// operation whose path item declares a parameter differently, or declares one
-// that does not stay, holds that parameter itself. The parameter keeps the
-// name it is declared with, so that a path parameter with another name in the
-// path of the operation is a difference of the operation.
-func (merge *pathItemMerge) relocateOperations(merged *openapi3.PathItem) []*openapi3.Operation {
+// The problem: the merged path item is a copy of the first path item declared
+// for the endpoint, so it holds that one's path level parameters. An
+// operation that was added from another path item would get them, in place
+// of the path level parameters it is declared with.
+//
+// What it does:
+//   - The merged path item keeps the path level parameters that all the path
+//     items of its operations declare, by location and name. A path parameter
+//     counts as the same in two paths if it is at the same position.
+//   - Each operation gets, as its own, the path level parameters it is
+//     declared with that the merged path item does not hold as they are. They
+//     keep the names they are declared with.
+//
+// For example, GET is declared under /pet/{id}, with the parameter id, and
+// POST under /pet/{petId}, with petId and the header X-Trace. The merged path
+// item, /pet/{id}, keeps id. POST gets petId and X-Trace.
+func (merge *pathItemMerge) relocateParameters(merged *openapi3.PathItem) []*openapi3.Operation {
 	operations := merged.Operations()
 	shared := merge.sharedParameters(merged)
 
@@ -113,10 +124,12 @@ func (merge *pathItemMerge) relocateOperations(merged *openapi3.PathItem) []*ope
 		declared := merge.declaredIn[operation]
 		if own := withoutShared(declared.pathItem.Parameters, shared); len(own) > 0 {
 			relocated := *operation
-			relocated.Parameters = commonparams.Merge(own, operation.Parameters)
+			fromPathLevel := commonparams.Inherited(own, operation.Parameters)
+			relocated.Parameters = append(slices.Clone(operation.Parameters), fromPathLevel...)
 			operation = &relocated
 			merged.SetOperation(method, operation)
 			merge.declaredIn[operation] = declared
+			merge.fromPathLevel[operation] = fromPathLevel
 		}
 		result = append(result, operation)
 	}
@@ -126,9 +139,9 @@ func (merge *pathItemMerge) relocateOperations(merged *openapi3.PathItem) []*ope
 	return result
 }
 
-// sharedParameters returns the parameters that stay in the merged path item:
-// those that every path item of the operations declares, by location and
-// name. Their path parameters are named as in the path of the first path
+// sharedParameters returns the path level parameters that stay in the merged
+// path item: those that every path item of the operations declares, by
+// location and name. Their path parameters are named as in the path of the first path
 // item declared for the endpoint, which merged is a copy of.
 func (merge *pathItemMerge) sharedParameters(merged *openapi3.PathItem) openapi3.Parameters {
 	operations := merged.Operations()
@@ -166,18 +179,20 @@ func (merge *pathItemMerge) sharedParameters(merged *openapi3.PathItem) openapi3
 	return result
 }
 
-// relocate makes each merged path item hold its operations as they were
-// declared, and returns what the merge records about each operation.
+// relocate gives each operation of the merged path items the path level
+// parameters it is declared with, and returns what the merge records about
+// each operation.
 func (merge *pathItemMerge) relocate() Operations {
 	result := Operations{}
 	for _, merged := range merge.pathItems {
 		first := merge.firstDeclared[merged]
-		for _, operation := range merge.relocateOperations(merged) {
+		for _, operation := range merge.relocateParameters(merged) {
 			declared := merge.declaredIn[operation]
 			result[operation] = Operation{
 				Spec:             declared.spec.Spec,
 				InheritsSecurity: operation.Security == nil,
 				DeclaredNames:    pathParameterNames(first.path, declared.path),
+				FromPathLevel:    merge.fromPathLevel[operation],
 			}
 		}
 	}
