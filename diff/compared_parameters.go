@@ -11,10 +11,10 @@ import (
 // operations compares: each operation's own parameters, and one kind of path
 // level parameter.
 //
-// When the operation of one side holds a path level parameter of a path item
-// that was merged into another, and the other side declares that parameter at
-// the path level, the path level parameter is included. The two are then
-// compared as one parameter, and not reported as added or deleted.
+// When the operation of one side holds a path level parameter itself, since
+// its path was merged into another, and the other side declares that
+// parameter at the path level, the path level parameter is included. The two
+// are then compared as one parameter, and not reported as added or deleted.
 type comparedParameters struct {
 	base     openapi3.Parameters // base operation parameters
 	revision openapi3.Parameters // revision operation parameters
