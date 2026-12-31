@@ -7,3 +7,26 @@ changes:
       path: /a/{x}
       base: 6:65
       revision: 12:65
+diff:
+    paths:
+        modified:
+            /a/{x}:
+                operations:
+                    modified:
+                        GET:
+                            extensions:
+                                added:
+                                    - x-since-date
+                            parameters:
+                                modified:
+                                    path:
+                                        x:
+                                            name:
+                                                from: x
+                                                to: "y"
+                                            schema:
+                                                type:
+                                                    added:
+                                                        - integer
+                                                    deleted:
+                                                        - string
