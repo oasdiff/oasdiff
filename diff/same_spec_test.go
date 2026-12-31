@@ -48,7 +48,7 @@ func TestDiff_SpecComparedWithItselfIsEmpty(t *testing.T) {
 			return nil // not a spec that can be compared, such as one with a duplicate endpoint
 		}
 		compared++
-		if reason, ok := sameSpecNotEmpty[file]; ok {
+		if reason, ok := sameSpecNotEmpty[filepath.ToSlash(file)]; ok {
 			require.False(t, result.Empty(), "%s is listed as not empty (%s), and is empty", file, reason)
 			return nil
 		}
