@@ -549,3 +549,25 @@ func TestSchemaKeywordSource(t *testing.T) {
 	require.Nil(t, location.SchemaKeywordSource(op, &openapi3.Schema{}, "type"))
 	require.Nil(t, location.SchemaKeywordSource(op, nil, "type"))
 }
+
+func TestMediaTypeSourcesUseWildcardOrigin(t *testing.T) {
+	origin := &openapi3.Origin{
+		Key: &openapi3.Location{File: "spec.yaml", Line: 12, Column: 7},
+	}
+	content := openapi3.Content{
+		"application/*": {Origin: origin},
+		"text/plain":    {},
+	}
+	operation := &openapi3.Operation{
+		RequestBody: &openapi3.RequestBodyRef{Value: &openapi3.RequestBody{Content: content}},
+	}
+	response := &openapi3.Response{Content: content}
+
+	want := location.NewSource("spec.yaml", 12, 7)
+	require.Equal(t, want, location.RequestBodyMediaTypeSource(operation, "application/json"))
+	require.Equal(t, want, location.MediaTypeSource(operation, response, "application/json"))
+	for _, name := range []string{"image/png", "text/plain"} {
+		require.Nil(t, location.RequestBodyMediaTypeSource(operation, name))
+		require.Nil(t, location.MediaTypeSource(operation, response, name))
+	}
+}
