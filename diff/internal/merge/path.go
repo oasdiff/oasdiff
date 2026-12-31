@@ -76,3 +76,17 @@ func NamesByPosition(names1, names2 []string) (map[string]string, bool) {
 	}
 	return result, true
 }
+
+// pathParameterNames maps each path parameter name in the path from to the
+// name at the same position in the path to. For /org/{org}/pet/{id} and
+// /org/{org}/pet/{petId} it returns {"org": "org", "id": "petId"}. It returns
+// nil if the two paths are equal.
+func pathParameterNames(from, to string) map[string]string {
+	if from == to {
+		return nil
+	}
+	_, _, fromNames := NormalizeTemplatedPath(from)
+	_, _, toNames := NormalizeTemplatedPath(to)
+	names, _ := NamesByPosition(fromNames, toNames)
+	return names
+}
