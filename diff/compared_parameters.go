@@ -5,6 +5,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/commonparams"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 // comparedParameters holds the parameters of two operations to compare. It
@@ -23,7 +24,7 @@ type comparedParameters struct {
 	revision openapi3.Parameters // revision operation parameters
 	// the mapping from base path parameter names to revision names, to
 	// compare two operations that name a path parameter differently
-	names PathParamsMap
+	names merge.PathParameterNames
 }
 
 // getComparedParameters returns the parameters of the two operations, each
@@ -31,13 +32,13 @@ type comparedParameters struct {
 // that the operations are compared as if they were declared under one path.
 func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1, operation2 *openapi3.Operation) (comparedParameters, error) {
 	base, revision := state.baseOperations[operation1], state.revisionOperations[operation2]
-	names := pathItemPair.PathParamsMap.withDeclaredNames(base.DeclaredNames, revision.DeclaredNames)
+	names := pathItemPair.PathParameterNames.WithDeclaredNames(base.DeclaredNames, revision.DeclaredNames)
 
 	parameters1, err := withPathLevelParameters(operation1.Parameters, pathItemPair.PathItem1.Parameters, revision.FromPathLevel, names)
 	if err != nil {
 		return comparedParameters{}, err
 	}
-	parameters2, err := withPathLevelParameters(operation2.Parameters, pathItemPair.PathItem2.Parameters, base.FromPathLevel, names.inverse())
+	parameters2, err := withPathLevelParameters(operation2.Parameters, pathItemPair.PathItem2.Parameters, base.FromPathLevel, names.Inverse())
 	if err != nil {
 		return comparedParameters{}, err
 	}
@@ -47,7 +48,7 @@ func getComparedParameters(state *state, pathItemPair *pathItemPair, operation1,
 // withPathLevelParameters returns the parameters of an operation, followed by
 // each path level parameter that it takes and that is the same parameter as
 // one that the operation of the other side holds from the path level.
-func withPathLevelParameters(parameters, pathLevelParameters, otherFromPathLevel openapi3.Parameters, names PathParamsMap) (openapi3.Parameters, error) {
+func withPathLevelParameters(parameters, pathLevelParameters, otherFromPathLevel openapi3.Parameters, names merge.PathParameterNames) (openapi3.Parameters, error) {
 	if len(otherFromPathLevel) == 0 {
 		return parameters, nil
 	}

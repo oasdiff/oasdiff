@@ -39,7 +39,7 @@ type Operation struct {
 	//
 	// The merge leaves the parameters of an operation under their declared
 	// names, so this is what tells that petId of POST is id of the path.
-	DeclaredNames map[string]string
+	DeclaredNames PathParameterNames
 
 	// The path level parameters that the operation holds itself: those of
 	// the path item it is declared in that its merged path item does not
@@ -94,11 +94,7 @@ func (specs *Specs) inheritRootSecurityIn(pathItem *openapi3.PathItem) {
 // carries them: its path parameters under the names of the path that the
 // operation is merged under, where they override the path level parameters.
 func (specs *Specs) CarriedParameters(operation *openapi3.Operation) openapi3.Parameters {
-	mergedNames := map[string]string{}
-	for merged, declared := range specs.Operations[operation].DeclaredNames {
-		mergedNames[declared] = merged
-	}
-	return withPathParameterNames(operation.Parameters, mergedNames)
+	return specs.Operations[operation].DeclaredNames.Inverse().apply(operation.Parameters)
 }
 
 // AsSpec returns a copy of spec, the one spec that was merged, with the
