@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 // ParametersDiffByLocation describes the changes, grouped by param location, between a pair of lists of parameter objects: https://swagger.io/specification/#parameter-object
@@ -98,8 +99,8 @@ const (
 	headerNamesIgnoringCase headerNames = true
 )
 
-func getParametersDiffByLocation(config *Config, state *state, params1, params2 openapi3.Parameters, pathParamsMap PathParamsMap, headerNames headerNames) (*ParametersDiffByLocation, error) {
-	diff, err := getParametersDiffByLocationInternal(config, state, params1, params2, pathParamsMap, headerNames)
+func getParametersDiffByLocation(config *Config, state *state, params1, params2 openapi3.Parameters, names merge.PathParameterNames, headerNames headerNames) (*ParametersDiffByLocation, error) {
+	diff, err := getParametersDiffByLocationInternal(config, state, params1, params2, names, headerNames)
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +112,7 @@ func getParametersDiffByLocation(config *Config, state *state, params1, params2 
 	return diff, nil
 }
 
-func getParametersDiffByLocationInternal(config *Config, state *state, params1, params2 openapi3.Parameters, pathParamsMap PathParamsMap, headerNames headerNames) (*ParametersDiffByLocation, error) {
+func getParametersDiffByLocationInternal(config *Config, state *state, params1, params2 openapi3.Parameters, names merge.PathParameterNames, headerNames headerNames) (*ParametersDiffByLocation, error) {
 
 	result := newParametersDiffByLocation()
 
@@ -137,7 +138,7 @@ func getParametersDiffByLocationInternal(config *Config, state *state, params1, 
 			continue
 		}
 
-		param2, err := findParam(param1, params2, pathParamsMap, headerNames)
+		param2, err := findParam(param1, params2, names, headerNames)
 		if err != nil {
 			return nil, err
 		}
@@ -187,15 +188,15 @@ func derefParam(ref *openapi3.ParameterRef) (*openapi3.Parameter, error) {
 	return ref.Value, nil
 }
 
-// findParam looks for a param that matches param1 in params2 taking into account param renaming through pathParamsMap
-func findParam(param1 *openapi3.Parameter, params2 openapi3.Parameters, pathParamsMap PathParamsMap, headerNames headerNames) (*openapi3.Parameter, error) {
+// findParam looks for a param that matches param1 in params2
+func findParam(param1 *openapi3.Parameter, params2 openapi3.Parameters, names merge.PathParameterNames, headerNames headerNames) (*openapi3.Parameter, error) {
 	for _, paramRef2 := range params2 {
 		param2, err := derefParam(paramRef2)
 		if err != nil {
 			return nil, err
 		}
 
-		equal, err := equalParams(param1, param2, pathParamsMap)
+		equal, err := equalParams(param1, param2, names)
 		if err != nil {
 			return nil, err
 		}
@@ -227,7 +228,7 @@ func sameHeaderParam(param1, param2 *openapi3.Parameter) bool {
 		strings.EqualFold(param1.Name, param2.Name)
 }
 
-func equalParams(param1 *openapi3.Parameter, param2 *openapi3.Parameter, pathParamsMap PathParamsMap) (bool, error) {
+func equalParams(param1 *openapi3.Parameter, param2 *openapi3.Parameter, names merge.PathParameterNames) (bool, error) {
 	if param1 == nil || param2 == nil {
 		return false, fmt.Errorf("param is nil")
 	}
@@ -246,7 +247,7 @@ func equalParams(param1 *openapi3.Parameter, param2 *openapi3.Parameter, pathPar
 		return isSemanticEquivalent(param1, param2), nil
 	}
 
-	return pathParamsMap.find(param1.Name, param2.Name), nil
+	return names.Match(param1.Name, param2.Name), nil
 }
 
 func (diff *ParametersDiffByLocation) getSummary() *SummaryDetails {
