@@ -1,0 +1,22 @@
+description: When additionalProperties is false and a patternProperties pattern cannot be compiled by Go's regexp engine, an unmatched property stays at its ordinary level with a comment saying why. A property matched by a compilable pattern gets no comment.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `b`
+      comment: "The object has `additionalProperties: false`, but a `patternProperties` pattern could not be compiled by Go's regular expression engine, so the property may still be admitted."
+      operation: POST
+      path: /m
+      base: "16:17"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `b` to the response with the `200` status
+      comment: "The object had `additionalProperties: false`, but a `patternProperties` pattern could not be compiled by Go's regular expression engine, so a client may admit the new property."
+      operation: POST
+      path: /m
+      revision: "30:19"
+    - id: response-optional-property-added
+      level: info
+      text: added the optional property `x-trace` to the response with the `200` status
+      operation: POST
+      path: /m
+      revision: "29:19"

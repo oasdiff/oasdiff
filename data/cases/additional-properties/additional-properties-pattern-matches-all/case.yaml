@@ -1,0 +1,8 @@
+description: When patternProperties provably matches every property name (such as `.*`), additionalProperties never applies and narrowed/widened changes are not reported. Patterns that do not match every name (such as `^.*$`, which rejects newlines) are still reported.
+changes:
+    - id: request-property-additional-properties-narrowed
+      level: error
+      text: narrowed 'additionalProperties' of the request property `partial` from `true` to `false`
+      operation: POST
+      path: /m
+      revision: "19:19"
