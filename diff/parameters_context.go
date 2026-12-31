@@ -64,7 +64,7 @@ func getOperationsParameters(config *Config, state *state, pathItemPairs pathIte
 		pathItemPair := pathItemPairs[pair.Path]
 		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, base.CarriedParameters(pair.Base))
 		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, revision.CarriedParameters(pair.Revision))
-		paramsDiff, err := getParametersDiffByLocation(config, state, params1, params2, pathItemPair.PathParamsMap, headerNamesIgnoringCase)
+		paramsDiff, err := getParametersDiffByLocation(config, state, params1, params2, pathItemPair.PathParameterNames, headerNamesIgnoringCase)
 		if err != nil {
 			return nil, err
 		}
