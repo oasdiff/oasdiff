@@ -148,9 +148,7 @@ func outputChangelogRules(stdout io.Writer, flags *Flags, rules []checker.Backwa
 	}
 
 	// print output
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return nil
+	return writeReport(stdout, bytes, checksChangelogCmd+" "+format)
 }
 
 // changelogTagDimensions is the tag vocabulary of `checks changelog`:
