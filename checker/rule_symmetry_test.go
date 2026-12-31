@@ -184,6 +184,9 @@ var positionWaivers = map[string]string{
 	"const-added request-parameter":      "missing check, #1295",
 	"const-removed request-parameter":    "missing check, #1295",
 	"const-changed request-parameter":    "missing check, #1295",
+	"const-added content-parameter":      "missing check, #1295",
+	"const-removed content-parameter":    "missing check, #1295",
+	"const-changed content-parameter":    "missing check, #1295",
 	"const-added request-header":         "missing check, #1295",
 	"const-removed request-header":       "missing check, #1295",
 	"const-changed request-header":       "missing check, #1295",
@@ -200,7 +203,7 @@ var positionWaivers = map[string]string{
 }
 
 var schemaPositions = []string{
-	"request-body", "request-property", "request-parameter", "request-header",
+	"request-body", "request-property", "request-parameter", "content-parameter", "request-header",
 	"response-body", "response-property", "response-header",
 }
 
@@ -222,6 +225,8 @@ func positionDoc(position string, schema *openapi3.Schema) *load.SpecInfo {
 		op.RequestBody = &openapi3.RequestBodyRef{Value: &openapi3.RequestBody{Content: content(object)}}
 	case "request-parameter":
 		op.Parameters = openapi3.Parameters{&openapi3.ParameterRef{Value: &openapi3.Parameter{Name: "q", In: "query", Schema: ref}}}
+	case "content-parameter":
+		op.Parameters = openapi3.Parameters{&openapi3.ParameterRef{Value: &openapi3.Parameter{Name: "q", In: "query", Content: content(ref)}}}
 	case "request-header":
 		op.Parameters = openapi3.Parameters{&openapi3.ParameterRef{Value: &openapi3.Parameter{Name: "X-Q", In: "header", Schema: ref}}}
 	case "response-body":

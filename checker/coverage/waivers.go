@@ -49,7 +49,7 @@ var Waivers = []Waiver{
 	{CategoryOpen, "paths.*.*.callbacks.**", "callbacks are not checked (tracked in #1161)"},
 	{CategoryOpen, "paths.*.*.requestBody.content.*.encoding.**", "multipart/form encoding metadata (contentType, per-part headers, style) has no checks (tracked in #1165)"},
 	{CategoryOpen, "paths.*.*.responses.*.content.*.encoding.**", "encoding metadata has no checks (tracked in #1165)"},
-	{CategoryOpen, "paths.*.*.parameters.*.content.**", "parameters serialized via a content map are not checked (only the schema form is) (tracked in #1166)"},
+	{CategoryOpen, "paths.*.*.parameters.*.content.**", "the schema of a parameter that uses content is checked as the schema of any other parameter is; a change of its media type or from schema to content is not, nor are its encoding and itemSchema (tracked in #1166)"},
 	{CategoryOpen, "paths.*.*.requestBody.content.*.itemSchema.**", "only itemSchema existence is checked (request-body-media-type-item-schema-added/removed); changes inside it are not (tracked in #1167)"},
 	{CategoryOpen, "paths.*.*.responses.*.content.*.itemSchema.**", "only itemSchema existence is checked; changes inside it are not (tracked in #1167)"},
 	{CategoryOpen, "paths.*.*.responses.*.headers.*.**", "response headers are checked for existence, required, and schema type/format/nullable and the bound keywords; serialization fields, the content form, and the remaining schema keywords are unchecked (tracked in #1162)"},

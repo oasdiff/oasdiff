@@ -1,0 +1,10 @@
+description: The schema in the content of a header parameter, shared by reference and declared for the whole path, gets a lower maxLength.
+changes:
+    - id: request-parameter-max-length-decreased
+      level: error
+      text: for the `header` request parameter `X-Trace`, the maxLength was decreased from `64` to `32`
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      base: "26:7"
+      revision: "26:7"

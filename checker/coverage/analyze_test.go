@@ -57,6 +57,27 @@ func TestAnalyze_WebhookAsPath(t *testing.T) {
 	require.Equal(t, []string{"webhook-rule"}, own.Checks)
 }
 
+// an edit in the schema of a parameter that uses content is decided as the
+// same edit in the schema of any other parameter. The rest of the content has
+// a waiver of its own.
+func TestAnalyze_ContentParameterAsSchema(t *testing.T) {
+	edits := coverage.Analyze([]rules.Rule{{
+		Id:        "parameter-rule",
+		Locations: []string{"paths.*.*.parameters.*.schema.maxLength:decrease"},
+	}})
+
+	covered := find(t, edits, "paths.*.*.parameters.*.content.*.schema.maxLength", "decrease")
+	require.Equal(t, coverage.Covered, covered.Status)
+	require.Equal(t, []string{"parameter-rule"}, covered.Checks)
+
+	webhook := find(t, edits, "webhooks.*.*.parameters.*.content.*.schema.maxLength", "decrease")
+	require.Equal(t, coverage.Covered, webhook.Status)
+
+	mediaType := find(t, edits, "paths.*.*.parameters.*.content.*", "remove")
+	require.Equal(t, coverage.Waived, mediaType.Status)
+	require.NotEqual(t, find(t, edits, "paths.*.*.parameters.*.schema", "unset").Reason, mediaType.Reason)
+}
+
 // an edit no rule claims and no waiver explains fails the audit, and carries
 // a suggested id for the check that would cover it. Removing a path is
 // checked in practice, so no waiver accounts for it: passing no rules is

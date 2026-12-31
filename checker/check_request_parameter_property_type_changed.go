@@ -29,7 +29,7 @@ func RequestParameterPropertyTypeChangedCheck(diffReport *diff.Diff, config *Con
 				return
 			}
 
-			id, comment := checkRequestParameterPropertyTypeChanged(typeDiff, formatDiff, schemaDiff)
+			id, comment := checkRequestParameterPropertyTypeChanged(typeDiff, formatDiff, schemaDiff, p.MediaType)
 			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, schemaDiff, "type")
 
 			result = append(result, prop.NewChange(
@@ -60,9 +60,18 @@ locations resolve strong-vs-non-strong definitively (the body and body
 properties from a known media type; a scalar parameter is always a string on
 the wire), so a binary generalized/changed verdict is correct there. Only an
 object parameter's serialization is unknown here, so when the two verdicts
-disagree we can't be sure it's breaking and report a warning.
+disagree we can't be sure it's breaking and report a warning. A parameter that
+uses content is serialized as a body of its media type is, so it gets the
+verdict of one.
 */
-func checkRequestParameterPropertyTypeChanged(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, schemaDiff *diff.SchemaDiff) (string, string) {
+func checkRequestParameterPropertyTypeChanged(typeDiff *diff.StringsDiff, formatDiff *diff.ValueDiff, schemaDiff *diff.SchemaDiff, mediaType string) (string, string) {
+
+	if mediaType != "" {
+		if typeformat.RequestBreaking(typeDiff, formatDiff, typeformat.StronglyTyped(mediaType), schemaDiff) {
+			return RequestParameterPropertyTypeSpecializedId, ""
+		}
+		return RequestParameterPropertyTypeGeneralizedId, ""
+	}
 
 	// since we don't know if the object is strogly-typed or not, we check both
 	stronglyTyped := typeformat.Breaking(typeDiff, formatDiff, true, schemaDiff.Revision.Type)

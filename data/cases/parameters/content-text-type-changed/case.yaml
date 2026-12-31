@@ -1,0 +1,10 @@
+description: A number is also a string in plain text, so a query parameter with text content still accepts what it did.
+changes:
+    - id: request-parameter-type-generalized
+      level: info
+      text: for the `query` request parameter `filter`, the `type` was widened from `integer` to `string`
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      base: "15:17"
+      revision: "15:17"

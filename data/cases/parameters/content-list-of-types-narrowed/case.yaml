@@ -1,0 +1,8 @@
+description: The JSON content of a query parameter accepts one type less.
+changes:
+    - id: request-parameter-list-of-types-narrowed
+      level: error
+      text: '`query` request parameter `filter` list-of-types was narrowed by removing types `boolean`'
+      operation: GET
+      operationId: listOrders
+      path: /orders

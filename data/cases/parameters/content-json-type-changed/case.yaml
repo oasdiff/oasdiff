@@ -1,0 +1,10 @@
+description: A number and a string are written differently in JSON, so the type change of a query parameter with JSON content is breaking.
+changes:
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `query` request parameter `filter`, the `type` was changed from `integer` to `string`
+      operation: GET
+      operationId: listOrders
+      path: /orders
+      base: "15:17"
+      revision: "15:17"

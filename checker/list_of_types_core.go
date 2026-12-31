@@ -107,15 +107,13 @@ func checkBodyListOfTypesChange(opInfo diffwalk.OpInfo, schemaDiff *diff.SchemaD
 // checkParameterListOfTypesChange checks if a parameter change involves list-of-types patterns and returns breaking changes
 func checkParameterListOfTypesChange(p diffwalk.ParamInfo, param *openapi3.Parameter) Changes {
 
-	paramDiff := p.ParamDiff
-
 	result := make(Changes, 0)
 
-	if paramDiff == nil || paramDiff.SchemaDiff == nil || paramDiff.SchemaDiff.ListOfTypesDiff.Empty() {
+	if p.SchemaDiff == nil || p.SchemaDiff.ListOfTypesDiff.Empty() {
 		return result
 	}
 
-	listDiff := paramDiff.SchemaDiff.ListOfTypesDiff
+	listDiff := p.SchemaDiff.ListOfTypesDiff
 
 	// Parameters are contravariant: adding types = non-breaking, removing types = breaking
 	var messageId string
@@ -129,7 +127,7 @@ func checkParameterListOfTypesChange(p diffwalk.ParamInfo, param *openapi3.Param
 		args = []any{param.In, param.Name, joinTypes(listDiff.Added)}
 	}
 
-	baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, paramDiff.SchemaDiff, "type")
+	baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "type")
 	result = append(result, p.NewChange(
 		messageId,
 		args,

@@ -1,0 +1,18 @@
+openapi: 3.1.0
+info:
+  title: Orders API
+  version: 1.0.0
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema:
+                type: string
+      responses:
+        '200':
+          description: OK
