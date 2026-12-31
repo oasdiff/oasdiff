@@ -44,20 +44,6 @@ func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 	return err1 == nil && err2 == nil && bytes.Equal(json1, json2)
 }
 
-// pathParameterNames maps each path parameter name in the path from to the
-// name at the same position in the path to. For /org/{org}/pet/{id} and
-// /org/{org}/pet/{petId} it returns {"org": "org", "id": "petId"}. It returns
-// nil if the two paths are equal.
-func pathParameterNames(from, to string) map[string]string {
-	if from == to {
-		return nil
-	}
-	_, _, fromNames := NormalizeTemplatedPath(from)
-	_, _, toNames := NormalizeTemplatedPath(to)
-	names, _ := NamesByPosition(fromNames, toNames)
-	return names
-}
-
 // renamePathParameters returns the parameters with each path parameter under
 // its name in names, if it has another one there. It doesn't modify the
 // parameters.
