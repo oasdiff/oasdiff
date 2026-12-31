@@ -13,6 +13,10 @@ import (
 // every path parameter, also one that the two paths name alike.
 //
 // An empty map is of two paths that are the same.
+//
+// The two paths can be those of an endpoint in the base and in the revision,
+// or two paths that one spec declares an endpoint under. Which two, and in
+// which direction, is stated where a value is held.
 type PathParameterNames map[string]string
 
 // NewPathParameterNames maps each name in names1 to the name at the same
@@ -61,8 +65,9 @@ func (names PathParameterNames) Inverse() PathParameterNames {
 }
 
 // WithDeclaredNames returns the map for a pair of operations that are
-// declared under other paths than the two of this map. base and revision
-// are the DeclaredNames of the two operations.
+// declared under other paths than the two of this map: the names that the
+// base operation declares, mapped to those that the revision operation
+// declares. base and revision are the DeclaredNames of the two operations.
 func (names PathParameterNames) WithDeclaredNames(base, revision PathParameterNames) PathParameterNames {
 	if len(base) == 0 && len(revision) == 0 {
 		return names
