@@ -44,10 +44,11 @@ func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 	return err1 == nil && err2 == nil && bytes.Equal(json1, json2)
 }
 
-// withPathParameterNames returns a copy of the parameters, in which each path
-// parameter that names maps to another name has that name. For names
-// {"petId": "id"}, the path parameter petId is returned as id. Other
-// parameters are returned as they are, and the given list is not modified.
+// withPathParameterNames returns a copy of the parameters with their path
+// parameters renamed. names maps a current name to a new one: with
+// {"petId": "id"}, the path parameter petId is returned as id. A parameter
+// that names does not hold is returned as it is. The given list is not
+// modified.
 func withPathParameterNames(parameters openapi3.Parameters, names map[string]string) openapi3.Parameters {
 	if len(names) == 0 {
 		return parameters
