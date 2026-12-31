@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info:
+  title: Test API
+  version: "1.0"
+paths:
+  /test:
+    get:
+      parameters:
+        - in: query
+          name: kind
+          schema:
+            type: string
+            const: a
+      responses:
+        '200':
+          description: OK

@@ -1,0 +1,9 @@
+description: Changing the const value of a query parameter rejects the value clients sent.
+changes:
+    - id: request-parameter-const-changed
+      level: error
+      text: changed the const value of the `query` request parameter `kind` from `a` to `b`
+      operation: GET
+      path: /test
+      base: "13:13"
+      revision: "13:13"

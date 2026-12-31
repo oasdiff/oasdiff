@@ -1,0 +1,8 @@
+description: Removing the const value from a header parameter accepts any value.
+changes:
+    - id: request-parameter-const-removed
+      level: info
+      text: removed the const value `fast` from the `header` request parameter `X-Mode`
+      operation: GET
+      path: /test
+      base: "13:13"

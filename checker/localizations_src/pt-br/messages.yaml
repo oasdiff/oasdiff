@@ -83,6 +83,9 @@ request-parameter-property-became-required: a propriedade %s do parâmetro de re
 request-parameter-property-became-enum: a propriedade %s do parâmetro de requisição %s %s foi restrita a uma lista de valores enum
 request-parameter-enum-value-removed: valor %s do enum removido do parâmetro de requisição do tipo %s e nome %s
 request-parameter-enum-value-added: valor %s do enum adicionado ao parâmetro de requisição do tipo %s e nome %s
+request-parameter-const-added: adicionado o valor const %s ao parâmetro de requisição do tipo %s e nome %s
+request-parameter-const-removed: removido o valor const %s do parâmetro de requisição do tipo %s e nome %s
+request-parameter-const-changed: alterado o valor const do parâmetro de requisição do tipo %s e nome %s de %s para %s
 request-parameter-became-not-enum: restrição enum removida do parâmetro de requisição do tipo %s e nome %s
 request-parameter-property-enum-value-removed: valor %s do enum removido da propriedade %s do parâmetro de requisição do tipo %s e nome %s
 request-parameter-property-enum-value-added: valor %s do enum adicionado à propriedade %s do parâmetro de requisição do tipo %s e nome %s
@@ -557,6 +560,9 @@ request-parameter-default-value-removed-description: valor padrão do parâmetro
 request-parameter-enum-value-added-description: valor do enum do parâmetro da requisição adicionado
 request-parameter-became-not-enum-description: enum do parâmetro da requisição removido
 request-parameter-enum-value-removed-description: valor do enum do parâmetro da requisição removido
+request-parameter-const-added-description: valor const do parâmetro da requisição definido
+request-parameter-const-changed-description: valor const do parâmetro da requisição modificado
+request-parameter-const-removed-description: valor const do parâmetro da requisição removido
 request-parameter-property-enum-value-added-description: valor do enum da propriedade do parâmetro da requisição adicionado
 request-parameter-property-became-not-enum-description: enum da propriedade do parâmetro da requisição removido
 request-parameter-property-enum-value-removed-description: valor do enum da propriedade do parâmetro da requisição removido
