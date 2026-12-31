@@ -3,7 +3,6 @@ package merge
 import (
 	"bytes"
 	"encoding/json"
-	"maps"
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -45,23 +44,12 @@ func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 	return err1 == nil && err2 == nil && bytes.Equal(json1, json2)
 }
 
-// pathParameterNames returns the name in the path to of each path parameter
-// that the path from names differently. The two are the same path except for
-// the names of their parameters.
-func pathParameterNames(from, to string) map[string]string {
-	if from == to {
-		return nil
-	}
-	_, _, fromNames := NormalizeTemplatedPath(from)
-	_, _, toNames := NormalizeTemplatedPath(to)
-	names, _ := NamesByPosition(fromNames, toNames)
-	maps.DeleteFunc(names, func(from, to string) bool { return from == to })
-	return names
-}
-
-// renamePathParameters returns the parameters with each path parameter under
-// its name in names, if it has one. It doesn't modify the parameters.
-func renamePathParameters(parameters openapi3.Parameters, names map[string]string) openapi3.Parameters {
+// withPathParameterNames returns a copy of the parameters with their path
+// parameters renamed. names maps a current name to a new one: with
+// {"petId": "id"}, the path parameter petId is returned as id. A parameter
+// that names does not hold is returned as it is. The given list is not
+// modified.
+func withPathParameterNames(parameters openapi3.Parameters, names map[string]string) openapi3.Parameters {
 	if len(names) == 0 {
 		return parameters
 	}
