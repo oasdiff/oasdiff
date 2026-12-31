@@ -11,6 +11,7 @@ import (
 	"github.com/oasdiff/oasdiff/internal/testcases"
 	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
+	"go.yaml.in/yaml/v3"
 )
 
 // casesDir holds the registry of cases: one directory per case, grouped by
@@ -19,6 +20,9 @@ import (
 //	base.yaml      the spec before the change
 //	revision.yaml  the spec after it
 //	case.yaml      what the case shows, and the changes oasdiff reports
+//
+// A case that is about the diff also states the diff, under diff. To add it
+// to a case, write "diff: {}" and refresh the expected results.
 //
 // A case with the composed option has more specs on a side, each in a file
 // whose name begins with base or revision.
@@ -45,6 +49,10 @@ type testCase struct {
 	// A pointer, so that an empty list, where flattening leaves nothing to
 	// report, is written and not taken for a list left out.
 	Flattened *[]expectedChange `yaml:"flattened,omitempty"`
+	// Diff is what "oasdiff diff" reports, without the endpoints, which
+	// repeat the paths. It is stated by a case that is about the diff, and
+	// left out by the others, whose diff is not checked.
+	Diff any `yaml:"diff,omitempty"`
 }
 
 // caseOptions are the options a case runs with, each named after its flag
@@ -100,8 +108,13 @@ func TestCases(t *testing.T) {
 		changes := caseChanges(t, dir, expected.Options)
 		flattened := withoutLocations(caseChanges(t, dir, expected.Options, load.WithFlattenAllOf()))
 
+		var reported any
+		if expected.Diff != nil {
+			reported = caseDiffAsYAML(t, dir, expected.Options)
+		}
+
 		if testcases.Updating() {
-			expected.Changes, expected.Flattened = changes, nil
+			expected.Changes, expected.Flattened, expected.Diff = changes, nil, reported
 			if !slices.Equal(withoutLocations(changes), flattened) {
 				expected.Flattened = &flattened
 			}
@@ -110,6 +123,7 @@ func TestCases(t *testing.T) {
 		}
 
 		require.Equal(t, expected.Changes, changes)
+		require.Equal(t, expected.Diff, reported, "diff")
 		if expected.Flattened == nil {
 			require.Equal(t, withoutLocations(expected.Changes), flattened, "with allOf flattened")
 		} else {
@@ -163,6 +177,25 @@ func caseDiff(t *testing.T, dir string, options caseOptions, loadOptions []load.
 	diffReport, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 	return diffReport
+}
+
+// caseDiffAsYAML returns the diff of the case in dir as "oasdiff diff" prints
+// it in YAML, without the endpoints.
+func caseDiffAsYAML(t *testing.T, dir string, options caseOptions) any {
+	t.Helper()
+
+	diffReport := caseDiff(t, dir, options, options.load())
+	if diffReport.Empty() {
+		return map[string]any{}
+	}
+	withoutEndpoints := *diffReport
+	withoutEndpoints.EndpointsDiff = nil
+
+	data, err := yaml.Marshal(withoutEndpoints)
+	require.NoError(t, err)
+	var result any
+	require.NoError(t, yaml.Unmarshal(data, &result))
+	return result
 }
 
 func loadCaseSpec(t *testing.T, file string, options ...load.Option) *load.SpecInfo {

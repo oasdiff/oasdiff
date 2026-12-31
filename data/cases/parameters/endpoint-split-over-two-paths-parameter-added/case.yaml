@@ -6,3 +6,20 @@ changes:
       operation: POST
       path: /pet/{id}
       revision: "12:10"
+diff:
+    paths:
+        modified:
+            /pet/{id}:
+                operations:
+                    modified:
+                        POST:
+                            parameters:
+                                added:
+                                    header:
+                                        - X-Trace
+                                modified:
+                                    path:
+                                        id:
+                                            name:
+                                                from: id
+                                                to: petId
