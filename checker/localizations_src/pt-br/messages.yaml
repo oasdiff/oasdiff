@@ -53,6 +53,7 @@ new-required-request-property-with-default: adicionada a nova propriedade de req
 required-request-property-with-default-error-comment: "Uma requisição que omite esta propriedade obrigatória é inválida sob o novo contrato, mesmo que a propriedade tenha um valor padrão. O valor padrão é um recurso do servidor, ele não torna a propriedade omitida válida."
 new-optional-request-property: adicionada a nova propriedade de requisição opcional %s
 new-required-request-header-property: adicionada a nova propriedade obrigatória do cabeçalho de requisição %s %s
+new-required-request-header-property-with-default: adicionada a nova propriedade obrigatória do cabeçalho de requisição %s %s com valor padrão
 request-body-became-required: o corpo da requisição tornou-se obrigatório
 request-body-became-optional: o corpo da requisição tornou-se opcional
 request-body-became-enum: o corpo da requisição foi restrito a uma lista de valores enum
@@ -78,6 +79,7 @@ request-parameter-property-removed: a propriedade %s do parâmetro de requisiç�
 request-parameter-property-removed-with-deprecation: a propriedade depreciada %s do parâmetro de requisição %s %s foi removida
 request-parameter-property-removed-before-sunset: a propriedade %s do parâmetro de requisição %s %s foi removida antes da data de expiração %s
 new-required-request-parameter-property: adicionada a nova propriedade obrigatória %s ao parâmetro de requisição %s %s
+new-required-request-parameter-property-with-default: adicionada a nova propriedade obrigatória %s ao parâmetro de requisição %s %s com valor padrão
 new-optional-request-parameter-property: adicionada a nova propriedade opcional %s ao parâmetro de requisição %s %s
 request-parameter-property-became-required: a propriedade %s do parâmetro de requisição %s %s tornou-se obrigatória
 request-parameter-property-became-enum: a propriedade %s do parâmetro de requisição %s %s foi restrita a uma lista de valores enum
@@ -473,6 +475,7 @@ new-optional-request-property-description: propriedade opcional adicionada à re
 new-request-path-parameter-description: novo parâmetro de caminho da requisição
 new-required-request-default-parameter-to-existing-path-description: parâmetro obrigatório de requisição adicionado no nível do caminho
 new-required-request-header-property-description: novo cabeçalho obrigatório de requisição
+new-required-request-header-property-with-default-description: nova propriedade obrigatória de cabeçalho de requisição com valor padrão
 new-required-request-parameter-description: parâmetro obrigatório de requisição adicionado ao endpoint
 new-required-request-property-description: propriedade obrigatória adicionada à requisição
 new-required-request-property-with-default-description: propriedade obrigatória com valor padrão adicionada à requisição
@@ -546,6 +549,7 @@ request-parameter-property-removed-description: propriedade do parâmetro de req
 request-parameter-property-removed-with-deprecation-description: propriedade do parâmetro de requisição removida com depreciação
 request-parameter-property-removed-before-sunset-description: propriedade do parâmetro de requisição removida antes da data de expiração
 new-required-request-parameter-property-description: propriedade obrigatória adicionada ao parâmetro de requisição
+new-required-request-parameter-property-with-default-description: propriedade obrigatória com valor padrão adicionada ao parâmetro de requisição
 new-optional-request-parameter-property-description: propriedade opcional adicionada ao parâmetro de requisição
 request-parameter-property-became-required-description: a propriedade do parâmetro de requisição tornou-se obrigatória
 request-parameter-property-became-enum-description: propriedade do parâmetro de requisição restrita a enum

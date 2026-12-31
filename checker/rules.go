@@ -232,6 +232,7 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(NewRequestPathParameterId, ERR, NewRequestPathParameterCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, nil, "paths.*.*.parameters.*:add"),
 		// NewRequiredRequestHeaderPropertyCheck
 		newBackwardCompatibilityRule(NewRequiredRequestHeaderPropertyId, ERR, NewRequiredRequestHeaderPropertyCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, nil, "paths.*.*.parameters.*.schema.properties.*:add"),
+		newBackwardCompatibilityRule(NewRequiredRequestHeaderPropertyWithDefaultId, ERR, NewRequiredRequestHeaderPropertyCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, []Guard{GuardHasDefault}, "paths.*.*.parameters.*.schema.properties.*:add"),
 		// RequestBodyBecameEnumCheck
 		newBackwardCompatibilityRule(RequestBodyBecameEnumId, ERR, RequestBodyBecameEnumCheck, DirectionRequest, AreaSchema, KindValues, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.enum:add"),
 		// RequestBodyMediaTypeChangedCheck
@@ -274,6 +275,7 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(RequestParameterPropertyRemovedWithDeprecationId, INFO, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectUnknown, []Guard{GuardSanctioned}, "paths.*.*.parameters.*.schema.properties.*:remove"),
 		newBackwardCompatibilityRule(RequestParameterPropertyRemovedBeforeSunsetId, ERR, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectViolation, nil, "paths.*.*.parameters.*.schema.properties.*:remove"),
 		newBackwardCompatibilityRule(NewRequiredRequestParameterPropertyId, ERR, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, nil, "paths.*.*.parameters.*.schema.properties.*:add"),
+		newBackwardCompatibilityRule(NewRequiredRequestParameterPropertyWithDefaultId, ERR, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNarrows, []Guard{GuardHasDefault}, "paths.*.*.parameters.*.schema.properties.*:add"),
 		newBackwardCompatibilityRule(NewOptionalRequestParameterPropertyId, INFO, RequestParameterPropertyUpdatedCheck, DirectionRequest, AreaParameters, KindExistence, EffectNone, nil, "paths.*.*.parameters.*.schema.properties.*:add"),
 		// RequestParameterPropertyBecameRequiredCheck
 		newBackwardCompatibilityRule(RequestParameterPropertyBecameRequiredId, ERR, RequestParameterPropertyBecameRequiredCheck, DirectionRequest, AreaParameters, KindRequiredness, EffectNarrows, nil, "paths.*.*.parameters.*.schema.required:add"),

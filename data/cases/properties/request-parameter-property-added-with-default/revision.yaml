@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: properties with a default value added to a parameter schema
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            required: [limit, name, owner]
+            properties:
+              page:
+                type: integer
+              name:
+                type: string
+              limit:
+                type: integer
+                default: 0
+              owner:
+                $ref: "#/components/schemas/Owner"
+        - name: X-Options
+          in: header
+          schema:
+            type: object
+            required: [strict]
+            properties:
+              mode:
+                type: string
+              strict:
+                type: boolean
+                default: false
+      responses:
+        "200":
+          description: OK
+components:
+  schemas:
+    Owner:
+      type: string
+      default: me

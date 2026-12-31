@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: properties with a default value added to a parameter schema
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            properties:
+              page:
+                type: integer
+        - name: X-Options
+          in: header
+          schema:
+            type: object
+            properties:
+              mode:
+                type: string
+      responses:
+        "200":
+          description: OK
+components:
+  schemas:
+    Owner:
+      type: string
+      default: me

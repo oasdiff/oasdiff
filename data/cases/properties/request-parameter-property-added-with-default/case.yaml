@@ -1,0 +1,30 @@
+description: New required properties, with and without a default value, are added to the schema of a query parameter and of a header.
+changes:
+    - id: new-required-request-header-property-with-default
+      level: error
+      text: added the new required `X-Options` request header's property `strict` with a default value
+      comment: A request that omits this required property is invalid under the new contract, even though the property has a default. The default is a server-side fallback, it does not make the omitted property valid.
+      operation: GET
+      path: /pets
+      base: "16:11"
+      revision: "24:11"
+    - id: new-required-request-parameter-property
+      level: error
+      text: added the new required property `name` to the `query` request parameter `filter`
+      operation: GET
+      path: /pets
+      revision: "9:11"
+    - id: new-required-request-parameter-property-with-default
+      level: error
+      text: added the new required property `limit` to the `query` request parameter `filter` with a default value
+      comment: A request that omits this required property is invalid under the new contract, even though the property has a default. The default is a server-side fallback, it does not make the omitted property valid.
+      operation: GET
+      path: /pets
+      revision: "9:11"
+    - id: new-required-request-parameter-property-with-default
+      level: error
+      text: added the new required property `owner` to the `query` request parameter `filter` with a default value
+      comment: A request that omits this required property is invalid under the new contract, even though the property has a default. The default is a server-side fallback, it does not make the omitted property valid.
+      operation: GET
+      path: /pets
+      revision: "9:11"

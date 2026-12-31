@@ -8,7 +8,8 @@ import (
 )
 
 const (
-	NewRequiredRequestHeaderPropertyId = "new-required-request-header-property"
+	NewRequiredRequestHeaderPropertyId            = "new-required-request-header-property"
+	NewRequiredRequestHeaderPropertyWithDefaultId = "new-required-request-header-property-with-default"
 )
 
 func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, config *Config) Changes {
@@ -25,11 +26,16 @@ func NewRequiredRequestHeaderPropertyCheck(diffReport *diff.Diff, config *Config
 				return
 			}
 
+			id, comment := NewRequiredRequestHeaderPropertyId, ""
+			if prop.Schema.Default != nil {
+				id, comment = NewRequiredRequestHeaderPropertyWithDefaultId, RequiredRequestPropertyWithDefaultCommentId
+			}
+
 			baseSource, revisionSource := location.ParameterSources(p.OpInfo, p.ParamDiff)
 			result = append(result, prop.NewChange(
-				NewRequiredRequestHeaderPropertyId,
+				id,
 				[]any{p.ParamName, prop.FullName()},
-				"",
+				comment,
 			).WithSources(baseSource, revisionSource))
 		})
 	})

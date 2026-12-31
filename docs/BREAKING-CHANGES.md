@@ -133,6 +133,5 @@ Shape and enrich the report.
 - `patternProperties` is matched with Go's regular expressions, which lack some of the syntax JSON Schema allows ([#1514](https://github.com/oasdiff/oasdiff/issues/1514))
 - every schema in an OpenAPI 3.1 document is read as JSON Schema 2020-12, whatever its `$schema` or the document's `jsonSchemaDialect` says ([#1511](https://github.com/oasdiff/oasdiff/issues/1511))
 - for a property of a parameter's schema ([#1515](https://github.com/oasdiff/oasdiff/issues/1515)):
-  - a new required property is reported with the same id whether or not it has a default value
-  - in a header, a new required property and a property that became required keep the ids `new-required-request-header-property` and `request-header-property-became-required`; in a query, path or cookie parameter they are `new-required-request-parameter-property` and `request-parameter-property-became-required`
+  - in a header, a new required property and a property that became required keep the ids `new-required-request-header-property` and `request-header-property-became-required`; in a query, path or cookie parameter they are `new-required-request-parameter-property` and `request-parameter-property-became-required`; the id of a new required property with a default value also ends in `-with-default`
   - in a header, a property restricted to an enum keeps the id `request-header-property-became-enum`; in a query, path or cookie parameter it is `request-parameter-property-became-enum`
