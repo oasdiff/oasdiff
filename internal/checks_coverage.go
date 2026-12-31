@@ -92,9 +92,7 @@ func runChecksCoverage(flags *Flags, stdout io.Writer, _ io.Writer) (bool, *Retu
 		return false, getErrFailedPrint(checksCoverageCmd+" "+format, err)
 	}
 
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return false, nil
+	return false, writeReport(stdout, bytes, checksCoverageCmd+" "+format)
 }
 
 // coverageTagDimensions is the tag vocabulary of `checks changelog coverage`:
