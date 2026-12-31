@@ -28,10 +28,11 @@ type Operation struct {
 	// list of its spec applies to it
 	InheritsSecurity bool
 
-	// The name that the operation declares for each path parameter that its
-	// merged path names differently, by the name in the merged path. It is
-	// empty for an operation that is declared under the names of its merged
-	// path.
+	// The name that the operation declares for each path parameter of its
+	// merged path, by the name in the merged path. It holds every path
+	// parameter, also one that the two paths name alike, so that a map of
+	// names built from it is complete. It is empty for an operation that is
+	// declared under its merged path.
 	//
 	// For example, POST is declared under /pet/{petId} and merged under
 	// /pet/{id}. Its DeclaredNames is {"id": "petId"}.
@@ -97,7 +98,7 @@ func (specs *Specs) CarriedParameters(operation *openapi3.Operation) openapi3.Pa
 	for merged, declared := range specs.Operations[operation].DeclaredNames {
 		mergedNames[declared] = merged
 	}
-	return renamePathParameters(operation.Parameters, mergedNames)
+	return withPathParameterNames(operation.Parameters, mergedNames)
 }
 
 // AsSpec returns a copy of spec, the one spec that was merged, with the
