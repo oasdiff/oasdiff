@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"fmt"
 	"io"
 	"strconv"
 
@@ -64,6 +65,13 @@ func Run(args []string, stdout io.Writer, stderr io.Writer) int {
 	)
 
 	return run(rootCmd)
+}
+
+func writeReport(stdout io.Writer, report []byte, what string) *ReturnError {
+	if _, err := fmt.Fprintf(stdout, "%s\n", report); err != nil {
+		return getErrFailedPrint(what, err)
+	}
+	return nil
 }
 
 func setReturnValue(cmd *cobra.Command, code int) {
