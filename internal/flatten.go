@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"fmt"
 	"io"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -64,7 +63,5 @@ func outputFlattenedSpec(stdout io.Writer, spec *openapi3.T, format string) *Ret
 	}
 
 	// print output
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return nil
+	return writeReport(stdout, bytes, "flatten "+format)
 }
