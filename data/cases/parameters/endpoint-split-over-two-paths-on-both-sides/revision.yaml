@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info: {title: test, version: "1"}
+paths:
+  /org/{org}/pet/{id}:
+    delete:
+      parameters:
+        - {name: org, in: path, required: true, schema: {type: string}}
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses: {"200": {description: ok}}
+  /org/{org}/pet/{petId}:
+    get:
+      parameters:
+        - {name: org, in: path, required: true, schema: {type: string}}
+        - {name: petId, in: path, required: true, schema: {type: string}}
+      responses: {"200": {description: ok}}
