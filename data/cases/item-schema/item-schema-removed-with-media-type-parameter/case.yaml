@@ -1,0 +1,28 @@
+description: An item schema removed together with a parameter of its media type is found under the old name of the media type. The one that accepted every item is not reported.
+changes:
+    - id: response-body-media-type-item-schema-removed-untyped
+      level: error
+      text: removed the item schema from the media type `application/jsonl` for the response with the status `200`, leaving the body with no schema
+      operation: POST
+      path: /stream
+      base: "13:13"
+    - id: response-media-type-parameter-removed
+      level: error
+      text: the media type parameter `charset` was removed from `application/jsonl` for the response status `200`
+      operation: POST
+      path: /stream
+      base: "13:13"
+      revision: "13:13"
+    - id: response-media-type-parameter-removed
+      level: error
+      text: the media type parameter `charset` was removed from `text/event-stream` for the response status `200`
+      operation: POST
+      path: /stream
+      base: "14:13"
+      revision: "14:13"
+    - id: request-body-media-type-item-schema-removed
+      level: info
+      text: removed the item schema from the media type `application/jsonl` of the request body
+      operation: POST
+      path: /stream
+      base: "8:11"

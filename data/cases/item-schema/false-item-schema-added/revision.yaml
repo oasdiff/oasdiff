@@ -1,0 +1,13 @@
+openapi: 3.2.0
+info: {title: Stream, version: "1"}
+paths:
+  /stream:
+    post:
+      requestBody:
+        content:
+          application/jsonl: {itemSchema: false}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/jsonl: {schema: {}, itemSchema: false}
