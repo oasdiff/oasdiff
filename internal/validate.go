@@ -2,7 +2,6 @@ package internal
 
 import (
 	"errors"
-	"fmt"
 	"io"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -122,7 +121,5 @@ func outputFindings(flags *Flags, stdout io.Writer, findings formatters.Findings
 		return getErrFailedPrint(validateCmd+" "+flags.getFormat(), err)
 	}
 
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return nil
+	return writeReport(stdout, bytes, validateCmd+" "+flags.getFormat())
 }
