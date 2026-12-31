@@ -112,7 +112,7 @@ func getSchemaDiffNode(config *Config, state *state, schema1, schema2 *openapi3.
 // getCandidates builds the nodes of the pairs the unroll compares to decide
 // the node's sub-schema matching (every inline pair and every pair across
 // the inline/$ref boundary of a pending sub-schema list) and its wrapping
-// (each side against the other side's oneOf branches).
+// (each side against the other side's oneOf and anyOf branches).
 func getCandidates(config *Config, state *state, node *SchemaDiff) ([]*SchemaDiff, error) {
 	var pairs [][2]*openapi3.SchemaRef
 	for _, subschemas := range node.pendingSubschemas() {
@@ -127,10 +127,10 @@ func getCandidates(config *Config, state *state, node *SchemaDiff) ([]*SchemaDif
 			}
 		}
 	}
-	for _, alt := range node.Revision.OneOf {
+	for _, alt := range slices.Concat(node.Revision.OneOf, node.Revision.AnyOf) {
 		pairs = append(pairs, [2]*openapi3.SchemaRef{trueSchemaAsEmpty(&openapi3.SchemaRef{Value: node.Base}), trueSchemaAsEmpty(alt)})
 	}
-	for _, alt := range node.Base.OneOf {
+	for _, alt := range slices.Concat(node.Base.OneOf, node.Base.AnyOf) {
 		pairs = append(pairs, [2]*openapi3.SchemaRef{trueSchemaAsEmpty(alt), trueSchemaAsEmpty(&openapi3.SchemaRef{Value: node.Revision})})
 	}
 

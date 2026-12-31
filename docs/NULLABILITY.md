@@ -11,7 +11,7 @@ A schema can allow the value `null` in three equivalent ways:
    ```yaml
    type: [string, "null"]
    ```
-3. A `oneOf` with a null branch. This is the common way to make a `$ref`'d schema nullable, since a `$ref` cannot carry a type array:
+3. A `oneOf` or `anyOf` with a null branch. This is the common way to make a `$ref`'d schema nullable, since a `$ref` cannot carry a type array:
    ```yaml
    oneOf:
      - type: "null"
@@ -20,7 +20,7 @@ A schema can allow the value `null` in three equivalent ways:
 
 oasdiff treats all three forms as the same thing: adding any of them is reported as `became-nullable` and removing any of them as `became-not-nullable`.
 
-This matters most for the `oneOf` form. Wrapping a schema in a `oneOf` moves it one level down, so a naive comparison sees a type change, an enum removal and a `oneOf` addition, and reports some of them as breaking. oasdiff recognizes that the wrapped schema is equivalent to the original and reports a single nullability change instead:
+This matters most for the third form. Wrapping a schema moves it one level down, so a naive comparison sees a type change, an enum removal and an added composition, and reports some of them as breaking. oasdiff recognizes that the wrapped schema is equivalent to the original and reports a single nullability change instead:
 
 ```
 oasdiff changelog data/checker/nullable_wrap_base.yaml data/checker/nullable_wrap_revision.yaml
@@ -80,9 +80,9 @@ Parameters follow the request column: `request-parameter-became-nullable` (info)
 Response headers follow the response column: `response-header-became-nullable` (error) and `response-header-became-not-nullable` (info).
 
 ## Limitations
-oasdiff recognizes the `oneOf` form only when it is a pure wrap: exactly two branches, one of them just `{type: "null"}`, and the other equivalent to the original schema. When the edit is more than a nullability change, oasdiff falls back to reporting the underlying changes, erring on the side of reporting too much rather than missing a breaking change:
+oasdiff recognizes the third form only when it is a pure wrap: exactly two branches, one of them just `{type: "null"}`, and the other equivalent to the original schema. When the edit is more than a nullability change, oasdiff falls back to reporting the underlying changes, erring on the side of reporting too much rather than missing a breaking change:
 
-- **Wrapping an already-nullable schema** is not a nullability change. Under `oneOf`, a value must match exactly one branch; if the schema already allows `null`, a `null` value now matches two branches and is rejected.
+- **Wrapping an already-nullable schema** is not a nullability change. Under `oneOf`, a value must match exactly one branch; if the schema already allows `null`, a `null` value now matches two branches and is rejected. Under `anyOf` it is still accepted, so nothing changes.
 - **A wrap that also changes the schema**, for example removing an enum value while adding the wrapper, is reported by the underlying changes (the enum removal), not as a nullability change.
 - **Adding a null branch to a `oneOf` that already has several branches** is reported as a list-of-types change (for simple types) or a `oneOf` change (for objects), not as a nullability change.
 - **A composition oasdiff cannot decide**: an `allOf` or a `not` alongside the `oneOf` or `anyOf` constrains the value too, and a branch that composes further has no nullability of its own. In both cases oasdiff cannot tell what the composition accepts, and reports the branch's own nullability change instead.

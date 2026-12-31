@@ -75,19 +75,19 @@ const (
 )
 
 var all = []Transition{
-	// Nullable wrapping: base X became oneOf: [{type: "null"}, X], the
+	// Nullable wrapping: base X became oneOf or anyOf: [{type: "null"}, X], the
 	// OpenAPI 3.1 idiom for making a $ref'd schema nullable (see
 	// diff.NullableWrappingDiff), or the reverse (the wrapper removed).
 	// Claims every raw reflection of the wrap: the type reads as changed,
 	// the value and constraint keywords (enum, pattern) read as removed or
 	// added since they moved between the top level and the branch, the
-	// oneOf reads as added or removed, and for object schemas the branch's
+	// composition reads as added or removed, and for object schemas the branch's
 	// properties and required entries read as added or removed. Reported as
 	// became-(not-)nullable at every level: body, property, parameter, and
 	// parameter property.
 	{
 		Name:        NullableWrapping,
-		Description: "a schema X became oneOf: [{type: \"null\"}, X], the OpenAPI 3.1 idiom for making a referenced schema nullable, or the wrapper was removed",
+		Description: "a schema X became oneOf or anyOf: [{type: \"null\"}, X], the OpenAPI 3.1 idiom for making a referenced schema nullable, or the wrapper was removed",
 		present:     func(d *diff.SchemaDiff) bool { return !d.NullableWrappingDiff.Empty() },
 		claims: map[rules.Kind]bool{
 			rules.KindType: true, rules.KindValues: true, rules.KindConstraints: true,
