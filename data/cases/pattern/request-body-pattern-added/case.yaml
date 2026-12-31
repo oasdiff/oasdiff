@@ -1,0 +1,9 @@
+description: Adding a pattern to a string request body rejects bodies that were accepted.
+changes:
+    - id: request-body-pattern-added
+      level: error
+      text: the request's body pattern `^[a-z]+$` was added
+      comment: This is a breaking change because adding a pattern restriction to a previously unrestricted parameter will reject values that were previously accepted, breaking existing clients
+      operation: POST
+      path: /test
+      revision: "13:15"

@@ -459,9 +459,13 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(RequestPropertyOneOfAddedId, INFO, RequestPropertyOneOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.oneOf.*:add").reporting(transition.OneOfWrapping),
 		newBackwardCompatibilityRule(RequestPropertyOneOfRemovedId, ERR, RequestPropertyOneOfUpdatedCheck, DirectionRequest, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.oneOf.*:remove"),
 		// RequestPropertyPatternUpdatedCheck
+		newBackwardCompatibilityRule(RequestBodyPatternRemovedId, INFO, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.pattern:unset"),
 		newBackwardCompatibilityRule(RequestPropertyPatternRemovedId, INFO, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.pattern:unset"),
+		newBackwardCompatibilityRule(RequestBodyPatternAddedId, ERR, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.pattern:set"),
 		newBackwardCompatibilityRule(RequestPropertyPatternAddedId, ERR, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.pattern:set"),
+		newBackwardCompatibilityRule(RequestBodyPatternChangedId, WARN, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectUnknown, nil, "paths.*.*.requestBody.content.*.schema.pattern:change"),
 		newBackwardCompatibilityRule(RequestPropertyPatternChangedId, WARN, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectUnknown, nil, "paths.*.*.requestBody.content.*.schema.pattern:change"),
+		newBackwardCompatibilityRule(RequestBodyPatternGeneralizedId, INFO, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.pattern:change"),
 		newBackwardCompatibilityRule(RequestPropertyPatternGeneralizedId, INFO, RequestPropertyPatternUpdatedCheck, DirectionRequest, AreaSchema, KindConstraints, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema.pattern:change"),
 		// RequestPropertyRequiredUpdatedCheck
 		newBackwardCompatibilityRule(RequestPropertyBecameRequiredId, ERR, RequestPropertyRequiredUpdatedCheck, DirectionRequest, AreaSchema, KindRequiredness, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema.required:add"),
@@ -556,8 +560,11 @@ func handWrittenRules() BackwardCompatibilityRules {
 		newBackwardCompatibilityRule(ResponseOptionalPropertyBecameReadOnlyId, INFO, ResponseOptionalPropertyWriteOnlyReadOnlyCheck, DirectionResponse, AreaSchema, KindMutability, EffectNone, []Guard{GuardReadOnly}, "paths.*.*.responses.*.content.*.schema.readOnly:set"),
 		newBackwardCompatibilityRule(ResponseOptionalPropertyBecameNonReadOnlyId, INFO, ResponseOptionalPropertyWriteOnlyReadOnlyCheck, DirectionResponse, AreaSchema, KindMutability, EffectNone, []Guard{GuardReadOnly}, "paths.*.*.responses.*.content.*.schema.readOnly:unset"),
 		// ResponsePatternAddedOrChangedCheck
+		newBackwardCompatibilityRule(ResponseBodyPatternAddedId, INFO, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.pattern:set"),
 		newBackwardCompatibilityRule(ResponsePropertyPatternAddedId, INFO, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.pattern:set"),
+		newBackwardCompatibilityRule(ResponseBodyPatternChangedId, WARN, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectUnknown, nil, "paths.*.*.responses.*.content.*.schema.pattern:change"),
 		newBackwardCompatibilityRule(ResponsePropertyPatternChangedId, WARN, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectUnknown, nil, "paths.*.*.responses.*.content.*.schema.pattern:change"),
+		newBackwardCompatibilityRule(ResponseBodyPatternRemovedId, ERR, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.pattern:unset"),
 		newBackwardCompatibilityRule(ResponsePropertyPatternRemovedId, ERR, ResponsePatternAddedOrChangedCheck, DirectionResponse, AreaSchema, KindConstraints, EffectWidens, nil, "paths.*.*.responses.*.content.*.schema.pattern:unset"),
 		// ResponsePropertyAllOfUpdatedCheck
 		newBackwardCompatibilityRule(ResponseBodyAllOfAddedId, INFO, ResponsePropertyAllOfUpdatedCheck, DirectionResponse, AreaSchema, KindStructure, EffectNarrows, nil, "paths.*.*.responses.*.content.*.schema.allOf.*:add"),

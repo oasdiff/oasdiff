@@ -7,6 +7,9 @@ import (
 )
 
 const (
+	ResponseBodyPatternAddedId       = "response-body-pattern-added"
+	ResponseBodyPatternChangedId     = "response-body-pattern-changed"
+	ResponseBodyPatternRemovedId     = "response-body-pattern-removed"
 	ResponsePropertyPatternAddedId   = "response-property-pattern-added"
 	ResponsePropertyPatternChangedId = "response-property-pattern-changed"
 	ResponsePropertyPatternRemovedId = "response-property-pattern-removed"
@@ -16,6 +19,23 @@ func ResponsePatternAddedOrChangedCheck(diffReport *diff.Diff, config *Config) C
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
+		if patternDiff := info.SchemaDiff.PatternDiff; patternDiff != nil {
+			baseSource, revisionSource := location.SchemaFieldSources(info.OpInfo, info.SchemaDiff, "pattern")
+
+			id := ResponseBodyPatternChangedId
+			args := []any{patternDiff.From, patternDiff.To, info.ResponseStatus}
+			if patternDiff.To == "" || patternDiff.To == nil {
+				id = ResponseBodyPatternRemovedId
+				args = []any{patternDiff.From, info.ResponseStatus}
+			} else if patternDiff.From == "" || patternDiff.From == nil {
+				id = ResponseBodyPatternAddedId
+				args = []any{patternDiff.To, info.ResponseStatus}
+			}
+
+			result = append(result, info.NewChange(id, args, "").
+				WithSources(baseSource, revisionSource))
+		}
+
 		info.WalkProperties(func(p diffwalk.MediaTypePropertyInfo) {
 			patternDiff := p.PropertyDiff.PatternDiff
 			if patternDiff == nil {

@@ -512,6 +512,10 @@ request-body-default-value-removed-description: request body default value unset
 request-body-const-added-description: request body const value set
 request-body-const-changed-description: request body const value modified
 request-body-const-removed-description: request body const value unset
+request-body-pattern-added-description: request body pattern set
+request-body-pattern-removed-description: request body pattern unset
+request-body-pattern-changed-description: request body pattern changed
+request-body-pattern-generalized-description: request body pattern generalized
 request-body-discriminator-added-description: request body discriminator added
 request-body-discriminator-mapping-added-description: request body discriminator mapping added
 request-body-discriminator-mapping-changed-description: request body discriminator mapping changed
@@ -678,6 +682,9 @@ response-body-default-value-removed-description: response body default value uns
 response-body-const-added-description: response body const value set
 response-body-const-changed-description: response body const value modified
 response-body-const-removed-description: response body const value unset
+response-body-pattern-added-description: response body pattern set
+response-body-pattern-removed-description: response body pattern unset
+response-body-pattern-changed-description: response body pattern changed
 response-body-discriminator-added-description: response body discriminator added
 response-body-discriminator-mapping-added-description: response body discriminator mapping added
 response-body-discriminator-mapping-changed-description: response body discriminator mapping changed
@@ -799,12 +806,19 @@ webhook-removed-before-sunset: "webhook %s removed before the sunset date %s"
 request-body-const-added: "the request body const value %s was added"
 request-body-const-removed: "the request body const value %s was removed"
 request-body-const-changed: "the request body const value changed from %s to %s"
+request-body-pattern-added: "the request's body pattern %s was added"
+request-body-pattern-removed: "the request's body pattern %s was removed"
+request-body-pattern-changed: "the request's body pattern changed from %s to %s"
+request-body-pattern-generalized: "the request's body pattern changed from %s to a more general pattern %s"
 request-property-const-added: "the %s request property const value %s was added"
 request-property-const-removed: "the %s request property const value %s was removed"
 request-property-const-changed: "the %s request property const value changed from %s to %s"
 response-body-const-added: "the response body const value %s was added for the status %s"
 response-body-const-removed: "the response body const value %s was removed for the status %s"
 response-body-const-changed: "the response body const value changed from %s to %s for the status %s"
+response-body-pattern-added: "the response's body pattern %s was added for the status %s"
+response-body-pattern-removed: "the response's body pattern %s was removed for the status %s"
+response-body-pattern-changed: "the response's body pattern changed from %s to %s for the status %s"
 response-property-const-added: "the %s response property const value %s was added for the status %s"
 response-property-const-removed: "the %s response property const value %s was removed for the status %s"
 response-property-const-changed: "the %s response property const value changed from %s to %s for the status %s"
