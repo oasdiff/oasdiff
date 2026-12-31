@@ -13,14 +13,7 @@ The simplest contribution is to use oasdiff in your projects and tell others abo
 
 ## Set up automated PR checks
 
-If your team uses GitHub, install the [oasdiff GitHub Action](https://github.com/oasdiff/oasdiff-action) to automatically detect breaking changes on every pull request:
-
-```yaml
-- uses: oasdiff/oasdiff-action/changelog@v0
-  with:
-    base: 'origin/${{ github.base_ref }}:openapi.yaml'
-    revision: 'HEAD:openapi.yaml'
-```
+If your team uses GitHub, install the [oasdiff GitHub Action](https://github.com/oasdiff/oasdiff-action) to automatically detect breaking changes on every pull request.
 
 The [Pro plan at oasdiff.com](https://www.oasdiff.com/pricing) adds a review workflow: each breaking change must be approved or rejected before the PR can merge.
 

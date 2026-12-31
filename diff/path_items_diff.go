@@ -12,7 +12,7 @@ import (
 type pathItemPair struct {
 	PathItem1          *openapi3.PathItem
 	PathItem2          *openapi3.PathItem
-	PathParameterNames merge.PathParameterNames
+	PathParameterNames merge.PathParameterNames // names in the path of the base, mapped to those of the revision
 }
 
 type pathItemPairs map[string]*pathItemPair
