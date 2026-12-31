@@ -1,0 +1,14 @@
+description: Deprecating a property of a streamed item in a beta operation with two media types. The details give the stability level, the media type and the item schema, in that order.
+changes:
+    - id: request-property-deprecated
+      level: info
+      text: 'request property `source` deprecated (stability: `beta`) (media type: `application/json-seq`) (item schema)'
+      operation: POST
+      path: /events
+      revision: "27:11"
+    - id: request-property-deprecated
+      level: info
+      text: 'request property `source` deprecated (stability: `beta`) (media type: `application/jsonl`) (item schema)'
+      operation: POST
+      path: /events
+      revision: "27:11"

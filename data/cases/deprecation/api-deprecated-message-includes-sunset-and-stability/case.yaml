@@ -9,7 +9,7 @@ changes:
       revision: "14:7"
     - id: endpoint-deprecated-with-sunset
       level: info
-      text: 'endpoint deprecated with sunset date `9999-08-10` (stability: beta)'
+      text: 'endpoint deprecated with sunset date `9999-08-10` (stability: `beta`)'
       operation: GET
       path: /api/test
       revision: "12:7"

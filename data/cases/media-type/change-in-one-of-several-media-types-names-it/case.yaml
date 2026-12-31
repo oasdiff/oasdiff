@@ -2,7 +2,7 @@ description: A body with several media types names the one that changed, also wh
 changes:
     - id: request-body-max-length-decreased
       level: error
-      text: 'the request''s body maxLength was decreased to `50` (media type: application/xml)'
+      text: 'the request''s body maxLength was decreased to `50` (media type: `application/xml`)'
       operation: POST
       path: /example
       base: "17:15"

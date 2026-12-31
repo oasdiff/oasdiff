@@ -8,13 +8,13 @@ changes:
       revision: "26:15"
     - id: response-header-deprecated
       level: info
-      text: 'the response header `X-Flag` was deprecated for the status `200` (stability: beta)'
+      text: 'the response header `X-Flag` was deprecated for the status `200` (stability: `beta`)'
       operation: GET
       path: /pets
       revision: "16:15"
     - id: response-header-deprecated-with-sunset
       level: info
-      text: 'the response header `X-Sunset` was deprecated for the status `200` with sunset date `9999-08-10` (stability: beta)'
+      text: 'the response header `X-Sunset` was deprecated for the status `200` with sunset date `9999-08-10` (stability: `beta`)'
       operation: GET
       path: /pets
       revision: "20:15"

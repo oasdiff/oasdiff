@@ -1,7 +1,6 @@
 package diffwalk
 
 import (
-	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/checker/rules"
 	"github.com/oasdiff/oasdiff/diff"
 )
@@ -14,19 +13,11 @@ func modifiedSchemaPresentBothSides(d *diff.SchemaDiff) bool {
 	return d != nil && d.Base != nil && d.Revision != nil
 }
 
-// itemSchemaDetail marks a change under a media type's itemSchema (OpenAPI 3.2,
-// one item of a streamed body). Unconditional, unlike the media-type detail:
-// these are the body-schema checks, whose messages talk about the body, so
-// without it a streamed item reads as the body itself.
-const itemSchemaDetail = "(item schema)"
-
 // walkMediaTypeSchemas invokes processor for each of a media type's changed
 // schemas: the body schema, then the OpenAPI 3.2 itemSchema. Checks built on
 // the walkers cover streamed items without knowing about them, which is what
 // keeps the two in step as checks are added.
 func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, direction rules.Direction, info MediaTypeInfo, processor func(info MediaTypeInfo)) {
-	mediaTypeDetails := info.MediaTypeDetails
-
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.SchemaDiff) {
 		info.SchemaInfo = newSchemaInfo(mediaTypeDiff.SchemaDiff, direction)
 		processor(info)
@@ -34,7 +25,7 @@ func walkMediaTypeSchemas(mediaTypeDiff *diff.MediaTypeDiff, direction rules.Dir
 
 	if modifiedSchemaPresentBothSides(mediaTypeDiff.ItemSchemaDiff) {
 		info.SchemaInfo = newSchemaInfo(mediaTypeDiff.ItemSchemaDiff, direction)
-		info.MediaTypeDetails = model.CombineDetails(mediaTypeDetails, itemSchemaDetail)
+		info.itemSchema = true
 		processor(info)
 	}
 }

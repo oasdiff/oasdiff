@@ -1,0 +1,27 @@
+openapi: 3.2.0
+info:
+  title: Test
+  version: "1.0"
+paths:
+  /events:
+    post:
+      x-stability-level: beta
+      requestBody:
+        content:
+          application/json-seq:
+            itemSchema:
+              $ref: '#/components/schemas/Event'
+          application/jsonl:
+            itemSchema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        "202":
+          description: accepted
+components:
+  schemas:
+    Event:
+      type: object
+      properties:
+        source:
+          type: string
+          deprecated: true

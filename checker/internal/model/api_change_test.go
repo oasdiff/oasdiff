@@ -63,6 +63,13 @@ func TestApiChange_MatchIgnore(t *testing.T) {
 	require.True(t, apiChange.MatchIgnore("/test", "error at revision.yaml, in api get /test this is a breaking change. [change_id]. comment", MockLocalizer))
 }
 
+// Details that a caller sets replace those of the check, as they are.
+func TestApiChange_ReplacedDetails(t *testing.T) {
+	change := model.PrependDetail(apiChange, "media-type-detail", "application/json")
+	change.Details = "(team: billing)"
+	require.Equal(t, "This is a breaking change. (team: billing)", change.GetUncolorizedText(MockLocalizer))
+}
+
 func TestApiChangeWithSources_DirectConstruction(t *testing.T) {
 	// Test direct construction of ApiChange with BaseSource and RevisionSource
 	baseSource := location.NewSource("base.yaml", 10, 5)

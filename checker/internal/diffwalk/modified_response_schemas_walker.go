@@ -23,7 +23,7 @@ func WalkModifiedResponseSchemas(
 				OpInfo:           o,
 				ResponseStatus:   responseStatus,
 				MediaType:        mediaType,
-				MediaTypeDetails: mediaTypeDetails(mediaType, responseContent(responseDiff.Base), responseContent(responseDiff.Revision)),
+				includeMediaType: severalMediaTypes(responseContent(responseDiff.Base), responseContent(responseDiff.Revision)),
 			}, processor)
 		}
 	})

@@ -100,5 +100,5 @@ func TestRequestPropertyDeprecation_MessageWithSunsetDate(t *testing.T) {
 	c := singleCheckConfig(checker.RequestPropertyDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
 	requireSingleChange(t, errs, checker.RequestPropertyDeprecatedWithSunsetId)
-	require.Equal(t, fmt.Sprintf("request property `oldField` deprecated with sunset date `%s` (stability: stable)", sunsetDate), errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
+	require.Equal(t, fmt.Sprintf("request property `oldField` deprecated with sunset date `%s` (stability: `stable`)", sunsetDate), errs[0].GetUncolorizedText(checker.NewDefaultLocalizer()))
 }
