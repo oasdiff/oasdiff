@@ -2,6 +2,7 @@ package diff
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 // WebhooksDiff describes the changes between a pair of Webhooks objects (OpenAPI 3.1)
@@ -78,15 +79,15 @@ func getWebhooksDiffInternal(config *Config, state *state, webhooks1, webhooks2 
 }
 
 // getWebhookPairs pairs the webhooks present in both specs, by name.
-// Webhooks have no path parameters, so PathParamsMap is empty.
+// Webhooks have no path parameters, so PathParameterNames is empty.
 func getWebhookPairs(webhooks1, webhooks2 map[string]*openapi3.PathItem) pathItemPairs {
 	result := pathItemPairs{}
 	_, _, common := keysDiff(webhooks1, webhooks2)
 	for _, name := range common {
 		result[name] = &pathItemPair{
-			PathItem1:     webhooks1[name],
-			PathItem2:     webhooks2[name],
-			PathParamsMap: PathParamsMap{},
+			PathItem1:          webhooks1[name],
+			PathItem2:          webhooks2[name],
+			PathParameterNames: merge.PathParameterNames{},
 		}
 	}
 	return result
