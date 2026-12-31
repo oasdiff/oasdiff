@@ -98,7 +98,7 @@ func (specs *Specs) CarriedParameters(operation *openapi3.Operation) openapi3.Pa
 	for merged, declared := range specs.Operations[operation].DeclaredNames {
 		mergedNames[declared] = merged
 	}
-	return renamePathParameters(operation.Parameters, mergedNames)
+	return withPathParameterNames(operation.Parameters, mergedNames)
 }
 
 // AsSpec returns a copy of spec, the one spec that was merged, with the
