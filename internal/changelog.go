@@ -160,9 +160,7 @@ func outputChangelog(flags *Flags, stdout io.Writer, errs checker.Changes, baseV
 	}
 
 	// print output
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return nil
+	return writeReport(stdout, bytes, changelogCmd+" "+flags.getFormat())
 }
 
 func getCustomSeverityLevels(severityLevelsFile string) (map[string]checker.Level, *ReturnError) {
