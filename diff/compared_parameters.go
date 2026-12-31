@@ -20,11 +20,9 @@ import (
 // The path level parameter is then included, so that the two are compared as
 // one parameter, and not reported as added or deleted.
 type comparedParameters struct {
-	base     openapi3.Parameters // base operation parameters
-	revision openapi3.Parameters // revision operation parameters
-	// the mapping from base path parameter names to revision names, to
-	// compare two operations that name a path parameter differently
-	names merge.PathParameterNames
+	base     openapi3.Parameters      // base operation parameters
+	revision openapi3.Parameters      // revision operation parameters
+	names    merge.PathParameterNames // base names to revision names
 }
 
 // getComparedParameters returns the parameters of the two operations, each

@@ -28,17 +28,9 @@ type Operation struct {
 	// list of its spec applies to it
 	InheritsSecurity bool
 
-	// The name that the operation declares for each path parameter of its
-	// merged path, by the name in the merged path. It holds every path
-	// parameter, also one that the two paths name alike, so that a map of
-	// names built from it is complete. It is empty for an operation that is
-	// declared under its merged path.
-	//
-	// For example, POST is declared under /pet/{petId} and merged under
-	// /pet/{id}. Its DeclaredNames is {"id": "petId"}.
-	//
-	// The merge leaves the parameters of an operation under their declared
-	// names, so this is what tells that petId of POST is id of the path.
+	// The names of the path parameters of the merged path, mapped to the
+	// names that the operation declares for them. It is empty for an
+	// operation that is declared under its merged path.
 	DeclaredNames PathParameterNames
 
 	// The path level parameters that the operation holds itself: those of

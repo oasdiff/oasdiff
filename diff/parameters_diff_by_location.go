@@ -188,7 +188,7 @@ func derefParam(ref *openapi3.ParameterRef) (*openapi3.Parameter, error) {
 	return ref.Value, nil
 }
 
-// findParam looks for a param that matches param1 in params2 taking into account param renaming through names
+// findParam looks for a param that matches param1 in params2
 func findParam(param1 *openapi3.Parameter, params2 openapi3.Parameters, names merge.PathParameterNames, headerNames headerNames) (*openapi3.Parameter, error) {
 	for _, paramRef2 := range params2 {
 		param2, err := derefParam(paramRef2)

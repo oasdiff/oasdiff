@@ -8,8 +8,9 @@ import (
 )
 
 // PathParameterNames maps the names of the path parameters of one path to
-// their names in another path of the same endpoint. For /pet/{id} and
-// /pet/{petId} it is {"id": "petId"}.
+// their names in another path of the same endpoint. For /org/{org}/pet/{id}
+// and /org/{org}/pet/{petId} it is {"org": "org", "id": "petId"}: it holds
+// every path parameter, also one that the two paths name alike.
 //
 // An empty map is of two paths that are the same.
 type PathParameterNames map[string]string
@@ -28,10 +29,8 @@ func NewPathParameterNames(names1, names2 []string) (PathParameterNames, bool) {
 	return result, true
 }
 
-// pathParameterNamesOf maps each path parameter name in the path from to the
-// name at the same position in the path to. For /org/{org}/pet/{id} and
-// /org/{org}/pet/{petId} it returns {"org": "org", "id": "petId"}. It returns
-// nil if the two paths are equal.
+// pathParameterNamesOf returns the names of the path from, mapped to those of
+// the path to.
 func pathParameterNamesOf(from, to string) PathParameterNames {
 	if from == to {
 		return nil
@@ -85,10 +84,9 @@ func (names PathParameterNames) WithDeclaredNames(base, revision PathParameterNa
 	return result
 }
 
-// apply returns a copy of the parameters with their path parameters renamed
-// to the names in the second path: with {"petId": "id"}, the path parameter
-// petId is returned as id. A parameter that the map does not hold is returned
-// as it is. The given list is not modified.
+// apply returns a copy of the parameters with their path parameters under
+// the names in the second path. A parameter that the map does not hold is
+// returned as it is. The given list is not modified.
 func (names PathParameterNames) apply(parameters openapi3.Parameters) openapi3.Parameters {
 	if len(names) == 0 {
 		return parameters
