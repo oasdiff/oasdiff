@@ -2,6 +2,7 @@ package internal_test
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -24,6 +25,35 @@ func TestMain(m *testing.M) {
 	_ = os.Setenv("OASDIFF_API_URL", "http://127.0.0.1:0")
 	code := m.Run()
 	os.Exit(code)
+}
+
+type failingReportWriter struct{}
+
+func (failingReportWriter) Write([]byte) (int, error) {
+	return 0, errors.New("report destination unavailable")
+}
+
+func Test_ReportWriteFailure(t *testing.T) {
+	const specs = " ../data/openapi-test1.yaml ../data/openapi-test3.yaml"
+	for _, command := range []string{
+		"diff" + specs,
+		"summary" + specs,
+		"changelog" + specs,
+		"breaking" + specs,
+		"flatten ../data/allof/simple.yaml",
+		"upgrade ../data/upgrade/simple-30.yaml",
+		"validate ../data/openapi-test1.yaml",
+		"checks changelog",
+		"checks changelog coverage --patterns",
+		"checks validate",
+	} {
+		t.Run(command, func(t *testing.T) {
+			var stderr bytes.Buffer
+			code := internal.Run(cmdToArgs("oasdiff "+command), failingReportWriter{}, &stderr)
+			require.Equal(t, 105, code, stderr.String())
+			require.Contains(t, stderr.String(), "report destination unavailable")
+		})
+	}
 }
 
 func Test_InvalidCmd(t *testing.T) {
