@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"fmt"
 	"io"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -91,7 +90,5 @@ func outputUpgradedSpec(stdout io.Writer, spec *openapi3.T, format string) *Retu
 		return getErrFailedPrint("upgrade "+format, err)
 	}
 
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return nil
+	return writeReport(stdout, bytes, "upgrade "+format)
 }

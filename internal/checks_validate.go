@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"fmt"
 	"io"
 
 	"github.com/oasdiff/oasdiff/checker/localizations"
@@ -84,7 +83,5 @@ func outputValidateRules(stdout io.Writer, flags *Flags) *ReturnError {
 		return getErrFailedPrint(checksValidateCmd+" "+format, err)
 	}
 
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return nil
+	return writeReport(stdout, bytes, checksValidateCmd+" "+format)
 }

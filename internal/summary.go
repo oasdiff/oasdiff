@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"fmt"
 	"io"
 
 	"github.com/oasdiff/oasdiff/diff"
@@ -58,7 +57,5 @@ func outputSummary(stdout io.Writer, diffReport *diff.Diff, format string) *Retu
 	}
 
 	// print output
-	_, _ = fmt.Fprintf(stdout, "%s\n", bytes)
-
-	return nil
+	return writeReport(stdout, bytes, summaryCmd+" "+format)
 }
