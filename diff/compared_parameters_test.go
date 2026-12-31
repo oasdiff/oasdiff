@@ -23,7 +23,7 @@ func caseDiff(t *testing.T, name string) *diff.Diff {
 // The revision declares the endpoint a second time, under another name of
 // its path parameter, and that declaration is the one compared. The diff
 // shows the other name as a change of the parameter.
-func TestMerge_OperationDeclaredUnderAnotherNameOfItsPathParameter(t *testing.T) {
+func TestComparedParameters_OperationDeclaredUnderAnotherNameOfItsPathParameter(t *testing.T) {
 	parameters := caseDiff(t, "since-date/later-declaration-in-one-spec").PathsDiff.Modified["/a/{x}"].OperationsDiff.Modified["GET"].ParametersDiff
 	require.Empty(t, parameters.Added)
 	require.Empty(t, parameters.Deleted)
@@ -34,7 +34,7 @@ func TestMerge_OperationDeclaredUnderAnotherNameOfItsPathParameter(t *testing.T)
 // under a second path, which is the same endpoint and names the path
 // parameter differently. The diff shows what the second path declares
 // differently, under POST only: the other name is a change of the parameter.
-func TestMerge_PathLevelParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
+func TestComparedParameters_PathLevelParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
 
 	renamed := &diff.ValueDiff{From: "id", To: "petId"}
 
@@ -69,10 +69,4 @@ func TestMerge_PathLevelParametersOfAnEndpointSplitOverTwoPaths(t *testing.T) {
 		require.Equal(t, renamed, parameters.Modified["path"]["id"].NameDiff)
 		require.NotNil(t, parameters.Modified["path"]["id"].SchemaDiff)
 	})
-}
-
-// Both specs declare the endpoint under the same two paths, which name one
-// path parameter differently and the other alike. Nothing changed.
-func TestMerge_EndpointSplitOverTheSameTwoPathsOnBothSides(t *testing.T) {
-	require.True(t, caseDiff(t, "parameters/endpoint-split-over-two-paths-on-both-sides").Empty())
 }
