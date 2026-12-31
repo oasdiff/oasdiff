@@ -63,30 +63,3 @@ func NormalizeTemplatedPath(path string) (string, uint, []string) {
 	}
 	return buffTpl.String(), count, vars
 }
-
-// NamesByPosition returns the name in names2 of each name in names1, by its
-// position. It reports false if the two do not hold the same number of names.
-func NamesByPosition(names1, names2 []string) (map[string]string, bool) {
-	if len(names1) != len(names2) {
-		return nil, false
-	}
-	result := make(map[string]string, len(names1))
-	for i, name := range names1 {
-		result[name] = names2[i]
-	}
-	return result, true
-}
-
-// pathParameterNames maps each path parameter name in the path from to the
-// name at the same position in the path to. For /org/{org}/pet/{id} and
-// /org/{org}/pet/{petId} it returns {"org": "org", "id": "petId"}. It returns
-// nil if the two paths are equal.
-func pathParameterNames(from, to string) map[string]string {
-	if from == to {
-		return nil
-	}
-	_, _, fromNames := NormalizeTemplatedPath(from)
-	_, _, toNames := NormalizeTemplatedPath(to)
-	names, _ := NamesByPosition(fromNames, toNames)
-	return names
-}
