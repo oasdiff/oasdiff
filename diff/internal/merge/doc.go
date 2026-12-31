@@ -23,7 +23,7 @@ declarations of an endpoint are merged into one path item first.
     are declared with.
  4. For each operation the merge records the spec it is declared in, whether
     it inherits the root security of that spec, and the names it declares for
-    path parameters that its merged path names differently.
+    the path parameters of its merged path.
 
 # Example
 
