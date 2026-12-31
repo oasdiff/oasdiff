@@ -1,0 +1,10 @@
+description: 'Making the media type of a request body more specific is breaking: the server no longer accepts what clients send.'
+changes:
+    - id: request-body-media-type-name-specialized
+      level: error
+      text: media type `application/json` was changed to a more specific media type `application/problem+json` in the request body
+      operation: POST
+      operationId: createOrder
+      path: /orders
+      base: "11:11"
+      revision: "11:11"

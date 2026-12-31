@@ -1,0 +1,27 @@
+openapi: 3.0.1
+info:
+  title: Orders
+  version: "1.0"
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      requestBody:
+        content:
+          application/problem+json; version=1:
+            schema:
+              type: object
+      responses:
+        "204":
+          description: No Content
+  /reports:
+    post:
+      operationId: createReport
+      requestBody:
+        content:
+          application/json; profile=full:
+            schema:
+              type: object
+      responses:
+        "204":
+          description: No Content

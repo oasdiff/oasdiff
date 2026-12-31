@@ -237,6 +237,13 @@ func handWrittenRules() BackwardCompatibilityRules {
 		// RequestBodyMediaTypeChangedCheck
 		newBackwardCompatibilityRule(RequestBodyMediaTypeAddedId, INFO, RequestBodyMediaTypeChangedCheck, DirectionRequest, AreaRequestBody, KindExistence, EffectWidens, nil, "paths.*.*.requestBody.content.*:add"),
 		newBackwardCompatibilityRule(RequestBodyMediaTypeRemovedId, ERR, RequestBodyMediaTypeChangedCheck, DirectionRequest, AreaRequestBody, KindExistence, EffectNarrows, nil, "paths.*.*.requestBody.content.*:remove"),
+		// RequestBodyMediaTypeNameUpdatedCheck
+		newBackwardCompatibilityRule(RequestBodyMediaTypeNameChangedId, WARN, RequestBodyMediaTypeNameUpdatedCheck, DirectionRequest, AreaRequestBody, KindType, EffectUnknown, nil, "paths.*.*.requestBody.content.*:add,remove"),
+		newBackwardCompatibilityRule(RequestBodyMediaTypeParameterAddedId, ERR, RequestBodyMediaTypeNameUpdatedCheck, DirectionRequest, AreaRequestBody, KindType, EffectNarrows, nil, "paths.*.*.requestBody.content.*:add,remove"),
+		newBackwardCompatibilityRule(RequestBodyMediaTypeParameterRemovedId, INFO, RequestBodyMediaTypeNameUpdatedCheck, DirectionRequest, AreaRequestBody, KindType, EffectWidens, nil, "paths.*.*.requestBody.content.*:add,remove"),
+		newBackwardCompatibilityRule(RequestBodyMediaTypeParameterChangedId, ERR, RequestBodyMediaTypeNameUpdatedCheck, DirectionRequest, AreaRequestBody, KindType, EffectIncomparable, nil, "paths.*.*.requestBody.content.*:add,remove"),
+		newBackwardCompatibilityRule(RequestBodyMediaTypeNameGeneralizedId, INFO, RequestBodyMediaTypeNameUpdatedCheck, DirectionRequest, AreaRequestBody, KindType, EffectWidens, nil, "paths.*.*.requestBody.content.*:add,remove"),
+		newBackwardCompatibilityRule(RequestBodyMediaTypeNameSpecializedId, ERR, RequestBodyMediaTypeNameUpdatedCheck, DirectionRequest, AreaRequestBody, KindType, EffectNarrows, nil, "paths.*.*.requestBody.content.*:add,remove"),
 		// MediaTypeSchemaExistenceCheck: a schema appearing/disappearing within an existing media type.
 		newBackwardCompatibilityRule(RequestBodyMediaTypeSchemaAddedId, ERR, MediaTypeSchemaExistenceCheck, DirectionRequest, AreaRequestBody, KindExistence, EffectNarrows, nil, "paths.*.*.requestBody.content.*.schema:set"),
 		newBackwardCompatibilityRule(RequestBodyMediaTypeSchemaRemovedId, INFO, MediaTypeSchemaExistenceCheck, DirectionRequest, AreaRequestBody, KindExistence, EffectWidens, nil, "paths.*.*.requestBody.content.*.schema:unset"),

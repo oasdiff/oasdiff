@@ -1,0 +1,18 @@
+description: Changing a parameter's value is breaking. Each parameter is reported, and only a charset is known to be case-insensitive.
+changes:
+    - id: request-body-media-type-parameter-changed
+      level: error
+      text: the media type parameter `charset` of `application/json` was changed from `utf-8` to `utf-16` in the request body
+      operation: POST
+      operationId: createOrder
+      path: /orders
+      base: "11:11"
+      revision: "11:11"
+    - id: request-body-media-type-parameter-changed
+      level: error
+      text: the media type parameter `profile` of `application/json` was changed from `Orders` to `orders` in the request body
+      operation: POST
+      operationId: createOrder
+      path: /orders
+      base: "11:11"
+      revision: "11:11"
