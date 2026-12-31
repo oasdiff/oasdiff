@@ -35,6 +35,7 @@ changes:
 - `changes` lists every change, down to info, in the order oasdiff prints them.
 - `base` and `revision` are the line and column of the change in the two specs.
 - `flattened` lists the changes reported with `allOf` flattened, without locations. It is present only where they differ from `changes`.
+- `diff` is what `oasdiff diff` reports, without the endpoints, which repeat the paths. A case that is about the diff states it, and the others leave it out. To add it to a case, write `diff: {}` and run the update.
 - `options` holds the options the case runs with, each named after its flag on the command line: `deprecation-days-beta`, `deprecation-days-stable`, `stability-level`, `flatten-params`, `case-insensitive-headers` and `composed`. A case with none runs as the library does by default.
 
 ```yaml
