@@ -27,7 +27,7 @@ func (declared declaredPathItem) sinceDate(method string, operation *openapi3.Op
 // parametersNamedAs returns the parameters of the path item, with its path
 // parameters named as in the path of other.
 func (declared declaredPathItem) parametersNamedAs(other declaredPathItem) openapi3.Parameters {
-	return renamePathParameters(declared.pathItem.Parameters, pathParameterNames(declared.path, other.path))
+	return withPathParameterNames(declared.pathItem.Parameters, pathParameterNames(declared.path, other.path))
 }
 
 // declaredPathItems returns the path items of the spec: those of its webhooks, or of its paths.
