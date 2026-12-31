@@ -43,29 +43,3 @@ func sameParameter(parameter1, parameter2 *openapi3.ParameterRef) bool {
 	json2, err2 := json.Marshal(parameter2.Value)
 	return err1 == nil && err2 == nil && bytes.Equal(json1, json2)
 }
-
-// withPathParameterNames returns a copy of the parameters with their path
-// parameters renamed. names maps a current name to a new one: with
-// {"petId": "id"}, the path parameter petId is returned as id. A parameter
-// that names does not hold is returned as it is. The given list is not
-// modified.
-func withPathParameterNames(parameters openapi3.Parameters, names map[string]string) openapi3.Parameters {
-	if len(names) == 0 {
-		return parameters
-	}
-
-	result := slices.Clone(parameters)
-	for i, parameter := range result {
-		if parameter == nil || parameter.Value == nil || parameter.Value.In != openapi3.ParameterInPath {
-			continue
-		}
-		if name, ok := names[parameter.Value.Name]; ok {
-			renamed := *parameter
-			value := *parameter.Value
-			value.Name = name
-			renamed.Value = &value
-			result[i] = &renamed
-		}
-	}
-	return result
-}
