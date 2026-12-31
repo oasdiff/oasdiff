@@ -59,7 +59,7 @@ func withPathParameterNames(parameters openapi3.Parameters, names map[string]str
 		if parameter == nil || parameter.Value == nil || parameter.Value.In != openapi3.ParameterInPath {
 			continue
 		}
-		if name, ok := names[parameter.Value.Name]; ok && name != parameter.Value.Name {
+		if name, ok := names[parameter.Value.Name]; ok {
 			renamed := *parameter
 			value := *parameter.Value
 			value.Name = name
