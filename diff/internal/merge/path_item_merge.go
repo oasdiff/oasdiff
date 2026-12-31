@@ -191,7 +191,7 @@ func (merge *pathItemMerge) relocate() Operations {
 			result[operation] = Operation{
 				Spec:             declared.spec.Spec,
 				InheritsSecurity: operation.Security == nil,
-				DeclaredNames:    pathParameterNames(first.path, declared.path),
+				DeclaredNames:    pathParameterNamesOf(first.path, declared.path),
 				FromPathLevel:    merge.fromPathLevel[operation],
 			}
 		}
