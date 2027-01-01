@@ -9,6 +9,8 @@ type ContentDiff struct {
 	MediaTypeAdded    []string           `json:"added,omitempty" yaml:"added,omitempty"`
 	MediaTypeDeleted  []string           `json:"deleted,omitempty" yaml:"deleted,omitempty"`
 	MediaTypeModified ModifiedMediaTypes `json:"modified,omitempty" yaml:"modified,omitempty"`
+	// compatibility holds the diff after comparing media types covered by wildcards.
+	compatibility *ContentDiff
 }
 
 // ModifiedMediaTypes is map of media type names to their respective diffs
@@ -43,6 +45,9 @@ func getContentDiff(config *Config, state *state, content1, content2 openapi3.Co
 		return nil, nil
 	}
 
+	if err := diff.compareCoveredMediaTypes(config, state, content1, content2); err != nil {
+		return nil, err
+	}
 	return diff, nil
 }
 

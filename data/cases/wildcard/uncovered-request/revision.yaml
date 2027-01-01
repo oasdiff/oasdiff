@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info: {title: Example, version: "1"}
+paths:
+  /example:
+    post:
+      requestBody:
+        content:
+          text/plain: {schema: {type: string}}
+      responses:
+        "200": {description: OK}

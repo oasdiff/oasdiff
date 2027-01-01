@@ -1,0 +1,9 @@
+description: Removing a status exposes a different response schema in its range.
+changes:
+    - id: response-body-type-changed
+      level: error
+      text: the response's body `type` changed from `object` to `string` for status `200`
+      operation: POST
+      path: /example
+      base: 7:72
+      revision: 7:72

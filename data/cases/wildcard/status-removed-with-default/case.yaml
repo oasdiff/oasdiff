@@ -1,0 +1,8 @@
+description: A default response does not cover a removed 201 response.
+changes:
+    - id: response-success-status-removed
+      level: error
+      text: removed the success response with the status `201`
+      operation: POST
+      path: /example
+      base: "8:9"

@@ -166,7 +166,7 @@ func requestMediaTypeSchema(op *openapi3.Operation, mediaType string) *openapi3.
 	if op == nil || op.RequestBody == nil || op.RequestBody.Value == nil {
 		return nil
 	}
-	content := op.RequestBody.Value.Content[mediaType]
+	content := op.RequestBody.Value.Content.Get(mediaType)
 	if content == nil || content.Schema == nil {
 		return nil
 	}
@@ -177,7 +177,7 @@ func responseMediaTypeSchema(response *openapi3.Response, mediaType string) *ope
 	if response == nil {
 		return nil
 	}
-	content := response.Content[mediaType]
+	content := response.Content.Get(mediaType)
 	if content == nil || content.Schema == nil {
 		return nil
 	}
@@ -188,7 +188,7 @@ func responseMediaTypeHasSchema(response *openapi3.Response, mediaType string) b
 	if response == nil || response.Content == nil {
 		return false
 	}
-	content := response.Content[mediaType]
+	content := response.Content.Get(mediaType)
 	return content != nil && content.Schema != nil
 }
 

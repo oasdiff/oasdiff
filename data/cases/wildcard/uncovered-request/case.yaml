@@ -1,0 +1,8 @@
+description: An unrelated media type does not cover a removed request media type.
+changes:
+    - id: request-body-media-type-removed
+      level: error
+      text: removed the media type `application/json` from the request body
+      operation: POST
+      path: /example
+      base: "8:11"

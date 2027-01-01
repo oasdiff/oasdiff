@@ -1,0 +1,8 @@
+description: A default error response does not cover a new 204 response.
+changes:
+    - id: response-success-status-added
+      level: info
+      text: added the success response with the status `204`
+      operation: POST
+      path: /example
+      revision: "8:9"

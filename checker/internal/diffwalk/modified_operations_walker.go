@@ -14,6 +14,7 @@ func WalkModifiedOperations(diffReport *diff.Diff, config *model.Config, process
 			return
 		}
 		for method, methodDiff := range pathDiff.OperationsDiff.Modified {
+			methodDiff = methodDiff.ForCompatibility()
 			processor(NewModifiedOpInfo(config, methodDiff, method, name, webhook), methodDiff)
 		}
 	})
