@@ -69,3 +69,29 @@ func TestList_AdditionalPropertiesFalseUnderNot(t *testing.T) {
 		require.Equal(t, comments, got)
 	}
 }
+
+func TestList_UnevaluatedPropertiesFalse(t *testing.T) {
+	list := adjust.List{adjust.UnevaluatedPropertiesFalse{}}
+
+	level, comments := list.Apply(rules.Rule{Direction: rules.DirectionRequest, Effect: rules.EffectUnknown})
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.RequestUnevaluatedPropertiesFalseCommentId}, comments)
+
+	level, comments = list.Apply(rules.Rule{Direction: rules.DirectionResponse, Effect: rules.EffectNone})
+	require.Equal(t, rules.ERR, level)
+	require.Equal(t, []string{adjust.ResponseUnevaluatedPropertiesFalseCommentId}, comments)
+}
+
+func TestList_UnevaluatedPropertiesFalseUnderNot(t *testing.T) {
+	removal := rules.Rule{Direction: rules.DirectionRequest, Kind: rules.KindExistence, Effect: rules.EffectUnknown}
+	comments := []string{adjust.RequestUnevaluatedPropertiesFalseCommentId, adjust.NegatedCommentId}
+
+	for _, list := range []adjust.List{
+		adjust.List{}.With(adjust.UnevaluatedPropertiesFalse{}).With(adjust.Negation{}),
+		adjust.List{}.With(adjust.Negation{}).With(adjust.UnevaluatedPropertiesFalse{}),
+	} {
+		level, got := list.Apply(removal)
+		require.Equal(t, rules.INFO, level)
+		require.Equal(t, comments, got)
+	}
+}

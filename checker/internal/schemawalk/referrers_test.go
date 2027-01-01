@@ -78,3 +78,18 @@ func TestLazyReferrers(t *testing.T) {
 	root.PropertiesDiff.Modified["c"] = shared
 	require.Equal(t, []*diff.SchemaDiff{root, root}, referrers().Parents(shared))
 }
+
+// Enclosing walks upward through in-place applicators (allOf, oneOf, etc.)
+// across every reference to a schema, and stops at properties or not.
+func TestReferrers_Enclosing(t *testing.T) {
+	nested := &diff.SchemaDiff{}
+	branch := properties(map[string]*diff.SchemaDiff{"nested": nested})
+	oneOfWrapper := &diff.SchemaDiff{OneOfDiff: &diff.SubschemasDiff{Modified: diff.ModifiedSubschemas{{Diff: branch}}}}
+	allOfWrapper := allOf(oneOfWrapper)
+	negated := &diff.SchemaDiff{NotDiff: branch}
+	root := properties(map[string]*diff.SchemaDiff{"a": allOfWrapper, "b": negated})
+	referrers := schemawalk.NewReferrers(root)
+
+	require.Equal(t, []*diff.SchemaDiff{branch, oneOfWrapper, allOfWrapper}, referrers.Enclosing(branch))
+	require.Equal(t, []*diff.SchemaDiff{nested}, referrers.Enclosing(nested))
+}

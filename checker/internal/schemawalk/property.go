@@ -28,6 +28,10 @@ type Property struct {
 	UnderAllOf bool
 	// Negated is set under an odd number of `not` keywords.
 	Negated bool
+	// inPlace is set when the walk reached this schema through an in-place
+	// applicator (allOf, anyOf, oneOf, if/then/else, dependentSchemas) of
+	// Parent, so Parent and this schema describe the same instance.
+	inPlace bool
 }
 
 // propertyFullName appends property names to a path, separated by "/". It is
@@ -76,11 +80,19 @@ func (p Property) member(schemaDiff *diff.SchemaDiff, name string) Property {
 	return member
 }
 
+// inPlaceSubSchema returns an in-place applicator sub-schema at path of
+// schemaDiff, the schema the walk reached as p.
+func (p Property) inPlaceSubSchema(schemaDiff *diff.SchemaDiff, path string) Property {
+	sub := p.subSchema(schemaDiff, path)
+	sub.inPlace = true
+	return sub
+}
+
 // allOfBranch returns the allOf branch at path of schemaDiff, the schema the
 // walk reached as p. A branch of a branch belongs to the same schema as the
 // branch does.
 func (p Property) allOfBranch(schemaDiff *diff.SchemaDiff, path string) Property {
-	branch := p.subSchema(schemaDiff, path)
+	branch := p.inPlaceSubSchema(schemaDiff, path)
 	branch.UnderAllOf = true
 	branch.AllOfRoot = p.AllOfRoot
 	if branch.AllOfRoot == nil {
