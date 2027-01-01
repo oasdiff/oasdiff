@@ -1,0 +1,22 @@
+description: In composed mode paths and webhooks inherit security from their own document, and an explicit empty operation list overrides it.
+options:
+    composed: true
+changes:
+    - id: api-security-anonymous-access-removed
+      level: error
+      text: the endpoint no longer allows anonymous access and now only accepts `apiKey`
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: GET
+      operationId: listPets
+      path: /pets
+      base: base.yaml:3:1
+      revision: revision.yaml:3:1
+    - id: api-security-anonymous-access-removed
+      level: error
+      text: the endpoint no longer allows anonymous access and now only accepts `apiKey`
+      comment: This endpoint inherits the API's top-level security requirements.
+      operation: POST
+      operationId: petUpdated
+      path: webhook:pet.updated
+      base: base.yaml:3:1
+      revision: revision.yaml:3:1

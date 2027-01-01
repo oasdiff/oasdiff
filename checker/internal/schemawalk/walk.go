@@ -130,8 +130,12 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 	walkSubSchema(path+"/unevaluatedItems", schemaDiff.UnevaluatedItemsDiff)
 	walkSubSchema(path+"/unevaluatedProperties", schemaDiff.UnevaluatedPropertiesDiff)
 	walkSubSchema(path+"/if", schemaDiff.IfDiff)
-	walkSubSchema(path+"/then", schemaDiff.ThenDiff)
-	walkSubSchema(path+"/else", schemaDiff.ElseDiff)
+	walkBranch := walkSubSchema
+	if schemaDiff.Base != nil && schemaDiff.Base.If != nil {
+		walkBranch = walkVariant
+	}
+	walkBranch(path+"/then", schemaDiff.ThenDiff)
+	walkBranch(path+"/else", schemaDiff.ElseDiff)
 
 	if schemaDiff.NotDiff != nil {
 		w.walk(property.negation(schemaDiff, path+"/not"), schemaDiff.NotDiff)
@@ -147,7 +151,7 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 
 	if schemaDiff.DependentSchemasDiff != nil {
 		for _, i := range slices.Sorted(maps.Keys(schemaDiff.DependentSchemasDiff.Modified)) {
-			walkSubSchema(fmt.Sprintf("%s/dependentSchemas[%s]", path, i), schemaDiff.DependentSchemasDiff.Modified[i])
+			walkVariant(fmt.Sprintf("%s/dependentSchemas[%s]", path, i), schemaDiff.DependentSchemasDiff.Modified[i])
 		}
 	}
 }

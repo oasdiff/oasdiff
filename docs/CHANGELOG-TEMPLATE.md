@@ -18,7 +18,7 @@ Templates have access to the following data and functions:
 | `.GroupedChanges` | Changes grouped by endpoint (for API changes) or by section (for security/component changes) |
 | `.BaseVersion` | Base spec version string |
 | `.RevisionVersion` | Revision spec version string |
-| `.GetVersionTitle()` | Formatted version comparison string, e.g. `1.0.0 vs. 2.0.0` |
+| `.GetVersionTitle()` | The versions that were compared, e.g. `1.0.0 vs. 2.0.0`, or the single version when both specs have the same one |
 
 ### Template Functions
 

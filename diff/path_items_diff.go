@@ -6,12 +6,13 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 type pathItemPair struct {
-	PathItem1     *openapi3.PathItem
-	PathItem2     *openapi3.PathItem
-	PathParamsMap PathParamsMap
+	PathItem1          *openapi3.PathItem
+	PathItem2          *openapi3.PathItem
+	PathParameterNames merge.PathParameterNames // names in the path of the base, mapped to those of the revision
 }
 
 type pathItemPairs map[string]*pathItemPair
@@ -37,12 +38,12 @@ func matchPaths(config *Config, paths1, paths2 *openapi3.Paths) *matchedPaths {
 	}
 
 	for _, endpoint1 := range slices.Sorted(maps.Keys(result.base.Map())) {
-		if pathItem2, pathParamsMap, ok := findEndpoint(config, endpoint1, result.revision); ok {
+		if pathItem2, names, ok := findEndpoint(config, endpoint1, result.revision); ok {
 			result.common = append(result.common, endpoint1)
 			result.pairs[endpoint1] = &pathItemPair{
-				PathItem1:     result.base.Value(endpoint1),
-				PathItem2:     pathItem2,
-				PathParamsMap: pathParamsMap,
+				PathItem1:          result.base.Value(endpoint1),
+				PathItem2:          pathItem2,
+				PathParameterNames: names,
 			}
 		} else {
 			result.deleted = append(result.deleted, endpoint1)
@@ -66,9 +67,9 @@ func rewritePrefix(paths map[string]*openapi3.PathItem, strip, prepend string) *
 	return result
 }
 
-func findEndpoint(config *Config, endpoint string, paths *openapi3.Paths) (*openapi3.PathItem, PathParamsMap, bool) {
+func findEndpoint(config *Config, endpoint string, paths *openapi3.Paths) (*openapi3.PathItem, merge.PathParameterNames, bool) {
 	if pathItem := paths.Value(endpoint); pathItem != nil {
-		return pathItem, PathParamsMap{}, true
+		return pathItem, merge.PathParameterNames{}, true
 	}
 
 	if config.IncludePathParams {
@@ -83,15 +84,15 @@ findNormalizedEndpoint finds a corresponding path ignoring differences in templa
 
 This implementation is based on Paths.Find in openapi3
 */
-func findNormalizedEndpoint(key string, paths *openapi3.Paths) (*openapi3.PathItem, PathParamsMap, bool) {
-	normalizedPath, expected, pathParams1 := normalizeTemplatedPath(key)
+func findNormalizedEndpoint(key string, paths *openapi3.Paths) (*openapi3.PathItem, merge.PathParameterNames, bool) {
+	normalizedPath, expected, pathParams1 := merge.NormalizeTemplatedPath(key)
 	pathsMap := paths.Map()
 	// several paths can match; visit them in order so the match is the same on every run
 	for _, path := range slices.Sorted(maps.Keys(pathsMap)) {
-		pathNormalized, got, pathParams2 := normalizeTemplatedPath(path)
+		pathNormalized, got, pathParams2 := merge.NormalizeTemplatedPath(path)
 		if got == expected && pathNormalized == normalizedPath {
-			if pathParamsMap, ok := NewPathParamsMap(pathParams1, pathParams2); ok {
-				return pathsMap[path], pathParamsMap, true
+			if names, ok := merge.NewPathParameterNames(pathParams1, pathParams2); ok {
+				return pathsMap[path], names, true
 			}
 		}
 	}

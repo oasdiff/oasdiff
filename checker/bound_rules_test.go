@@ -85,7 +85,7 @@ func TestBoundChangeOnSchemaWithAllOf(t *testing.T) {
 	require.NoError(t, err)
 	revision, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("../data/checker/change_under_all_of_revision.yaml"))
 	require.NoError(t, err)
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+	d, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 	changes := CheckBackwardCompatibilityUntilLevel(NewConfig(GetAllChecks()), d, INFO)
 

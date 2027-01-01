@@ -46,10 +46,66 @@ func TestConditionalRemovalAcrossReferences(t *testing.T) {
 		shared: {{Parent: shared, Variant: true}, {Parent: hidden, Name: "secret"}},
 		hidden: {{}},
 	}
-	require.False(t, ConditionallyRequiredInBase(refs, property))
-	require.False(t, VisibleInBaseResponse(refs, property))
+	require.False(t, ConditionallyRequiredInBase(refs, property, true))
+	require.False(t, visibleInBaseResponse(refs, shared, property.Name))
 
 	// A second path to the same schema makes it visible to the consumer.
 	refs[shared] = append(refs[shared], schemawalk.Property{})
-	require.True(t, VisibleInBaseResponse(refs, property))
+	require.True(t, visibleInBaseResponse(refs, shared, property.Name))
+
+	// Only the private use of Shared has a dependency on code.
+	private := &diff.SchemaDiff{Base: &openapi3.Schema{DependentRequired: map[string][]string{"kind": {"code"}}}}
+	refs[shared] = append(refs[shared], schemawalk.Property{Parent: private, Variant: true})
+	refs[private] = []schemawalk.Property{{Parent: hidden, Name: "nested"}}
+	require.True(t, ConditionallyRequiredInBase(refs, property, false))
+	require.False(t, ConditionallyRequiredInBase(refs, property, true))
+	refs[private] = append(refs[private], schemawalk.Property{})
+	require.True(t, ConditionallyRequiredInBase(refs, property, true))
+}
+
+func TestConditionalRemovalInsideObjectBranches(t *testing.T) {
+	branch := &diff.SchemaDiff{Base: &openapi3.Schema{}}
+	property := schemawalk.Property{Parent: branch, Object: branch, Name: "code"}
+	for _, kind := range []string{"then", "else", "dependentSchemas"} {
+		root := &diff.SchemaDiff{Base: &openapi3.Schema{
+			If:                &openapi3.SchemaRef{Value: &openapi3.Schema{}},
+			DependentRequired: map[string][]string{"kind": {"code"}},
+		}}
+		switch kind {
+		case "then":
+			root.ThenDiff = branch
+		case "else":
+			root.ElseDiff = branch
+		case "dependentSchemas":
+			root.DependentSchemasDiff = &diff.SchemasDiff{Modified: diff.ModifiedSchemasMap{"kind": branch}}
+		}
+		require.True(t, ConditionallyRequiredInBase(schemawalk.NewReferrers(root), property, true), kind)
+		root.Base.If = nil
+		require.Equal(t, kind == "dependentSchemas", ConditionallyRequiredInBase(schemawalk.NewReferrers(root), property, true), kind)
+	}
+}
+
+func TestConditionalRemovalWithWriteOnlySibling(t *testing.T) {
+	branch := &diff.SchemaDiff{Base: &openapi3.Schema{
+		Properties:        openapi3.Schemas{"code": {Value: openapi3.NewStringSchema()}},
+		DependentRequired: map[string][]string{"kind": {"code"}},
+	}}
+	annotation := &openapi3.SchemaRef{Value: &openapi3.Schema{
+		Properties: openapi3.Schemas{"code": {Value: &openapi3.Schema{WriteOnly: true}}},
+	}}
+	property := schemawalk.Property{Parent: branch, Object: branch, Name: "code"}
+	branch.Base.AllOf = openapi3.SchemaRefs{annotation}
+	require.True(t, ConditionallyRequiredInBase(nil, property, false))
+	require.False(t, ConditionallyRequiredInBase(nil, property, true))
+
+	// A second use of the same branch can expose the field.
+	branch.Base.AllOf = nil
+	root := &diff.SchemaDiff{Base: &openapi3.Schema{
+		AllOf: openapi3.SchemaRefs{{Value: branch.Base}, annotation},
+	}}
+	refs := schemawalk.Referrers{branch: {{Parent: root, AllOfRoot: root}}}
+	property.Object = root
+	require.False(t, ConditionallyRequiredInBase(refs, property, true))
+	refs[branch] = append(refs[branch], schemawalk.Property{})
+	require.True(t, ConditionallyRequiredInBase(refs, property, true))
 }

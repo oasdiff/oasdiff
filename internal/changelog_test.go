@@ -196,3 +196,11 @@ func Test_ChecksIgnoreFlattenParams(t *testing.T) {
 	require.Contains(t, stdout.String(), "request-parameter-became-required")
 	require.NotContains(t, stdout.String(), "request-parameter-removed")
 }
+
+// A side of a composed comparison is several specs, so the heading names no versions.
+func Test_Changelog_ComposedHeadingHasNoVersions(t *testing.T) {
+	var stdout bytes.Buffer
+	require.Zero(t, internal.Run(cmdToArgs("oasdiff changelog ../data/composed/base/*.yaml ../data/composed/revision/*.yaml -c --format markup"), &stdout, io.Discard))
+	heading, _, _ := strings.Cut(stdout.String(), "\n")
+	require.Equal(t, "# API Changelog", strings.TrimSpace(heading))
+}

@@ -57,8 +57,7 @@ func TestMarkupFormatter_RenderChangelog_NoBaseVersion(t *testing.T) {
 	f := formatters.MarkupFormatter{Localizer: markupFormatter.Localizer, RevisionVersion: "2.0.0"}
 	out, err := f.RenderChangelog(testChanges, formatters.NewRenderOpts())
 	require.NoError(t, err)
-	require.Contains(t, string(out), "# API Changelog")
-	require.NotContains(t, string(out), "vs.")
+	require.Contains(t, string(out), "# API Changelog n/a vs. 2.0.0")
 }
 
 func TestMarkupFormatter_RenderChangelog_WithVersions(t *testing.T) {

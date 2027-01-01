@@ -24,7 +24,7 @@ type Property struct {
 	// allOf lists the branch, directly or through the allOf of another
 	// branch. All of them describe the same value.
 	AllOfRoot *diff.SchemaDiff
-	// Variant marks a oneOf or anyOf branch of the same object.
+	// Variant marks a conditional branch that describes the same object.
 	Variant bool
 	// UnderAllOf is set under an allOf branch.
 	UnderAllOf bool

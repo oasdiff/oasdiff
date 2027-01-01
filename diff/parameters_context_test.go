@@ -20,14 +20,14 @@ func loadCommonParams(t *testing.T, file string) *load.SpecInfo {
 // moving parameters from the path item to the operation is a change to the
 // document but not to the parameters the operation has
 func TestParametersContext_Moved(t *testing.T) {
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml"), loadCommonParams(t, "params_in_op.yaml"))
+	d, err := diff.Get(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml").Spec, loadCommonParams(t, "params_in_op.yaml").Spec)
 	require.NoError(t, err)
 	require.NotEmpty(t, d.PathsDiff.Modified["/admin/v0/abc/{id}"].ParametersDiff.Deleted)
 	require.Empty(t, d.ParametersContext.Operations)
 }
 
 func TestParametersContext_Deleted(t *testing.T) {
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml"), loadCommonParams(t, "no_params.yaml"))
+	d, err := diff.Get(diff.NewConfig(), loadCommonParams(t, "params_in_path.yaml").Spec, loadCommonParams(t, "no_params.yaml").Spec)
 	require.NoError(t, err)
 	require.Len(t, d.ParametersContext.Operations, 1)
 	operation := d.ParametersContext.Operations[0]
@@ -52,7 +52,7 @@ func TestParametersContext_Webhook(t *testing.T) {
 		s.Spec.Webhooks["newPet"].Parameters = openapi3.Parameters{{Value: &openapi3.Parameter{Name: "limit", In: openapi3.ParameterInQuery, Required: required, Schema: openapi3.NewIntegerSchema().NewRef()}}}
 		return s
 	}
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(false), spec(true))
+	d, err := diff.Get(diff.NewConfig(), spec(false).Spec, spec(true).Spec)
 	require.NoError(t, err)
 	require.Len(t, d.ParametersContext.Operations, 1)
 	operation := d.ParametersContext.Operations[0]

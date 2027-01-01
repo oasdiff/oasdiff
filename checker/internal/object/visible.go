@@ -4,35 +4,44 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
+
 	"github.com/oasdiff/oasdiff/checker/internal/schemawalk"
 	"github.com/oasdiff/oasdiff/diff"
 	"github.com/oasdiff/oasdiff/internal/objectschema"
 )
 
-// VisibleInBaseResponse reports whether any path to the removed property
-// reaches the response root without passing through a writeOnly schema.
-func VisibleInBaseResponse(refs schemawalk.Referrers, property schemawalk.Property) bool {
-	if ref := property.Parent.Base.Properties[property.Name]; ref != nil && writeOnly(ref.Value) {
-		return false
+// visibleInBaseResponse reports whether the property can reach the response
+// root without passing through a writeOnly schema or property declaration.
+func visibleInBaseResponse(refs schemawalk.Referrers, schema *diff.SchemaDiff, name string) bool {
+	type location struct {
+		schema *diff.SchemaDiff
+		name   string
 	}
-	seen := map[*diff.SchemaDiff]bool{}
-	var visible func(*diff.SchemaDiff) bool
-	visible = func(s *diff.SchemaDiff) bool {
+	seen := map[location]bool{}
+	var visible func(location) bool
+	visible = func(at location) bool {
+		s := at.schema
 		if s == nil {
 			return true
 		}
-		if seen[s] || writeOnly(s.Base) {
+		if seen[at] || writeOnly(s.Base) || objectschema.Lookup(s.Base, at.name).WriteOnly {
 			return false
 		}
-		seen[s] = true
+		seen[at] = true
 		for _, ref := range refs[s] {
-			if visible(ref.Parent) {
+			// A branch describes the same object. At a property boundary
+			// the annotation to look for is on the enclosing property.
+			field := ref.Name
+			if ref.Variant || ref.AllOfRoot != nil {
+				field = at.name
+			}
+			if visible(location{ref.Parent, field}) {
 				return true
 			}
 		}
 		return len(refs[s]) == 0
 	}
-	return visible(property.Parent)
+	return visible(location{schema, name})
 }
 
 func writeOnly(schema *openapi3.Schema) bool {

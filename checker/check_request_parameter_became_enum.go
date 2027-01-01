@@ -16,12 +16,11 @@ func RequestParameterBecameEnumCheck(diffReport *diff.Diff, config *Config) Chan
 		if p.SchemaDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "enum")
-
 		if enumDiff := p.SchemaDiff.EnumDiff; enumDiff == nil || !enumDiff.EnumAdded {
 			return
 		}
 
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "enum")
 		result = append(result, p.NewChange(
 			RequestParameterBecameEnumId,
 			[]any{p.Location, p.ParamName},

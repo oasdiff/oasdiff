@@ -2,6 +2,7 @@ package internal_test
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -24,6 +25,35 @@ func TestMain(m *testing.M) {
 	_ = os.Setenv("OASDIFF_API_URL", "http://127.0.0.1:0")
 	code := m.Run()
 	os.Exit(code)
+}
+
+type failingReportWriter struct{}
+
+func (failingReportWriter) Write([]byte) (int, error) {
+	return 0, errors.New("report destination unavailable")
+}
+
+func Test_ReportWriteFailure(t *testing.T) {
+	const specs = " ../data/openapi-test1.yaml ../data/openapi-test3.yaml"
+	for _, command := range []string{
+		"diff" + specs,
+		"summary" + specs,
+		"changelog" + specs,
+		"breaking" + specs,
+		"flatten ../data/allof/simple.yaml",
+		"upgrade ../data/upgrade/simple-30.yaml",
+		"validate ../data/openapi-test1.yaml",
+		"checks changelog",
+		"checks changelog coverage --patterns",
+		"checks validate",
+	} {
+		t.Run(command, func(t *testing.T) {
+			var stderr bytes.Buffer
+			code := internal.Run(cmdToArgs("oasdiff "+command), failingReportWriter{}, &stderr)
+			require.Equal(t, 105, code, stderr.String())
+			require.Contains(t, stderr.String(), "report destination unavailable")
+		})
+	}
 }
 
 func Test_InvalidCmd(t *testing.T) {
@@ -113,7 +143,7 @@ func Test_InvalidEnumValue(t *testing.T) {
 
 // Two "-" operands name the same document (as in diff, where both stand for
 // the same file): the single stdin read serves both sides, and the revision
-// side carries the document's version, not an empty second read's ("n/a").
+// side carries the document's version, not that of an empty second read.
 func Test_BothSidesStdin(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "openapi.yaml")
@@ -127,6 +157,5 @@ func Test_BothSidesStdin(t *testing.T) {
 
 	var stdout bytes.Buffer
 	require.Zero(t, internal.Run(cmdToArgs("oasdiff changelog - - --format html"), &stdout, io.Discard))
-	require.Equal(t, 2, strings.Count(stdout.String(), "1.2.3"), "both sides carry the document's version")
-	require.NotContains(t, stdout.String(), "n/a")
+	require.Contains(t, stdout.String(), "API Changelog 1.2.3</div>", "both sides carry the document's version")
 }

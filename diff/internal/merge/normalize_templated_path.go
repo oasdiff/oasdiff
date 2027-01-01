@@ -1,9 +1,9 @@
-package diff
+package merge
 
 import "strings"
 
 /*
-normalizeTemplatedPath converts a path to its normalized form, without parameter names
+NormalizeTemplatedPath converts a path to its normalized form, without parameter names
 
 For example:
 /person/{personName} -> /person/{}
@@ -15,7 +15,7 @@ Return values:
 
 This implementation is based on Paths.normalizeTemplatedPath in openapi3
 */
-func normalizeTemplatedPath(path string) (string, uint, []string) {
+func NormalizeTemplatedPath(path string) (string, uint, []string) {
 	if strings.IndexByte(path, '{') < 0 {
 		return path, 0, nil
 	}

@@ -47,8 +47,7 @@ func addedOrRemovedAdjustments(direction rules.Direction, referrers func() schem
 		switch {
 		case object.RequiredInBase(refs, property):
 			removal = adjust.RequiredRemoval
-		case object.ConditionallyRequiredInBase(refs, property) &&
-			(direction != rules.DirectionResponse || object.VisibleInBaseResponse(refs, property)):
+		case object.ConditionallyRequiredInBase(refs, property, direction == rules.DirectionResponse):
 			removal = adjust.ConditionalRemoval
 		}
 		result = result.With(removal)

@@ -23,7 +23,7 @@ func TestBreaking_DeprecationForDraft(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions["x-stability-level"] = draft
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(singleCheckConfig(checker.APIDeprecationCheck), d)
 	require.Empty(t, errs)
@@ -46,7 +46,7 @@ func TestBreaking_DeprecationWithEarlySunset(t *testing.T) {
 	sunsetDate := civil.DateOf(time.Now()).AddDays(9).String()
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibility(c, d)
@@ -66,7 +66,7 @@ func TestBreaking_DeprecationWithProperSunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(10).String())
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
@@ -90,7 +90,7 @@ func TestBreaking_DeprecationWithRFC3339Sunset(t *testing.T) {
 	sunsetRFC3339 := time.Date(sunsetDate.Year, sunsetDate.Month, sunsetDate.Day, 12, 0, 0, 0, time.UTC).Format(time.RFC3339)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, sunsetRFC3339)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
@@ -110,7 +110,7 @@ func TestBreaking_DeprecationWithInvalidJsonSunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = json.RawMessage(`{"invalid": "object"}`)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibility(c, d)
@@ -131,7 +131,7 @@ func TestEndpointDeprecation_MessageWithSunsetDate(t *testing.T) {
 	sunsetRFC3339 := time.Date(sunsetDate.Year, sunsetDate.Month, sunsetDate.Day, 12, 0, 0, 0, time.UTC).Format(time.RFC3339)
 	s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, sunsetRFC3339)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
@@ -160,7 +160,7 @@ func TestDeprecation_SunsetFindingsPointAtSunset(t *testing.T) {
 		s2, err := open(deprecationFile("deprecated-with-invalid-sunset.yaml"), loader)
 		require.NoError(t, err)
 
-		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+		d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 		require.NoError(t, err)
 		c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 		errs := checker.CheckBackwardCompatibility(c, d)
@@ -178,7 +178,7 @@ func TestDeprecation_SunsetFindingsPointAtSunset(t *testing.T) {
 		require.NoError(t, err)
 		s2.Spec.Paths.Value("/api/test").Get.Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(9).String())
 
-		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+		d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 		require.NoError(t, err)
 		c := singleCheckConfig(checker.APIDeprecationCheck, checker.WithDeprecation(0, 10))
 		errs := checker.CheckBackwardCompatibility(c, d)

@@ -16,7 +16,7 @@ func TestIgnore(t *testing.T) {
 	s1 := l(t, 1)
 	s2 := l(t, 3)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d)
 	require.Equal(t, 8, len(errs))
@@ -30,7 +30,7 @@ func TestIgnoreSubpath(t *testing.T) {
 	s1 := l(t, 6)
 	s2 := l(t, 7)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d)
 	require.Equal(t, 3, len(errs))
@@ -44,7 +44,7 @@ func TestIgnoreOnlyIncludedSubpaths(t *testing.T) {
 	s1 := l(t, 8)
 	s2 := l(t, 7)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(allChecksConfig(), d)
 	require.Equal(t, 2, len(errs)) // detect new and newest were deleted
@@ -112,7 +112,7 @@ func TestIgnoreComponent(t *testing.T) {
 	s1 := l(t, 1)
 	s2 := l(t, 3)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	// api-schema-removed is informational, so walk the full changelog for it to
 	// appear, then check the ignore file suppresses the two schema removals

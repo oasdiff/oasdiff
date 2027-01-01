@@ -18,7 +18,11 @@ type ResponseDiff struct {
 
 // Empty indicates whether a change was found in this element
 func (diff *ResponseDiff) Empty() bool {
-	return diff == nil || *diff == ResponseDiff{Base: diff.Base, Revision: diff.Revision}
+	return diff == nil || *diff == ResponseDiff{
+		HeadersDiffIgnoringCase: diff.HeadersDiffIgnoringCase,
+		Base:                    diff.Base,
+		Revision:                diff.Revision,
+	}
 }
 
 func diffResponseValues(config *Config, state *state, response1, response2 *openapi3.Response) (*ResponseDiff, error) {

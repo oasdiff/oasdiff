@@ -1,0 +1,3 @@
+description: An endpoint that both specs declare under the same two paths, which name one path parameter differently and another alike, is no change.
+changes: []
+diff: {}

@@ -24,7 +24,7 @@ func TestResponsePropertyBecameOptionalCheck_ExternalRef(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/ref-chain-example/revision/openapi.yaml"))
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.ResponsePropertyBecameOptionalCheck), d, checker.ERR)
@@ -55,7 +55,7 @@ func TestResponseWriteOnlyPropertyBecameOptionalCheck(t *testing.T) {
 	require.NoError(t, err)
 	s2, err := open("../data/checker/response_property_became_optional_revision.yaml")
 	require.NoError(t, err)
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	s1.Spec.Components.Schemas["GroupView"].Value.Properties["data"].Value.Properties["name"].Value.WriteOnly = true

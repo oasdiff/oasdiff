@@ -22,7 +22,7 @@ func TestBreaking_ParameterDeprecationWithEarlySunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").GetOperation("GET").Parameters.GetByInAndName("query", "id").Extensions[diff.SunsetExtension] = toJson(t, sunsetDate)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	c := singleCheckConfig(checker.RequestParameterDeprecationCheck, checker.WithDeprecation(0, 10))
 	errs := checker.CheckBackwardCompatibility(c, d)
@@ -42,7 +42,7 @@ func TestBreaking_ParameterDeprecationWithProperSunset(t *testing.T) {
 
 	s2.Spec.Paths.Value("/api/test").GetOperation("GET").Parameters.GetByInAndName("query", "id").Extensions[diff.SunsetExtension] = toJson(t, civil.DateOf(time.Now()).AddDays(10).String())
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	c := singleCheckConfig(checker.RequestParameterDeprecationCheck, checker.WithDeprecation(0, 10))
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(c, d, checker.INFO)
@@ -71,7 +71,7 @@ func TestParameterDeprecated_SourceLocation(t *testing.T) {
 			s2, err := open(paramDeprecationFile(revision), loader)
 			require.NoError(t, err)
 
-			d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+			d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 			require.NoError(t, err)
 
 			c := singleCheckConfig(checker.RequestParameterDeprecationCheck, checker.WithDeprecation(0, 0))

@@ -174,7 +174,7 @@ paths:
 	baseSI := loadSide("User:\n  type: object\n  properties:\n    id:\n      type: string\n")
 	revSI := loadSide("User:\n  type: object\n  properties:\n    id:\n      type: integer\n")
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), baseSI, revSI)
+	d, err := diff.Get(diff.NewConfig(), baseSI.Spec, revSI.Spec)
 	require.NoError(t, err)
 	changes := checker.CheckBackwardCompatibility(checker.NewConfig(checker.GetAllChecks()), d)
 	require.Len(t, changes, 1)

@@ -26,11 +26,11 @@ func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Con
 				result = append(result, info.NewChange(messageId, a, "").WithSources(baseSource, revisionSource))
 			}
 			if defaultValueDiff.From == nil {
-				append1(ResponseBodyDefaultValueAddedId, info.MediaType, defaultValueDiff.To, info.ResponseStatus)
+				append1(ResponseBodyDefaultValueAddedId, defaultValueDiff.To, info.ResponseStatus)
 			} else if defaultValueDiff.To == nil {
-				append1(ResponseBodyDefaultValueRemovedId, info.MediaType, defaultValueDiff.From, info.ResponseStatus)
+				append1(ResponseBodyDefaultValueRemovedId, defaultValueDiff.From, info.ResponseStatus)
 			} else {
-				append1(ResponseBodyDefaultValueChangedId, info.MediaType, defaultValueDiff.From, defaultValueDiff.To, info.ResponseStatus)
+				append1(ResponseBodyDefaultValueChangedId, defaultValueDiff.From, defaultValueDiff.To, info.ResponseStatus)
 			}
 		}
 
@@ -45,11 +45,11 @@ func ResponsePropertyDefaultValueChangedCheck(diffReport *diff.Diff, config *Con
 				result = append(result, p.NewChange(messageId, a, "").WithSources(propBaseSource, propRevisionSource))
 			}
 			if defaultValueDiff.From == nil {
-				appendProp(ResponsePropertyDefaultValueAddedId, p.Name, defaultValueDiff.To, info.ResponseStatus)
+				appendProp(ResponsePropertyDefaultValueAddedId, p.FullName(), defaultValueDiff.To, info.ResponseStatus)
 			} else if defaultValueDiff.To == nil {
-				appendProp(ResponsePropertyDefaultValueRemovedId, p.Name, defaultValueDiff.From, info.ResponseStatus)
+				appendProp(ResponsePropertyDefaultValueRemovedId, p.FullName(), defaultValueDiff.From, info.ResponseStatus)
 			} else {
-				appendProp(ResponsePropertyDefaultValueChangedId, p.Name, defaultValueDiff.From, defaultValueDiff.To, info.ResponseStatus)
+				appendProp(ResponsePropertyDefaultValueChangedId, p.FullName(), defaultValueDiff.From, defaultValueDiff.To, info.ResponseStatus)
 			}
 		})
 	})

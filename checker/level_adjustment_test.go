@@ -21,7 +21,7 @@ func changesBetween(t *testing.T, config *checker.Config, base, revision string)
 	s2, err := open(revision)
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	return checker.CheckBackwardCompatibilityUntilLevel(config, d, checker.INFO)

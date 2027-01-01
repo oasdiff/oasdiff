@@ -15,7 +15,7 @@ func TestBreaking_Attributes(t *testing.T) {
 	s2, err := open("../data/attributes/revision.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(allChecksConfig(checker.WithAttributes([]string{"x-test"})), d)
 	require.NotEmpty(t, errs)
@@ -32,7 +32,7 @@ func TestBreaking_AttributesNone(t *testing.T) {
 	s2, err := open("../data/attributes/revision.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(allChecksConfig(checker.WithAttributes([]string{"x-other"})), d)
 	require.NotEmpty(t, errs)
@@ -49,7 +49,7 @@ func TestBreaking_AttributesReverse(t *testing.T) {
 	s2, err := open("../data/attributes/base.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(allChecksConfig(checker.WithAttributes([]string{"x-test"})), d)
 	require.NotEmpty(t, errs)
@@ -66,7 +66,7 @@ func TestBreaking_AttributesTwo(t *testing.T) {
 	s2, err := open("../data/attributes/revision.yaml")
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibility(allChecksConfig(checker.WithAttributes([]string{"x-test", "x-test2"})), d)
 	require.Len(t, errs, 2)

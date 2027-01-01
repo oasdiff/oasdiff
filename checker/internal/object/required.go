@@ -43,17 +43,26 @@ func objectsOf(referrers schemawalk.Referrers, property schemawalk.Property) []*
 
 // ConditionallyRequiredInBase reports a possible requirement for a property
 // that is not always required. It does not try to prove branch reachability.
-func ConditionallyRequiredInBase(referrers schemawalk.Referrers, property schemawalk.Property) bool {
+func ConditionallyRequiredInBase(referrers schemawalk.Referrers, property schemawalk.Property, response bool) bool {
+	if response {
+		if ref := property.Parent.Base.Properties[property.Name]; ref != nil && writeOnly(ref.Value) {
+			return false
+		}
+	}
 	// A property declared inside a variant can depend on a sibling
 	// declared by the enclosing object. Stop at the next object boundary.
 	seen := map[*diff.SchemaDiff]bool{}
 	var check func(*diff.SchemaDiff) bool
 	check = func(obj *diff.SchemaDiff) bool {
-		if seen[obj] {
+		if obj == nil || seen[obj] {
+			return false
+		}
+		if response && (writeOnly(obj.Base) || objectschema.Lookup(obj.Base, property.Name).WriteOnly) {
 			return false
 		}
 		seen[obj] = true
-		if conditionallyRequired(obj.Base, property.Name) {
+		// A different reference may expose the property without this condition.
+		if conditionallyRequired(obj.Base, property.Name) && (!response || visibleInBaseResponse(referrers, obj, property.Name)) {
 			return true
 		}
 		for _, ref := range referrers[obj] {
@@ -63,7 +72,7 @@ func ConditionallyRequiredInBase(referrers schemawalk.Referrers, property schema
 		}
 		return false
 	}
-	return slices.ContainsFunc(objectsOf(referrers, property), check)
+	return check(property.Parent)
 }
 
 func conditionallyRequired(schema *openapi3.Schema, name string) bool {

@@ -2,7 +2,7 @@ description: 'The enum keyword is removed from a request parameter, body and pro
 changes:
     - id: response-mediatype-became-not-enum
       level: error
-      text: removed the enum constraint from the response schema `text/plain` for the response status `200`
+      text: removed the enum constraint from the response schema for the response status `200`
       comment: The server may now return any value of the schema's type, including values the previous enum excluded, so a client written against it may not handle the response.
       operation: PUT
       operationId: setMode

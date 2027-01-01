@@ -24,7 +24,7 @@ func oas32Diff(t *testing.T) *diff.Diff {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/oas32/revision.yaml"))
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	return d
@@ -65,7 +65,7 @@ func TestDiff_CustomMethodOrderIsStable(t *testing.T) {
 	require.NoError(t, err)
 
 	for range 10 {
-		d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+		d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 		require.NoError(t, err)
 
 		operationsDiff := d.PathsDiff.Modified["/order"].OperationsDiff
@@ -96,7 +96,7 @@ func TestDiff_CustomMethodShadowingFixedFieldIsNotDoubleCounted(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/oas32/shadowed-method.yaml"))
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	require.True(t, d.Empty(), "the shadowed key is not an operation of its own")

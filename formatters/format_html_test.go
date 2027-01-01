@@ -65,7 +65,7 @@ func TestHtmlFormatter_RenderChangelog_NoBaseVersion(t *testing.T) {
 	f := formatters.HTMLFormatter{Localizer: htmlFormatter.Localizer, RevisionVersion: "2.0.0"}
 	out, err := f.RenderChangelog(testChanges, formatters.NewRenderOpts())
 	require.NoError(t, err)
-	require.Contains(t, string(out), "<div class=\"title\">API Changelog </div>")
+	require.Contains(t, string(out), "<div class=\"title\">API Changelog n/a vs. 2.0.0</div>")
 }
 
 func TestHtmlFormatter_RenderChangelog_WithBaseAndRevisionVersion(t *testing.T) {

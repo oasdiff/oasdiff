@@ -22,22 +22,21 @@ func RequestParameterPropertyTypeChangedCheck(diffReport *diff.Diff, config *Con
 		}
 
 		p.WalkProperties(func(prop diffwalk.ParamPropertyInfo) {
-
-			propBaseSource, propRevisionSource := location.SchemaFieldSources(p.OpInfo, prop.PropertyDiff, "type")
 			schemaDiff := prop.PropertyDiff
 			typeDiff := schemaDiff.TypeDiff
 			formatDiff := schemaDiff.FormatDiff
-
-			if !typeDiff.Empty() || !formatDiff.Empty() {
-
-				id, comment := checkRequestParameterPropertyTypeChanged(typeDiff, formatDiff, schemaDiff)
-
-				result = append(result, prop.NewChange(
-					id,
-					[]any{p.Location, p.ParamName, typeformat.Dimension(schemaDiff), prop.FullName(), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},
-					comment,
-				).WithSources(propBaseSource, propRevisionSource))
+			if typeDiff.Empty() && formatDiff.Empty() {
+				return
 			}
+
+			id, comment := checkRequestParameterPropertyTypeChanged(typeDiff, formatDiff, schemaDiff)
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, schemaDiff, "type")
+
+			result = append(result, prop.NewChange(
+				id,
+				[]any{p.Location, p.ParamName, typeformat.Dimension(schemaDiff), prop.FullName(), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},
+				comment,
+			).WithSources(baseSource, revisionSource))
 		})
 	})
 	return result

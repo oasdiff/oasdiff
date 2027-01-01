@@ -4,14 +4,15 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/flatten/commonparams"
+	"github.com/oasdiff/oasdiff/commonparams"
+	"github.com/oasdiff/oasdiff/diff/internal/merge"
 )
 
 // ParametersContext holds the parameters of each operation as a request
 // carries them, for the checks. It differs from the parameters in PathsDiff,
 // which are compared as written, in two ways:
-//   - the parameters of a path item are merged into each of its operations, so
-//     moving a parameter between a path item and its operations is no change
+//   - path level parameters are merged into each operation of the path, so
+//     moving a parameter between the path level and an operation is no change
 //   - header parameters are matched by name ignoring case, so renaming a header
 //     in case only is no change
 type ParametersContext struct {
@@ -45,25 +46,25 @@ func (parametersContext *ParametersContext) Without(remove func(OperationPair) b
 	return &result
 }
 
-func getParametersContext(config *Config, state *state, paths, webhooks pathItemPairs) (*ParametersContext, error) {
-	operations, err := getOperationsParameters(config, state, paths, false)
+func getParametersContext(config *Config, state *state, paths, webhooks pathItemPairs, base, revision *merge.Specs) (*ParametersContext, error) {
+	operations, err := getOperationsParameters(config, state, paths, false, base, revision)
 	if err != nil {
 		return nil, err
 	}
-	webhookOperations, err := getOperationsParameters(config, state, webhooks, true)
+	webhookOperations, err := getOperationsParameters(config, state, webhooks, true, base, revision)
 	if err != nil {
 		return nil, err
 	}
 	return &ParametersContext{Operations: append(operations, webhookOperations...)}, nil
 }
 
-func getOperationsParameters(config *Config, state *state, pathItemPairs pathItemPairs, webhook bool) ([]OperationParameters, error) {
+func getOperationsParameters(config *Config, state *state, pathItemPairs pathItemPairs, webhook bool, base, revision *merge.Specs) ([]OperationParameters, error) {
 	result := []OperationParameters{}
-	for _, pair := range getOperationPairs(pathItemPairs, webhook) {
+	for _, pair := range getOperationPairs(pathItemPairs, webhook, base, revision) {
 		pathItemPair := pathItemPairs[pair.Path]
-		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, pair.Base.Parameters)
-		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, pair.Revision.Parameters)
-		paramsDiff, err := getParametersDiffByLocation(config, state, params1, params2, pathItemPair.PathParamsMap, headerNamesIgnoringCase)
+		params1 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem1.Parameters, base.CarriedParameters(pair.Base))
+		params2 := commonparams.MergeIgnoringHeaderCase(pathItemPair.PathItem2.Parameters, revision.CarriedParameters(pair.Revision))
+		paramsDiff, err := getParametersDiffByLocation(config, state, params1, params2, pathItemPair.PathParameterNames, headerNamesIgnoringCase)
 		if err != nil {
 			return nil, err
 		}
