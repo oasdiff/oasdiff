@@ -21,7 +21,7 @@ func TestNullabilitySources_ComposedWithoutChangedBranch(t *testing.T) {
 		schema.OneOf[0].Value.Enum = []any{"none"}
 	}
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	changes := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestPropertyBecameNotNullableCheck), d, checker.INFO)
 	require.Len(t, changes, 1)

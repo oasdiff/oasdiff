@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/oasdiff/oasdiff/checker/rules"
-	"github.com/oasdiff/oasdiff/utils"
 )
 
 // Level is defined in checker/rules; the aliases keep the checker package's
@@ -43,7 +43,7 @@ func GetSeverityLevels(source io.Reader) (map[string]Level, error) {
 
 	result := map[string]Level{}
 
-	validIds := utils.StringSetFromSlice(GetAllRuleIds())
+	validIds := GetAllRuleIds()
 
 	scanner := bufio.NewScanner(source)
 
@@ -58,7 +58,7 @@ func GetSeverityLevels(source io.Reader) (map[string]Level, error) {
 		}
 
 		id := frags[0]
-		if !validIds.Contains(id) {
+		if !slices.Contains(validIds, id) {
 			return nil, fmt.Errorf("invalid rule id %q on line %d", id, lineNum)
 		}
 

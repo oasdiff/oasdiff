@@ -1,0 +1,30 @@
+openapi: 3.0.0
+info:
+  title: t
+  version: "1.0"
+paths:
+  /items:
+    get:
+      parameters:
+        - name: token
+          in: query
+          example: abcdef
+          schema:
+            type: string
+            maxLength: 3
+      responses:
+        "200":
+          description: ok
+components:
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://example.com/token
+  examples:
+    a:
+      description: an example with no value
+  links:
+    b:
+      description: a link to no operation

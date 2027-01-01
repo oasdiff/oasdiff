@@ -1,0 +1,7 @@
+description: A multipleOf of zero. The finding is located at the keyword, not at the schema.
+findings:
+    - id: schema-multiple-of-not-positive
+      level: error
+      text: multipleOf must be greater than zero, got 0
+      section: components
+      location: "15:7"

@@ -1,0 +1,17 @@
+description: A required parameter and two required properties, one of them nested, have a default. Optional ones with a default and required ones without are not reported.
+findings:
+    - id: required-with-default
+      level: warning
+      text: required parameter "version" has a default value, which is never used because a required parameter must always be sent
+      section: /paths/~1x/get/parameters/0
+      location: "12:13"
+    - id: required-with-default
+      level: warning
+      text: required property "region" has a default value, which is never used because a required property must always be present
+      section: /components/schemas/User/properties/region
+      location: "32:11"
+    - id: required-with-default
+      level: warning
+      text: required property "zip" has a default value, which is never used because a required property must always be present
+      section: /components/schemas/User/properties/address/properties/zip
+      location: "43:15"

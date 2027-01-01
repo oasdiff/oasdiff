@@ -87,7 +87,7 @@ paths:
 	os.Stdin = tmpfile
 	specInfo, err := load.NewSpecInfo(openapi3.NewLoader(), load.NewSource("-"))
 	require.NoError(t, err)
-	require.Empty(t, specInfo.Version)
+	require.Empty(t, specInfo.GetVersion())
 }
 
 func TestSpecInfo_GlobOK(t *testing.T) {
@@ -152,6 +152,15 @@ func TestSpecInfo_FromData(t *testing.T) {
 	// The provided name is the source label, not a temp path.
 	require.Equal(t, "myspec.yaml", specInfo.Source.DisplayPath())
 	require.Equal(t, specInfo.Spec.Info.Version, specInfo.GetVersion())
+}
+
+func TestSpecInfo_GetVersion_NoSpecInfo(t *testing.T) {
+	var specInfo *load.SpecInfo
+	require.Empty(t, specInfo.GetVersion())
+}
+
+func TestSpecInfo_GetVersion_NoInfo(t *testing.T) {
+	require.Empty(t, (&load.SpecInfo{Spec: &openapi3.T{}}).GetVersion())
 }
 
 func TestSpecInfo_FromData_InvalidData(t *testing.T) {

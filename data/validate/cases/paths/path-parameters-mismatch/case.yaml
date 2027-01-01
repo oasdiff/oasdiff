@@ -1,0 +1,7 @@
+description: A path template with a variable that no parameter declares.
+findings:
+    - id: path-parameters-mismatch
+      level: error
+      text: 'operation GET /users/{id} must define exactly all path parameters (missing: [id])'
+      section: paths
+      location: "6:3"

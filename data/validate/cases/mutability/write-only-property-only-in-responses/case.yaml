@@ -1,0 +1,7 @@
+description: A writeOnly property in a schema that only a response uses. The finding is located at the writeOnly flag.
+findings:
+    - id: write-only-property-only-in-responses
+      level: warning
+      text: writeOnly property "secret" is only reachable from the response side, where a writeOnly property never appears; either the flag or the schema's usage is wrong
+      section: /paths/~1items/get/responses/200/content/application~1json/schema/properties/secret
+      location: "18:21"

@@ -1,0 +1,14 @@
+description: The inline-defect-same-as-component case as a JSON document, which reports the same two findings.
+findings:
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      operation: GET
+      path: /things
+      section: paths
+      location: "10:57"
+    - id: schema-type-unsupported
+      level: error
+      text: unsupported 'type' value "Bad"
+      section: components
+      location: "18:13"

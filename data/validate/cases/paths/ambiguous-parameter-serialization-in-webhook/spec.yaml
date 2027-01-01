@@ -1,0 +1,13 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+webhooks:
+  newThing:
+    post:
+      parameters:
+        - in: header
+          name: X-Batch
+          schema:
+            type: [array, string]
+            items: { type: string }
+      responses:
+        "200": { description: ok }

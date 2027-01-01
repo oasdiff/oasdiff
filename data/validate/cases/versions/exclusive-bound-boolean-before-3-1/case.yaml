@@ -1,0 +1,7 @@
+description: A boolean exclusiveMinimum, the form of OpenAPI 3.0, in a 3.1 document. The finding is located at the keyword.
+findings:
+    - id: exclusive-bound-boolean-before-3-1
+      level: error
+      text: a boolean exclusiveMinimum is for OpenAPI <3.1; since then it MUST be a number
+      section: components
+      location: "11:7"

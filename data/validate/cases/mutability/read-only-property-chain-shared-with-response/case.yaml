@@ -1,0 +1,2 @@
+description: The chain of read-only-property-through-component-chain, where a response component also uses the nested schema. Nothing is reported.
+findings: []

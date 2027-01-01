@@ -1,0 +1,7 @@
+description: One allOf branch declares a property with a default and another requires it. The finding is at the schema that combines the two, located at the default, and a schema that extends it does not repeat it.
+findings:
+    - id: required-with-default
+      level: warning
+      text: required property "size" has a default value, which is never used because a required property must always be present
+      section: /components/schemas/Item/properties/size
+      location: "11:11"

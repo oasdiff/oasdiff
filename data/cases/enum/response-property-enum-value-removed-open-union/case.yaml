@@ -1,0 +1,100 @@
+description: A value removed from the enum of a response property that another anyOf branch still accepts is info, as any value removed from a response enum is.
+changes:
+    - id: response-property-any-of-removed
+      level: info
+      text: 'removed `subschema #2` from the `openedInRevision` response property `anyOf` list for the response status `200`'
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "53:25"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `3.00` enum value from the `numberAcceptsInt/anyOf[#/components/schemas/IntEnum]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "118:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `3.50` enum value from the `integerRejectsFloat/anyOf[#/components/schemas/FloatEnum]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "121:24"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `c` enum value from the `formatSibling/anyOf[#/components/schemas/FormatSibling]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "97:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `c` enum value from the `integerSibling/anyOf[#/components/schemas/IntegerSibling]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "91:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: 'removed the `c` enum value from the `mixed1Open/anyOf[#/components/schemas/Mixed]` response property for the response status `200` (shared schema: `Mixed`, also at `mixed2Closed/anyOf[#/components/schemas/Mixed]`)'
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "112:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `c` enum value from the `oneOfSibling/oneOf[#/components/schemas/OneOfSibling]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "103:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `c` enum value from the `open/anyOf[#/components/schemas/Open]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "88:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: 'removed the `c` enum value from the `openInline/anyOf[subschema #1]` response property for the response status `200`'
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "24:38"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `c` enum value from the `openedInRevision/anyOf[#/components/schemas/OpenedInRevision]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "106:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `c` enum value from the `patternSibling/anyOf[#/components/schemas/PatternSibling]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "94:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: 'removed the `c` enum value from the `shared1Open/anyOf[#/components/schemas/Shared]` response property for the response status `200` (shared schema: `Shared`, also at `shared2Direct`)'
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "109:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: 'removed the `c` enum value from the `twice1Open/anyOf[#/components/schemas/Twice]` response property for the response status `200` (shared schema: `Twice`, also at `twice2Open/anyOf[#/components/schemas/Twice]`)'
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "115:20"
+    - id: response-property-enum-value-removed
+      level: info
+      text: removed the `c` enum value from the `writeOnlySibling/anyOf[#/components/schemas/WriteOnlySibling]` response property for the response status `200`
+      operation: GET
+      operationId: getTask
+      path: /tasks
+      base: "100:20"

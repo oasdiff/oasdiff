@@ -29,7 +29,9 @@ func (enumDiff *EnumDiff) Empty() bool {
 		return true
 	}
 
-	return len(enumDiff.Added) == 0 &&
+	return !enumDiff.EnumAdded &&
+		!enumDiff.EnumDeleted &&
+		len(enumDiff.Added) == 0 &&
 		len(enumDiff.Deleted) == 0
 }
 

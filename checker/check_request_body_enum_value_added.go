@@ -20,7 +20,7 @@ func RequestBodyEnumValueAddedCheck(diffReport *diff.Diff, config *Config) Chang
 		for _, enumVal := range values.AddedEnumValues(info.SchemaDiff) {
 			baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
 			result = append(result, info.NewChange(RequestBodyEnumValueAddedId, []any{enumVal}, "").
-				WithSources(baseSource, revisionSource))
+				WithSources(baseSource, revisionSource).WithAdjustments(info.AddedEnumValueAdjustments(enumVal)))
 		}
 	})
 

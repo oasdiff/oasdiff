@@ -1,0 +1,29 @@
+description: An operation declared under a second path of its endpoint takes the path parameter as the second path declares it.
+changes:
+    - id: request-parameter-type-changed
+      level: error
+      text: for the `path` request parameter `id`, the `type` was changed from `string` to `integer`
+      operation: POST
+      path: /pet/{id}
+      base: "6:55"
+      revision: "11:58"
+diff:
+    paths:
+        modified:
+            /pet/{id}:
+                operations:
+                    modified:
+                        POST:
+                            parameters:
+                                modified:
+                                    path:
+                                        id:
+                                            name:
+                                                from: id
+                                                to: petId
+                                            schema:
+                                                type:
+                                                    added:
+                                                        - integer
+                                                    deleted:
+                                                        - string

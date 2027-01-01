@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /x:
+    get:
+      responses: { "200": { description: ok } }
+components:
+  schemas:
+    Thing:
+      type: object
+      properties:
+        ok:
+          type: [string, "null"]
+          format: uuid
+        bad:
+          type: [integer, "null"]
+          format: uuid

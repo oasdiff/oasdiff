@@ -34,7 +34,7 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, config *Config)
 					id,
 					[]any{enumVal, propName},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).WithSources(baseSource, revisionSource).WithAdjustments(p.RemovedEnumValueAdjustments(enumVal)))
 			}
 
 			for _, enumVal := range values.AddedEnumValues(p.PropertyDiff) {
@@ -43,7 +43,7 @@ func RequestPropertyEnumValueUpdatedCheck(diffReport *diff.Diff, config *Config)
 					RequestPropertyEnumValueAddedId,
 					[]any{enumVal, propName},
 					"",
-				).WithSources(baseSource, revisionSource))
+				).WithSources(baseSource, revisionSource).WithAdjustments(p.AddedEnumValueAdjustments(enumVal)))
 			}
 		})
 	})

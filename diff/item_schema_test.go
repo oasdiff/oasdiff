@@ -21,7 +21,7 @@ func TestDiff_ItemSchema(t *testing.T) {
 	s2, err := load.NewSpecInfo(loader, load.NewSource("../data/item-schema/revision.yaml"))
 	require.NoError(t, err)
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 
 	requestItem := d.PathsDiff.Modified["/ingest"].OperationsDiff.Modified["POST"].

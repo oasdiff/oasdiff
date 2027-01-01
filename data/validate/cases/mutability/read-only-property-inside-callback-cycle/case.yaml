@@ -1,0 +1,7 @@
+description: A callback whose operation has the same callback again. The readOnly property in the request of the callback is reported once.
+findings:
+    - id: read-only-property-only-in-requests
+      level: warning
+      text: readOnly property "id" is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong
+      section: /components/schemas/Item/properties/id
+      location: "30:11"

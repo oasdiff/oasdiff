@@ -1,0 +1,8 @@
+description: A value added to the enum of a parameter that another anyOf branch already accepted is info, as any value added to a request enum is.
+changes:
+    - id: request-parameter-property-enum-value-added
+      level: info
+      text: 'added the enum value `bird` to the property `anyOf[subschema #1]` of the `query` request parameter `kind`'
+      operation: GET
+      path: /pets
+      revision: "12:34"

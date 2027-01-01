@@ -9,8 +9,72 @@ permissions:
   contents: write
 
 jobs:
+  large-spec:
+    name: Compare two versions of a large public spec
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Two versions of the GitHub REST API description, 14 MB each, two weeks
+      # apart. The fixtures of the test suite are small, and a mistake in the
+      # code that every comparison passes through can show only on a spec of
+      # this size: a hang, a result that differs between runs, or a change
+      # reported where there is none.
+      SPEC_URL: https://raw.githubusercontent.com/github/rest-api-description
+      SPEC_FILE: descriptions/api.github.com/api.github.com.json
+      BASE_COMMIT: 5934ebca406bd984e86bd48161b45b04958d7cc7
+      REVISION_COMMIT: f6e4f83cce295bae027f1e53bb6d36c97c945f5e
+      # A run takes about 2 seconds on a laptop.
+      TIME_LIMIT: 20s
+    steps:
+
+    - name: Check out code
+      uses: actions/checkout@v7
+
+    - uses: actions/setup-go@v7
+      with:
+        go-version: '1.27'
+
+    - run: go build -o oasdiff .
+
+    - name: Download the specs
+      run: |
+        curl -fsSL --retry 3 -o base.json "$SPEC_URL/$BASE_COMMIT/$SPEC_FILE"
+        curl -fsSL --retry 3 -o revision.json "$SPEC_URL/$REVISION_COMMIT/$SPEC_FILE"
+
+    - name: A spec has no diff with itself
+      run: |
+        for spec in base.json revision.json; do
+          timeout "$TIME_LIMIT" ./oasdiff diff -f json "$spec" "$spec" > same.out
+          if [ "$(cat same.out)" != "{}" ]; then
+            echo "::error::the diff of $spec with itself is not empty"
+            head -c 2000 same.out
+            exit 1
+          fi
+        done
+
+    - name: diff gives the same result on every run, within the time limit
+      run: |
+        for run in 1 2 3; do
+          timeout "$TIME_LIMIT" ./oasdiff diff -f yaml base.json revision.json > "diff-$run.out"
+        done
+        test -s diff-1.out
+        cmp diff-1.out diff-2.out
+        cmp diff-2.out diff-3.out
+
+    - name: changelog gives the same result on every run, within the time limit
+      run: |
+        for run in 1 2 3; do
+          timeout "$TIME_LIMIT" ./oasdiff changelog -f json base.json revision.json > "changelog-$run.out"
+        done
+        test -s changelog-1.out
+        cmp changelog-1.out changelog-2.out
+        cmp changelog-2.out changelog-3.out
+
   build:
     name: GoReleaser build
+    # nothing is built or published from a tag that fails the comparison
+    needs: large-spec
     runs-on: ubuntu-latest
 
     steps:
@@ -56,7 +120,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"

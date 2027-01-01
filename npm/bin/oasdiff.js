@@ -20,7 +20,7 @@ const platformPackages = {
 const platform = `${process.platform}-${process.arch}`
 const platformPackage = platformPackages[platform]
 if (!platformPackage) {
-  console.error(`oasdiff: no binary is published for ${platform}. See https://github.com/oasdiff/oasdiff#installation for other ways to install.`)
+  console.error(`oasdiff: no binary is published for ${platform}. See https://github.com/oasdiff/oasdiff/blob/main/docs/INSTALL.md for other ways to install.`)
   process.exit(1)
 }
 

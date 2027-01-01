@@ -1,0 +1,33 @@
+description: 'A spec that breaks four rules of different kinds: one of two fields is required, exactly one of two fields is allowed, a required field of an OAuth flow is missing, and an example violates its schema.'
+findings:
+    - id: example-violates-schema
+      level: info
+      text: |
+        invalid example: maximum string length is 3
+        Schema:
+          {
+            "maxLength": 3,
+            "type": "string"
+          }
+
+        Value:
+          "abcdef"
+      operation: GET
+      path: /items
+      section: paths
+      location: "11:11"
+    - id: oauth-flow-scopes-required
+      level: error
+      text: field 'scopes' is missing
+      section: components
+      location: "23:9"
+    - id: value-or-external-value-required
+      level: error
+      text: no value or externalValue field
+      section: components
+      location: "26:5"
+    - id: operation-id-or-operation-ref-required
+      level: error
+      text: missing operationId or operationRef on link
+      section: components
+      location: "29:5"

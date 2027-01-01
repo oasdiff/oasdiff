@@ -1,0 +1,9 @@
+description: A value removed from the enum of a parameter that another anyOf branch still accepts is info, with a comment.
+changes:
+    - id: request-parameter-property-enum-value-removed
+      level: info
+      text: 'removed the enum value `bird` from the property `anyOf[subschema #1]` of the `query` request parameter `kind`'
+      comment: Another `anyOf` branch still accepts the value, so a request that sends it remains valid.
+      operation: GET
+      path: /pets
+      base: "12:34"

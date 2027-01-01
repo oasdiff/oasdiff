@@ -1,0 +1,7 @@
+description: A parameter of a callback operation whose type is array or integer.
+findings:
+    - id: ambiguous-parameter-serialization
+      level: warning
+      text: 'parameter "attempt" mixes a structured type with a scalar (array, integer): its serialization is ambiguous'
+      section: /paths/~1subscribe/post/callbacks/onEvent/{$request.body#~1url}/post/parameters/0
+      location: "14:21"

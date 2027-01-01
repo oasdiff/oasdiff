@@ -1,0 +1,9 @@
+description: One operation declares the same parameter, by name and location, twice, which the specification forbids.
+findings:
+    - id: duplicate-parameter
+      level: error
+      text: more than one "query" parameter has name "limit"
+      operation: GET
+      path: /pets
+      section: paths
+      location: "13:11"

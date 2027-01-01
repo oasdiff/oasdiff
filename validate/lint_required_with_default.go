@@ -35,16 +35,12 @@ func lintRequiredWithDefault(spec *openapi3.T, source string) formatters.Finding
 		return nil
 	})
 
-	// Required schema properties with a default. A schema's `required` lists
-	// property names; the default lives on each property's own schema.
+	// Required schema properties with a default. The required list and the
+	// declaration with the default can be in different allOf branches.
 	_ = spec.WalkSchemas(func(jsonPointer string, ref *openapi3.SchemaRef) error {
-		s := ref.Value // WalkSchemas guarantees ref and ref.Value are non-nil
-		for _, name := range s.Required {
-			prop, ok := s.Properties[name]
-			if !ok || prop.Value == nil || prop.Value.Default == nil {
-				continue
-			}
-			line, column := schemaFieldLocation(prop.Value, "default")
+		hasDefault := func(property *openapi3.Schema) bool { return property.Default != nil }
+		for name, property := range requiredDeclarations(ref.Value, hasDefault) {
+			line, column := schemaFieldLocation(property, "default")
 			findings = append(findings, newRequiredWithDefaultFinding(
 				fmt.Sprintf("required property %q has a default value, which is never used because a required property must always be present", name),
 				jsonPointer+"/properties/"+name, name, line, column, source))

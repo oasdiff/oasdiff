@@ -79,15 +79,15 @@ type SchemaDiff struct {
 	SchemaDialectDiff                *ValueDiff             `json:"$schema,omitempty" yaml:"$schema,omitempty"`
 	CommentDiff                      *ValueDiff             `json:"$comment,omitempty" yaml:"$comment,omitempty"`
 
-	// Derived pattern recognitions, not OpenAPI keywords. They reinterpret the
-	// type/oneOf/properties/required changes above for the checker so it can
-	// avoid field-level false positives on single<->oneOf and
-	// object<->oneOf-wrapping transitions. Additive: the raw shape change is
-	// still reported in the real fields; these only add the interpretation the
-	// checker reads.
-	ListOfTypesDiff      *ListOfTypesDiff      `json:"listOfTypes,omitempty" yaml:"listOfTypes,omitempty"`
-	OneOfWrappingDiff    *OneOfWrappingDiff    `json:"oneOfWrapping,omitempty" yaml:"oneOfWrapping,omitempty"`
-	NullableWrappingDiff *NullableWrappingDiff `json:"nullableWrapping,omitempty" yaml:"nullableWrapping,omitempty"`
+	// Pattern recognitions, not OpenAPI keywords. They interpret the type,
+	// oneOf, properties and required changes above for the checker, so that it
+	// can avoid field-level false positives on single<->oneOf and
+	// object<->oneOf-wrapping transitions. Each one is set only together with
+	// the changes it interprets, which the output shows, so it is excluded
+	// from the output.
+	ListOfTypesDiff      *ListOfTypesDiff      `json:"-" yaml:"-"`
+	OneOfWrappingDiff    *OneOfWrappingDiff    `json:"-" yaml:"-"`
+	NullableWrappingDiff *NullableWrappingDiff `json:"-" yaml:"-"`
 
 	// Base and Revision point to the compared schema objects for reference in checkers
 	Base     *openapi3.Schema `json:"-" yaml:"-"`
@@ -100,15 +100,19 @@ type SchemaDiff struct {
 	RevisionComponent string `json:"-" yaml:"-"`
 }
 
-// Empty indicates whether a change was found in this element. The schema
-// objects and their names are context rather than a change, so they are
-// excluded from the comparison and a diff carrying nothing else is empty.
+// Empty indicates whether a change was found in this element. The pattern
+// recognitions, the schema objects and their names are context rather than a
+// change, so they are excluded from the comparison and a diff carrying nothing
+// else is empty.
 func (diff *SchemaDiff) Empty() bool {
 	return diff == nil || *diff == SchemaDiff{
-		Base:              diff.Base,
-		Revision:          diff.Revision,
-		BaseComponent:     diff.BaseComponent,
-		RevisionComponent: diff.RevisionComponent,
+		ListOfTypesDiff:      diff.ListOfTypesDiff,
+		OneOfWrappingDiff:    diff.OneOfWrappingDiff,
+		NullableWrappingDiff: diff.NullableWrappingDiff,
+		Base:                 diff.Base,
+		Revision:             diff.Revision,
+		BaseComponent:        diff.BaseComponent,
+		RevisionComponent:    diff.RevisionComponent,
 	}
 }
 

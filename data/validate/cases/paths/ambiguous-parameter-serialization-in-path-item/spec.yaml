@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /a:
+    parameters:
+      - in: query
+        name: token
+        schema:
+          type: [object, boolean]
+    get:
+      responses:
+        "200": { description: ok }

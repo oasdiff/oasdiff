@@ -1,0 +1,15 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /x:
+    get:
+      responses: { "200": { description: ok } }
+components:
+  schemas:
+    BadRange:         { type: integer, minimum: 10, maximum: 5 }
+    BadLength:        { type: string, minLength: 10, maxLength: 5 }
+    BadItems:         { type: array, items: { type: string }, minItems: 5, maxItems: 2 }
+    BadProps:         { type: object, minProperties: 5, maxProperties: 2 }
+    EmptyEnum:        { type: string, enum: [] }
+    EmptyAllOf:       { allOf: [] }
+    ConstOutsideEnum: { type: string, enum: [x, y], const: z }

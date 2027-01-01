@@ -1,0 +1,9 @@
+description: A header that declares allowReserved, which applies to query parameters only. The finding is located at the field, not at the header.
+findings:
+    - id: allow-reserved-forbidden
+      level: error
+      text: header 'allowReserved' MUST NOT be used, it only applies to query parameters
+      operation: GET
+      path: /items
+      section: paths
+      location: "13:15"

@@ -1,0 +1,7 @@
+description: Only a request uses the schema, so the response side has nothing to report, and the readOnly property is reported as only reachable from requests.
+findings:
+    - id: read-only-property-only-in-requests
+      level: warning
+      text: readOnly property "id" is only reachable from the request side, where a readOnly property never appears; either the flag or the schema's usage is wrong
+      section: /components/schemas/Pet/properties/id
+      location: "24:11"

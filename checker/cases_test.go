@@ -1,15 +1,14 @@
 package checker_test
 
 import (
-	"bytes"
 	"fmt"
-	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/internal/testcases"
 	"github.com/oasdiff/oasdiff/load"
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v3"
@@ -21,6 +20,9 @@ import (
 //	base.yaml      the spec before the change
 //	revision.yaml  the spec after it
 //	case.yaml      what the case shows, and the changes oasdiff reports
+//
+// A case that is about the diff also states the diff, under diff. To add it
+// to a case, write "diff: {}" and refresh the expected results.
 //
 // A case with the composed option has more specs on a side, each in a file
 // whose name begins with base or revision.
@@ -47,6 +49,10 @@ type testCase struct {
 	// A pointer, so that an empty list, where flattening leaves nothing to
 	// report, is written and not taken for a list left out.
 	Flattened *[]expectedChange `yaml:"flattened,omitempty"`
+	// Diff is what "oasdiff diff" reports, without the endpoints, which
+	// repeat the paths. It is stated by a case that is about the diff, and
+	// left out by the others, whose diff is not checked.
+	Diff any `yaml:"diff,omitempty"`
 }
 
 // caseOptions are the options a case runs with, each named after its flag
@@ -95,43 +101,36 @@ type expectedChange struct {
 }
 
 func TestCases(t *testing.T) {
-	// Found by their base spec, so that a case with no case.yaml fails and is
-	// not passed over.
-	baseFiles, err := filepath.Glob(filepath.Join(casesDir, "*", "*", "base.yaml"))
-	require.NoError(t, err)
-	require.NotEmpty(t, baseFiles, "no cases found under %s", casesDir)
+	testcases.Run(t, casesDir, "base.yaml", func(t *testing.T, dir string) {
+		expected := testcases.Read[testCase](t, dir)
+		require.NotEmpty(t, expected.Description, "a case says what it shows")
 
-	for _, baseFile := range baseFiles {
-		dir := filepath.Dir(baseFile)
-		caseFile := filepath.Join(dir, "case.yaml")
-		name, err := filepath.Rel(casesDir, dir)
-		require.NoError(t, err)
+		changes := caseChanges(t, dir, expected.Options)
+		flattened := withoutLocations(caseChanges(t, dir, expected.Options, load.WithFlattenAllOf()))
 
-		t.Run(name, func(t *testing.T) {
-			expected := readCase(t, caseFile)
-			require.NotEmpty(t, expected.Description, "a case says what it shows")
+		var reported any
+		if expected.Diff != nil {
+			reported = caseDiffAsYAML(t, dir, expected.Options)
+		}
 
-			changes := caseChanges(t, dir, expected.Options)
-			flattened := withoutLocations(caseChanges(t, dir, expected.Options, load.WithFlattenAllOf()))
-
-			if os.Getenv("UPDATE_CASES") != "" {
-				expected.Changes, expected.Flattened = changes, nil
-				if !slices.Equal(withoutLocations(changes), flattened) {
-					expected.Flattened = &flattened
-				}
-				writeCase(t, caseFile, expected)
-				return
+		if testcases.Updating() {
+			expected.Changes, expected.Flattened, expected.Diff = changes, nil, reported
+			if !slices.Equal(withoutLocations(changes), flattened) {
+				expected.Flattened = &flattened
 			}
+			testcases.Write(t, dir, expected)
+			return
+		}
 
-			require.Equal(t, expected.Changes, changes)
-			if expected.Flattened == nil {
-				require.Equal(t, withoutLocations(expected.Changes), flattened, "with allOf flattened")
-			} else {
-				require.Equal(t, *expected.Flattened, flattened, "with allOf flattened")
-				require.NotEqual(t, withoutLocations(expected.Changes), *expected.Flattened, "flattened repeats changes: leave it out")
-			}
-		})
-	}
+		require.Equal(t, expected.Changes, changes)
+		require.Equal(t, expected.Diff, reported, "diff")
+		if expected.Flattened == nil {
+			require.Equal(t, withoutLocations(expected.Changes), flattened, "with allOf flattened")
+		} else {
+			require.Equal(t, *expected.Flattened, flattened, "with allOf flattened")
+			require.NotEqual(t, withoutLocations(expected.Changes), *expected.Flattened, "flattened repeats changes: leave it out")
+		}
+	})
 }
 
 // caseChanges compares the specs of the case in dir with every check, under
@@ -175,9 +174,28 @@ func caseDiff(t *testing.T, dir string, options caseOptions, loadOptions []load.
 
 	base := loadCaseSpec(t, filepath.Join(dir, "base.yaml"), loadOptions...)
 	revision := loadCaseSpec(t, filepath.Join(dir, "revision.yaml"), loadOptions...)
-	diffReport, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+	diffReport, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 	return diffReport
+}
+
+// caseDiffAsYAML returns the diff of the case in dir as "oasdiff diff" prints
+// it in YAML, without the endpoints.
+func caseDiffAsYAML(t *testing.T, dir string, options caseOptions) any {
+	t.Helper()
+
+	diffReport := caseDiff(t, dir, options, options.load())
+	if diffReport.Empty() {
+		return map[string]any{}
+	}
+	withoutEndpoints := *diffReport
+	withoutEndpoints.EndpointsDiff = nil
+
+	data, err := yaml.Marshal(withoutEndpoints)
+	require.NoError(t, err)
+	var result any
+	require.NoError(t, yaml.Unmarshal(data, &result))
+	return result
 }
 
 func loadCaseSpec(t *testing.T, file string, options ...load.Option) *load.SpecInfo {
@@ -223,26 +241,4 @@ func withoutLocations(changes []expectedChange) []expectedChange {
 		result[i].Base, result[i].Revision = "", ""
 	}
 	return result
-}
-
-func readCase(t *testing.T, file string) testCase {
-	t.Helper()
-	data, err := os.ReadFile(file)
-	require.NoError(t, err)
-
-	var result testCase
-	decoder := yaml.NewDecoder(bytes.NewReader(data))
-	decoder.KnownFields(true)
-	require.NoError(t, decoder.Decode(&result), file)
-	return result
-}
-
-func writeCase(t *testing.T, file string, c testCase) {
-	t.Helper()
-	if c.Changes == nil {
-		c.Changes = []expectedChange{}
-	}
-	data, err := yaml.Marshal(c)
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(file, data, 0o644))
 }

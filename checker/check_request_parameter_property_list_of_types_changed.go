@@ -14,7 +14,7 @@ func RequestParameterPropertyListOfTypesChangedCheck(diffReport *diff.Diff, conf
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
 		param := p.ParamDiff.Revision
-		if param == nil || p.ParamDiff.SchemaDiff == nil {
+		if param == nil || p.SchemaDiff == nil {
 			return
 		}
 

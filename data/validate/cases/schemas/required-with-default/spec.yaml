@@ -1,0 +1,45 @@
+openapi: 3.0.0
+info: { title: t, version: "1" }
+paths:
+  /x:
+    get:
+      parameters:
+        - name: version        # required + default -> flag
+          in: query
+          required: true
+          schema:
+            type: string
+            default: v1
+        - name: page           # optional + default -> ok
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: id             # required, no default -> ok
+          in: query
+          required: true
+          schema:
+            type: string
+      responses: { "200": { description: ok } }
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        region:                # required + default -> flag
+          type: string
+          default: us-east-1
+        name:                  # required, no default -> ok
+          type: string
+        note:                  # optional + default -> ok
+          type: string
+          default: ""
+        address:               # nested object; its required prop + default -> flag (recursive)
+          type: object
+          properties:
+            zip:
+              type: string
+              default: "00000"
+          required: [zip]
+      required: [region, name, address]

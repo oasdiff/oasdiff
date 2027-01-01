@@ -1,8 +1,8 @@
-description: The required list is Shared's own, so the change is at the properties that hold Shared, as in the response check.
+description: A request property that became required is reported at the property, so the other place is the same property under right.
 changes:
     - id: request-property-became-required
       level: error
-      text: 'the request property `left/id` became required (shared schema: `Shared`, also at `right`)'
+      text: 'the request property `left/id` became required (shared schema: `Shared`, also at `right/id`)'
       operation: POST
       path: /example
       revision: "28:11"

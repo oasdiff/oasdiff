@@ -214,7 +214,7 @@ func TestBoundCellsFire(t *testing.T) {
 		base := boundCellDoc(t, cell, pair[0])
 		revision := boundCellDoc(t, cell, pair[1])
 
-		d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+		d, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 		require.NoError(t, err, cell.id)
 		changes := checker.CheckBackwardCompatibilityUntilLevel(config, d, checker.INFO)
 
@@ -278,7 +278,7 @@ func exclusiveBoolDoc(set *bool) *load.SpecInfo {
 
 func exclusiveBoolChanges(t *testing.T, base, revision *bool) checker.Changes {
 	t.Helper()
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), exclusiveBoolDoc(base), exclusiveBoolDoc(revision))
+	d, err := diff.Get(diff.NewConfig(), exclusiveBoolDoc(base).Spec, exclusiveBoolDoc(revision).Spec)
 	require.NoError(t, err)
 	return checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO)
 }

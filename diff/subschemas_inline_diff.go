@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/utils"
 )
 
 // getSubschemasInlineDiff compares inline subschemas
@@ -185,12 +184,11 @@ func matchByTitle(addedIdx, deletedIdx []int, schemaRefs1, schemaRefs2 openapi3.
 	addedMatched := map[int]int{}
 	deletedMatched := map[int]int{}
 
-	matchedTitles := utils.StringSet{}
-	matchedTitles.Add("") // empty title is not allowed
+	matchedTitles := map[string]bool{"": true} // an empty title matches nothing
 
 	for _, addedId := range addedIdx {
 		title := schemaValue(schemaRefs2[addedId]).Title
-		if matchedTitles.Contains(title) {
+		if matchedTitles[title] {
 			// title already matched, skip
 			continue
 		}
@@ -198,7 +196,7 @@ func matchByTitle(addedIdx, deletedIdx []int, schemaRefs1, schemaRefs2 openapi3.
 			if title == schemaValue(schemaRefs1[deletedId]).Title {
 				addedMatched[addedId] = deletedId
 				deletedMatched[deletedId] = addedId
-				matchedTitles.Add(title)
+				matchedTitles[title] = true
 				break
 			}
 		}

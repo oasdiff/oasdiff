@@ -1,0 +1,8 @@
+description: additionalOperations holds a method that has a field of its own in the path item. The finding is located at the additionalOperations field.
+findings:
+    - id: additional-operations-duplicate-method
+      level: error
+      text: additionalOperations key "GET" duplicates a fixed path item field
+      path: /pets
+      section: paths
+      location: "11:5"

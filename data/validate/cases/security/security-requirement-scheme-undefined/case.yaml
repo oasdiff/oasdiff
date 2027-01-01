@@ -1,0 +1,9 @@
+description: An operation's security requirement names a scheme that is not defined. The finding is located at the operation's security field.
+findings:
+    - id: security-requirement-scheme-undefined
+      level: error
+      text: security requirement /paths/~1pets/get/security/0/apiKey refers to undefined security scheme "apiKey"
+      operation: GET
+      path: /pets
+      section: paths
+      location: "8:7"

@@ -1,0 +1,17 @@
+description: 'Three security schemes, each with a defect of its own: an unknown type, an unknown http scheme, and an apiKey with an unknown in.'
+findings:
+    - id: security-scheme-type-invalid
+      level: error
+      text: security scheme 'type' can't be "bogus"
+      section: components
+      location: "9:7"
+    - id: security-scheme-http-scheme-invalid
+      level: error
+      text: security scheme of type 'http' has invalid 'scheme' value "not a token"
+      section: components
+      location: "12:7"
+    - id: security-scheme-apikey-in-invalid
+      level: error
+      text: security scheme of type 'apiKey' should have 'in'. It can be 'query', 'header' or 'cookie', not "bogus"
+      section: components
+      location: "16:7"

@@ -21,7 +21,7 @@ changes:
       base: "71:11"
     - id: request-parameter-removed
       level: error
-      text: deleted the `header` request parameter `X-Signature`
+      text: removed the `header` request parameter `X-Signature`
       comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was required, so a consumer may rely on it.'
       operation: POST
       path: webhook:orderUpdated
@@ -61,14 +61,14 @@ changes:
       base: "21:11"
     - id: request-parameter-removed
       level: warning
-      text: deleted the `header` request parameter `X-Signature`
+      text: removed the `header` request parameter `X-Signature`
       comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
       operation: POST
       path: /orders
       base: "12:11"
     - id: request-parameter-removed
       level: warning
-      text: deleted the `header` request parameter `X-Trace`
+      text: removed the `header` request parameter `X-Trace`
       comment: This is a warning because some clients may return an error when receiving an unexpected parameter. It is recommended to deprecate the parameter first.
       operation: POST
       path: /orders
@@ -134,7 +134,7 @@ changes:
       base: "71:11"
     - id: request-parameter-removed
       level: info
-      text: deleted the `header` request parameter `X-Trace`
+      text: removed the `header` request parameter `X-Trace`
       comment: 'The operation is a webhook: the API provider sends its request and the API consumer receives it. The removed element was optional, so a consumer could not rely on it.'
       operation: POST
       path: webhook:orderUpdated

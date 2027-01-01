@@ -22,9 +22,10 @@ var webhookUnknownEffects = map[string]struct {
 	RequestParameterPropertyRemovedId: {ERR, "a consumer may rely on a required parameter property; an optional one is info"},
 	RequestPropertyRemovedWithDeprecationId: {INFO, "the deprecation was honored (sanctioned guard), " +
 		"as for response-required-property-removed-with-deprecation"},
-	RequestParameterPatternChangedId:      {WARN, "a changed pattern may accept or reject old values; response-property-pattern-changed is a warning too"},
-	RequestPropertyPatternChangedId:       {WARN, "same as request-parameter-pattern-changed"},
-	RequestParameterPropertyTypeChangedId: {WARN, "the warning comes from the ways a parameter object can be serialized, which do not depend on the side"},
+	RequestParameterPropertyRemovedWithDeprecationId: {INFO, "same as request-property-removed-with-deprecation"},
+	RequestParameterPatternChangedId:                 {WARN, "a changed pattern may accept or reject old values; response-property-pattern-changed is a warning too"},
+	RequestPropertyPatternChangedId:                  {WARN, "same as request-parameter-pattern-changed"},
+	RequestParameterPropertyTypeChangedId:            {WARN, "the warning comes from the ways a parameter object can be serialized, which do not depend on the side"},
 	RequestBodyWrappedInOneOfOriginalPreservedId: {WARN, "whether the alternatives overlap is unknown on either side; " +
 		"response-body-wrapped-in-one-of-original-preserved is a warning too"},
 	RequestBodyPrefixItemsAddedId:       {WARN, "the response-side prefixItems rules are warnings too"},

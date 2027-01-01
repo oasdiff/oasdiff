@@ -11,4 +11,4 @@
 # GET /deprecated/.* deprecated
 
 # Ignore header parameter changes that are known-safe in your repo:
-# deleted the `header` request parameter `X-Internal-Trace`
+# removed the `header` request parameter `X-Internal-Trace`

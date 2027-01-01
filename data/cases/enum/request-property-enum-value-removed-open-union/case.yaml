@@ -1,0 +1,104 @@
+description: A value removed from the enum of a request property that another anyOf branch still accepts is info, with a comment. Where no branch accepts it, the removal is an error.
+changes:
+    - id: request-property-any-of-removed
+      level: error
+      text: 'removed `subschema #2` from the `openedInRevision` request property `anyOf` list'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "51:23"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `3.50` of the request property `integerRejectsFloat/anyOf[#/components/schemas/FloatEnum]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "122:24"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `formatSibling/anyOf[#/components/schemas/FormatSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "98:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `integerSibling/anyOf[#/components/schemas/IntegerSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "92:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: 'removed the enum value `c` of the request property `mixed1Open/anyOf[#/components/schemas/Mixed]` (shared schema: `Mixed`, also at `mixed2Closed/anyOf[#/components/schemas/Mixed]`)'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "113:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `oneOfSibling/oneOf[#/components/schemas/OneOfSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "104:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `openedInRevision/anyOf[#/components/schemas/OpenedInRevision]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "107:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `patternSibling/anyOf[#/components/schemas/PatternSibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "95:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: 'removed the enum value `c` of the request property `shared1Open/anyOf[#/components/schemas/Shared]` (shared schema: `Shared`, also at `shared2Direct`)'
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "110:20"
+    - id: request-property-enum-value-removed
+      level: error
+      text: removed the enum value `c` of the request property `writeOnlySibling/anyOf[#/components/schemas/WriteOnlySibling]`
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "101:20"
+    - id: request-property-enum-value-removed
+      level: info
+      text: removed the enum value `3.00` of the request property `numberAcceptsInt/anyOf[#/components/schemas/IntEnum]`
+      comment: Another `anyOf` branch still accepts the value, so a request that sends it remains valid.
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "119:20"
+    - id: request-property-enum-value-removed
+      level: info
+      text: removed the enum value `c` of the request property `open/anyOf[#/components/schemas/Open]`
+      comment: Another `anyOf` branch still accepts the value, so a request that sends it remains valid.
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "89:20"
+    - id: request-property-enum-value-removed
+      level: info
+      text: 'removed the enum value `c` of the request property `openInline/anyOf[subschema #1]`'
+      comment: Another `anyOf` branch still accepts the value, so a request that sends it remains valid.
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "22:36"
+    - id: request-property-enum-value-removed
+      level: info
+      text: 'removed the enum value `c` of the request property `twice1Open/anyOf[#/components/schemas/Twice]` (shared schema: `Twice`, also at `twice2Open/anyOf[#/components/schemas/Twice]`)'
+      comment: Another `anyOf` branch still accepts the value, so a request that sends it remains valid.
+      operation: POST
+      operationId: createTask
+      path: /tasks
+      base: "116:20"

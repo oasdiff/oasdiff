@@ -45,7 +45,7 @@ func parameterPositionsSpec(t *testing.T, param *openapi3.Parameter, pathLevel b
 
 func parameterFindings(t *testing.T, base, revision *load.SpecInfo) []parameterFinding {
 	t.Helper()
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), base, revision)
+	d, err := diff.Get(diff.NewConfig(), base.Spec, revision.Spec)
 	require.NoError(t, err)
 	result := []parameterFinding{}
 	for _, change := range checker.CheckBackwardCompatibilityUntilLevel(allChecksConfig(), d, checker.INFO) {
@@ -131,7 +131,7 @@ func TestRequestParameterWebhookPathLevel(t *testing.T) {
 		s.Spec.Webhooks["newPet"].Parameters = openapi3.Parameters{{Value: limitParameter(required, nil)}}
 		return s
 	}
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), spec(false), spec(true))
+	d, err := diff.Get(diff.NewConfig(), spec(false).Spec, spec(true).Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterRequiredValueUpdatedCheck), d, checker.INFO)
 	require.Len(t, errs, 1)
@@ -162,7 +162,7 @@ func TestRequestParameterPathLevelSource(t *testing.T) {
 	require.NoError(t, err)
 	s2.Spec.Paths.Value("/api/v1.0/groups").Parameters = nil
 
-	d, err := diff.GetFromSpecInfo(diff.NewConfig(), s1, s2)
+	d, err := diff.Get(diff.NewConfig(), s1.Spec, s2.Spec)
 	require.NoError(t, err)
 	errs := checker.CheckBackwardCompatibilityUntilLevel(singleCheckConfig(checker.RequestParameterRemovedCheck), d, checker.INFO)
 	require.Len(t, errs, 1)

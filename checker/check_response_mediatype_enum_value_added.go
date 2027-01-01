@@ -20,8 +20,8 @@ func ResponseMediaTypeEnumValueAddedCheck(diffReport *diff.Diff, config *Config)
 	diffwalk.WalkModifiedResponseSchemas(diffReport, config, func(info diffwalk.MediaTypeInfo) {
 		for _, enumVal := range values.AddedEnumValues(info.SchemaDiff) {
 			baseSource, revisionSource := location.SchemaAddedItemSources(info.OpInfo, info.SchemaDiff, "enum", fmt.Sprintf("%v", enumVal))
-			result = append(result, info.NewChange(ResponseMediaTypeEnumValueAddedId, []any{enumVal, info.MediaType, info.ResponseStatus}, ResponseMediaTypeEnumValueAddedCommentId).
-				WithSources(baseSource, revisionSource))
+			result = append(result, info.NewChange(ResponseMediaTypeEnumValueAddedId, []any{enumVal, info.ResponseStatus}, ResponseMediaTypeEnumValueAddedCommentId).
+				WithSources(baseSource, revisionSource).WithAdjustments(info.AddedEnumValueAdjustments(enumVal)))
 		}
 	})
 

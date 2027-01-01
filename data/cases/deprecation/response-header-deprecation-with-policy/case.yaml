@@ -1,0 +1,16 @@
+description: With a deprecation policy, deprecating a response header without a sunset date, or with one sooner than the policy allows, is breaking.
+options:
+    deprecation-days-stable: 100
+changes:
+    - id: response-header-deprecated-sunset-missing
+      level: error
+      text: the response header `X-No-Sunset` was deprecated for the status `200` without sunset date
+      operation: GET
+      path: /pets
+      revision: "15:15"
+    - id: response-header-sunset-date-too-small
+      level: error
+      text: the response header `X-Too-Soon` for the status `200` has a sunset date `2020-01-01` that is too small, must be at least `100` days from now
+      operation: GET
+      path: /pets
+      revision: "20:15"

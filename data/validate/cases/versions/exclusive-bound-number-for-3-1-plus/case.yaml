@@ -1,0 +1,7 @@
+description: A numeric exclusiveMinimum, the form of OpenAPI 3.1, in a 3.0 document. The finding is located at the keyword.
+findings:
+    - id: exclusive-bound-number-for-3-1-plus
+      level: error
+      text: a numeric exclusiveMinimum is for OpenAPI >=3.1; before that it MUST be a boolean
+      section: components
+      location: "10:7"

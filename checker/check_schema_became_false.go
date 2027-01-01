@@ -164,12 +164,12 @@ func RequestParameterSchemaBecameFalseCheck(diffReport *diff.Diff, config *Confi
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 
-		if id := falseSchemaChangeId(p.ParamDiff.SchemaDiff, RequestParameterSchemaBecameFalseId, RequestParameterSchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "type")
+		if id := falseSchemaChangeId(p.SchemaDiff, RequestParameterSchemaBecameFalseId, RequestParameterSchemaBecameNotFalseId); id != "" {
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "type")
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName},
@@ -196,11 +196,11 @@ func ResponseHeaderSchemaBecameFalseCheck(diffReport *diff.Diff, config *Config)
 	result := make(Changes, 0)
 
 	diffwalk.WalkModifiedResponseHeaders(diffReport, config, func(h diffwalk.HeaderInfo) {
-		if h.HeaderDiff.SchemaDiff == nil {
+		if h.SchemaDiff == nil {
 			return
 		}
-		if id := falseSchemaChangeId(h.HeaderDiff.SchemaDiff, ResponseHeaderSchemaBecameFalseId, ResponseHeaderSchemaBecameNotFalseId); id != "" {
-			baseSource, revisionSource := location.SchemaFieldSources(h.OpInfo, h.HeaderDiff.SchemaDiff, "type")
+		if id := falseSchemaChangeId(h.SchemaDiff, ResponseHeaderSchemaBecameFalseId, ResponseHeaderSchemaBecameNotFalseId); id != "" {
+			baseSource, revisionSource := location.SchemaFieldSources(h.OpInfo, h.SchemaDiff, "type")
 			result = append(result, h.NewChange(
 				id,
 				[]any{h.HeaderName, h.ResponseStatus},

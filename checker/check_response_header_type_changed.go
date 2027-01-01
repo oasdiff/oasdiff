@@ -37,7 +37,7 @@ func ResponseHeaderTypeChangedCheck(diffReport *diff.Diff, config *Config) Chang
 		// serialized via `content` (e.g. content: application/json)
 		// produces a ContentDiff, not a SchemaDiff, and would be
 		// strongly typed; that is a separate slice, not covered here.
-		schemaDiff := h.HeaderDiff.SchemaDiff
+		schemaDiff := h.SchemaDiff
 		if schemaDiff == nil || schemaDiff.Base == nil || schemaDiff.Revision == nil {
 			return
 		}

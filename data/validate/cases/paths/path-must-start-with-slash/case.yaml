@@ -1,0 +1,7 @@
+description: A path that does not begin with a slash.
+findings:
+    - id: path-must-start-with-slash
+      level: error
+      text: path "pets" does not start with a forward slash (/)
+      section: paths
+      location: "5:1"

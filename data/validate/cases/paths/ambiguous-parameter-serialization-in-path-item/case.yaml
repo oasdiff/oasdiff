@@ -1,0 +1,7 @@
+description: A parameter of a path item whose type is object or boolean.
+findings:
+    - id: ambiguous-parameter-serialization
+      level: warning
+      text: 'parameter "token" mixes a structured type with a scalar (object, boolean): its serialization is ambiguous'
+      section: /paths/~1a/parameters/0
+      location: "9:11"

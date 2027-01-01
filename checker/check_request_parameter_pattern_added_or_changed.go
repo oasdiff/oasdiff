@@ -18,14 +18,14 @@ const (
 func RequestParameterPatternAddedOrChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "pattern")
-		patternDiff := p.ParamDiff.SchemaDiff.PatternDiff
+		patternDiff := p.SchemaDiff.PatternDiff
 		if patternDiff == nil {
 			return
 		}
+		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "pattern")
 
 		if patternDiff.From == "" {
 			result = append(result, p.NewChange(

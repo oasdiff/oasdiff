@@ -41,7 +41,7 @@ type OneOfWrappingDiff struct {
 // Empty indicates whether a change was found in this element.
 func (diff *OneOfWrappingDiff) Empty() bool {
 	return diff == nil ||
-		(diff.NumAlternatives == 0 && len(diff.MovedProperties) == 0)
+		(diff.NumAlternatives == 0 && len(diff.MovedProperties) == 0 && !diff.OriginalPreserved)
 }
 
 // getOneOfWrappingDiff detects the "oneOf wrapping" pattern (base is a concrete

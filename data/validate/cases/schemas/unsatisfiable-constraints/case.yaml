@@ -1,0 +1,37 @@
+description: Schemas that no value satisfies or that the specification forbids. An empty allOf is an error, the rest are warnings.
+findings:
+    - id: minimum-exceeds-maximum
+      level: warning
+      text: minimum 10 is greater than maximum 5, so no value can validate
+      section: /components/schemas/BadRange
+      location: "9:40"
+    - id: min-length-exceeds-max-length
+      level: warning
+      text: minLength 10 is greater than maxLength 5, so no value can validate
+      section: /components/schemas/BadLength
+      location: "10:39"
+    - id: min-items-exceeds-max-items
+      level: warning
+      text: minItems 5 is greater than maxItems 2, so no array can validate
+      section: /components/schemas/BadItems
+      location: 11:63
+    - id: min-properties-exceeds-max-properties
+      level: warning
+      text: minProperties 5 is greater than maxProperties 2, so no object can validate
+      section: /components/schemas/BadProps
+      location: "12:39"
+    - id: enum-empty
+      level: warning
+      text: enum is empty, so no value can validate
+      section: /components/schemas/EmptyEnum
+      location: "13:39"
+    - id: subschemas-empty
+      level: error
+      text: allOf must not be empty
+      section: /components/schemas/EmptyAllOf
+      location: "14:25"
+    - id: const-not-in-enum
+      level: warning
+      text: const z is not one of the enum values, so no value can validate
+      section: /components/schemas/ConstOutsideEnum
+      location: "15:53"

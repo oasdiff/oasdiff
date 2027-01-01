@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info:
+  title: Pets
+  version: "1"
+paths:
+  /pets:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: string
+              enum: [cat, dog]
+      responses:
+        "200":
+          description: OK

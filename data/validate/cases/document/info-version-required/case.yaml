@@ -1,0 +1,7 @@
+description: An info object with an empty version. The finding is located at the version field, not at the info object.
+findings:
+    - id: info-version-required
+      level: error
+      text: value of version must be a non-empty string
+      section: info
+      location: "4:3"

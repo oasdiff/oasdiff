@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /a:
+    get:
+      parameters:
+        - in: query
+          name: array-or-integer       # flag
+          schema:
+            type: [array, integer]
+            items: { type: string }
+        - in: query
+          name: object-or-string       # flag
+          schema:
+            type: [object, string]
+        - in: query
+          name: array-integer-or-null  # flag: null aside, the rest still mixes
+          schema:
+            type: [array, integer, "null"]
+            items: { type: string }
+        - in: query
+          name: array-or-null          # ok: null has no serialization
+          schema:
+            type: [array, "null"]
+            items: { type: string }
+        - in: query
+          name: string-or-null         # ok
+          schema:
+            type: [string, "null"]
+        - in: query
+          name: string-or-integer      # ok: both serialize as a single value
+          schema:
+            type: [string, integer]
+        - in: query
+          name: array                  # ok
+          schema:
+            type: [array]
+            items: { type: string }
+      responses:
+        "200": { description: ok }

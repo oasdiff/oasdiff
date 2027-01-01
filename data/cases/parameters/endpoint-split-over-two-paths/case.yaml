@@ -1,0 +1,16 @@
+description: Declaring an operation of an endpoint under a second path that names the path parameter differently is no change in the changelog.
+changes: []
+diff:
+    paths:
+        modified:
+            /pet/{id}:
+                operations:
+                    modified:
+                        POST:
+                            parameters:
+                                modified:
+                                    path:
+                                        id:
+                                            name:
+                                                from: id
+                                                to: petId

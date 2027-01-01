@@ -13,7 +13,7 @@ Because oasdiff compares matching endpoints to each other, it expects a single i
 In some cases, your specs may contain duplicate matching endpoints which will cause oasdiff to return an error, for example:
 ```
 ✗ oasdiff diff data/duplicate_endpoints/base.yaml data/duplicate_endpoints/revision.yaml
-Error: diff failed: duplicate endpoint: GET /pet/{petId2} in data/duplicate_endpoints/base.yaml and GET /pet/{petId3} in data/duplicate_endpoints/base.yaml. You may add the x-since-date extension to specify order, or include path parameter names in endpoint matching with --include-path-params
+Error: diff failed: duplicate endpoint in base spec: GET /pet/{petId2} and GET /pet/{petId3}. You may add the x-since-date extension to specify order, or include path parameter names in endpoint matching with --include-path-params
 ```
 
 There are two ways to overcome this:
@@ -28,6 +28,7 @@ If duplicate matching endpoints are found in either of the compared specs (or co
 - If an endpoint doesn't have the `x-since-date` extension, its value is set to the default: "2000-01-01".
 - Duplicate endpoints with the same `x-since-date` value will trigger an error.
 - The format of the `x-since-date` is the RFC3339 full-date format.
+- The endpoint that is used keeps the parameters of the path it is declared under. If the duplicate paths name a path parameter differently, for example `/pet/{id}` and `/pet/{petId}`, the endpoint is reported under the first of the paths. Its parameters keep the names they are declared with, so `diff` reports the other name, and `changelog` reports no change for it.
 
 Example of the `x-since-date` usage:
    ```

@@ -93,12 +93,11 @@ func itemAcceptsBaseScalarValues(base, item *openapi3.Schema) bool {
 func RequestParameterTypeChangedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 
-		baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "type")
-		schemaDiff := p.ParamDiff.SchemaDiff
+		schemaDiff := p.SchemaDiff
 		typeDiff := schemaDiff.TypeDiff
 		formatDiff := schemaDiff.FormatDiff
 
@@ -123,6 +122,7 @@ func RequestParameterTypeChangedCheck(diffReport *diff.Diff, config *Config) Cha
 				}
 			}
 
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, schemaDiff, "type")
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName, typeformat.Dimension(schemaDiff), typeformat.Base(schemaDiff), typeformat.Revision(schemaDiff)},

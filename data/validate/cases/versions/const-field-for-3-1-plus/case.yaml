@@ -1,0 +1,9 @@
+description: const, a schema keyword of OpenAPI 3.1, in the schema of an operation of a 3.0 document. The finding names the path and the operation the schema is in.
+findings:
+    - id: const-field-for-3-1-plus
+      level: warning
+      text: field const is for OpenAPI >=3.1
+      operation: GET
+      path: /thing
+      section: paths
+      location: "18:21"

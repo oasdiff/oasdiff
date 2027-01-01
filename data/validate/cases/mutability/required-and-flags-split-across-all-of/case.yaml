@@ -1,0 +1,12 @@
+description: The object requires two properties that one of its allOf branches declares. Both findings are reported, each located at the flag in the branch.
+findings:
+    - id: required-read-only-property-in-request
+      level: warning
+      text: readOnly property "id" is required in a request. Use separate request and response schemas or remove the property from required
+      section: /components/schemas/Pet/properties/id
+      location: "29:15"
+    - id: required-write-only-property-in-response
+      level: warning
+      text: writeOnly property "input" is required in a response. Use separate request and response schemas or remove the property from required
+      section: /components/schemas/Pet/properties/input
+      location: "32:15"

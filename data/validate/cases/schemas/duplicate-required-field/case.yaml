@@ -1,0 +1,7 @@
+description: A required list that names one property twice. The finding is located at the required list, not at the schema.
+findings:
+    - id: duplicate-required-field
+      level: error
+      text: duplicate field "name" in required
+      section: components
+      location: "10:7"

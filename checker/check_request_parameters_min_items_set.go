@@ -14,10 +14,10 @@ const (
 func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
-		minItemsDiff := p.ParamDiff.SchemaDiff.MinItemsDiff
+		minItemsDiff := p.SchemaDiff.MinItemsDiff
 		if minItemsDiff == nil {
 			return
 		}
@@ -25,7 +25,7 @@ func RequestParameterMinItemsSetCheck(diffReport *diff.Diff, config *Config) Cha
 			return
 		}
 
-		_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, "minItems")
+		_, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, "minItems")
 		result = append(result, p.NewChange(
 			RequestParameterMinItemsSetId,
 			[]any{p.Location, p.ParamName, minItemsDiff.To},

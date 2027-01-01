@@ -1,0 +1,12 @@
+description: An enum that lists a value more than once, in a component and in the schema of a parameter. Each schema is reported once and names each repeated value once.
+findings:
+    - id: duplicate-enum-value
+      level: warning
+      text: 'enum contains duplicate value(s): "active"'
+      section: /paths/~1x/get/parameters/0/schema
+      location: "11:13"
+    - id: duplicate-enum-value
+      level: warning
+      text: 'enum contains duplicate value(s): "red", "green"'
+      section: /components/schemas/Color
+      location: "17:7"

@@ -1,0 +1,7 @@
+description: A type that is a list of types, the form of OpenAPI 3.1, in a 3.0 document. The finding is located at the type field.
+findings:
+    - id: type-array-for-3-1-plus
+      level: error
+      text: an array of types is for OpenAPI >=3.1; before that type MUST be a single string
+      section: components
+      location: "9:7"

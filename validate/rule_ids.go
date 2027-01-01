@@ -100,7 +100,9 @@ var ruleIDs = []string{
 	"read-only-write-only-mutually-exclusive",
 	"request-body-content-required",
 	"required-property-forbidden",
+	"required-read-only-property-in-request",
 	"required-with-default",
+	"required-write-only-property-in-response",
 	"response-description-required",
 	"responses-required",
 	"schema-field-for-3-1-plus",
@@ -155,6 +157,8 @@ var nativeRuleIDs = []string{
 	RequiredPropertyForbiddenID,
 	ReadOnlyOnlyInRequestsID,
 	WriteOnlyOnlyInResponsesID,
+	RequiredReadOnlyInRequestID,
+	RequiredWriteOnlyInResponseID,
 	unknownValidationID,
 }
 

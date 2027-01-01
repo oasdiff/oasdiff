@@ -1,6 +1,7 @@
 package formatters
 
 import (
+	"cmp"
 	"fmt"
 
 	"github.com/oasdiff/oasdiff/colorize"
@@ -72,10 +73,17 @@ func (t TemplateData) APIChanges() ChangesByGroup {
 	return t.GroupedChanges
 }
 
+// noVersion stands for the version of a side that has none, next to the
+// version of the other side.
+const noVersion = "n/a"
+
+// GetVersionTitle returns the versions that were compared, for a heading:
+// the two versions, a single version when both sides have the same one, or
+// an empty string when neither side has a version.
 func (t TemplateData) GetVersionTitle() string {
-	if t.BaseVersion == "" || t.RevisionVersion == "" {
-		return ""
+	if t.BaseVersion == t.RevisionVersion {
+		return t.BaseVersion
 	}
 
-	return fmt.Sprintf("%s vs. %s", t.BaseVersion, t.RevisionVersion)
+	return fmt.Sprintf("%s vs. %s", cmp.Or(t.BaseVersion, noVersion), cmp.Or(t.RevisionVersion, noVersion))
 }

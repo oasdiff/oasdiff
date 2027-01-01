@@ -17,7 +17,7 @@ const (
 func RequestParameterMinUpdatedCheck(diffReport *diff.Diff, config *Config) Changes {
 	result := make(Changes, 0)
 	diffwalk.WalkModifiedParameters(diffReport, config, func(p diffwalk.ParamInfo) {
-		if p.ParamDiff.SchemaDiff == nil {
+		if p.SchemaDiff == nil {
 			return
 		}
 		for _, entry := range []struct {
@@ -26,8 +26,8 @@ func RequestParameterMinUpdatedCheck(diffReport *diff.Diff, config *Config) Chan
 			decreasedId string
 			field       string
 		}{
-			{p.ParamDiff.SchemaDiff.MinDiff, RequestParameterMinIncreasedId, RequestParameterMinDecreasedId, "minimum"},
-			{p.ParamDiff.SchemaDiff.ExclusiveMinDiff, RequestParameterExclusiveMinIncreasedId, RequestParameterExclusiveMinDecreasedId, "exclusiveMinimum"},
+			{p.SchemaDiff.MinDiff, RequestParameterMinIncreasedId, RequestParameterMinDecreasedId, "minimum"},
+			{p.SchemaDiff.ExclusiveMinDiff, RequestParameterExclusiveMinIncreasedId, RequestParameterExclusiveMinDecreasedId, "exclusiveMinimum"},
 		} {
 			if entry.diff == nil || entry.diff.From == nil || entry.diff.To == nil {
 				continue
@@ -41,7 +41,7 @@ func RequestParameterMinUpdatedCheck(diffReport *diff.Diff, config *Config) Chan
 			if !bound.Increased(entry.diff) {
 				id = entry.decreasedId
 			}
-			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.ParamDiff.SchemaDiff, entry.field)
+			baseSource, revisionSource := location.SchemaFieldSources(p.OpInfo, p.SchemaDiff, entry.field)
 			result = append(result, p.NewChange(
 				id,
 				[]any{p.Location, p.ParamName, entry.diff.From, entry.diff.To},
