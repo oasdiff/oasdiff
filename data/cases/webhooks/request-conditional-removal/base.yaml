@@ -1,0 +1,18 @@
+openapi: 3.1.0
+info: {title: Shipments, version: "1"}
+webhooks:
+  shipment:
+    post:
+      responses:
+        "204": {description: Accepted}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                size: {type: string}
+                weight: {type: number}
+              oneOf:
+                - required: [weight]
+                - required: [size]

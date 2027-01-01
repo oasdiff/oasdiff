@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths:
+  /shipments:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  parcel:
+                    type: object
+                    properties:
+                      size: {type: string}
+                      weight: {type: number}
+                    oneOf:
+                      - required: [weight]
+                      - required: [size]
+                  conditional:
+                    type: object
+                    properties:
+                      kind: {type: string}
+                      code: {type: string}
+                    dependentRequired:
+                      kind: [code]
+                  billing:
+                    allOf:
+                      - $ref: '#/components/schemas/Address'
+                  shipping:
+                    allOf:
+                      - $ref: '#/components/schemas/Address'
+                      - required: [line2]
+components:
+  schemas:
+    Address:
+      type: object
+      properties:
+        line1: {type: string}
+        line2: {type: string}

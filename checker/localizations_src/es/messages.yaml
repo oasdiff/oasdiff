@@ -395,6 +395,7 @@ request-additional-properties-false-comment: "El objeto tiene `additionalPropert
 response-additional-properties-false-comment: "El objeto tenía `additionalProperties: false`, por lo que un cliente que valida la respuesta rechaza la nueva propiedad."
 webhook-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe, por lo que la solicitud se evalúa como una respuesta y las respuestas como una solicitud."
 removed-required-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe. El elemento eliminado era obligatorio, por lo que un consumidor puede depender de él."
+removed-conditional-comment: "Una variante o condición puede exigir esta propiedad. En esos casos, los consumidores pueden contar con su presencia."
 removed-optional-comment: "La operación es un webhook: el proveedor de la API envía su solicitud y el consumidor de la API la recibe. El elemento eliminado era opcional, por lo que ningún consumidor podía depender de él."
 required-in-requests-comment: "En OpenAPI 3.1 y posteriores, required se aplica también en las solicitudes a una propiedad de solo lectura, así que los clientes ya la envían y este cambio no puede invalidar una solicitud."
 response-property-all-of-added: "%s fue agregado a la lista `allOf` de la propiedad de respuesta %s para el estado %s"

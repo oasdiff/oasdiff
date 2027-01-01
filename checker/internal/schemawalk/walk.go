@@ -79,15 +79,22 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 		}
 	}
 
+	walkVariant := func(path string, variant *diff.SchemaDiff) {
+		if variant != nil {
+			branch := property.subSchema(schemaDiff, path)
+			branch.Variant = true
+			w.walk(branch, variant)
+		}
+	}
 	if schemaDiff.AnyOfDiff != nil {
 		for _, v := range schemaDiff.AnyOfDiff.Modified {
-			walkSubSchema(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v)), v.Diff)
+			walkVariant(propertyFullName(path, fmt.Sprintf("anyOf[%s]", v)), v.Diff)
 		}
 	}
 
 	if schemaDiff.OneOfDiff != nil {
 		for _, v := range schemaDiff.OneOfDiff.Modified {
-			walkSubSchema(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v)), v.Diff)
+			walkVariant(propertyFullName(path, fmt.Sprintf("oneOf[%s]", v)), v.Diff)
 		}
 	}
 
@@ -123,8 +130,12 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 	walkSubSchema(path+"/unevaluatedItems", schemaDiff.UnevaluatedItemsDiff)
 	walkSubSchema(path+"/unevaluatedProperties", schemaDiff.UnevaluatedPropertiesDiff)
 	walkSubSchema(path+"/if", schemaDiff.IfDiff)
-	walkSubSchema(path+"/then", schemaDiff.ThenDiff)
-	walkSubSchema(path+"/else", schemaDiff.ElseDiff)
+	walkBranch := walkSubSchema
+	if schemaDiff.Base != nil && schemaDiff.Base.If != nil {
+		walkBranch = walkVariant
+	}
+	walkBranch(path+"/then", schemaDiff.ThenDiff)
+	walkBranch(path+"/else", schemaDiff.ElseDiff)
 
 	if schemaDiff.NotDiff != nil {
 		w.walk(property.negation(schemaDiff, path+"/not"), schemaDiff.NotDiff)
@@ -140,7 +151,7 @@ func (w walker) walk(property Property, schemaDiff *diff.SchemaDiff) {
 
 	if schemaDiff.DependentSchemasDiff != nil {
 		for _, i := range slices.Sorted(maps.Keys(schemaDiff.DependentSchemasDiff.Modified)) {
-			walkSubSchema(fmt.Sprintf("%s/dependentSchemas[%s]", path, i), schemaDiff.DependentSchemasDiff.Modified[i])
+			walkVariant(fmt.Sprintf("%s/dependentSchemas[%s]", path, i), schemaDiff.DependentSchemasDiff.Modified[i])
 		}
 	}
 }

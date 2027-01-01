@@ -1,0 +1,25 @@
+description: A writeOnly annotation on a parent or an allOf branch hides the property from consumers.
+changes:
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `secrets/code` from the response with the `200` status
+      operation: GET
+      path: /shipments
+      base: "19:23"
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `token` from the response with the `200` status
+      operation: GET
+      path: /shipments
+      base: "23:19"
+flattened:
+    - id: response-optional-property-removed
+      level: info
+      text: removed the optional property `secrets/code` from the response with the `200` status
+      operation: GET
+      path: /shipments
+    - id: response-optional-write-only-property-removed
+      level: info
+      text: removed the optional write-only property `token` from the response with the `200` status
+      operation: GET
+      path: /shipments

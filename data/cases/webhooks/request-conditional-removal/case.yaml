@@ -1,0 +1,8 @@
+description: The webhook consumer may rely on a property in one variant of the request.
+changes:
+    - id: request-property-removed
+      level: warning
+      text: removed the request property `weight`
+      operation: POST
+      path: webhook:shipment
+      base: "15:17"
