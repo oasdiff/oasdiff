@@ -161,8 +161,29 @@ func (w *walker) walkStruct(t reflect.Type, path string, annotation bool) {
 			}
 			continue
 		}
-		w.walkType(f.Type, joinLocation(path, name), annotation || annotationFields[name])
+		location := joinLocation(path, name)
+		isAnnotation := annotation || annotationFields[name]
+		if hasListEdits(t, derefType(f.Type), name) {
+			w.emit(location, isAnnotation, false, ActionSet, ActionUnset)
+		}
+		w.walkType(f.Type, location, isAnnotation)
 	}
+}
+
+// Audit a list becoming non-empty or empty separately from member edits.
+// New schema lists need a decision unless only their members matter.
+func hasListEdits(parent, field reflect.Type, name string) bool {
+	if field == reflect.TypeFor[openapi3.SecurityRequirements]() {
+		return true
+	}
+	if parent != reflect.TypeFor[openapi3.Schema]() || field.Kind() != reflect.Slice {
+		return false
+	}
+	switch name {
+	case "type", "examples", "required", "prefixItems":
+		return false
+	}
+	return true
 }
 
 // jsonName returns the field's name in the document, taken from its json
