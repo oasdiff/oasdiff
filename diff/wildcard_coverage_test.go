@@ -133,8 +133,8 @@ func TestResponseFallbackOnlyMatchesValidStatusKeys(t *testing.T) {
 		want *openapi3.ResponseRef
 	}{
 		{"201", rangeResponse},
-		{"500", defaultResponse},
-		{"4XX", defaultResponse},
+		{"500", nil},
+		{"4XX", nil},
 		{"default", nil},
 		{"20", nil},
 		{"600", nil},

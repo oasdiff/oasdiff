@@ -1,0 +1,9 @@
+description: Adding an explicit media type overrides the wildcard schema.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: 'the request''s body `type` changed from `string` to `object` (media type: application/json)'
+      operation: POST
+      path: /example
+      base: "8:28"
+      revision: "8:39"

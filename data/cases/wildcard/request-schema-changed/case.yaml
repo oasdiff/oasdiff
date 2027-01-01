@@ -1,0 +1,9 @@
+description: Removing an explicit media type exposes a different wildcard schema.
+changes:
+    - id: request-body-type-changed
+      level: error
+      text: 'the request''s body `type` changed from `object` to `string` (media type: application/json)'
+      operation: POST
+      path: /example
+      base: "8:39"
+      revision: "8:28"

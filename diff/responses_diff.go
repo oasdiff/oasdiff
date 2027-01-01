@@ -8,9 +8,10 @@ import (
 
 // ResponsesDiff describes the changes between a pair of sets of response objects: https://swagger.io/specification/#responses-object
 type ResponsesDiff struct {
-	Added         []string          `json:"added,omitempty" yaml:"added,omitempty"`
-	Deleted       []string          `json:"deleted,omitempty" yaml:"deleted,omitempty"`
-	Modified      ModifiedResponses `json:"modified,omitempty" yaml:"modified,omitempty"`
+	Added    []string          `json:"added,omitempty" yaml:"added,omitempty"`
+	Deleted  []string          `json:"deleted,omitempty" yaml:"deleted,omitempty"`
+	Modified ModifiedResponses `json:"modified,omitempty" yaml:"modified,omitempty"`
+	// compatibility holds the diff after comparing status codes covered by ranges and media types covered by wildcards.
 	compatibility *ResponsesDiff
 }
 

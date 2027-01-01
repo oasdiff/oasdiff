@@ -9,7 +9,8 @@ type ContentDiff struct {
 	MediaTypeAdded    []string           `json:"added,omitempty" yaml:"added,omitempty"`
 	MediaTypeDeleted  []string           `json:"deleted,omitempty" yaml:"deleted,omitempty"`
 	MediaTypeModified ModifiedMediaTypes `json:"modified,omitempty" yaml:"modified,omitempty"`
-	compatibility     *ContentDiff
+	// compatibility holds the diff after comparing media types covered by wildcards.
+	compatibility *ContentDiff
 }
 
 // ModifiedMediaTypes is map of media type names to their respective diffs

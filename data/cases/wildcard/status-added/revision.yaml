@@ -1,0 +1,8 @@
+openapi: 3.0.3
+info: {title: Example, version: "1"}
+paths:
+  /example:
+    post:
+      responses:
+        "200": {description: OK}
+        "2XX": {description: OK}

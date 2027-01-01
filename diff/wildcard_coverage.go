@@ -24,6 +24,7 @@ func keepUncovered[T any](keys []string, declared map[string]T, fallback func(st
 	return remaining, nil
 }
 
+// compareCoveredMediaTypes compares added and removed media types with the most specific matching wildcard on the other side.
 func (d *ContentDiff) compareCoveredMediaTypes(config *Config, state *state, base, revision openapi3.Content) error {
 	if len(d.MediaTypeAdded)+len(d.MediaTypeDeleted) == 0 {
 		return nil
@@ -55,6 +56,7 @@ func (d *ContentDiff) compareCoveredMediaTypes(config *Config, state *state, bas
 	return nil
 }
 
+// mediaTypeFallback finds the most specific wildcard for a missing media type.
 func mediaTypeFallback(content openapi3.Content) func(string) (*openapi3.MediaType, bool) {
 	return func(key string) (*openapi3.MediaType, bool) {
 		mediaType := content.Get(key)
@@ -62,6 +64,7 @@ func mediaTypeFallback(content openapi3.Content) func(string) (*openapi3.MediaTy
 	}
 }
 
+// compareCoveredResponses compares explicit status codes with matching ranges and carries over media type comparisons.
 func (d *ResponsesDiff) compareCoveredResponses(config *Config, state *state, base, revision *openapi3.Responses) error {
 	projected := *d
 	projected.Modified = maps.Clone(d.Modified)
@@ -109,20 +112,14 @@ func (d *ResponsesDiff) compareCoveredResponses(config *Config, state *state, ba
 	return nil
 }
 
+// responseFallback matches a status code to its range. A default response may describe unrelated errors.
 func responseFallback(responses *openapi3.Responses) func(string) (*openapi3.ResponseRef, bool) {
 	return func(key string) (*openapi3.ResponseRef, bool) {
-		if key == "default" || len(key) != 3 {
-			return nil, false
-		}
 		code, err := strconv.Atoi(key)
-		if err == nil && code >= 100 && code < 600 {
-			if response := responses.Status(code); response != nil {
-				return response, true
-			}
-		} else if key[0] < '1' || key[0] > '5' || key[1:] != "XX" {
+		if err != nil || len(key) != 3 || code < 100 || code >= 600 {
 			return nil, false
 		}
-		response := responses.Default()
+		response := responses.Status(code)
 		return response, response != nil
 	}
 }

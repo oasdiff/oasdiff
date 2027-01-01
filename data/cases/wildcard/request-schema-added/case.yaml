@@ -1,0 +1,8 @@
+description: Removing a schema-less media type exposes the wildcard schema.
+changes:
+    - id: request-body-media-type-schema-added
+      level: error
+      text: added a schema to the media type `application/json` of the request body
+      operation: POST
+      path: /example
+      revision: "8:11"
