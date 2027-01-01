@@ -36,6 +36,23 @@ func TestAnalyze_Covered(t *testing.T) {
 	require.NotEqual(t, coverage.Covered, sibling.Status, "the claim names one action")
 }
 
+func TestAnalyze_ListEdits(t *testing.T) {
+	const schema = "paths.*.*.requestBody.content.*.schema."
+	edits := coverage.Analyze([]rules.Rule{{
+		Id:        "request-body-enum-value-added",
+		Locations: []string{schema + "enum:add"},
+	}})
+
+	require.Equal(t, coverage.Covered, find(t, edits, schema+"enum", "add").Status)
+	require.Equal(t, coverage.Uncovered, find(t, edits, schema+"enum", "set").Status)
+	for _, keyword := range []string{"oneOf", "anyOf"} {
+		open := find(t, edits, schema+keyword, "set")
+		require.Equal(t, coverage.Waived, open.Status)
+		require.Equal(t, coverage.CategoryOpen, open.Category)
+		require.Contains(t, open.Reason, "#1307")
+	}
+}
+
 // an edit in a webhook is decided as the same edit in a path: the rule that
 // claims the one covers the other, and so does the waiver. A rule that claims
 // the webhook's own location comes first.

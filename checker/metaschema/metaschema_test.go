@@ -61,6 +61,8 @@ func TestCube_KnownCells(t *testing.T) {
 		{"paths.*.*.requestBody.content.*.schema.type", metaschema.ActionRemove, metaschema.PolarityRequest},
 		{"paths.*.*.requestBody.content.*.schema.additionalProperties", metaschema.ActionChange, metaschema.PolarityRequest},
 		{"paths.*.*.requestBody.content.*.schema.exclusiveMinimum", metaschema.ActionIncrease, metaschema.PolarityRequest},
+		{"paths.*.*.requestBody.content.*.schema.oneOf.*", metaschema.ActionAdd, metaschema.PolarityRequest},
+		{"paths.*.*.requestBody.content.*.schema.oneOf.*", metaschema.ActionRemove, metaschema.PolarityRequest},
 		// response side
 		{"paths.*.*.responses.*", metaschema.ActionRemove, metaschema.PolarityResponse},
 		{"paths.*.*.responses.*.content.*.schema.properties.*", metaschema.ActionRemove, metaschema.PolarityResponse},
@@ -77,6 +79,23 @@ func TestCube_KnownCells(t *testing.T) {
 		}
 		if c.Polarity != tc.polarity {
 			t.Errorf("%s %s: polarity %s, want %s", tc.location, tc.action, c.Polarity, tc.polarity)
+		}
+	}
+}
+
+func TestCube_ListEdits(t *testing.T) {
+	set := editSet(t)
+	const schema = "paths.*.*.requestBody.content.*.schema."
+	for _, action := range []metaschema.Action{metaschema.ActionSet, metaschema.ActionUnset} {
+		for _, location := range []string{schema + "enum", schema + "oneOf", schema + "anyOf", schema + "allOf", "security", "paths.*.*.security"} {
+			if _, ok := find(set, location, action); !ok {
+				t.Errorf("missing edit: %s %s", location, action)
+			}
+		}
+		for _, location := range []string{schema + "required", schema + "type", schema + "examples", schema + "prefixItems", "security.*.*", "servers.*.variables.*.enum"} {
+			if _, ok := find(set, location, action); ok {
+				t.Errorf("unexpected edit: %s %s", location, action)
+			}
 		}
 	}
 }
