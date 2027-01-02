@@ -333,6 +333,8 @@ response-required-write-only-property-removed: removed the required write-only p
 response-write-only-property-became-optional: the response write-only property %s became optional for the status %s
 response-property-became-required: the response property %s became required for the status %s
 response-write-only-property-became-required: the response write-only property %s became required for the status %s
+request-body-content-type-changed: changed the content type of part %s in the %s request body from %s to %s
+request-body-header-removed: removed the header %s from part %s in the %s request body
 request-body-media-type-removed: removed the media type %s from the request body
 request-body-media-type-added: added the media type %s to the request body
 response-write-only-property-enum-value-added: added the new %s enum value to the %s response write-only property for the response status %s
@@ -528,6 +530,8 @@ request-body-max-length-increased-description: request body max length increased
 request-body-max-length-set-description: request body max length set
 request-body-max-set-description: request body max set
 request-body-media-type-added-description: request body media-type added
+request-body-content-type-changed-description: request body part no longer accepts a declared content type
+request-body-header-removed-description: multipart request body part header removed
 request-body-media-type-removed-description: request body media-type removed
 request-body-min-decreased-description: request body min decreased
 request-body-min-increased-description: request body min increased

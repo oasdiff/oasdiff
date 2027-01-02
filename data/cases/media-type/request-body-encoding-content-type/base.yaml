@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info: {title: Messages, version: "1"}
+paths:
+  /messages:
+    post:
+      requestBody:
+        content:
+          multipart/related:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+            encoding:
+              message:
+                contentType: application/json
+      responses:
+        "201": {description: Created}

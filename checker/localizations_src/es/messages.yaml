@@ -333,6 +333,8 @@ response-required-write-only-property-removed: removida la propiedad requerida d
 response-write-only-property-became-optional: la propiedad de solo escritura %s se volvió opcional para el estado %s
 response-property-became-required: la propiedad de respuesta %s se volvió requerida para el estado %s
 response-write-only-property-became-required: la propiedad de solo escritura %s se volvió requerida para el estado %s
+request-body-content-type-changed: el tipo de contenido de la parte %s del cuerpo de la solicitud %s cambió de %s a %s
+request-body-header-removed: se eliminó la cabecera %s de la parte %s del cuerpo de la solicitud %s
 request-body-media-type-removed: removido el tipo de media %s del cuerpo de solicitud
 request-body-media-type-added: agregado el tipo de media %s al cuerpo de solicitud
 response-write-only-property-enum-value-added: agregado el nuevo valor enum %s a la propiedad de solo escritura %s para el estado %s
@@ -524,6 +526,8 @@ request-body-max-length-increased-description: longitud máxima del cuerpo de so
 request-body-max-length-set-description: longitud máxima del cuerpo de solicitud establecida
 request-body-max-set-description: valor máximo del cuerpo de solicitud establecido
 request-body-media-type-added-description: tipo de media del cuerpo de solicitud agregado
+request-body-content-type-changed-description: una parte del cuerpo de la solicitud ya no acepta un tipo de contenido declarado
+request-body-header-removed-description: se eliminó una cabecera de una parte de la solicitud multipart
 request-body-media-type-removed-description: tipo de media del cuerpo de solicitud removido
 request-body-min-decreased-description: valor mínimo del cuerpo de solicitud reducido
 request-body-min-increased-description: valor mínimo del cuerpo de solicitud aumentado

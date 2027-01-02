@@ -310,6 +310,8 @@ response-write-only-property-became-optional: свойство только дл
 response-property-became-required: свойство %s перестало быть необязательным для ответа со статусом %s
 response-write-only-property-became-required: свойство только для записи %s перестало быть необязательным для ответа со статусом %s
 request-body-media-type-added: добавлен тип медиа для тела запроса %s
+request-body-content-type-changed: тип содержимого части %s тела запроса %s изменен с %s на %s
+request-body-header-removed: удален заголовок %s из части %s тела запроса %s
 request-body-media-type-removed: удален тип медиа для тела запроса %s
 response-write-only-property-enum-value-added: добавлено значение enum %s для свойства только для записи %s в ответе со статусом %s
 response-property-became-write-only: свойство %s перестало быть только для записи для ответа со статусом %s
@@ -518,6 +520,8 @@ request-body-max-length-increased-description: увеличена максима
 request-body-max-length-set-description: установлена максимальная длина тела запроса
 request-body-max-set-description: установлено максимальное значение тела запроса
 request-body-media-type-added-description: добавлен медиа-тип тела запроса
+request-body-content-type-changed-description: часть тела запроса больше не принимает объявленный тип содержимого
+request-body-header-removed-description: удален заголовок части составного запроса
 request-body-media-type-removed-description: удален медиа-тип тела запроса
 request-body-min-decreased-description: уменьшено минимальное значение тела запроса
 request-body-min-increased-description: увеличено минимальное значение тела запроса
