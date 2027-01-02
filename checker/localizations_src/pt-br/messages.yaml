@@ -323,6 +323,8 @@ response-required-write-only-property-removed: a propriedade obrigatória soment
 response-write-only-property-became-optional: a propriedade somente escrita %s tornou-se opcional para o status %s
 response-property-became-required: a propriedade de resposta %s tornou-se obrigatória para o status %s
 response-write-only-property-became-required: a propriedade somente escrita %s tornou-se obrigatória para o status %s
+request-body-content-type-changed: o tipo de conteúdo da parte %s do corpo da requisição %s mudou de %s para %s
+request-body-header-removed: o cabeçalho %s foi removido da parte %s do corpo da requisição %s
 request-body-media-type-removed: o tipo de mídia %s foi removido do corpo da requisição
 request-body-media-type-added: o tipo de mídia %s foi adicionado ao corpo da requisição
 response-write-only-property-enum-value-added: o novo valor %s do enum foi adicionado à propriedade somente escrita %s para o status %s
@@ -513,6 +515,8 @@ request-body-max-length-increased-description: comprimento máximo do corpo da r
 request-body-max-length-set-description: comprimento máximo do corpo da requisição definido
 request-body-max-set-description: valor máximo do corpo da requisição definido
 request-body-media-type-added-description: tipo de mídia do corpo da requisição adicionado
+request-body-content-type-changed-description: uma parte do corpo da requisição deixou de aceitar um tipo de conteúdo declarado
+request-body-header-removed-description: cabeçalho de uma parte da requisição multipart removido
 request-body-media-type-removed-description: tipo de mídia do corpo da requisição removido
 request-body-min-decreased-description: valor mínimo do corpo da requisição reduzido
 request-body-min-increased-description: valor mínimo do corpo da requisição aumentado

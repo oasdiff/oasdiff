@@ -47,7 +47,7 @@ var Waivers = []Waiver{
 	{CategoryResolvedAtUsage, "components.**", "edits to component definitions surface as diffs at every referencing operation; only unused-component removal is reported directly (api-schemas-removed)"},
 	{CategoryResolvedAtUsage, "paths.*.parameters.**", "the parameter rules compare the parameters each operation takes, its own and its path item's, so a path-level parameter change is reported at each operation under the path"},
 	{CategoryOpen, "paths.*.*.callbacks.**", "callbacks are not checked (tracked in #1161)"},
-	{CategoryOpen, "paths.*.*.requestBody.content.*.encoding.**", "multipart/form encoding metadata (contentType, per-part headers, style) has no checks (tracked in #1165)"},
+	{CategoryOpen, "paths.*.*.requestBody.content.*.encoding.**", "remaining encoding changes, including serialization and contentType set or unset, are unchecked (tracked in #1165)"},
 	{CategoryOpen, "paths.*.*.responses.*.content.*.encoding.**", "encoding metadata has no checks (tracked in #1165)"},
 	{CategoryOpen, "paths.*.*.parameters.*.content.**", "parameters serialized via a content map are not checked (only the schema form is) (tracked in #1166)"},
 	{CategoryOpen, "paths.*.*.requestBody.content.*.itemSchema.**", "only itemSchema existence is checked (request-body-media-type-item-schema-added/removed); changes inside it are not (tracked in #1167)"},

@@ -1,0 +1,8 @@
+description: Removing the last header of a multipart request part is breaking.
+changes:
+    - id: request-body-header-removed
+      level: error
+      text: removed the header `Content-Id` from part `message` in the `multipart/related` request body
+      operation: POST
+      path: /messages
+      base: "18:19"

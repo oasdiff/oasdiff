@@ -1,0 +1,9 @@
+description: Changing the content type of a multipart request part is breaking.
+changes:
+    - id: request-body-content-type-changed
+      level: error
+      text: changed the content type of part `message` in the `multipart/related` request body from `application/json` to `text/plain`
+      operation: POST
+      path: /messages
+      base: "16:17"
+      revision: "16:17"
