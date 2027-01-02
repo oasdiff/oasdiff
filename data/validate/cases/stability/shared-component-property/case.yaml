@@ -2,6 +2,6 @@ description: An invalid property level in a shared request and response schema i
 findings:
     - id: invalid-stability-level
       level: warning
-      text: stability level unstable is not one of draft, alpha, beta or stable
+      text: stability level `unstable` is not one of `draft`, `alpha`, `beta` or `stable`
       section: /components/schemas/Shared/properties/id
       location: "25:11"

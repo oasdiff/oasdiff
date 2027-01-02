@@ -2,6 +2,6 @@ description: An operation declares an unknown stability level.
 findings:
     - id: invalid-stability-level
       level: warning
-      text: stability level experimental is not one of draft, alpha, beta or stable
+      text: stability level `experimental` is not one of `draft`, `alpha`, `beta` or `stable`
       section: /paths/~1a/get
       location: "6:7"

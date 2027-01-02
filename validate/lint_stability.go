@@ -30,7 +30,7 @@ func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 		if loc := fieldLoc(origin, stability.Extension); loc != nil {
 			f.Source.Line, f.Source.Column = loc.Line, loc.Column
 		}
-		f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{f.Text})
+		f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{stability.Value(err)})
 		findings = append(findings, f)
 	}
 	operations := func(prefix string, paths map[string]*openapi3.PathItem) {

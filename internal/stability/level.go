@@ -61,7 +61,7 @@ type invalidLevel struct {
 }
 
 func (e *invalidLevel) Error() string {
-	return fmt.Sprintf("stability level %s is not one of %s, %s, %s or %s",
+	return fmt.Sprintf("stability level `%s` is not one of `%s`, `%s`, `%s` or `%s`",
 		e.Value, Draft, Alpha, Beta, Stable)
 }
 
