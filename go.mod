@@ -41,7 +41,7 @@ require (
 )
 
 require (
-	github.com/go-openapi/jsonpointer v1.0.2 // indirect
+	github.com/go-openapi/jsonpointer v1.0.2
 	github.com/spf13/cobra v1.10.2
 	github.com/wI2L/jsondiff v0.7.2
 )

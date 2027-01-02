@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/go-openapi/jsonpointer"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
 	"github.com/oasdiff/oasdiff/internal/stability"
@@ -32,7 +33,6 @@ func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 		f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{f.Text})
 		findings = append(findings, f)
 	}
-	escape := strings.NewReplacer("~", "~0", "/", "~1")
 	operations := func(prefix string, paths map[string]*openapi3.PathItem) {
 		for path, item := range paths {
 			if item == nil {
@@ -40,7 +40,7 @@ func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 			}
 			for method, op := range item.Operations() {
 				if op != nil {
-					report(prefix+escape.Replace(path)+"/"+strings.ToLower(method), op.Extensions, op.Origin)
+					report(prefix+jsonpointer.Escape(path)+"/"+strings.ToLower(method), op.Extensions, op.Origin)
 				}
 			}
 		}
@@ -52,7 +52,7 @@ func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 	_ = spec.WalkSchemas(func(pointer string, ref *openapi3.SchemaRef) error {
 		for name, prop := range ref.Value.Properties {
 			if prop != nil && prop.Value != nil {
-				report(pointer+"/properties/"+escape.Replace(name), prop.Value.Extensions, prop.Value.Origin)
+				report(pointer+"/properties/"+jsonpointer.Escape(name), prop.Value.Extensions, prop.Value.Origin)
 			}
 		}
 		return nil
