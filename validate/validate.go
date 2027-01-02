@@ -15,6 +15,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // unknownValidationID is the fallback rule ID for any spec-validation
@@ -138,7 +139,7 @@ func flattenKinErrors(source string, err error) formatters.Findings {
 		},
 	}
 	// Fingerprint last so it hashes over the populated fields.
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, f.Operation, f.Path, args)
+	f.Fingerprint = fingerprint.Of(f.Id, f.Operation, f.Path, args)
 	return formatters.Findings{f}
 }
 

@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // RequiredWithDefaultID flags a required parameter or property that also
@@ -63,6 +63,6 @@ func newRequiredWithDefaultFinding(text, section, name string, line, column int,
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{name})
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, []any{name})
 	return f
 }
