@@ -1,5 +1,7 @@
 package model
 
+import "github.com/oasdiff/oasdiff/internal/stability"
+
 // StabilityLevel represents a threshold for filtering operations by their x-stability-level.
 // Higher values include more stability levels (e.g., StabilityLevelDraft includes all levels).
 // The enum is a pure ordering: level >= threshold means "included."
@@ -52,8 +54,8 @@ func GetSupportedStabilityLevels() []string {
 }
 
 const (
-	StabilityDraft  = "draft"
-	StabilityAlpha  = "alpha"
-	StabilityBeta   = "beta"
-	StabilityStable = "stable"
+	StabilityDraft  = stability.Draft
+	StabilityAlpha  = stability.Alpha
+	StabilityBeta   = stability.Beta
+	StabilityStable = stability.Stable
 )

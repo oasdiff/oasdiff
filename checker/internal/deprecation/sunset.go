@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"cloud.google.com/go/civil"
-	"github.com/oasdiff/oasdiff/checker/internal/extension"
 	"github.com/oasdiff/oasdiff/diff"
+	"github.com/oasdiff/oasdiff/internal/extension"
 )
 
 // sunsetExtension is the element's x-sunset extension, if it has one.

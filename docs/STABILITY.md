@@ -26,6 +26,8 @@ Endpoints with **no** `x-stability-level` are treated as `stable` and are always
 
 An endpoint whose `x-stability-level` is not one of the four levels is always included, so a mistake in the level does not hide the changes to the endpoint. The level is reported as `api-invalid-stability-level` when the revised spec has it, on an added or a changed endpoint. An invalid level that the revision removes or corrects is not reported.
 
+Run `oasdiff validate` to check a single spec, including values that did not change. The `invalid-stability-level` rule reports invalid levels on path and webhook operations and on schema properties throughout the spec, including unused component schemas.
+
 Invalid values (e.g. `--stability-level=banana`) are rejected at flag-parse time.
 
 An added endpoint is reported as `endpoint-added` at any stability level. The changes to an endpoint below the threshold, and its removal, are not reported.

@@ -1,6 +1,10 @@
 package diff
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/oasdiff/oasdiff/internal/stability"
+)
 
 // Config includes various settings to control the diff
 type Config struct {
@@ -125,6 +129,6 @@ func (config *Config) IsExcludedExtension(name string) bool {
 
 const (
 	SunsetExtension          = "x-sunset"
-	XStabilityLevelExtension = "x-stability-level"
+	XStabilityLevelExtension = stability.Extension
 	XExtensibleEnumExtension = "x-extensible-enum"
 )

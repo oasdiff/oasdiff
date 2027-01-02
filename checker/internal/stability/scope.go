@@ -7,13 +7,14 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
+	stabilitylevel "github.com/oasdiff/oasdiff/internal/stability"
 )
 
 // InScope reports whether an operation is at or above the configured
 // stability threshold. An operation whose level does not parse is in scope:
 // a mistake in the level does not hide the changes to the operation.
 func InScope(config *model.Config, operation *openapi3.Operation) bool {
-	level, err := Level(operation.Extensions)
+	level, err := stabilitylevel.Level(operation.Extensions)
 	return err != nil || config.StabilityLevel.IsIncluded(level)
 }
 

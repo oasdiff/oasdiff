@@ -5,6 +5,7 @@ import (
 	"github.com/oasdiff/oasdiff/checker/internal/location"
 	"github.com/oasdiff/oasdiff/checker/internal/model"
 	"github.com/oasdiff/oasdiff/diff"
+	stabilitylevel "github.com/oasdiff/oasdiff/internal/stability"
 )
 
 const (
@@ -52,15 +53,15 @@ type levelChange struct {
 // The level in the base decides, so a level that drops below the threshold
 // is reported, and one that rises from below it is not.
 func newLevelChange(config *model.Config, baseExtensions, revisionExtensions map[string]any) (levelChange, bool) {
-	base, err := Level(baseExtensions)
+	base, err := stabilitylevel.Level(baseExtensions)
 	if err != nil {
 		return levelChange{}, false
 	}
-	revision, err := Level(revisionExtensions)
+	revision, err := stabilitylevel.Level(revisionExtensions)
 	if err != nil {
 		return levelChange{}, false
 	}
-	base, revision = Normalized(base), Normalized(revision)
+	base, revision = stabilitylevel.Normalized(base), stabilitylevel.Normalized(revision)
 
 	baseLevel, revisionLevel := model.ParseStabilityLevel(base), model.ParseStabilityLevel(revision)
 	if baseLevel == revisionLevel || !config.StabilityLevel.IsIncluded(base) {
