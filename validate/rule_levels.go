@@ -40,6 +40,9 @@ var ruleLevels = map[string]checker.Level{
 	// Fields alongside a $ref are silently ignored in 3.0 rather than breaking
 	// the spec; the author's intent is lost, not the document.
 	"extra-sibling-fields": checker.WARN,
+	// The document is valid OpenAPI: x-stability-level is an extension that
+	// oasdiff reads, and a value that is not one of its levels is ignored.
+	InvalidStabilityLevelID: checker.WARN,
 	// http methods are case-sensitive, so an additionalOperations key `Post`
 	// is a method of its own, which the spec allows, but it is easily mistaken
 	// for the POST operation.
