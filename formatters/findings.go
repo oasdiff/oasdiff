@@ -16,7 +16,7 @@ import (
 // origins and the underlying error carries the offending element's
 // location; both are 0 for doc-root fields with no per-key origin.
 //
-// Fingerprint is a stable 12-char identifier (see ComputeFingerprint)
+// Fingerprint is a stable 12-char identifier (see the fingerprint package)
 // that lets a downstream tool match the same logical finding across
 // base/revision spec versions.
 type Finding struct {

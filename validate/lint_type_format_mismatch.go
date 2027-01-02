@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 	"github.com/oasdiff/oasdiff/internal/nullability"
 )
 
@@ -121,6 +121,6 @@ func newTypeFormatMismatchFinding(s *openapi3.Schema, section, owner, source str
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{s.Format, declared})
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, []any{s.Format, declared})
 	return f
 }

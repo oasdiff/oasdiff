@@ -6,6 +6,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // Schema-constraint coherence lints: a single schema whose own keywords
@@ -147,6 +148,6 @@ func newSchemaConstraintFinding(s *openapi3.Schema, id string, level checker.Lev
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, args)
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, args)
 	return f
 }

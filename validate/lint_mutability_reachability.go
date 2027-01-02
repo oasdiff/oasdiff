@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/oasdiff/oasdiff/checker"
 	"github.com/oasdiff/oasdiff/formatters"
+	"github.com/oasdiff/oasdiff/internal/fingerprint"
 )
 
 // ReadOnlyOnlyInRequestsID flags a readOnly property whose schema is
@@ -274,6 +274,6 @@ func newMutabilityReachabilityFinding(id, text, section, name string, prop *open
 			Column: column,
 		},
 	}
-	f.Fingerprint = checker.ComputeFingerprint(f.Id, "", section, []any{name})
+	f.Fingerprint = fingerprint.Of(f.Id, "", section, []any{name})
 	return f
 }
